@@ -2,7 +2,13 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TROVES">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" id="appleIconLink">
+<link rel="icon" id="faviconLink">
 <title>𐙚TROVES𐙚</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
@@ -16,7 +22,7 @@
   html{ background:var(--bg); min-height:100%; transition:background .5s; }
   body{
     margin:0; background:transparent; font-family:'Tajawal',sans-serif; color:var(--ink);
-    padding:22px 16px 20px; max-width:520px; margin-inline:auto; transition:color .5s;
+    padding:calc(22px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); max-width:520px; margin-inline:auto; transition:color .5s;
   }
 
   /* الثيمات */
@@ -191,7 +197,26 @@
   .streak-icon.open .num{ display:inline; }
   .cal-toggle{ text-align:center; font-size:12.5px; color:var(--ink-dim); margin-top:26px; cursor:pointer; padding:8px; border:1px solid var(--card-line); border-radius:20px; }
   .stats-line{ text-align:center; font-size:11px; color:var(--ink-faint); margin-top:22px; line-height:1.8; }
-  .export-link{ text-align:center; font-size:10.5px; color:var(--ink-faint); margin-top:16px; cursor:pointer; text-decoration:underline; opacity:.6; }
+  .foot-links{ display:flex; justify-content:center; gap:22px; margin-top:16px; }
+  .export-link{ text-align:center; font-size:10.5px; color:var(--ink-faint); cursor:pointer; text-decoration:underline; opacity:.6; }
+  .export-actions{ display:flex; gap:8px; }
+  .export-actions .export-copy-btn{ flex:1; }
+  .export-copy-btn.ghost{ background:transparent; color:var(--ink); border:1px solid var(--card-line); }
+  .import-status{ text-align:center; font-size:12px; color:var(--ink-dim); margin-top:10px; min-height:1em; }
+
+  /* أيقونة التطبيق */
+  .icon-preview-wrap{ display:flex; justify-content:center; margin:4px 0 14px; }
+  .icon-preview{ width:96px; height:96px; border-radius:22px; box-shadow:0 8px 22px rgba(0,0,0,.35); }
+  .swatch-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .swatch{ width:34px; height:34px; border-radius:50%; cursor:pointer; border:2px solid transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+  .swatch.current{ border-color:var(--ink); }
+  .swatch.custom{ position:relative; overflow:hidden; background:conic-gradient(#e0629a,#a790d6,#3f6d9c,#6fb59a,#e0c062,#e0629a); }
+  .swatch.custom input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:none; padding:0; }
+  .symbol-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .symbol-chip{ min-width:52px; text-align:center; padding:8px 12px; border-radius:12px; cursor:pointer; border:1px solid var(--card-line); font-size:18px; color:var(--ink); }
+  .symbol-chip.word{ font-family:'Amiri',serif; font-weight:700; font-size:14px; letter-spacing:1px; }
+  .symbol-chip.current{ border-color:#e0629a; box-shadow:0 0 0 1px #e0629a; }
+  .icon-help{ font-size:12px; line-height:1.9; color:var(--ink-dim); margin-top:16px; direction:rtl; text-align:right; }
   .cal-month-label{ text-align:center; font-family:'Amiri',serif; font-size:15px; color:var(--ink); margin-bottom:8px; }
   .calendar{ display:none; margin-top:14px; }
   .calendar.open{ display:block; }
@@ -373,7 +398,10 @@
   <div class="cal-toggle" id="calToggle">CALENDAR</div>
   <div class="calendar" id="calendarWrap"></div>
 
-  <div class="export-link" id="exportLink">⤓</div>
+  <div class="foot-links">
+    <div class="export-link" id="exportLink">⤓</div>
+    <div class="export-link" id="iconLink">◐</div>
+  </div>
 
   <div class="note-overlay" id="noteOverlay">
     <div class="note-sheet">
@@ -399,6 +427,33 @@
       </div>
       <textarea id="exportText" readonly placeholder=" "></textarea>
       <div class="export-copy-btn" id="exportCopyBtn">نسخ الكل</div>
+      <div class="export-actions" style="margin-top:8px;">
+        <div class="export-copy-btn ghost" id="exportFileBtn">حفظ كملف</div>
+        <div class="export-copy-btn ghost" id="importFileBtn">استيراد</div>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,.txt,application/json,text/plain" style="display:none;">
+      <div class="import-status" id="importStatus"></div>
+    </div>
+  </div>
+
+  <div class="note-overlay" id="iconOverlay">
+    <div class="note-sheet prayer-sheet">
+      <div class="note-head">
+        <span class="title">App Icon</span>
+        <span class="note-close" id="iconClose">✕</span>
+      </div>
+      <div class="icon-preview-wrap"><img class="icon-preview" id="iconPreview" alt=""></div>
+      <div class="checkin-label">Color</div>
+      <div class="swatch-row" id="swatchRow"></div>
+      <div class="checkin-label">Symbol</div>
+      <div class="symbol-row" id="symbolRow"></div>
+      <div class="icon-help">
+        الآيفون يأخذ الأيقونة لحظة الإضافة إلى الشاشة الرئيسية فقط. لتطبيق لون جديد:<br>
+        ١. من ⤓ احفظي نسخة احتياطية كملف.<br>
+        ٢. احذفي الأيقونة القديمة من الشاشة.<br>
+        ٣. افتحي الموقع في Safari ← مشاركة ⎋ ← إضافة إلى الشاشة الرئيسية.<br>
+        ٤. افتحي التطبيق من الأيقونة الجديدة ← ⤓ ← استيراد.
+      </div>
     </div>
   </div>
 
@@ -504,7 +559,8 @@ let plannerData = {
   settings: {
     selectedSeason: 'PEONY_SPRING', autoSeasonSync: false, selectedPhase: 'REVIVAL', capacityLevel: 'Minimal',
     velvetMode: false, velvetVioletOn: false, velvetVioletLastCheckedDate: null,
-    cycle: { start: null, durations: { ...DEFAULT_CYCLE_DURATIONS } } // دورة الفراولة
+    cycle: { start: null, durations: { ...DEFAULT_CYCLE_DURATIONS } }, // دورة الفراولة
+    appIcon: { color: "velvet", custom: "#7c6aab", symbol: "🪩" } // أيقونة الشاشة الرئيسية
   },
   covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null },
   ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false },
@@ -697,8 +753,27 @@ async function loadPlanner() {
     savedData = { ...backup, covers: savedData?.covers || {} };
   }
 
-  if (savedData) {
-    const defaults = plannerData;
+  if (savedData) mergeIntoPlanner(savedData);
+
+  migrateLegacyTasks();
+
+  state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
+  state.capacity = plannerData.settings.capacityLevel || "Minimal";
+  state.velvetOn = !!plannerData.settings.velvetMode;
+
+  loaded = true;
+  checkWeeklyReset();
+  checkDailyReset();
+  applyVioletVioletDefault();
+  render();
+  applyAppIcon();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyAppIcon);
+  savePlanner();
+}
+
+const DEFAULT_PLANNER = JSON.parse(JSON.stringify(plannerData));
+function mergeIntoPlanner(savedData){
+    const defaults = JSON.parse(JSON.stringify(DEFAULT_PLANNER));
     plannerData = {
       ...defaults,
       ...savedData,
@@ -723,20 +798,7 @@ async function loadPlanner() {
       weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
       weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
     };
-  }
-
-  migrateLegacyTasks();
-
-  state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
-  state.capacity = plannerData.settings.capacityLevel || "Minimal";
-  state.velvetOn = !!plannerData.settings.velvetMode;
-
-  loaded = true;
-  checkWeeklyReset();
-  checkDailyReset();
-  applyVioletVioletDefault();
-  render();
-  savePlanner();
+    plannerData.settings.appIcon = { ...defaults.settings.appIcon, ...savedData.settings?.appIcon };
 }
 
 function applyVioletVioletDefault(){
@@ -1344,6 +1406,149 @@ document.getElementById("exportCopyBtn").addEventListener("click", async () => {
     catch (e2) { btn.textContent = "حددي النص وانسخيه يدويًا"; }
   }
   setTimeout(() => { btn.textContent = "نسخ الكل"; btn.classList.remove("copied"); }, 2000);
+});
+
+// ============================================================
+// أيقونة الشاشة الرئيسية — تُرسم داخل الصفحة حسب اختيارك
+// ============================================================
+const ICON_COLORS = {
+  velvet:   { a:"#8a78bb", b:"#2f2647", ink:"#f1ecff" },
+  noir:     { a:"#3b3b3d", b:"#0f0f10", ink:"#e4e6ea" },
+  peony:    { a:"#fde9f1", b:"#e7a3c0", ink:"#5c2a40" },
+  burgundy: { a:"#7a3043", b:"#2a0c16", ink:"#f6e7eb" },
+  pelagic:  { a:"#2f5266", b:"#0a1720", ink:"#eaf2f6" },
+  maroon:   { a:"#644530", b:"#22140c", ink:"#f1e1d1" },
+};
+const ICON_SYMBOLS = ["🪩", "𐙚", "TROVES", "🌸", "🪽", "🗝️"];
+
+function shadeHex(hex, amt){ // amt موجب = أفتح، سالب = أغمق
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = c => Math.round(amt >= 0 ? c + (255 - c) * amt : c * (1 + amt));
+  return "#" + [f(r), f(g), f(b)].map(c => c.toString(16).padStart(2, "0")).join("");
+}
+function iconPalette(cfg){
+  if (cfg.color !== "custom") return ICON_COLORS[cfg.color] || ICON_COLORS.velvet;
+  const hex = /^#[0-9a-f]{6}$/i.test(cfg.custom) ? cfg.custom : "#7c6aab";
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return { a: shadeHex(hex, .28), b: shadeHex(hex, -.38), ink: lum > .62 ? shadeHex(hex, -.75) : "#f4f2f7" };
+}
+
+function drawAppIcon(cfg, size = 180){
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const pal = iconPalette(cfg);
+
+  const g = ctx.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, pal.a); g.addColorStop(1, pal.b);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+  const hl = ctx.createRadialGradient(size * .28, size * .2, 0, size * .28, size * .2, size * .75);
+  hl.addColorStop(0, "rgba(255,255,255,.22)"); hl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = hl; ctx.fillRect(0, 0, size, size);
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = pal.ink;
+  const sym = cfg.symbol || "🪩";
+  if (sym === "TROVES") {
+    ctx.font = `700 ${Math.round(size * .2)}px Amiri, serif`;
+    ctx.fillText("TROVES", size / 2, size * .53);
+  } else if (sym === "𐙚") {
+    ctx.font = `${Math.round(size * .5)}px serif`;
+    ctx.fillText(sym, size / 2, size * .52);
+  } else {
+    ctx.font = `${Math.round(size * .48)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.fillText(sym, size / 2, size * .54);
+  }
+  return c.toDataURL("image/png");
+}
+
+function applyAppIcon(){
+  const url = drawAppIcon(plannerData.settings.appIcon);
+  document.getElementById("appleIconLink").href = url;
+  document.getElementById("faviconLink").href = url;
+  return url;
+}
+
+function renderIconPanel(){
+  const cfg = plannerData.settings.appIcon;
+  document.getElementById("iconPreview").src = applyAppIcon();
+
+  const row = document.getElementById("swatchRow");
+  row.innerHTML = Object.entries(ICON_COLORS).map(([k, p]) =>
+    `<span class="swatch ${cfg.color === k ? 'current' : ''}" data-color="${k}" style="background:linear-gradient(135deg, ${p.a}, ${p.b})"></span>`
+  ).join("") + `<label class="swatch custom ${cfg.color === 'custom' ? 'current' : ''}" title="لون آخر"
+      ${cfg.color === 'custom' ? `style="background:${cfg.custom}"` : ''}><input type="color" id="iconCustomColor" value="${cfg.custom}"></label>`;
+  row.querySelectorAll("[data-color]").forEach(sw => sw.addEventListener("click", () => {
+    cfg.color = sw.dataset.color; scheduleSave(); renderIconPanel();
+  }));
+  document.getElementById("iconCustomColor").addEventListener("input", (e) => {
+    cfg.color = "custom"; cfg.custom = e.target.value; scheduleSave();
+    document.getElementById("iconPreview").src = applyAppIcon();
+  });
+  document.getElementById("iconCustomColor").addEventListener("change", () => renderIconPanel());
+
+  const sRow = document.getElementById("symbolRow");
+  sRow.innerHTML = ICON_SYMBOLS.map(sym =>
+    `<span class="symbol-chip ${sym === 'TROVES' ? 'word' : ''} ${cfg.symbol === sym ? 'current' : ''}" data-sym="${sym}">${sym}</span>`
+  ).join("");
+  sRow.querySelectorAll("[data-sym]").forEach(ch => ch.addEventListener("click", () => {
+    cfg.symbol = ch.dataset.sym; scheduleSave(); renderIconPanel();
+  }));
+}
+
+document.getElementById("iconLink").addEventListener("click", () => {
+  document.getElementById("iconOverlay").classList.add("open");
+  renderIconPanel();
+});
+function closeIconPanel(){ document.getElementById("iconOverlay").classList.remove("open"); flushSave(); }
+document.getElementById("iconClose").addEventListener("click", closeIconPanel);
+document.getElementById("iconOverlay").addEventListener("click", (e) => { if (e.target.id === "iconOverlay") closeIconPanel(); });
+
+// ============================================================
+// النسخة الاحتياطية: حفظ كملف + استيراد
+// ============================================================
+function setImportStatus(msg){ document.getElementById("importStatus").textContent = msg; }
+
+document.getElementById("exportFileBtn").addEventListener("click", async () => {
+  const name = `troves-backup-${todayDateKey()}.json`;
+  const text = JSON.stringify(plannerData);
+  const file = new File([text], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name }); // على الآيفون: «حفظ في الملفات»
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+document.getElementById("importFileBtn").addEventListener("click", () => {
+  document.getElementById("importFileInput").value = "";
+  document.getElementById("importFileInput").click();
+});
+document.getElementById("importFileInput").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (err) { setImportStatus("الملف غير صالح ✕"); return; }
+  if (!data || typeof data !== "object" || !(data.settings || data.tasks || data.dailyTasks || data.calendar)) {
+    setImportStatus("هذا ليس ملف نسخة TROVES ✕"); return;
+  }
+  if (!confirm("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟")) return;
+  mergeIntoPlanner(data);
+  migrateLegacyTasks();
+  state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
+  state.capacity = plannerData.settings.capacityLevel || "Minimal";
+  state.velvetOn = !!plannerData.settings.velvetMode;
+  viewingDate = null;
+  await savePlanner();
+  render();
+  applyAppIcon();
+  setImportStatus("تم الاستيراد ✓");
 });
 
 function buildPicker(container, items, getKey, getLabel, onPick, isCurrent){
