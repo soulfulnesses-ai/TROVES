@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𐙚TROVES𐙚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#181818; --card:#1f1f1f; --card-line:#2c2c2c;
+    --ink:#ececec; --ink-dim:#9a9a9a; --ink-faint:#6b6b6b;
+    --gold:#E0E0E0; --velvet:#a790d6;
+  }
+  *{box-sizing:border-box;}
+  html{ background:var(--bg); min-height:100%; transition:background .5s; }
+  body{
+    margin:0; background:transparent; font-family:'Tajawal',sans-serif; color:var(--ink);
+    padding:22px 16px 20px; max-width:520px; margin-inline:auto; transition:color .5s;
+  }
+
+  /* الثيمات */
+  html.season-peony_spring{ --bg:#f6d6e3; --card:#fbeaf1; --card-line:#eec2d6; --ink:#5c2a40; --ink-dim:#9b5c74; --ink-faint:#c48ba0; }
+  html.season-pelagic_summer{ --bg:#0d1b26; --card:#132330; --card-line:#1e3646; --ink:#eaf2f6; --ink-dim:#93aebd; --ink-faint:#5f7c8c; }
+  html.season-maroon_autumn{ --bg:#2b1a12; --card:#3a251a; --card-line:#4a3324; --ink:#f1e1d1; --ink-dim:#bb9a80; --ink-faint:#8a6f58; }
+  html.season-burgundy_winter{ --bg:#33101c; --card:#431a27; --card-line:#5c2432; --ink:#f6e7eb; --ink-dim:#cba3ac; --ink-faint:#93707a; }
+  html.season-violet_velvet{ --bg:#241d38; --card:#2f2647; --card-line:#3c3159; --ink:#ece8f7; --ink-dim:#b3a6d9; --ink-faint:#8677ad; }
+  html.violet-violet-on{ background:linear-gradient(160deg, var(--bg), rgba(124,106,171,.42)); }
+  html.velvet-on{ background:radial-gradient(circle at 30% 0%, #2e2447, #181818 60%) !important; }
+
+  /* غلاف الموسم */
+  .cover{
+    position:relative; width:100%; aspect-ratio:16/10; border-radius:12px; overflow:hidden;
+    margin-bottom:16px; background:#141414; border:1.5px dashed var(--card-line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .cover.filled{ border-style:solid; border-color:transparent; }
+  .cover .placeholder-msg{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ink-faint); font-size:13px; }
+  .cover .placeholder-msg .plus{ font-size:22px; }
+  .cover.filled .placeholder-msg{ display:none; }
+  .cover img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  .cover.filled img{ display:block; }
+  .cover .overlay{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.75), transparent 55%); display:none; }
+  .cover.filled .overlay{ display:block; }
+  .cover .cover-title{ position:absolute; bottom:12px; right:14px; left:14px; display:none; font-family:'Amiri',serif; font-weight:700; font-size:20px; color:#fff; text-transform:uppercase; letter-spacing:.5px; }
+  .cover.filled .cover-title{ display:block; }
+
+  /* أدوات الفحص والمواسم */
+  .checkin{ background:transparent; border:none; padding:0; margin-bottom:16px; }
+  .checkin-btn{ cursor:pointer; color:#fff; }
+  .checkin-btn.phase-dormancy{ background:#7a1f2e; } .checkin-btn.phase-revival{ background:#c98aa0; }
+  .checkin-btn.phase-flourish{ background:#3f6d9c; } .checkin-btn.phase-embrace{ background:#6b4a33; }
+  .checkin-label{ font-size:10.5px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; margin:10px 0 6px; }
+  .picker.inline{ display:flex; margin:0; }
+  .checkin-open{ display:none; margin-top:8px; padding:14px; background:var(--card); border:1px solid var(--card-line); border-radius:12px; }
+  .checkin.open .checkin-open{ display:block; }
+
+  /* دورة الفراولة */
+  .cycle-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .cycle-date, .cycle-dur input{
+    background:var(--bg); color:var(--ink); border:1px solid var(--card-line); border-radius:8px;
+    padding:5px 8px; font-family:'Tajawal',sans-serif; font-size:12px; color-scheme:dark light; outline:none;
+  }
+  .cycle-btn{ font-size:12px; padding:5px 12px; border-radius:14px; cursor:pointer; border:1px solid #e0629a; color:#e0629a; }
+  .cycle-btn.ghost{ border-color:var(--card-line); color:var(--ink-faint); }
+  .cycle-durations{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
+  .cycle-dur{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.3px; }
+  .cycle-dur input{ width:100%; text-align:center; }
+  .cycle-info{ font-size:11.5px; color:var(--ink-dim); margin-top:10px; }
+
+  .status-row-inline{ display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+  .status-row-inline > div, .status-row-inline > input{
+    font-family:'Tajawal',sans-serif; font-weight:700; font-size:10px; letter-spacing:.3px;
+    text-align:center; border-radius:6px; padding:4px 9px; text-transform:uppercase;
+    cursor:pointer; transition:.25s;
+  }
+  .date-badge{
+    color:var(--ink); direction:ltr;
+    border:1px solid rgba(255,255,255,.14); -webkit-appearance:none; appearance:none;
+    font-family:'Tajawal',sans-serif; color-scheme: dark light;
+    box-shadow:0 3px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .date-badge.viewing{ box-shadow:0 0 10px rgba(224,224,224,.5), inset 0 1px 0 rgba(255,255,255,.15); }
+
+  .day-badge-wrap{
+    position:relative; display:inline-flex; align-items:center; justify-content:center;
+    border-radius:6px; padding:4px 9px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 3px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .day-badge{
+    position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0;
+    border:none; background:transparent; opacity:0; -webkit-appearance:none; appearance:none;
+    color-scheme: dark light;
+  }
+  .day-badge-label{
+    pointer-events:none; color:var(--ink); font-weight:700; font-size:10px;
+    letter-spacing:.3px; text-transform:uppercase;
+  }
+
+  .velvet-violet-badge{ background:var(--card-line); color:var(--ink-faint); opacity:.5; }
+  .velvet-violet-badge.on{
+    opacity:1; color:#fff; background:linear-gradient(135deg,#3c3159,#7c6aab);
+    box-shadow:0 0 8px rgba(167,144,214,.5);
+  }
+
+  /* شريط عرض يوم غير اليوم */
+  .viewing-bar{
+    display:none; align-items:center; justify-content:space-between; gap:8px;
+    font-size:12px; color:var(--ink-dim); background:var(--card); border:1px solid var(--card-line);
+    border-radius:10px; padding:7px 12px; margin:-6px 0 10px;
+  }
+  .viewing-bar.on{ display:flex; }
+  .viewing-bar .back{ cursor:pointer; color:var(--ink); font-weight:700; }
+
+  .quote-line{ font-family:'Amiri',serif; font-size:22px; color:var(--ink-dim); text-align:center; margin:10px 0 18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .season{ font-family:'Amiri',serif; font-weight:700; font-size:22px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:18px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .season .arrow{ font-size:11px; color:var(--ink); text-transform:none; font-family:'Tajawal'; font-weight:700; background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:5px 12px; margin-inline-start:8px; cursor:pointer; }
+  .sync-toggle{ font-size:13px; opacity:.4; cursor:pointer; transition:.25s; margin-inline-start:auto; }
+  .sync-toggle.on{ opacity:1; filter:drop-shadow(0 0 4px var(--gold)); }
+
+  .picker{ display:none; gap:6px; margin:-10px 0 16px; flex-wrap:wrap; }
+  .picker.open{ display:flex; }
+  .picker .opt{ font-size:12px; padding:5px 10px; border-radius:14px; cursor:pointer; border:1px solid var(--card-line); color:var(--ink-dim); }
+  .picker .opt.current{ color:#e0629a; border-color:#e0629a; }
+
+  .veil{
+    text-align:center; font-size:32px; padding:40px 0; opacity:.25; cursor:pointer;
+    transition:.25s transform, .25s opacity, .25s padding;
+  }
+  .veil.open{ padding:14px 0; margin-bottom:6px; }
+  .veil:active{ transform:scale(.94); opacity:.5; }
+
+  /* الصناديق والمهام */
+  .boxes{ margin-top:22px; display:flex; flex-direction:column; gap:12px; }
+  .box{ background:var(--card); border:1px solid var(--card-line); border-radius:14px; box-shadow:0 6px 16px rgba(0,0,0,.18); overflow:hidden; }
+  .box-head{ display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; }
+  .box-icon{ width:42px; height:42px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15); }
+  .icon-sanctum{ background:radial-gradient(circle at 30% 25%,#a9c6e0,transparent 55%),radial-gradient(circle at 75% 75%,#4d6f92,transparent 60%),linear-gradient(135deg,#7fa3c4,#3d5570); }
+  .icon-luminary{ background:radial-gradient(circle at 30% 25%,#cabdf0,transparent 55%),radial-gradient(circle at 75% 75%,#6b58a3,transparent 60%),linear-gradient(135deg,#9c8fc9,#5b477f); }
+  .icon-shelter{ background:radial-gradient(circle at 30% 25%,#d1a67e,transparent 55%),radial-gradient(circle at 75% 75%,#7a5330,transparent 60%),linear-gradient(135deg,#a97b4f,#6b4527); }
+  .icon-fluffy{ background:radial-gradient(circle at 30% 25%,#f5c9da,transparent 55%),radial-gradient(circle at 75% 75%,#c26f8e,transparent 60%),linear-gradient(135deg,#e3a7bb,#a85c78); }
+  .icon-vital{ background:radial-gradient(circle at 30% 25%,#e08095,transparent 55%),radial-gradient(circle at 75% 75%,#7d1f30,transparent 60%),linear-gradient(135deg,#a3324a,#631b29); }
+
+  .box-name{ font-family:'Amiri',serif; font-weight:700; font-size:19px; letter-spacing:.5px; text-transform:uppercase; flex:1; display:flex; align-items:center; gap:10px; }
+  .box-caret{ font-size:12px; color:var(--ink-faint); transition:.2s; }
+  .box.open .box-caret{ transform:rotate(180deg); }
+
+  /* الكرة المضيئة عند اكتمال الصندوق */
+  .glow-orb{
+    font-size:17px; line-height:1; flex:none; display:inline-block; position:relative; top:-1px;
+    animation:orbIn .4s ease-out;
+  }
+  @keyframes orbIn{ from{ transform:scale(0); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+  .box-tasks{ display:none; padding:0 16px 14px 68px; }
+  .box.open .box-tasks{ display:block; }
+  .task{ display:flex; align-items:center; gap:11px; padding:9px 0; font-size:14.5px; border-bottom:1px dashed var(--card-line); }
+  .task:last-child{ border-bottom:none; }
+  .task .cb{ width:18px; height:18px; border-radius:6px; border:1.5px solid var(--gold); cursor:pointer; flex:none; }
+  .task .cb.done{ background:var(--gold); }
+  .task .t-icon{ font-size:16px; flex:none; }
+  .task .t{ font-family:'Amiri',serif; font-size:15px; transition:.2s; cursor:pointer; flex:1; }
+  .task .t.done{ color:var(--ink-dim); text-decoration:line-through; }
+  .task .note-dot{ width:6px; height:6px; border-radius:50%; background:var(--velvet); flex:none; opacity:0; }
+  .task .note-dot.has{ opacity:1; }
+  .done-mark{ font-size:13px; font-family:'Tajawal',sans-serif; font-style:normal; }
+  .task .hidden-del{ width:26px; align-self:stretch; flex:none; cursor:default; display:flex; align-items:center; justify-content:center; }
+  .task .hidden-del::after{ content:"✦"; font-size:6px; color:var(--ink-faint); opacity:.3; }
+
+  .confirm-row{ gap:8px; display:flex; align-items:center; }
+  .confirm-text{ flex:1; font-size:13px; color:var(--ink-dim); }
+  .confirm-yes, .confirm-no{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; flex:none; }
+  .confirm-yes{ background:rgba(200,60,60,.18); color:#e06060; }
+  .confirm-no{ background:#2a2a2a; color:var(--ink-dim); }
+
+  .pick-row{ display:flex; flex-wrap:wrap; gap:6px; padding-top:8px; }
+  .pick-chip{ font-size:12.5px; padding:6px 12px; border-radius:16px; cursor:pointer; background:#2a2a2a; color:var(--ink-dim); border:1px solid var(--card-line); }
+  .pick-chip:active{ color:var(--gold); border-color:var(--gold); }
+  .hidden-add{ height:20px; margin-top:2px; cursor:default; display:flex; align-items:center; justify-content:flex-end; }
+  .hidden-add::after{ content:"ྀི"; width:26px; text-align:center; font-size:8px; color:var(--ink-faint); opacity:.3; }
+  .box-empty{ font-size:12.5px; color:var(--ink-faint); font-style:italic; padding:4px 0 4px; }
+
+  /* التقويم */
+  .streak-icon{
+    text-align:center; font-size:14px; color:var(--ink-faint); opacity:.4;
+    margin-top:4px; cursor:pointer; transition:.2s;
+  }
+  .streak-icon .num{ font-size:10px; margin-inline-start:4px; display:none; }
+  .streak-icon.open .num{ display:inline; }
+  .cal-toggle{ text-align:center; font-size:12.5px; color:var(--ink-dim); margin-top:26px; cursor:pointer; padding:8px; border:1px solid var(--card-line); border-radius:20px; }
+  .stats-line{ text-align:center; font-size:11px; color:var(--ink-faint); margin-top:22px; line-height:1.8; }
+  .export-link{ text-align:center; font-size:10.5px; color:var(--ink-faint); margin-top:16px; cursor:pointer; text-decoration:underline; opacity:.6; }
+  .cal-month-label{ text-align:center; font-family:'Amiri',serif; font-size:15px; color:var(--ink); margin-bottom:8px; }
+  .calendar{ display:none; margin-top:14px; }
+  .calendar.open{ display:block; }
+  .cal-weekdays, .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .cal-weekdays{ margin-bottom:6px; }
+  .cal-weekdays span{ text-align:center; font-size:10px; color:var(--ink-faint); }
+  .cal-cell{ aspect-ratio:1; border-radius:8px; background:var(--card); border:1px solid var(--card-line); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; position:relative; gap:2px; cursor:pointer; }
+  .cal-cell.empty{ background:transparent; border-color:transparent; cursor:default; }
+  .cal-cell.velvet{ background:linear-gradient(135deg, var(--velvet), #6f5aa8); border-color:transparent; color:#fff; }
+  .cal-cell .snow{ font-size:11px; }
+  .cal-cell .dot{ position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background:var(--gold); }
+  .cal-cell.velvet .dot{ background:#fff; }
+  .cal-cell.today{ box-shadow:0 0 0 1.5px var(--gold); }
+  .cal-cell.viewing{ box-shadow:0 0 0 1.5px #e0629a; }
+
+  .velvet-icon{ text-align:center; font-size:22px; margin-top:8px; opacity:.6; cursor:pointer; transition:.3s; }
+  .velvet-icon.on{ opacity:1; text-shadow:0 0 18px var(--velvet), 0 0 32px var(--velvet); }
+
+  /* نافذة الملاحظات */
+  .note-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:flex-end; justify-content:center; z-index:50; }
+  .note-overlay.open{ display:flex; }
+  .note-sheet{ background:var(--card); width:100%; max-width:520px; border-radius:18px 18px 0 0; padding:20px 18px 26px; box-shadow:0 -10px 30px rgba(0,0,0,.4); }
+  .note-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .note-head .icon{ font-size:20px; }
+  .note-head .title{ font-family:'Amiri',serif; font-size:19px; font-weight:700; flex:1; }
+  .note-close{ font-size:15px; color:var(--ink-faint); cursor:pointer; padding:4px 8px; }
+  .export-copy-btn{
+    margin-top:12px; text-align:center; font-weight:700; font-size:13px;
+    background:var(--gold); color:#181818; border-radius:20px; padding:10px; cursor:pointer;
+  }
+  .export-copy-btn.copied{ background:var(--velvet); color:#fff; }
+  #exportText{ font-family:monospace !important; font-size:11px !important; line-height:1.6 !important; background-image:none !important; }
+
+  /* --- متتبّع الصلاة (Orison) --- */
+  .prayer-sheet{ max-height:85vh; overflow-y:auto; }
+  .prayer-table{ display:flex; flex-direction:column; gap:2px; margin-bottom:16px; }
+  .prayer-head-row, .prayer-row{
+    display:grid; grid-template-columns:1fr 1fr 1fr 1fr; align-items:center; gap:4px; padding:7px 2px;
+  }
+  .prayer-head-row{ font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.3px; }
+  .prayer-row{ border-bottom:1px dashed var(--card-line); font-size:13px; font-family:'Amiri',serif; }
+  .prayer-row:last-child{ border-bottom:none; }
+  .prayer-name{ font-weight:700; }
+  .prayer-opt{
+    width:20px; height:20px; border-radius:50%; border:1.5px solid var(--card-line);
+    margin:0 auto; cursor:pointer; transition:.15s;
+  }
+  .prayer-opt.ontime.selected{ background:var(--gold); border-color:var(--gold); }
+  .prayer-opt.delayed.selected{ background:#c98aa0; border-color:#c98aa0; }
+  .prayer-opt.missed.selected{ background:#7a1f2e; border-color:#7a1f2e; }
+
+  .prayer-section-label{ font-size:10.5px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; margin:14px 0 8px; }
+  .sleep-row{ display:flex; gap:8px; margin-bottom:6px; }
+  .sleep-opt{
+    flex:1; text-align:center; padding:8px; border-radius:8px; font-size:13px; font-weight:700;
+    border:1.5px solid var(--card-line); color:var(--ink-dim); cursor:pointer;
+  }
+  .sleep-opt.selected{ background:var(--gold); border-color:var(--gold); color:#181818; }
+
+  .prayer-summary-toggle{
+    text-align:center; font-size:11px; color:var(--ink-dim); margin-top:18px;
+    padding:8px; border:1px solid var(--card-line); border-radius:16px; cursor:pointer;
+  }
+  .prayer-summary{ display:none; margin-top:12px; }
+  .prayer-summary.open{ display:block; }
+
+  .prayer-stats-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .prayer-stat{
+    background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:10px; text-align:center;
+  }
+  .prayer-stat .num{ font-family:'Amiri',serif; font-size:18px; font-weight:700; }
+  .prayer-stat .lbl{ font-size:10px; color:var(--ink-faint); margin-top:2px; }
+
+  .prayer-progress-track{ height:8px; border-radius:5px; background:var(--card-line); overflow:hidden; margin-bottom:4px; }
+  .prayer-progress-fill{ height:100%; background:var(--gold); border-radius:5px; }
+  .prayer-progress-label{ text-align:center; font-size:11px; color:var(--ink-dim); margin-bottom:16px; }
+
+  .prayer-review-label{ font-size:12px; color:var(--ink-dim); margin:10px 0 4px; }
+  .prayer-review textarea{
+    width:100%; min-height:56px; resize:vertical; background:var(--card); border:1px solid var(--card-line);
+    border-radius:8px; padding:8px; font-family:'Tajawal',sans-serif; font-size:12.5px; color:var(--ink); outline:none;
+  }
+
+  .prayer-history-toggle{
+    text-align:center; font-size:10.5px; color:var(--ink-faint); margin-top:16px; cursor:pointer; text-decoration:underline;
+  }
+  .prayer-history-list{ display:none; margin-top:10px; gap:6px; flex-direction:column; }
+  .prayer-history-list.open{ display:flex; }
+  .prayer-history-item{
+    background:var(--card); border:1px solid var(--card-line); border-radius:8px; padding:8px 10px;
+    font-size:11.5px; color:var(--ink-dim); display:flex; justify-content:space-between; gap:6px;
+  }
+
+  /* --- متتبّع الأذكار (Rosary) --- */
+  .adhkar-list{ display:flex; flex-direction:column; }
+  .adhkar-item{
+    display:flex; align-items:center; gap:14px; padding:16px 2px;
+    border-bottom:1px dashed var(--card-line); cursor:pointer;
+  }
+  .adhkar-item:last-child{ border-bottom:none; }
+  .adhkar-cb{ width:19px; height:19px; border-radius:6px; border:1.5px solid var(--gold); flex:none; }
+  .adhkar-cb.done{ background:var(--gold); }
+  .adhkar-label{ font-family:'Amiri',serif; font-size:15px; color:var(--ink); flex:1; }
+  .adhkar-label.done{ color:var(--ink-dim); text-decoration:line-through; }
+  .adhkar-del{
+    width:26px; height:26px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--ink-faint); border:1px solid var(--card-line); opacity:.7;
+  }
+  .adhkar-del:active{ color:#e06060; border-color:#e06060; }
+  .note-sheet textarea{
+    width:100%; min-height:180px; resize:vertical; background:transparent; border:none;
+    font-family:'Amiri',serif; font-size:16px; line-height:2; color:var(--ink); outline:none;
+    background-image:repeating-linear-gradient(transparent, transparent 31px, var(--card-line) 32px);
+  }
+</style>
+</head>
+<body>
+
+  <div class="quote-line">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
+
+  <div class="cover" id="coverBox">
+    <div class="placeholder-msg"><span class="plus">+</span><span>Season Cover</span></div>
+    <img id="coverImg" alt="">
+    <div class="overlay"></div>
+    <div class="cover-title" id="coverTitle"></div>
+  </div>
+  <input type="file" id="coverInput" accept="image/*" style="display:none;">
+
+  <div class="season" id="seasonRow">
+    <span id="seasonEmoji"></span>
+    <span id="seasonName"></span>
+    <span class="sync-toggle" id="syncToggle">🪽</span>
+    <span class="arrow">🪩</span>
+  </div>
+  <div class="picker" id="seasonPicker"></div>
+
+  <div class="status-row-inline">
+    <input type="date" id="dateBadge" class="date-badge">
+    <div class="day-badge-wrap">
+      <input type="date" id="dayBadge" class="day-badge">
+      <span class="day-badge-label" id="dayBadgeLabel"></span>
+    </div>
+    <div class="checkin-btn" id="checkinBtn"><span id="cbPhase"></span></div>
+    <div class="velvet-violet-badge" id="velvetVioletBadge">𐙚</div>
+  </div>
+
+  <div class="checkin" id="checkinCard">
+    <div class="checkin-open" id="checkinOpen">
+      <div class="checkin-label">🍓 Cycle Start</div>
+      <div class="cycle-row">
+        <input type="date" id="cycleStartInput" class="cycle-date">
+        <span class="cycle-btn" id="cycleStartBtn">🍓 ابدئي الآن</span>
+        <span class="cycle-btn ghost" id="cycleClearBtn">إلغاء</span>
+      </div>
+      <div class="cycle-durations" id="cycleDurations">
+        <label class="cycle-dur">Dormancy<input type="number" min="1" max="60" inputmode="numeric" data-phase="DORMANCY"></label>
+        <label class="cycle-dur">Revival<input type="number" min="1" max="60" inputmode="numeric" data-phase="REVIVAL"></label>
+        <label class="cycle-dur">Flourish<input type="number" min="1" max="60" inputmode="numeric" data-phase="FLOURISH"></label>
+        <label class="cycle-dur">Embrace<input type="number" min="1" max="60" inputmode="numeric" data-phase="EMBRACE"></label>
+      </div>
+      <div class="cycle-info" id="cycleInfo"></div>
+
+      <div class="checkin-label">Phase</div>
+      <div class="picker inline" id="checkinPhasePicker"></div>
+
+      <div class="checkin-label">Capacity</div>
+      <div class="picker inline" id="checkinCapacityPicker"></div>
+    </div>
+  </div>
+
+  <div class="viewing-bar" id="viewingBar">
+    <span id="viewingLabel"></span>
+    <span class="back" id="viewingBack">↩ اليوم</span>
+  </div>
+
+  <div class="boxes" id="boxesWrap"></div>
+
+  <div class="stats-line" id="statsLine"></div>
+  <div class="cal-toggle" id="calToggle">CALENDAR</div>
+  <div class="calendar" id="calendarWrap"></div>
+
+  <div class="export-link" id="exportLink">⤓</div>
+
+  <div class="note-overlay" id="noteOverlay">
+    <div class="note-sheet">
+      <div class="note-head">
+        <span class="icon" id="noteIcon"></span>
+        <span class="title" id="noteTitle"></span>
+        <span class="note-close" id="noteClose">✕</span>
+      </div>
+      <textarea id="noteText" placeholder=" "></textarea>
+    </div>
+  </div>
+
+  <div class="velvet-icon" id="velvetIcon">🪩</div>
+
+  <div class="streak-icon" id="streakIcon">⋆</div>
+
+  <div class="note-overlay" id="exportOverlay">
+    <div class="note-sheet">
+      <div class="note-head">
+        <span class="icon">◛</span>
+        <span class="title">نسخة احتياطية</span>
+        <span class="note-close" id="exportClose">✕</span>
+      </div>
+      <textarea id="exportText" readonly placeholder=" "></textarea>
+      <div class="export-copy-btn" id="exportCopyBtn">نسخ الكل</div>
+    </div>
+  </div>
+
+  <div class="note-overlay" id="prayerOverlay">
+    <div class="note-sheet prayer-sheet">
+      <div class="note-head">
+        <span class="icon">🕊️</span>
+        <span class="title">Orison</span>
+        <span class="note-close" id="prayerClose">✕</span>
+      </div>
+
+      <div class="prayer-table" id="prayerTable"></div>
+
+      <div class="prayer-section-label">Sleep Before Target Time</div>
+      <div class="sleep-row" id="sleepRow"></div>
+
+      <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
+      <div class="prayer-summary" id="prayerSummary"></div>
+    </div>
+  </div>
+
+  <div class="note-overlay" id="adhkarOverlay">
+    <div class="note-sheet">
+      <div class="note-head">
+        <span class="title">Rosary</span>
+        <span class="note-close" id="adhkarClose">✕</span>
+      </div>
+
+      <div class="adhkar-list" id="adhkarList"></div>
+    </div>
+  </div>
+
+<script>
+// --- الثوابت الرئيسية ---
+const DB_NAME = 'WeeklyPlannerDB', DB_VERSION = 1, STORE_NAME = 'plannerStore', STORAGE_KEY = 'weekly_planner_data';
+const BACKUP_KEY = 'weekly_planner_backup'; // نسخة متزامنة في localStorage (بدون الأغلفة) تحمي من ضياع آخر تعديل عند الإغلاق المفاجئ
+
+// --- مساعدات التاريخ بالتوقيت المحلي ---
+// (toISOString يعطي تاريخ UTC، فكان اليوم يتبدّل عند الثالثة فجرًا بتوقيت السعودية بدل منتصف الليل)
+function dateKey(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function parseKey(k){ return new Date(k + "T00:00:00"); }
+function todayDateKey(){ return dateKey(new Date()); }
+function daysBetween(a, b){ return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
+
+const SEASONS = [
+  { key:"BURGUNDY_WINTER", emoji:"🪭", name:"Burgundy Winter" },
+  { key:"PEONY_SPRING",    emoji:"🌸", name:"Peony Spring" },
+  { key:"PELAGIC_SUMMER",  emoji:"🌊", name:"Pelagic Summer" },
+  { key:"MAROON_AUTUMN",   emoji:"🌰", name:"Maroon Autumn" },
+];
+
+const PHASES = [
+  { key:"DORMANCY", emoji:"❄️", name:"Dormancy" },
+  { key:"REVIVAL",  emoji:"☁️", name:"Revival" },
+  { key:"FLOURISH", emoji:"🌦️", name:"Flourish" },
+  { key:"EMBRACE",  emoji:"🌩️", name:"Embrace" },
+];
+const PHASE_ORDER = ["DORMANCY", "REVIVAL", "FLOURISH", "EMBRACE"];
+const DEFAULT_CYCLE_DURATIONS = { DORMANCY: 7, REVIVAL: 7, FLOURISH: 4, EMBRACE: 10 };
+
+const CAPACITIES = ["Minimal", "Gentle", "Moderate", "High"];
+
+const WEEKLY_SEASON_ORDER = ["PEONY_SPRING", "PELAGIC_SUMMER", "MAROON_AUTUMN", "BURGUNDY_WINTER"];
+function getAutoSeason(date){
+  const day = date.getDate(); // الأسبوع الرابع ينتهي عند يوم ٢٨ من كل شهر
+  const weekIndex = Math.min(3, Math.floor((day-1)/7));
+  const key = WEEKLY_SEASON_ORDER[weekIndex];
+  return SEASONS.find(s=>s.key===key);
+}
+
+// ألوان مشتركة بين التقويم وخانتي التاريخ/اليوم
+const SEASON_CELL_COLORS = {
+  PEONY_SPRING:    { bg:"#f0aecb", line:"#e089b0" },
+  PELAGIC_SUMMER:  { bg:"#132330", line:"#1e3646" },
+  MAROON_AUTUMN:   { bg:"#3a251a", line:"#4a3324" },
+  BURGUNDY_WINTER: { bg:"#431a27", line:"#5c2432" },
+};
+const MONTHLY_REVIEW_COLOR = { bg:"#6f5aa8", line:"#8a76c2" }; // بنفسجي صريح لأيام المراجعة الشهرية (٢٩-٣١)
+
+function getBadgeGradient(){
+  const colors = SEASON_CELL_COLORS[state.season.key] || SEASON_CELL_COLORS.PEONY_SPRING;
+  return plannerData.settings.velvetVioletOn
+    ? `linear-gradient(135deg, ${colors.bg}, #7c6aab)`
+    : `linear-gradient(135deg, ${colors.bg}, ${colors.line})`;
+}
+
+const BOXES = [
+  { key:"SANCTUM",  name:"Sanctum",  icon:"icon-sanctum",  emoji:"🗝️", tasks:[ ["Orison",false], ["Rosary",true], ["Quranic",false], ["Sanctuary",false], ["Magnificent",false] ] },
+  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Slow living",true] ] },
+  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
+  { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
+  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true] ] },
+];
+
+const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
+
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸" };
+
+// --- الهيكل الموحد للبيانات ---
+let plannerData = {
+  settings: {
+    selectedSeason: 'PEONY_SPRING', autoSeasonSync: false, selectedPhase: 'REVIVAL', capacityLevel: 'Minimal',
+    velvetMode: false, velvetVioletOn: false, velvetVioletLastCheckedDate: null,
+    cycle: { start: null, durations: { ...DEFAULT_CYCLE_DURATIONS } } // دورة الفراولة
+  },
+  covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null },
+  ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false },
+  tasks: {},       // { taskId: { note: "", noteDate: "" } } — الملاحظات فقط (دائمة عبر الأيام)
+  dailyTasks: {},  // { "YYYY-MM-DD": { taskId: { completed, deleted, pulled } } } — صفحة مستقلة لكل يوم
+  phaseOverrides: {}, // { "YYYY-MM-DD": "DORMANCY" | ... } — تعديل يدوي لمرحلة يوم بعينه
+  calendar: {},    // { "YYYY-MM-DD": { completedCount, boxCounts, phase, velvetMode } }
+  prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
+  sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
+  adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
+  weeklyReview: { helped: "", prevented: "", focus: "" },
+  currentWeekStart: null,
+  weekHistory: [],
+  lastActiveDate: todayDateKey(),
+  savedAt: 0
+};
+
+const state = { season: SEASONS[1], phase: PHASES[1], capacity: "Minimal", velvetOn: false, checkinOpen: false, seasonPickerOpen: false, calOpen: false, veilOpen: false, streakOpen: false, prayerOverlayOpen: false, adhkarOverlayOpen: false };
+
+const confirmingDelete = new Set();
+const confirmingAdhkarDelete = new Set();
+const pickingBox = new Set();
+let activeNoteId = null;
+let loaded = false; // لا حفظ قبل اكتمال التحميل — حتى لا تُكتب البيانات الافتراضية فوق المحفوظة
+
+// --- محول التخزين ---
+const StorageAdapter = {
+  db: null,
+  async init() {
+    if (!('indexedDB' in window)) {
+      console.warn("IndexedDB غير مدعوم في هذا المتصفح. استخدام LocalStorage.");
+      return false;
+    }
+    return new Promise((resolve) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      request.onsuccess = (e) => { this.db = e.target.result; resolve(true); };
+      request.onerror = (e) => {
+        console.warn("فشل فتح IndexedDB:", e.target.error, "الاعتماد على LocalStorage كبديل.");
+        resolve(false);
+      };
+    });
+  },
+  async get(key) {
+    if (this.db) {
+      return new Promise((resolve) => {
+        try {
+          const tx = this.db.transaction(STORE_NAME, 'readonly');
+          const request = tx.objectStore(STORE_NAME).get(key);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    try { const data = localStorage.getItem(key); return data ? JSON.parse(data) : null; }
+    catch (e) { return null; }
+  },
+  async set(key, value) {
+    if (this.db) {
+      return new Promise((resolve, reject) => {
+        const tx = this.db.transaction(STORE_NAME, 'readwrite');
+        const request = tx.objectStore(STORE_NAME).put(value, key);
+        request.onsuccess = () => resolve(true);
+        request.onerror = (e) => reject(e);
+      });
+    }
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }
+};
+
+// --- بيانات مهام يوم معيّن ---
+function dayTasks(k){
+  plannerData.dailyTasks[k] ??= {};
+  return plannerData.dailyTasks[k];
+}
+function getDayTask(id, k = getViewingDateKey()){
+  const d = dayTasks(k);
+  d[id] ??= {};
+  return d[id];
+}
+function peekDayTask(id, k = getViewingDateKey()){
+  return plannerData.dailyTasks[k]?.[id];
+}
+
+// --- دورة الفراولة ---
+function cyclePhaseFor(k){
+  const c = plannerData.settings.cycle;
+  if (!c || !c.start || k < c.start) return null;
+  const diff = daysBetween(c.start, k);
+  let acc = 0;
+  for (const key of PHASE_ORDER) {
+    const len = Math.max(1, parseInt(c.durations[key], 10) || 1);
+    if (diff < acc + len) return { key, cycleDay: diff + 1, phaseDay: diff - acc + 1, len };
+    acc += len;
+  }
+  // انتهت المدد المحددة — تبقى في Embrace حتى تُضبط بداية جديدة يدويًا
+  return { key: "EMBRACE", cycleDay: diff + 1, phaseDay: null, overdue: true };
+}
+function cycleTotal(){
+  const d = plannerData.settings.cycle.durations;
+  return PHASE_ORDER.reduce((s, k) => s + (parseInt(d[k], 10) || 0), 0);
+}
+
+// مرحلة يوم معيّن: التعديل اليدوي ← (الأيام الماضية: المرحلة المحفوظة) ← الدورة ← الاختيار العام
+function phaseKeyFor(k){
+  if (plannerData.phaseOverrides[k]) return plannerData.phaseOverrides[k];
+  if (k < todayDateKey() && plannerData.calendar[k]?.phase) return plannerData.calendar[k].phase;
+  const c = cyclePhaseFor(k);
+  if (c) return c.key;
+  return plannerData.settings.selectedPhase || "REVIVAL";
+}
+function syncPhase(){
+  state.phase = PHASES.find(p => p.key === phaseKeyFor(getViewingDateKey())) || PHASES[1];
+}
+
+// --- الحفظ ---
+function updateCalendarFor(k){
+  const today = todayDateKey();
+  const day = plannerData.dailyTasks[k] || {};
+  if (k !== today && !plannerData.dailyTasks[k] && !plannerData.calendar[k] && !plannerData.phaseOverrides[k]) return;
+
+  const boxCounts = {};
+  BOXES.forEach(b => { boxCounts[b.key] = 0; });
+  let completedCount = 0;
+  Object.keys(day).forEach(id => {
+    if (!day[id]?.completed || day[id]?.deleted) return;
+    completedCount++;
+    const boxKey = id.split('-')[0];
+    if (boxCounts[boxKey] !== undefined) boxCounts[boxKey]++;
+  });
+
+  const prev = plannerData.calendar[k] || {};
+  plannerData.calendar[k] = {
+    completedCount,
+    boxCounts,
+    phase: phaseKeyFor(k),
+    velvetMode: k === today ? state.velvetOn : !!prev.velvetMode
+  };
+}
+
+async function savePlanner() {
+  if (!loaded) return;
+  try {
+    if (state.season) plannerData.settings.selectedSeason = state.season.key;
+    plannerData.settings.velvetMode = state.velvetOn;
+
+    updateCalendarFor(todayDateKey());
+    if (viewingDate) updateCalendarFor(viewingDate);
+    plannerData.savedAt = Date.now();
+
+    // نسخة فورية متزامنة (تنجح حتى لو أُغلقت الصفحة قبل أن ينتهي IndexedDB)
+    try {
+      const { covers, ...rest } = plannerData;
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(rest));
+    } catch (e) { console.warn("تعذّر حفظ النسخة الاحتياطية:", e); }
+
+    await StorageAdapter.set(STORAGE_KEY, plannerData);
+  } catch (err) {
+    console.error('خطأ أثناء الحفظ التلقائي:', err);
+  }
+}
+
+// نقل بيانات الإصدار السابق (حالة المهام كانت مخزّنة بلا تاريخ) إلى صفحة يومها
+function migrateLegacyTasks(){
+  const legacyDate = plannerData.lastActiveDate || todayDateKey();
+  Object.entries(plannerData.tasks).forEach(([id, t]) => {
+    if (!t) return;
+    if (t.completed || t.deleted || t.pulled) {
+      const d = dayTasks(legacyDate);
+      d[id] ??= {};
+      if (t.completed) d[id].completed = true;
+      if (t.deleted) d[id].deleted = true;
+      if (t.pulled) d[id].pulled = true;
+    }
+    delete t.completed; delete t.deleted; delete t.pulled;
+  });
+}
+
+async function loadPlanner() {
+  await StorageAdapter.init();
+  let savedData = await StorageAdapter.get(STORAGE_KEY);
+
+  let backup = null;
+  try { const b = localStorage.getItem(BACKUP_KEY); backup = b ? JSON.parse(b) : null; } catch (e) {}
+  if (backup && (!savedData || (backup.savedAt || 0) > (savedData.savedAt || 0))) {
+    savedData = { ...backup, covers: savedData?.covers || {} };
+  }
+
+  if (savedData) {
+    const defaults = plannerData;
+    plannerData = {
+      ...defaults,
+      ...savedData,
+      settings: {
+        ...defaults.settings,
+        ...savedData.settings,
+        cycle: {
+          ...defaults.settings.cycle,
+          ...savedData.settings?.cycle,
+          durations: { ...DEFAULT_CYCLE_DURATIONS, ...savedData.settings?.cycle?.durations }
+        }
+      },
+      covers: { ...defaults.covers, ...savedData.covers },
+      ui: { ...defaults.ui, ...savedData.ui },
+      tasks: { ...savedData.tasks },
+      dailyTasks: { ...savedData.dailyTasks },
+      phaseOverrides: { ...savedData.phaseOverrides },
+      calendar: { ...savedData.calendar },
+      prayers: { ...savedData.prayers },
+      sleep: { ...savedData.sleep },
+      adhkar: { ...savedData.adhkar },
+      weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
+      weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
+    };
+  }
+
+  migrateLegacyTasks();
+
+  state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
+  state.capacity = plannerData.settings.capacityLevel || "Minimal";
+  state.velvetOn = !!plannerData.settings.velvetMode;
+
+  loaded = true;
+  checkWeeklyReset();
+  checkDailyReset();
+  applyVioletVioletDefault();
+  render();
+  savePlanner();
+}
+
+function applyVioletVioletDefault(){
+  // تُفعَّل تلقائيًا مع بداية الجمعة، وتُطفأ تلقائيًا مع بداية الأحد (نهاية الويكند)
+  // وتُفعَّل دائمًا في أيام المراجعة الشهرية (٢٩-٣١)
+  const today = new Date();
+  const todayKey = dateKey(today);
+  if (plannerData.settings.velvetVioletLastCheckedDate === todayKey) return;
+  plannerData.settings.velvetVioletLastCheckedDate = todayKey;
+
+  if (today.getDate() >= 29) {
+    plannerData.settings.velvetVioletOn = true;
+    return;
+  }
+
+  const dow = today.getDay(); // 0=Sun ... 5=Fri, 6=Sat
+  if (dow === 5) plannerData.settings.velvetVioletOn = true;
+  else if (dow === 0) plannerData.settings.velvetVioletOn = false;
+}
+
+// يوم جديد = صفحة جديدة فارغة تلقائيًا (لكل يوم سجلّه الخاص)، ولا يُمسح شيء من الأيام السابقة
+function checkDailyReset() {
+  const today = todayDateKey();
+  if (plannerData.lastActiveDate !== today) {
+    plannerData.lastActiveDate = today;
+    if (viewingDate === today) viewingDate = null;
+    pickingBox.clear();
+    confirmingDelete.clear();
+    confirmingAdhkarDelete.clear();
+    savePlanner();
+  }
+}
+
+function compressAndSaveCover(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      let width = img.width, height = img.height;
+      const MAX_WIDTH = 1200;
+      if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+      plannerData.covers[state.season.key] = compressedDataUrl;
+      updateUI();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// --- عناصر DOM ---
+const el = {
+  noteOverlay: document.getElementById("noteOverlay"),
+  noteText: document.getElementById("noteText"),
+  noteIcon: document.getElementById("noteIcon"),
+  noteTitle: document.getElementById("noteTitle"),
+  coverBox: document.getElementById("coverBox"),
+  coverInput: document.getElementById("coverInput"),
+  coverImg: document.getElementById("coverImg"),
+  coverTitle: document.getElementById("coverTitle"),
+  seasonRow: document.getElementById("seasonRow"),
+  seasonEmoji: document.getElementById("seasonEmoji"),
+  seasonName: document.getElementById("seasonName"),
+  syncToggle: document.getElementById("syncToggle"),
+  seasonPicker: document.getElementById("seasonPicker"),
+  dateBadge: document.getElementById("dateBadge"),
+  dayBadge: document.getElementById("dayBadge"),
+  dayBadgeWrap: document.querySelector(".day-badge-wrap"),
+  dayBadgeLabel: document.getElementById("dayBadgeLabel"),
+  velvetVioletBadge: document.getElementById("velvetVioletBadge"),
+  checkinCard: document.getElementById("checkinCard"),
+  checkinBtn: document.getElementById("checkinBtn"),
+  cbPhase: document.getElementById("cbPhase"),
+  checkinPhasePicker: document.getElementById("checkinPhasePicker"),
+  checkinCapacityPicker: document.getElementById("checkinCapacityPicker"),
+  cycleStartInput: document.getElementById("cycleStartInput"),
+  cycleStartBtn: document.getElementById("cycleStartBtn"),
+  cycleClearBtn: document.getElementById("cycleClearBtn"),
+  cycleDurations: document.getElementById("cycleDurations"),
+  cycleInfo: document.getElementById("cycleInfo"),
+  viewingBar: document.getElementById("viewingBar"),
+  viewingLabel: document.getElementById("viewingLabel"),
+  viewingBack: document.getElementById("viewingBack"),
+  velvetIcon: document.getElementById("velvetIcon"),
+  boxesWrap: document.getElementById("boxesWrap"),
+  calToggle: document.getElementById("calToggle"),
+  streakIcon: document.getElementById("streakIcon"),
+  calendarWrap: document.getElementById("calendarWrap"),
+  statsLine: document.getElementById("statsLine"),
+};
+
+// --- احفظ (بتأخير بسيط) ثم أعد الرسم ---
+let saveTimer = null;
+function scheduleSave(){
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; savePlanner(); }, 250);
+}
+function flushSave(){
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  savePlanner();
+}
+function updateUI(){
+  scheduleSave();
+  render();
+}
+
+function updateTasksUI(){
+  scheduleSave();
+  renderBoxes();
+  renderStats();
+  renderSeason();
+  if (state.calOpen) renderCalendar();
+}
+
+// بيانات الملاحظة لمهمة (دائمة، غير مرتبطة بيوم)
+function getTask(id){
+  plannerData.tasks[id] ??= {};
+  return plannerData.tasks[id];
+}
+
+el.noteText.addEventListener("input", () => {
+  if (!activeNoteId) return;
+  getTask(activeNoteId).note = el.noteText.value;
+  scheduleSave();
+});
+
+function openNote(id, title){
+  activeNoteId = id;
+  el.noteIcon.textContent = TASK_ICONS[title] || "";
+  el.noteTitle.textContent = title;
+
+  const task = plannerData.tasks[id];
+  const existingNote = task?.note || "";
+  const today = todayDateKey();
+  const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+  if (existingNote && task.noteDate && task.noteDate !== today) {
+    // يوم جديد — لا نمحو ما كُتب سابقًا، بل نبدأ فوقه فقرة جديدة بتاريخها
+    el.noteText.value = `— ${todayLabel} —\n\n\n\n${existingNote}`;
+    el.noteText.setSelectionRange(0, 0);
+    getTask(id).note = el.noteText.value;
+  } else {
+    el.noteText.value = existingNote;
+  }
+  getTask(id).noteDate = today;
+  scheduleSave();
+
+  el.noteOverlay.classList.add("open");
+  el.noteText.focus();
+}
+
+// ============================================================
+// متتبّع الصلاة الأسبوعي (Orison)
+// ============================================================
+const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+// تاريخ العرض — عند اختيار يوم آخر من خانة التاريخ أو التقويم، تعمل عليه الصناديق والصلاة والأذكار
+let viewingDate = null;
+function getViewingDateKey(){ return viewingDate || todayDateKey(); }
+
+function getWeekStart(date){
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay()); // الأحد بداية الأسبوع
+  return dateKey(d);
+}
+
+function getWeekDates(weekStartStr){
+  const dates = [];
+  const d = parseKey(weekStartStr);
+  for (let i = 0; i < 7; i++) {
+    dates.push(dateKey(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return dates;
+}
+
+function getWeekNumber(date){
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function computeWeekStats(weekStartStr){
+  const dates = getWeekDates(weekStartStr);
+  let onTime = 0, delayed = 0, missed = 0, sleepGood = 0, sleepTotal = 0;
+  dates.forEach(d => {
+    const rec = plannerData.prayers[d];
+    if (rec) {
+      PRAYERS.forEach(p => {
+        if (rec[p] === 'ontime') onTime++;
+        else if (rec[p] === 'delayed') delayed++;
+        else if (rec[p] === 'missed') missed++;
+      });
+    }
+    const s = plannerData.sleep[d];
+    if (s) { sleepTotal++; if (s === 'yes') sleepGood++; }
+  });
+  return { onTime, delayed, missed, sleepGood, sleepTotal, total: onTime + delayed + missed };
+}
+
+function checkWeeklyReset(){
+  const currentStart = getWeekStart(new Date());
+  if (!plannerData.currentWeekStart) {
+    plannerData.currentWeekStart = currentStart;
+    savePlanner();
+    return;
+  }
+  if (plannerData.currentWeekStart !== currentStart) {
+    const stats = computeWeekStats(plannerData.currentWeekStart);
+    plannerData.weekHistory.unshift({
+      weekLabel: `Week ${getWeekNumber(parseKey(plannerData.currentWeekStart))}`,
+      weekStart: plannerData.currentWeekStart,
+      ...stats,
+      review: { ...plannerData.weeklyReview }
+    });
+    if (plannerData.weekHistory.length > 20) plannerData.weekHistory.length = 20;
+    plannerData.weeklyReview = { helped: "", prevented: "", focus: "" };
+    plannerData.currentWeekStart = currentStart;
+    savePlanner();
+  }
+}
+
+function getTodayPrayerRecord(){
+  const key = getViewingDateKey();
+  plannerData.prayers[key] ??= {};
+  return plannerData.prayers[key];
+}
+
+function openPrayerTracker(){
+  state.prayerOverlayOpen = true;
+  document.getElementById("prayerOverlay").classList.add("open");
+  renderPrayerTable();
+  renderSleepRow();
+  renderPrayerSummary();
+}
+
+function closePrayerTracker(){
+  state.prayerOverlayOpen = false;
+  document.getElementById("prayerOverlay").classList.remove("open");
+  flushSave();
+}
+
+function renderPrayerTable(){
+  const rec = getTodayPrayerRecord();
+  const table = document.getElementById("prayerTable");
+  let html = `<div class="prayer-head-row"><span></span><span style="text-align:center">On Time</span><span style="text-align:center">Delayed</span><span style="text-align:center">Missed</span></div>`;
+  PRAYERS.forEach(p => {
+    html += `<div class="prayer-row">
+      <span class="prayer-name">${p}</span>
+      <span class="prayer-opt ontime ${rec[p] === 'ontime' ? 'selected' : ''}" data-prayer="${p}" data-status="ontime"></span>
+      <span class="prayer-opt delayed ${rec[p] === 'delayed' ? 'selected' : ''}" data-prayer="${p}" data-status="delayed"></span>
+      <span class="prayer-opt missed ${rec[p] === 'missed' ? 'selected' : ''}" data-prayer="${p}" data-status="missed"></span>
+    </div>`;
+  });
+  table.innerHTML = html;
+  table.querySelectorAll(".prayer-opt").forEach(opt => {
+    opt.addEventListener("click", () => {
+      const p = opt.dataset.prayer, status = opt.dataset.status;
+      const r = getTodayPrayerRecord();
+      r[p] = (r[p] === status) ? null : status;
+      scheduleSave();
+      renderPrayerTable();
+      renderPrayerSummary();
+    });
+  });
+}
+
+function renderSleepRow(){
+  const key = getViewingDateKey();
+  const val = plannerData.sleep[key];
+  const row = document.getElementById("sleepRow");
+  row.innerHTML = `
+    <div class="sleep-opt ${val === 'yes' ? 'selected' : ''}" data-val="yes">Yes</div>
+    <div class="sleep-opt ${val === 'no' ? 'selected' : ''}" data-val="no">No</div>
+  `;
+  row.querySelectorAll(".sleep-opt").forEach(opt => {
+    opt.addEventListener("click", () => {
+      const v = opt.dataset.val;
+      plannerData.sleep[key] = (plannerData.sleep[key] === v) ? null : v;
+      scheduleSave();
+      renderSleepRow();
+      renderPrayerSummary();
+    });
+  });
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function renderPrayerSummary(){
+  const toggle = document.getElementById("prayerSummaryToggle");
+  const panel = document.getElementById("prayerSummary");
+  panel.classList.toggle("open", plannerData.ui.prayerSummaryOpen);
+  toggle.textContent = "Weekly Summary " + (plannerData.ui.prayerSummaryOpen ? "▴" : "▾");
+  if (!plannerData.ui.prayerSummaryOpen) return;
+
+  // لا نعيد بناء خانات المراجعة أثناء الكتابة فيها (كان ذلك يُفقد المؤشر)
+  const focused = document.activeElement;
+  if (focused && panel.contains(focused) && focused.tagName === "TEXTAREA") return;
+
+  const weekStart = plannerData.currentWeekStart || getWeekStart(new Date());
+  const stats = computeWeekStats(weekStart);
+  const pct35 = n => Math.round((n / 35) * 100);
+  const sleepPct = Math.round((stats.sleepGood / 7) * 100);
+
+  panel.innerHTML = `
+    <div class="prayer-stats-grid">
+      <div class="prayer-stat"><div class="num">${stats.onTime} / 35</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.delayed} / 35</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">MISSED · ${pct35(stats.missed)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.sleepGood} / 7</div><div class="lbl">HEALTHY SLEEP · ${sleepPct}%</div></div>
+    </div>
+    <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime)}%"></div></div>
+    <div class="prayer-progress-label">${stats.onTime} / 35 · ${pct35(stats.onTime)}%</div>
+
+    <div class="prayer-review">
+      <div class="prayer-review-label">What helped me pray on time this week?</div>
+      <textarea id="reviewHelped">${escapeHTML(plannerData.weeklyReview.helped || "")}</textarea>
+      <div class="prayer-review-label">What prevented me from praying on time?</div>
+      <textarea id="reviewPrevented">${escapeHTML(plannerData.weeklyReview.prevented || "")}</textarea>
+      <div class="prayer-review-label">My focus for next week</div>
+      <textarea id="reviewFocus">${escapeHTML(plannerData.weeklyReview.focus || "")}</textarea>
+    </div>
+
+    <div class="prayer-history-toggle" id="prayerHistoryToggle">${plannerData.ui.prayerHistoryOpen ? 'Hide history' : 'Show history'}</div>
+    <div class="prayer-history-list ${plannerData.ui.prayerHistoryOpen ? 'open' : ''}" id="prayerHistoryList"></div>
+  `;
+
+  document.getElementById("reviewHelped").addEventListener("input", (e) => { plannerData.weeklyReview.helped = e.target.value; scheduleSave(); });
+  document.getElementById("reviewPrevented").addEventListener("input", (e) => { plannerData.weeklyReview.prevented = e.target.value; scheduleSave(); });
+  document.getElementById("reviewFocus").addEventListener("input", (e) => { plannerData.weeklyReview.focus = e.target.value; scheduleSave(); });
+
+  document.getElementById("prayerHistoryToggle").addEventListener("click", () => {
+    plannerData.ui.prayerHistoryOpen = !plannerData.ui.prayerHistoryOpen;
+    scheduleSave();
+    renderPrayerSummary();
+  });
+
+  if (plannerData.ui.prayerHistoryOpen) {
+    const list = document.getElementById("prayerHistoryList");
+    if (plannerData.weekHistory.length === 0) {
+      list.innerHTML = `<div class="box-empty">No history yet.</div>`;
+    } else {
+      list.innerHTML = plannerData.weekHistory.map(w => `
+        <div class="prayer-history-item">
+          <span>${w.weekLabel}</span>
+          <span>On Time ${w.onTime}/35 · Sleep ${w.sleepGood}/7</span>
+        </div>
+      `).join("");
+    }
+  }
+}
+
+document.getElementById("prayerClose").addEventListener("click", closePrayerTracker);
+document.getElementById("prayerOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "prayerOverlay") closePrayerTracker();
+});
+document.getElementById("prayerSummaryToggle").addEventListener("click", () => {
+  plannerData.ui.prayerSummaryOpen = !plannerData.ui.prayerSummaryOpen;
+  scheduleSave();
+  renderPrayerSummary();
+});
+
+// ============================================================
+// متتبّع الأذكار (Rosary)
+// ============================================================
+const ADHKAR_ITEMS = [
+  { key: "MorningAdhkar", label: "Morning Adhkar", fixed: true  },
+  { key: "Appeal",        label: "Appeal",         fixed: false },
+  { key: "Glorify",       label: "Glorify",        fixed: false },
+  { key: "Entreaty",      label: "Entreaty",       fixed: false },
+  { key: "EveningAdhkar", label: "Evening Adhkar", fixed: true  },
+];
+
+function getTodayAdhkarRecord(){
+  const key = getViewingDateKey();
+  plannerData.adhkar[key] ??= {};
+  return plannerData.adhkar[key];
+}
+
+function isRestrictedMode(){
+  return state.velvetOn || state.phase.key === "DORMANCY";
+}
+
+function openAdhkarTracker(){
+  state.adhkarOverlayOpen = true;
+  document.getElementById("adhkarOverlay").classList.add("open");
+  renderAdhkarList();
+}
+
+function closeAdhkarTracker(){
+  state.adhkarOverlayOpen = false;
+  confirmingAdhkarDelete.clear();
+  document.getElementById("adhkarOverlay").classList.remove("open");
+  flushSave();
+}
+
+function renderAdhkarList(){
+  const rec = getTodayAdhkarRecord();
+  const hidden = rec.hidden || {};
+  const restricted = isRestrictedMode();
+  const allowed = ADHKAR_ITEMS.filter(item => !restricted || item.fixed);
+  const visible = allowed.filter(item => !hidden[item.key]);
+  const removed = allowed.filter(item => hidden[item.key]);
+
+  const list = document.getElementById("adhkarList");
+  let html = visible.map(item => {
+    if (confirmingAdhkarDelete.has(item.key)) {
+      return `
+        <div class="adhkar-item confirm-row" data-confirm="${item.key}">
+          <span class="confirm-text">حذف ${item.label} من هذا اليوم؟</span>
+          <span class="confirm-yes" data-yes="${item.key}">✓</span>
+          <span class="confirm-no" data-no="${item.key}">✕</span>
+        </div>`;
+    }
+    const done = !!rec[item.key];
+    return `
+      <div class="adhkar-item" data-key="${item.key}">
+        <div class="adhkar-cb ${done ? 'done' : ''}"></div>
+        <span class="adhkar-label ${done ? 'done' : ''}">${item.label}</span>
+        ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
+      </div>`;
+  }).join("");
+
+  if (removed.length) {
+    html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
+  }
+  list.innerHTML = html;
+
+  list.querySelectorAll(".adhkar-item[data-key]").forEach(row => {
+    row.addEventListener("click", () => {
+      const r = getTodayAdhkarRecord();
+      r[row.dataset.key] = !r[row.dataset.key];
+      scheduleSave();
+      renderAdhkarList();
+    });
+  });
+  list.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      confirmingAdhkarDelete.add(btn.dataset.del);
+      renderAdhkarList();
+    });
+  });
+  list.querySelectorAll("[data-yes]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const r = getTodayAdhkarRecord();
+      r.hidden ??= {};
+      r.hidden[btn.dataset.yes] = true;
+      confirmingAdhkarDelete.delete(btn.dataset.yes);
+      scheduleSave();
+      renderAdhkarList();
+    });
+  });
+  list.querySelectorAll("[data-no]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      confirmingAdhkarDelete.delete(btn.dataset.no);
+      renderAdhkarList();
+    });
+  });
+  list.querySelectorAll("[data-restore]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const r = getTodayAdhkarRecord();
+      if (r.hidden) delete r.hidden[chip.dataset.restore];
+      scheduleSave();
+      renderAdhkarList();
+    });
+  });
+}
+
+document.getElementById("adhkarClose").addEventListener("click", closeAdhkarTracker);
+document.getElementById("adhkarOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "adhkarOverlay") closeAdhkarTracker();
+});
+
+function closeNote(){
+  el.noteOverlay.classList.remove("open");
+  activeNoteId = null;
+  flushSave();
+  render();
+}
+
+document.getElementById("noteClose").addEventListener("click", closeNote);
+el.noteOverlay.addEventListener("click", (e) => { if (e.target === el.noteOverlay) closeNote(); });
+
+el.coverBox.addEventListener("click", () => el.coverInput.click());
+el.coverInput.addEventListener("change", (e) => {
+  if (e.target.files[0]) compressAndSaveCover(e.target.files[0]);
+});
+
+el.seasonRow.addEventListener("click", (e) => {
+  if (e.target.id === "syncToggle") {
+    plannerData.settings.autoSeasonSync = !plannerData.settings.autoSeasonSync;
+    updateUI();
+    return;
+  }
+  state.seasonPickerOpen = !state.seasonPickerOpen;
+  render();
+});
+
+function handleDatePicked(picked){
+  const today = todayDateKey();
+  flushSave(); // احفظي صفحة اليوم السابق قبل الانتقال
+  viewingDate = (picked && picked !== today) ? picked : null;
+  pickingBox.clear();
+  confirmingDelete.clear();
+  confirmingAdhkarDelete.clear();
+  render();
+  if (state.prayerOverlayOpen) { renderPrayerTable(); renderSleepRow(); renderPrayerSummary(); }
+  if (state.adhkarOverlayOpen) { renderAdhkarList(); }
+}
+el.dateBadge.addEventListener("change", () => handleDatePicked(el.dateBadge.value));
+el.dayBadge.addEventListener("change", () => handleDatePicked(el.dayBadge.value));
+el.viewingBack.addEventListener("click", () => handleDatePicked(null));
+
+el.velvetVioletBadge.addEventListener("click", () => {
+  plannerData.settings.velvetVioletOn = !plannerData.settings.velvetVioletOn;
+  updateUI();
+});
+
+el.checkinBtn.addEventListener("click", () => {
+  state.checkinOpen = !state.checkinOpen;
+  render();
+});
+
+// --- أدوات دورة الفراولة ---
+el.cycleStartBtn.addEventListener("click", () => {
+  const k = getViewingDateKey();
+  plannerData.settings.cycle.start = k;      // يبدأ مباشرة بـ Dormancy من هذا اليوم
+  delete plannerData.phaseOverrides[k];
+  state.veilOpen = false;
+  updateUI();
+});
+el.cycleClearBtn.addEventListener("click", () => {
+  plannerData.settings.cycle.start = null;
+  updateUI();
+});
+el.cycleStartInput.addEventListener("change", () => {
+  plannerData.settings.cycle.start = el.cycleStartInput.value || null;
+  updateUI();
+});
+el.cycleDurations.querySelectorAll("input").forEach(inp => {
+  inp.addEventListener("change", () => {
+    let v = parseInt(inp.value, 10);
+    if (!v || v < 1) v = 1;
+    if (v > 60) v = 60;
+    plannerData.settings.cycle.durations[inp.dataset.phase] = v;
+    updateUI();
+  });
+});
+
+el.velvetIcon.addEventListener("click", () => {
+  state.velvetOn = !state.velvetOn;
+  state.veilOpen = false;
+  updateUI();
+});
+
+el.calToggle.addEventListener("click", () => {
+  state.calOpen = !state.calOpen;
+  render();
+});
+
+el.streakIcon.addEventListener("click", () => {
+  state.streakOpen = !state.streakOpen;
+  renderStreakIcon();
+});
+
+document.getElementById("exportLink").addEventListener("click", () => {
+  const ta = document.getElementById("exportText");
+  ta.value = JSON.stringify(plannerData, null, 2);
+  document.getElementById("exportOverlay").classList.add("open");
+  ta.focus();
+  ta.select();
+});
+document.getElementById("exportClose").addEventListener("click", () => {
+  document.getElementById("exportOverlay").classList.remove("open");
+});
+document.getElementById("exportOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "exportOverlay") document.getElementById("exportOverlay").classList.remove("open");
+});
+document.getElementById("exportCopyBtn").addEventListener("click", async () => {
+  const ta = document.getElementById("exportText");
+  const btn = document.getElementById("exportCopyBtn");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(ta.value);
+    } else {
+      ta.select();
+      document.execCommand("copy");
+    }
+    btn.textContent = "تم النسخ ✓";
+    btn.classList.add("copied");
+  } catch (e) {
+    ta.select();
+    try { document.execCommand("copy"); btn.textContent = "تم النسخ ✓"; btn.classList.add("copied"); }
+    catch (e2) { btn.textContent = "حددي النص وانسخيه يدويًا"; }
+  }
+  setTimeout(() => { btn.textContent = "نسخ الكل"; btn.classList.remove("copied"); }, 2000);
+});
+
+function buildPicker(container, items, getKey, getLabel, onPick, isCurrent){
+  container.innerHTML = "";
+  items.forEach(item=>{
+    const opt = document.createElement("span");
+    opt.className = "opt" + (isCurrent(item) ? " current" : "");
+    opt.textContent = getLabel(item);
+    opt.addEventListener("click", () => onPick(item));
+    container.appendChild(opt);
+  });
+}
+
+// --- مؤشر الانتظام والملخص الأسبوعي ---
+function computeStreak(){
+  let streak = 0;
+  const d = new Date();
+  const todayKey = dateKey(d);
+  if (!(plannerData.calendar[todayKey] && plannerData.calendar[todayKey].completedCount > 0)) {
+    d.setDate(d.getDate() - 1); // لم يُنجز شيء اليوم بعد — لا نكسر العدّ قبل انتهاء اليوم
+  }
+  while (true) {
+    const day = plannerData.calendar[dateKey(d)];
+    if (day && day.completedCount > 0) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderStreakIcon(){
+  el.streakIcon.classList.toggle("open", state.streakOpen);
+  el.streakIcon.innerHTML = `⋆<span class="num">${computeStreak()}</span>`;
+}
+
+function computeWeeklySummary(){
+  const totals = {};
+  BOXES.forEach(b => { totals[b.key] = 0; });
+  const d = new Date();
+  for (let i = 0; i < 7; i++) {
+    const day = plannerData.calendar[dateKey(d)];
+    if (day && day.boxCounts) {
+      BOXES.forEach(b => { totals[b.key] += (day.boxCounts[b.key] || 0); });
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  const withData = BOXES.map(b => ({ name: b.name, key: b.key, count: totals[b.key] })).filter(e => e.count > 0);
+  if (withData.length < 2) return null;
+  const sorted = [...withData].sort((a, b) => b.count - a.count);
+  const most = sorted[0], least = sorted[sorted.length - 1];
+  if (most.key === least.key) return null;
+  return { most, least };
+}
+
+function renderStats(){
+  const summary = computeWeeklySummary();
+  const parts = [];
+  if (summary) parts.push(`هذا الأسبوع: ${summary.most.name} الأكثر حضورًا، ${summary.least.name} الأقل`);
+  el.statsLine.textContent = parts.join(' · ');
+}
+
+function renderCalendar() {
+  if (!state.calOpen) { el.calendarWrap.classList.remove("open"); return; }
+  el.calendarWrap.classList.add("open");
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const monthIndex = now.getMonth();
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const firstWeekday = new Date(year, monthIndex, 1).getDay();
+  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  el.calendarWrap.innerHTML = `
+    <div class="cal-month-label">${monthLabel}</div>
+    <div class="cal-weekdays">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  `;
+  const grid = document.getElementById("calGrid");
+
+  for (let i = 0; i < firstWeekday; i++) {
+    const empty = document.createElement("div");
+    empty.className = "cal-cell empty";
+    grid.appendChild(empty);
+  }
+
+  const todayStr = dateKey(now);
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cellDate = new Date(year, monthIndex, day);
+    const dateStr = dateKey(cellDate);
+    const dayData = plannerData.calendar[dateStr];
+    const cellDow = cellDate.getDay();
+    const isWeekendCell = (cellDow === 5 || cellDow === 6);
+    const isMonthlyReviewDay = day >= 29;
+
+    const cell = document.createElement("div");
+    let cls = "cal-cell";
+    if (dateStr === todayStr) cls += " today";
+    if (viewingDate && dateStr === viewingDate) cls += " viewing";
+    cell.className = cls;
+
+    if (dayData && dayData.velvetMode) {
+      cell.classList.add("velvet");
+    } else if (isMonthlyReviewDay) {
+      cell.style.background = MONTHLY_REVIEW_COLOR.bg;
+      cell.style.borderColor = MONTHLY_REVIEW_COLOR.line;
+    } else {
+      const daySeason = getAutoSeason(cellDate);
+      const colors = SEASON_CELL_COLORS[daySeason.key];
+      cell.style.background = isWeekendCell
+        ? `linear-gradient(135deg, ${colors.bg}, rgba(124,106,171,.55))`
+        : colors.bg;
+      cell.style.borderColor = colors.line;
+    }
+
+    // الثلج: من سجل اليوم، أو من الدورة للأيام التي لم تُسجَّل بعد
+    const phaseShown = dayData?.phase || (dateStr >= todayStr ? phaseKeyFor(dateStr) : null);
+    const isDormancy = phaseShown === "DORMANCY";
+    cell.innerHTML = `
+      <span>${day}</span>
+      ${isDormancy ? '<span class="snow">❄️</span>' : ''}
+      ${dayData && dayData.completedCount > 0 ? '<span class="dot"></span>' : ''}
+    `;
+    cell.addEventListener("click", () => handleDatePicked(dateStr));
+    grid.appendChild(cell);
+  }
+}
+
+// --- الموسم والغلاف والتاريخ ---
+function renderSeason(){
+  if (plannerData.settings.autoSeasonSync) { state.season = getAutoSeason(new Date()); }
+  document.documentElement.className =
+    `season-${state.season.key.toLowerCase()}` +
+    (state.velvetOn ? " velvet-on" : "") +
+    (plannerData.settings.velvetVioletOn ? " violet-violet-on" : "");
+
+  el.seasonEmoji.textContent = state.season.emoji;
+  el.seasonName.textContent = state.season.name;
+  el.syncToggle.classList.toggle("on", !!plannerData.settings.autoSeasonSync);
+
+  if (state.seasonPickerOpen) {
+    el.seasonPicker.classList.add("open");
+    buildPicker(el.seasonPicker, SEASONS, s => s.key, s => `${s.emoji} ${s.name}`, s => {
+      state.season = s;
+      plannerData.settings.autoSeasonSync = false;
+      state.seasonPickerOpen = false;
+      updateUI();
+    }, s => s.key === state.season.key);
+  } else {
+    el.seasonPicker.classList.remove("open");
+  }
+
+  const currentDateValue = getViewingDateKey();
+  el.dateBadge.value = currentDateValue;
+  el.dayBadge.value = currentDateValue;
+  el.dateBadge.classList.toggle("viewing", !!viewingDate);
+  const badgeGradient = getBadgeGradient();
+  el.dateBadge.style.background = badgeGradient;
+  el.dayBadgeWrap.style.background = badgeGradient;
+  const currentDateObj = parseKey(currentDateValue);
+  el.dayBadgeLabel.textContent = currentDateObj.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+  el.velvetVioletBadge.classList.toggle("on", !!plannerData.settings.velvetVioletOn);
+  el.velvetVioletBadge.textContent = plannerData.settings.velvetVioletOn ? "VELVET VIOLET" : "𐙚";
+
+  // شريط "تعرضين يومًا آخر"
+  el.viewingBar.classList.toggle("on", !!viewingDate);
+  if (viewingDate) {
+    const lbl = currentDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    el.viewingLabel.textContent = `📖 ${lbl}` + (viewingDate < todayDateKey() ? " · تعديل يدوي" : " · قادم");
+  }
+
+  renderStreakIcon();
+}
+
+function renderCover(){
+  const currentCover = plannerData.covers[state.season.key];
+  if (currentCover) {
+    el.coverBox.classList.add("filled");
+    el.coverImg.src = currentCover;
+  } else {
+    el.coverBox.classList.remove("filled");
+    el.coverImg.removeAttribute("src");
+  }
+  el.coverTitle.textContent = state.season.name;
+}
+
+// --- خانة الصباح (Cycle + Phase + Capacity) ---
+function renderCheckin(){
+  const vk = getViewingDateKey();
+  const cyc = cyclePhaseFor(vk);
+  const overridden = !!plannerData.phaseOverrides[vk];
+
+  el.checkinBtn.className = `checkin-btn phase-${state.phase.key.toLowerCase()}`;
+  el.cbPhase.textContent = state.phase.name + (cyc && !overridden ? ` · ${cyc.cycleDay}` : "");
+
+  if (!state.checkinOpen) { el.checkinCard.classList.remove("open"); return; }
+  el.checkinCard.classList.add("open");
+
+  const c = plannerData.settings.cycle;
+  if (document.activeElement !== el.cycleStartInput) el.cycleStartInput.value = c.start || "";
+  el.cycleDurations.querySelectorAll("input").forEach(inp => {
+    if (document.activeElement !== inp) inp.value = c.durations[inp.dataset.phase];
+  });
+  el.cycleClearBtn.style.display = c.start ? "" : "none";
+
+  if (!c.start) {
+    el.cycleInfo.textContent = "لم تُحدَّد بداية بعد";
+  } else if (!cyc) {
+    el.cycleInfo.textContent = "هذا اليوم قبل بداية الدورة";
+  } else {
+    const ph = PHASES.find(p => p.key === cyc.key);
+    el.cycleInfo.textContent = cyc.overdue
+      ? `اليوم ${cyc.cycleDay} من ${cycleTotal()} · ${ph.name} (انتهت المدة — اضغطي ابدئي الآن عند البداية الجديدة)`
+      : `اليوم ${cyc.cycleDay} من ${cycleTotal()} · ${ph.emoji} ${ph.name} ${cyc.phaseDay}/${cyc.len}`
+        + (overridden ? " · (المرحلة معدّلة يدويًا لهذا اليوم)" : "");
+  }
+
+  buildPicker(el.checkinPhasePicker, PHASES, p => p.key, p => `${p.emoji} ${p.name}`, p => {
+    const k = getViewingDateKey();
+    plannerData.phaseOverrides[k] = p.key;
+    if (k === todayDateKey() && !plannerData.settings.cycle.start) plannerData.settings.selectedPhase = p.key;
+    state.veilOpen = false;
+    updateUI();
+  }, p => p.key === state.phase.key);
+
+  if (overridden && cyc) {
+    const auto = document.createElement("span");
+    auto.className = "opt";
+    auto.textContent = "↺ Auto";
+    auto.addEventListener("click", () => {
+      delete plannerData.phaseOverrides[getViewingDateKey()];
+      updateUI();
+    });
+    el.checkinPhasePicker.appendChild(auto);
+  }
+
+  buildPicker(el.checkinCapacityPicker, CAPACITIES, c => c, c => c, c => {
+    state.capacity = c;
+    plannerData.settings.capacityLevel = c;
+    updateUI();
+  }, c => c === state.capacity);
+}
+
+function renderVelvetIcon(){
+  el.velvetIcon.classList.toggle("on", state.velvetOn);
+  el.velvetIcon.textContent = state.velvetOn ? "🌑" : "🪩";
+}
+
+// --- بناء صف مهمة واحدة ---
+function buildTaskRow(box, title, isFixed){
+  const id = `${box.key}-${title}`;
+  const taskRow = document.createElement("div");
+
+  if (confirmingDelete.has(id)) {
+    taskRow.className = "task confirm-row";
+    taskRow.innerHTML = `
+      <span class="confirm-text">تجاهل المهمة اليوم؟</span>
+      <span class="confirm-yes">✓</span>
+      <span class="confirm-no">✕</span>
+    `;
+    taskRow.querySelector(".confirm-yes").addEventListener("click", () => {
+      getDayTask(id).deleted = true;
+      confirmingDelete.delete(id);
+      updateTasksUI();
+    });
+    taskRow.querySelector(".confirm-no").addEventListener("click", () => {
+      confirmingDelete.delete(id);
+      renderBoxes();
+    });
+    return taskRow;
+  }
+
+  taskRow.className = "task";
+  const isDone = !!peekDayTask(id)?.completed;
+  const hasNote = !!(plannerData.tasks[id]?.note && plannerData.tasks[id].note.trim());
+
+  taskRow.innerHTML = `
+    <div class="cb ${isDone ? 'done' : ''}"></div>
+    <span class="t-icon">${TASK_ICONS[title] || "✦"}</span>
+    <span class="t ${isDone ? 'done' : ''}">${title} ${isDone ? `<i class="done-mark">${DONE_MARKS[box.key] || "ꪜ"}</i>` : ''}</span>
+    <div class="note-dot ${hasNote ? 'has' : ''}"></div>
+    <div class="hidden-del"></div>
+  `;
+
+  taskRow.querySelector(".cb").addEventListener("click", (e) => {
+    e.stopPropagation();
+    getDayTask(id).completed = !isDone;
+    updateTasksUI();
+  });
+  taskRow.querySelector(".t").addEventListener("click", () => {
+    if (box.key === "SANCTUM" && title === "Orison") openPrayerTracker();
+    else if (box.key === "SANCTUM" && title === "Rosary") openAdhkarTracker();
+    else openNote(id, title);
+  });
+  taskRow.querySelector(".hidden-del").addEventListener("click", (e) => {
+    e.stopPropagation();
+    confirmingDelete.add(id);
+    renderBoxes();
+  });
+
+  return taskRow;
+}
+
+// المهام الظاهرة في صندوق لليوم المعروض
+function getVisibleTasks(box){
+  const isDormancy = state.phase.key === "DORMANCY";
+  return box.tasks.filter(([title, isFixed]) => {
+    const t = peekDayTask(`${box.key}-${title}`);
+    if (t?.deleted) return false;
+    if (isDormancy && !isFixed && !t?.pulled) return false;
+    return true;
+  });
+}
+
+// --- بناء صندوق واحد كامل (رأس + مهام) ---
+function buildBoxElement(box){
+  const isExpanded = !!plannerData.ui.expandedBoxes[box.key];
+  const boxEl = document.createElement("div");
+  boxEl.className = "box" + (isExpanded ? " open" : "");
+
+  const visible = getVisibleTasks(box);
+  const allDone = visible.length > 0 && visible.every(([title]) => peekDayTask(`${box.key}-${title}`)?.completed);
+
+  const headEl = document.createElement("div");
+  headEl.className = "box-head";
+  headEl.innerHTML = `
+    <div class="box-icon ${box.icon}">${box.emoji}</div>
+    <div class="box-name">${box.name}${allDone ? '<span class="glow-orb" title="اكتمل">🪩</span>' : ''}</div>
+    <div class="box-caret">▼</div>
+  `;
+  headEl.addEventListener("click", () => {
+    plannerData.ui.expandedBoxes[box.key] = !isExpanded;
+    updateTasksUI();
+  });
+  boxEl.appendChild(headEl);
+
+  const tasksEl = document.createElement("div");
+  tasksEl.className = "box-tasks";
+
+  visible.forEach(([title, isFixed]) => tasksEl.appendChild(buildTaskRow(box, title, isFixed)));
+
+  // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
+  const isDormancy = state.phase.key === "DORMANCY";
+  const hiddenTasks = box.tasks.filter(([title, isFixed]) => {
+    const t = peekDayTask(`${box.key}-${title}`);
+    return t?.deleted || (isDormancy && !isFixed && !t?.pulled);
+  });
+
+  if (hiddenTasks.length > 0) {
+    if (pickingBox.has(box.key)) {
+      const pickRow = document.createElement("div");
+      pickRow.className = "pick-row";
+      hiddenTasks.forEach(([title]) => {
+        const chip = document.createElement("span");
+        chip.className = "pick-chip";
+        chip.textContent = `+ ${title}`;
+        chip.addEventListener("click", () => {
+          const t = getDayTask(`${box.key}-${title}`);
+          if (t.deleted) t.deleted = false;
+          else t.pulled = true;
+          pickingBox.delete(box.key);
+          updateTasksUI();
+        });
+        pickRow.appendChild(chip);
+      });
+      tasksEl.appendChild(pickRow);
+    } else {
+      const addBtn = document.createElement("div");
+      addBtn.className = "hidden-add";
+      addBtn.addEventListener("click", () => {
+        pickingBox.add(box.key);
+        renderBoxes();
+      });
+      tasksEl.appendChild(addBtn);
+    }
+  }
+
+  if (visible.length === 0 && !pickingBox.has(box.key)) {
+    const emptyEl = document.createElement("div");
+    emptyEl.className = "box-empty";
+    emptyEl.textContent = "لا توجد مهام حالية";
+    tasksEl.appendChild(emptyEl);
+  }
+
+  boxEl.appendChild(tasksEl);
+  return boxEl;
+}
+
+// --- الصناديق (أو الحجاب الذي يخفيها في Dormancy/Velvet) ---
+function renderBoxes(){
+  el.boxesWrap.innerHTML = "";
+
+  const isDormancyMode = state.phase.key === "DORMANCY";
+  const veiled = state.velvetOn || isDormancyMode;
+
+  if (veiled) {
+    const veil = document.createElement("div");
+    veil.className = "veil" + (state.veilOpen ? " open" : "");
+    veil.textContent = state.velvetOn ? "🌂" : "❄️";
+    veil.addEventListener("click", () => {
+      state.veilOpen = !state.veilOpen;
+      renderBoxes();
+    });
+    el.boxesWrap.appendChild(veil);
+    if (!state.veilOpen) return;
+  }
+
+  BOXES.forEach(box => el.boxesWrap.appendChild(buildBoxElement(box)));
+}
+
+// --- العارض الرئيسي ---
+function render() {
+  syncPhase();
+  renderSeason();
+  renderCover();
+  renderCheckin();
+  renderVelvetIcon();
+  renderBoxes();
+  renderStats();
+  renderCalendar();
+}
+
+// --- حماية الحفظ عند الإغلاق أو الانتقال لتطبيق آخر ---
+window.addEventListener("beforeunload", flushSave);
+window.addEventListener("pagehide", flushSave);
+
+function onDayMaybeChanged(){
+  if (!loaded) return;
+  if (plannerData.lastActiveDate !== todayDateKey()) {
+    checkWeeklyReset();
+    checkDailyReset();
+    applyVioletVioletDefault();
+    render();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPlanner();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+    else onDayMaybeChanged();
+  });
+  setInterval(onDayMaybeChanged, 60000); // يلتقط منتصف الليل لو كانت الصفحة مفتوحة
+});
+</script>
+</body>
+</html>
