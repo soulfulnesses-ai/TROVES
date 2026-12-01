@@ -198,6 +198,8 @@
   .cal-toggle{ text-align:center; font-size:12.5px; color:var(--ink-dim); margin-top:26px; cursor:pointer; padding:8px; border:1px solid var(--card-line); border-radius:20px; }
   .stats-line{ text-align:center; font-size:11px; color:var(--ink-faint); margin-top:22px; line-height:1.8; }
   .foot-links{ display:flex; justify-content:center; gap:22px; margin-top:16px; }
+  .wave-link{ display:flex; justify-content:center; margin:14px auto 4px; padding:6px 0; width:60px; color:var(--ink-faint); opacity:.45; cursor:pointer; }
+  .wave-link svg{ display:block; }
   .export-link{ text-align:center; font-size:10.5px; color:var(--ink-faint); cursor:pointer; text-decoration:underline; opacity:.6; }
   .export-actions{ display:flex; gap:8px; }
   .export-actions .export-copy-btn{ flex:1; }
@@ -400,7 +402,6 @@
 
   <div class="foot-links">
     <div class="export-link" id="exportLink">⤓</div>
-    <div class="export-link" id="iconLink">◐</div>
   </div>
 
   <div class="note-overlay" id="noteOverlay">
@@ -417,6 +418,10 @@
   <div class="velvet-icon" id="velvetIcon">🪩</div>
 
   <div class="streak-icon" id="streakIcon">⋆</div>
+
+  <div class="wave-link" id="iconLink" aria-label="App Icon">
+    <svg viewBox="0 0 40 8" width="26" height="6" aria-hidden="true"><path d="M1 4 Q 5.75 0.5 10.5 4 T 20 4 T 29.5 4 T 39 4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+  </div>
 
   <div class="note-overlay" id="exportOverlay">
     <div class="note-sheet">
