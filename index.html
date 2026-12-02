@@ -324,6 +324,16 @@
   .adhkar-label{ font-family:'Amiri',serif; font-size:15px; color:var(--ink); flex:1; }
   .adhkar-label.done{ color:var(--ink-dim); text-decoration:line-through; }
   .adhkar-open{ font-size:11px; color:var(--ink-faint); font-family:'Tajawal',sans-serif; margin-inline-start:6px; }
+  .todo-add{ display:flex; gap:8px; margin-bottom:10px; }
+  .todo-add input{
+    flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--card-line); padding:8px 2px;
+    font-family:'Amiri',serif; font-size:16px; color:var(--ink); outline:none;
+  }
+  .todo-add-btn{ width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    font-size:18px; cursor:pointer; color:var(--ink); border:1px solid var(--card-line); }
+  .todo-text{ flex:1; font-family:'Amiri',serif; font-size:15px; color:var(--ink); word-break:break-word; }
+  .todo-text.done{ color:var(--ink-dim); text-decoration:line-through; }
+  .todo-empty{ font-size:12.5px; color:var(--ink-faint); font-style:italic; padding:10px 2px; }
   .surah-progress{ font-size:11px; color:var(--ink-dim); margin:-4px 0 10px; }
   .surah-track{ height:5px; border-radius:4px; background:var(--card-line); overflow:hidden; margin-bottom:12px; }
   .surah-fill{ height:100%; background:var(--velvet); border-radius:4px; }
@@ -490,6 +500,21 @@
     </div>
   </div>
 
+  <div class="note-overlay" id="todoOverlay" style="z-index:60;">
+    <div class="note-sheet prayer-sheet">
+      <div class="note-head">
+        <span class="note-close" id="todoBack">‹</span>
+        <span class="title" id="todoTitle"></span>
+        <span class="note-close" id="todoClose">✕</span>
+      </div>
+      <div class="todo-add">
+        <input type="text" id="todoInput" placeholder="+" enterkeyhint="done">
+        <span class="todo-add-btn" id="todoAddBtn">+</span>
+      </div>
+      <div class="adhkar-list" id="todoList"></div>
+    </div>
+  </div>
+
   <div class="note-overlay" id="surahOverlay" style="z-index:60;">
     <div class="note-sheet prayer-sheet">
       <div class="note-head">
@@ -601,6 +626,7 @@ let plannerData = {
   prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
   sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
   adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
+  todos: {},       // { "YYYY-MM-DD": { "todo:VITAL-Nutrients:Dairy🥛": [ { id, text, done } ] } }
   surahs: { done: Object.fromEntries([18, 19, ...Array.from({ length: 79 }, (_, i) => 36 + i)].map(n => [n, true])) }, // قائمة Reverie الدائمة (لا تتجدد يوميًا)
   sublists: {},    // { "YYYY-MM-DD": { "SANCTUM-Quranic": { Tilawa:true, hidden:{} }, ... } }
   weeklyReview: { helped: "", prevented: "", focus: "" },
@@ -828,6 +854,7 @@ function mergeIntoPlanner(savedData){
       sleep: { ...savedData.sleep },
       adhkar: { ...savedData.adhkar },
       sublists: { ...savedData.sublists },
+      todos: { ...savedData.todos },
       surahs: savedData.surahs ? { done: { ...savedData.surahs.done } } : defaults.surahs,
       weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
       weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
@@ -1215,6 +1242,8 @@ const ADHKAR_ITEMS = [
   { key: "Entreaty",      label: "Entreaty",       fixed: false },
   { key: "EveningAdhkar", label: "Evening Adhkar", fixed: true  },
 ];
+// كل عنصر يفتح صفحة To-do فارغة خاصة به (لكل يوم)
+const withTodo = (listId, items) => items.map(i => ({ ...i, opens: `todo:${listId}:${i.key}` }));
 const simpleItems = labels => labels.map(label => ({ key: label.replace(/\s+/g, ""), label, fixed: false }));
 
 const SUBLISTS = {
@@ -1229,6 +1258,11 @@ const SUBLISTS = {
   "FLUFFY-Velvet:Bodycare": { title: "Body care", items: simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"]) },
   "FLUFFY-Velvet:Haircare": { title: "Hair care", items: simpleItems(["Comb hair", "Scalp massage"]) },
   "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
+  "VITAL-Elixir":        { title: "Elixir",      items: simpleItems(["Thyroid", "Propolis", "Milk thistle", "Magnesium"]) },
+  "VITAL-Water":         { title: "Water",       items: simpleItems(["More than one liter", "Less than a liter but more than 500 ml", "Less than 500 ml"]) },
+  "VITAL-Nutrients":     { title: "Nutrients",   items: withTodo("VITAL-Nutrients", simpleItems(["Dairy 🥛", "Fruits 🫐", "Protein 🍣", "Vegetables 🥕", "Healthy Fats 🥑", "Carbohydrates 🍠"])) },
+  // بلا زر حذف (fixed) ولكل منهما صفحة كتابة
+  "VITAL-Purgation":     { title: "Purgation",   items: withTodo("VITAL-Purgation", simpleItems(["Done", "None"]).map(i => ({ ...i, fixed: true }))) },
 };
 let activeSublist = null;
 let sublistStack = []; // للرجوع من قائمة داخلية (مثل Face care) إلى قائمتها الأم (Velvet)
@@ -1300,7 +1334,7 @@ function renderAdhkarList(){
     return `
       <div class="adhkar-item" data-key="${item.key}">
         <div class="adhkar-cb ${done ? 'done' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
         ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
       </div>`;
   }).join("");
@@ -1314,6 +1348,7 @@ function renderAdhkarList(){
     lbl.addEventListener("click", (e) => {
       e.stopPropagation();
       if (lbl.dataset.opens === "surahs") openSurahs();
+      else if (lbl.dataset.opens.startsWith("todo:")) openTodo(lbl.dataset.opens, lbl.closest(".adhkar-item").querySelector(".adhkar-label").firstChild.textContent);
       else openSublist(lbl.dataset.opens, true);
     });
   });
@@ -1503,6 +1538,92 @@ function openSurahs(){
   document.getElementById("surahOverlay").classList.add("open");
   renderSurahs();
 }
+// ============================================================
+// صفحات To-do داخل العناصر (Purgation / Nutrients) — صفحة جديدة لكل يوم
+// ============================================================
+let activeTodo = null;
+const confirmingTodoDelete = new Set();
+
+function getTodoItems(pageId = activeTodo, create = true){
+  const key = getViewingDateKey();
+  if (!create) return plannerData.todos[key]?.[pageId] || [];
+  plannerData.todos[key] ??= {};
+  plannerData.todos[key][pageId] ??= [];
+  return plannerData.todos[key][pageId];
+}
+function todoCount(pageId){
+  const items = getTodoItems(pageId, false);
+  return items.length ? `${items.filter(t => t.done).length}/${items.length} ` : "";
+}
+
+function openTodo(pageId, title){
+  activeTodo = pageId;
+  confirmingTodoDelete.clear();
+  document.getElementById("todoTitle").textContent = title.trim();
+  document.getElementById("todoInput").value = "";
+  document.getElementById("todoOverlay").classList.add("open");
+  renderTodo();
+}
+function closeTodo(){
+  document.getElementById("todoOverlay").classList.remove("open");
+  activeTodo = null;
+  flushSave();
+  if (state.adhkarOverlayOpen) renderAdhkarList(); // تحديث العدد بجانب العنصر
+}
+
+function addTodo(){
+  const input = document.getElementById("todoInput");
+  const text = input.value.trim();
+  if (!text || !activeTodo) return;
+  getTodoItems().push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false });
+  input.value = "";
+  scheduleSave();
+  renderTodo();
+  input.focus();
+}
+
+function renderTodo(){
+  const items = getTodoItems(activeTodo, false);
+  const list = document.getElementById("todoList");
+  if (!items.length) { list.innerHTML = `<div class="todo-empty">صفحة فارغة — اكتبي أول مهمة في الأعلى</div>`; return; }
+  list.innerHTML = items.map(t => confirmingTodoDelete.has(t.id) ? `
+      <div class="adhkar-item confirm-row">
+        <span class="confirm-text">حذف «${escapeHTML(t.text)}»؟</span>
+        <span class="confirm-yes" data-yes="${t.id}">✓</span>
+        <span class="confirm-no" data-no="${t.id}">✕</span>
+      </div>` : `
+      <div class="adhkar-item" data-id="${t.id}">
+        <div class="adhkar-cb ${t.done ? 'done' : ''}"></div>
+        <span class="todo-text ${t.done ? 'done' : ''}">${escapeHTML(t.text)}</span>
+        <span class="adhkar-del" data-del="${t.id}">✕</span>
+      </div>`).join("");
+
+  list.querySelectorAll(".adhkar-item[data-id]").forEach(row => row.addEventListener("click", () => {
+    const t = getTodoItems().find(x => x.id === row.dataset.id);
+    if (t) t.done = !t.done;
+    scheduleSave(); renderTodo();
+  }));
+  list.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", (e) => {
+    e.stopPropagation(); confirmingTodoDelete.add(btn.dataset.del); renderTodo();
+  }));
+  list.querySelectorAll("[data-yes]").forEach(btn => btn.addEventListener("click", () => {
+    const arr = getTodoItems();
+    const i = arr.findIndex(x => x.id === btn.dataset.yes);
+    if (i >= 0) arr.splice(i, 1);
+    confirmingTodoDelete.delete(btn.dataset.yes);
+    scheduleSave(); renderTodo();
+  }));
+  list.querySelectorAll("[data-no]").forEach(btn => btn.addEventListener("click", () => {
+    confirmingTodoDelete.delete(btn.dataset.no); renderTodo();
+  }));
+}
+
+document.getElementById("todoAddBtn").addEventListener("click", addTodo);
+document.getElementById("todoInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTodo(); } });
+document.getElementById("todoBack").addEventListener("click", closeTodo);
+document.getElementById("todoClose").addEventListener("click", () => { closeTodo(); closeAdhkarTracker(); });
+document.getElementById("todoOverlay").addEventListener("click", (e) => { if (e.target.id === "todoOverlay") closeTodo(); });
+
 function closeSurahs(){
   document.getElementById("surahOverlay").classList.remove("open");
   flushSave();
@@ -1571,6 +1692,7 @@ function handleDatePicked(picked){
   render();
   if (state.prayerOverlayOpen) { renderPrayerTable(); renderSleepRow(); renderPrayerSummary(); }
   if (state.adhkarOverlayOpen) { renderAdhkarList(); }
+  if (activeTodo) { renderTodo(); }
 }
 el.dateBadge.addEventListener("change", () => handleDatePicked(el.dateBadge.value));
 el.dayBadge.addEventListener("change", () => handleDatePicked(el.dayBadge.value));
