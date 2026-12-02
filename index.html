@@ -506,6 +506,7 @@
   <div class="note-overlay" id="adhkarOverlay">
     <div class="note-sheet prayer-sheet">
       <div class="note-head">
+        <span class="note-close" id="adhkarBack" style="display:none;">‹</span>
         <span class="title" id="adhkarTitle">Rosary</span>
         <span class="note-close" id="adhkarNoteBtn" title="ملاحظة">✎</span>
         <span class="note-close" id="adhkarClose">✕</span>
@@ -573,15 +574,15 @@ function getBadgeGradient(){
 
 const BOXES = [
   { key:"SANCTUM",  name:"Sanctum",  icon:"icon-sanctum",  emoji:"🗝️", tasks:[ ["Orison",false], ["Rosary",true], ["Quranic",false], ["Sanctuary",false], ["Magnificent",false] ] },
-  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Slow living",true] ] },
-  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
+  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
+  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
   { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
   { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐" };
 
 // --- الهيكل الموحد للبيانات ---
 let plannerData = {
@@ -1222,8 +1223,23 @@ const SUBLISTS = {
   "SANCTUM-Sanctuary":   { title: "Sanctuary",   items: simpleItems(["Roqyah", "Olive Oil", "Zamzam"]) },
   "SANCTUM-Magnificent": { title: "Magnificent", items: simpleItems(["Dua", "Charity"]) },
   "LUMINARY-Tranquil":   { title: "Tranquil",    items: simpleItems(["Affirmational", "Amaranthine", "Beyondquiet", "Breathease", "Bookhaven", "Floralorelle", "Listenwise", "Tintcalm"]) },
+  "FLUFFY-Belle":        { title: "Belle",       items: simpleItems(["Refresh", "Outfit"]) },
+  "FLUFFY-Velvet":       { title: "Velvet",      items: simpleItems(["Face care", "Body care", "Hair care"]).map(i => ({ ...i, opens: `FLUFFY-Velvet:${i.key}` })) },
+  "FLUFFY-Velvet:Facecare": { title: "Face care", items: simpleItems(["Face wash", "Face spray", "Face Moisturiser"]) },
+  "FLUFFY-Velvet:Bodycare": { title: "Body care", items: simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"]) },
+  "FLUFFY-Velvet:Haircare": { title: "Hair care", items: simpleItems(["Comb hair", "Scalp massage"]) },
+  "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
 };
 let activeSublist = null;
+let sublistStack = []; // للرجوع من قائمة داخلية (مثل Face care) إلى قائمتها الأم (Velvet)
+
+// عدد المكتمل من الظاهر في قائمة فرعية لليوم المعروض — قراءة فقط
+function sublistCount(listId){
+  const key = getViewingDateKey();
+  const rec = (listId === "SANCTUM-Rosary" ? plannerData.adhkar[key] : plannerData.sublists[key]?.[listId]) || {};
+  const shown = SUBLISTS[listId].items.filter(i => !rec.hidden?.[i.key]);
+  return `${shown.filter(i => rec[i.key]).length}/${shown.length}`;
+}
 
 function getSublistRecord(listId = activeSublist){
   const key = getViewingDateKey();
@@ -1240,8 +1256,11 @@ function isRestrictedMode(){
   return state.velvetOn || state.phase.key === "DORMANCY";
 }
 
-function openSublist(listId){
+function openSublist(listId, nested = false){
+  if (nested && activeSublist) sublistStack.push(activeSublist);
+  else if (!nested) sublistStack = [];
   activeSublist = listId;
+  document.getElementById("adhkarBack").style.display = sublistStack.length ? "" : "none";
   state.adhkarOverlayOpen = true;
   confirmingAdhkarDelete.clear();
   document.getElementById("adhkarTitle").textContent = SUBLISTS[listId].title;
@@ -1251,6 +1270,7 @@ function openSublist(listId){
 
 function closeAdhkarTracker(){
   state.adhkarOverlayOpen = false;
+  sublistStack = [];
   confirmingAdhkarDelete.clear();
   document.getElementById("adhkarOverlay").classList.remove("open");
   flushSave();
@@ -1280,7 +1300,7 @@ function renderAdhkarList(){
     return `
       <div class="adhkar-item" data-key="${item.key}">
         <div class="adhkar-cb ${done ? 'done' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : ''}</span>
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
         ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
       </div>`;
   }).join("");
@@ -1291,7 +1311,11 @@ function renderAdhkarList(){
   list.innerHTML = html;
 
   list.querySelectorAll("[data-opens]").forEach(lbl => {
-    lbl.addEventListener("click", (e) => { e.stopPropagation(); openSurahs(); });
+    lbl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (lbl.dataset.opens === "surahs") openSurahs();
+      else openSublist(lbl.dataset.opens, true);
+    });
   });
   list.querySelectorAll(".adhkar-item[data-key]").forEach(row => {
     row.addEventListener("click", () => {
@@ -1339,6 +1363,15 @@ document.getElementById("adhkarOverlay").addEventListener("click", (e) => {
   if (e.target.id === "adhkarOverlay") closeAdhkarTracker();
 });
 // ✎ يفتح ملاحظة المهمة نفسها (حتى لا تضيع الملاحظات بعد أن صار الضغط على الاسم يفتح القائمة)
+document.getElementById("adhkarBack").addEventListener("click", () => {
+  const parent = sublistStack.pop();
+  if (!parent) return;
+  activeSublist = null;
+  const rest = sublistStack; sublistStack = [];
+  openSublist(parent);
+  sublistStack = rest;
+  document.getElementById("adhkarBack").style.display = sublistStack.length ? "" : "none";
+});
 document.getElementById("adhkarNoteBtn").addEventListener("click", () => {
   const id = activeSublist, title = SUBLISTS[id].title;
   closeAdhkarTracker();
