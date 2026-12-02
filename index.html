@@ -481,9 +481,10 @@
   </div>
 
   <div class="note-overlay" id="adhkarOverlay">
-    <div class="note-sheet">
+    <div class="note-sheet prayer-sheet">
       <div class="note-head">
-        <span class="title">Rosary</span>
+        <span class="title" id="adhkarTitle">Rosary</span>
+        <span class="note-close" id="adhkarNoteBtn" title="ملاحظة">✎</span>
         <span class="note-close" id="adhkarClose">✕</span>
       </div>
 
@@ -576,6 +577,7 @@ let plannerData = {
   prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
   sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
   adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
+  sublists: {},    // { "YYYY-MM-DD": { "SANCTUM-Quranic": { Tilawa:true, hidden:{} }, ... } }
   weeklyReview: { helped: "", prevented: "", focus: "" },
   currentWeekStart: null,
   weekHistory: [],
@@ -800,6 +802,7 @@ function mergeIntoPlanner(savedData){
       prayers: { ...savedData.prayers },
       sleep: { ...savedData.sleep },
       adhkar: { ...savedData.adhkar },
+      sublists: { ...savedData.sublists },
       weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
       weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
     };
@@ -1177,7 +1180,7 @@ document.getElementById("prayerSummaryToggle").addEventListener("click", () => {
 });
 
 // ============================================================
-// متتبّع الأذكار (Rosary)
+// القوائم الفرعية للمهام (Rosary وأخواتها) — صفحة مستقلة لكل يوم
 // ============================================================
 const ADHKAR_ITEMS = [
   { key: "MorningAdhkar", label: "Morning Adhkar", fixed: true  },
@@ -1186,19 +1189,37 @@ const ADHKAR_ITEMS = [
   { key: "Entreaty",      label: "Entreaty",       fixed: false },
   { key: "EveningAdhkar", label: "Evening Adhkar", fixed: true  },
 ];
+const simpleItems = labels => labels.map(label => ({ key: label.replace(/\s+/g, ""), label, fixed: false }));
 
-function getTodayAdhkarRecord(){
+const SUBLISTS = {
+  "SANCTUM-Rosary":      { title: "Rosary",      items: ADHKAR_ITEMS },
+  "SANCTUM-Quranic":     { title: "Quranic",     items: simpleItems(["Tilawa", "Reverie", "Reviewing", "Memorizing"]) },
+  "SANCTUM-Sanctuary":   { title: "Sanctuary",   items: simpleItems(["Roqyah", "Olive Oil", "Zamzam"]) },
+  "SANCTUM-Magnificent": { title: "Magnificent", items: simpleItems(["Dua", "Charity"]) },
+  "LUMINARY-Tranquil":   { title: "Tranquil",    items: simpleItems(["Affirmational", "Amaranthine", "Beyondquiet", "Breathease", "Bookhaven", "Floralorelle", "Listenwise", "Tintcalm"]) },
+};
+let activeSublist = null;
+
+function getSublistRecord(listId = activeSublist){
   const key = getViewingDateKey();
-  plannerData.adhkar[key] ??= {};
-  return plannerData.adhkar[key];
+  if (listId === "SANCTUM-Rosary") { // الأذكار تبقى في مكانها القديم حفاظًا على ما سُجّل سابقًا
+    plannerData.adhkar[key] ??= {};
+    return plannerData.adhkar[key];
+  }
+  plannerData.sublists[key] ??= {};
+  plannerData.sublists[key][listId] ??= {};
+  return plannerData.sublists[key][listId];
 }
 
 function isRestrictedMode(){
   return state.velvetOn || state.phase.key === "DORMANCY";
 }
 
-function openAdhkarTracker(){
+function openSublist(listId){
+  activeSublist = listId;
   state.adhkarOverlayOpen = true;
+  confirmingAdhkarDelete.clear();
+  document.getElementById("adhkarTitle").textContent = SUBLISTS[listId].title;
   document.getElementById("adhkarOverlay").classList.add("open");
   renderAdhkarList();
 }
@@ -1211,10 +1232,12 @@ function closeAdhkarTracker(){
 }
 
 function renderAdhkarList(){
-  const rec = getTodayAdhkarRecord();
+  if (!activeSublist) return;
+  const def = SUBLISTS[activeSublist];
+  const rec = getSublistRecord();
   const hidden = rec.hidden || {};
-  const restricted = isRestrictedMode();
-  const allowed = ADHKAR_ITEMS.filter(item => !restricted || item.fixed);
+  const restricted = isRestrictedMode() && def.items.some(i => i.fixed); // التقييد فقط للقوائم التي فيها عناصر ثابتة
+  const allowed = def.items.filter(item => !restricted || item.fixed);
   const visible = allowed.filter(item => !hidden[item.key]);
   const removed = allowed.filter(item => hidden[item.key]);
 
@@ -1244,7 +1267,7 @@ function renderAdhkarList(){
 
   list.querySelectorAll(".adhkar-item[data-key]").forEach(row => {
     row.addEventListener("click", () => {
-      const r = getTodayAdhkarRecord();
+      const r = getSublistRecord();
       r[row.dataset.key] = !r[row.dataset.key];
       scheduleSave();
       renderAdhkarList();
@@ -1259,7 +1282,7 @@ function renderAdhkarList(){
   });
   list.querySelectorAll("[data-yes]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const r = getTodayAdhkarRecord();
+      const r = getSublistRecord();
       r.hidden ??= {};
       r.hidden[btn.dataset.yes] = true;
       confirmingAdhkarDelete.delete(btn.dataset.yes);
@@ -1275,7 +1298,7 @@ function renderAdhkarList(){
   });
   list.querySelectorAll("[data-restore]").forEach(chip => {
     chip.addEventListener("click", () => {
-      const r = getTodayAdhkarRecord();
+      const r = getSublistRecord();
       if (r.hidden) delete r.hidden[chip.dataset.restore];
       scheduleSave();
       renderAdhkarList();
@@ -1286,6 +1309,12 @@ function renderAdhkarList(){
 document.getElementById("adhkarClose").addEventListener("click", closeAdhkarTracker);
 document.getElementById("adhkarOverlay").addEventListener("click", (e) => {
   if (e.target.id === "adhkarOverlay") closeAdhkarTracker();
+});
+// ✎ يفتح ملاحظة المهمة نفسها (حتى لا تضيع الملاحظات بعد أن صار الضغط على الاسم يفتح القائمة)
+document.getElementById("adhkarNoteBtn").addEventListener("click", () => {
+  const id = activeSublist, title = SUBLISTS[id].title;
+  closeAdhkarTracker();
+  openNote(id, title);
 });
 
 function closeNote(){
@@ -1846,7 +1875,7 @@ function buildTaskRow(box, title, isFixed){
   });
   taskRow.querySelector(".t").addEventListener("click", () => {
     if (box.key === "SANCTUM" && title === "Orison") openPrayerTracker();
-    else if (box.key === "SANCTUM" && title === "Rosary") openAdhkarTracker();
+    else if (SUBLISTS[id]) openSublist(id);
     else openNote(id, title);
   });
   taskRow.querySelector(".hidden-del").addEventListener("click", (e) => {
