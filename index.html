@@ -614,7 +614,7 @@ const DEFAULT_CYCLE_DURATIONS = { DORMANCY: 7, REVIVAL: 7, FLOURISH: 4, EMBRACE:
 
 const CAPACITIES = ["Minimal", "Gentle", "Moderate", "High"];
 
-const WEEKLY_SEASON_ORDER = ["PEONY_SPRING", "PELAGIC_SUMMER", "MAROON_AUTUMN", "BURGUNDY_WINTER"];
+const WEEKLY_SEASON_ORDER = ["BURGUNDY_WINTER", "PEONY_SPRING", "PELAGIC_SUMMER", "MAROON_AUTUMN"]; // ١-٧ شتاء، ٨-١٤ ربيع، ١٥-٢١ صيف، ٢٢-٢٨ خريف، ٢٩-٣١ مراجعة شهرية
 function getAutoSeason(date){
   const day = date.getDate(); // الأسبوع الرابع ينتهي عند يوم ٢٨ من كل شهر
   const weekIndex = Math.min(3, Math.floor((day-1)/7));
