@@ -342,6 +342,13 @@
   .rp-children{ display:none; padding:10px 26px 4px 0; }
   .rp-toggle.open .rp-children{ display:block; }
   .rp-center{ text-align:center; font-weight:700; font-size:17px; margin:6px 0 14px; color:var(--ink-dim); }
+  .rp-edit{ outline:none; white-space:pre-wrap; word-break:break-word; border-radius:6px; -webkit-user-select:text; user-select:text; }
+  .rp-edit:focus{ box-shadow:0 0 0 1px var(--card-line); }
+  .rp-grow{ flex:1; min-width:0; }
+  .rp-note{ font-size:17px; line-height:1.8; min-height:1.8em; padding:2px 4px; }
+  .rp-note:empty::before{ content:attr(data-ph); color:var(--ink-faint); opacity:.6; }
+  .rp-tri{ cursor:pointer; }
+  .rp-reset{ text-align:center; font-family:'Tajawal',sans-serif; font-size:11px; color:var(--ink-faint); margin-top:22px; cursor:pointer; text-decoration:underline; opacity:.7; }
   .todo-add{ display:flex; gap:8px; margin-bottom:10px; }
   .todo-add input{
     flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--card-line); padding:8px 2px;
@@ -660,6 +667,7 @@ let plannerData = {
   prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
   sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
   adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
+  readPages: {},   // نسخ صفحات القراءة بعد تعديلها، مثل { appeal: [ ...blocks ] }
   todos: {},       // { "YYYY-MM-DD": { "todo:VITAL-Nutrients:Dairy🥛": [ { id, text, done } ] } }
   surahs: { done: Object.fromEntries([18, 19, ...Array.from({ length: 79 }, (_, i) => 36 + i)].map(n => [n, true])) }, // قائمة Reverie الدائمة (لا تتجدد يوميًا)
   sublists: {},    // { "YYYY-MM-DD": { "SANCTUM-Quranic": { Tilawa:true, hidden:{} }, ... } }
@@ -889,6 +897,7 @@ function mergeIntoPlanner(savedData){
       adhkar: { ...savedData.adhkar },
       sublists: { ...savedData.sublists },
       todos: { ...savedData.todos },
+      readPages: { ...savedData.readPages },
       surahs: savedData.surahs ? { done: { ...savedData.surahs.done } } : defaults.surahs,
       weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
       weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
@@ -1619,35 +1628,103 @@ const READ_PAGES = {
   }
 };
 
+// النصوص قابلة للتعديل؛ أول تعديل يحفظ نسخة الصفحة في plannerData.readPages وتُعرض منها بعد ذلك
+let editRefs = [];
+let activePage = null;
+
+function getPageBlocks(pageId){
+  return plannerData.readPages[pageId] || READ_PAGES[pageId].blocks;
+}
+function ensureOwnCopy(){
+  if (!plannerData.readPages[activePage]) {
+    plannerData.readPages[activePage] = JSON.parse(JSON.stringify(READ_PAGES[activePage].blocks));
+    return true; // تغيّرت المراجع — يلزم إعادة ربطها
+  }
+  return false;
+}
+
+function editable(obj, field, cls, ph = ""){
+  editRefs.push({ obj, field });
+  return `<div class="rp-edit ${cls}" contenteditable="plaintext-only" spellcheck="false" data-ref="${editRefs.length - 1}" ${ph ? `data-ph="${ph}"` : ''}>${escapeHTML(obj[field] || "")}</div>`;
+}
+
 function renderBlocks(blocks){
   return blocks.map(b => {
     if (b.type === "hr") return `<hr class="rp-hr">`;
-    if (b.type === "heading") return `<div class="rp-heading">${escapeHTML(b.text)}</div>`;
-    if (b.type === "center") return `<div class="rp-center">${escapeHTML(b.text)}</div>`;
-    if (b.type === "callout") return `<div class="rp-callout ${b.bold ? 'bold' : ''}">${b.icon ? `<span class="rp-icon">${b.icon}</span>` : ''}<span>${escapeHTML(b.text)}</span></div>`;
+    if (b.type === "heading") return `<div class="rp-heading">${editable(b, "text", "")}</div>`;
+    if (b.type === "center") return editable(b, "text", "rp-center");
+    if (b.type === "callout") return `<div class="rp-callout ${b.bold ? 'bold' : ''}">${b.icon ? `<span class="rp-icon">${b.icon}</span>` : ''}${editable(b, "text", "rp-grow")}</div>`;
     if (b.type === "toggle") {
-      const has = b.children && b.children.length;
+      const has = (b.children && b.children.length) || (b.note && b.note.trim());
       return `<div class="rp-toggle ${has ? 'has' : ''}">
-        <div class="rp-toggle-head"><span class="rp-tri">🔗</span><span>${escapeHTML(b.text)}</span></div>
-        ${has ? `<div class="rp-children">${renderBlocks(b.children)}</div>` : ''}
+        <div class="rp-toggle-head"><span class="rp-tri">🔗</span>${editable(b, "text", "rp-grow")}</div>
+        <div class="rp-children">${b.children ? renderBlocks(b.children) : ''}${editable(b, "note", "rp-note", "اكتبي هنا…")}</div>
       </div>`;
     }
     return "";
   }).join("");
 }
 
-function openPage(pageId){
-  const page = READ_PAGES[pageId];
-  if (!page) return;
-  document.getElementById("pageTitle").textContent = page.title;
+function renderPage(keepScroll){
   const body = document.getElementById("pageBody");
-  body.innerHTML = renderBlocks(page.blocks);
-  body.querySelectorAll(".rp-toggle.has > .rp-toggle-head").forEach(h =>
-    h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
-  document.getElementById("pageOverlay").classList.add("open");
-  body.closest(".note-sheet").scrollTop = 0;
+  const sheet = body.closest(".note-sheet"), y = sheet.scrollTop;
+  const openIdx = [...body.querySelectorAll(".rp-toggle")].map((t, i) => t.classList.contains("open") ? i : -1).filter(i => i >= 0);
+  editRefs = [];
+  body.innerHTML = renderBlocks(getPageBlocks(activePage)) +
+    (plannerData.readPages[activePage] ? `<div class="rp-reset" id="pageReset">↺ استعادة النص الأصلي</div>` : '');
+  if (keepScroll) {
+    const toggles = body.querySelectorAll(".rp-toggle");
+    openIdx.forEach(i => toggles[i]?.classList.add("open"));
+    sheet.scrollTop = y;
+  }
+
+  body.querySelectorAll(".rp-tri").forEach(tri => tri.addEventListener("click", () => {
+    const t = tri.closest(".rp-toggle");
+    t.classList.toggle("open");
+    if (t.classList.contains("open")) {
+      const note = t.querySelector(":scope > .rp-children > .rp-note");
+      if (note && !t.classList.contains("has")) note.focus(); // فراغ جاهز للكتابة مباشرة
+    }
+  }));
+
+  body.querySelectorAll(".rp-edit").forEach(el => {
+    el.addEventListener("input", () => {
+      if (ensureOwnCopy()) {
+        // أول تعديل: ننقل المراجع إلى النسخة المحفوظة بنفس الترتيب
+        const fresh = []; const walk = blocks => blocks.forEach(b => {
+          if (b.type === "heading" || b.type === "center" || b.type === "callout") fresh.push({ obj: b, field: "text" });
+          if (b.type === "toggle") { fresh.push({ obj: b, field: "text" }); if (b.children) walk(b.children); fresh.push({ obj: b, field: "note" }); }
+        });
+        walk(plannerData.readPages[activePage]);
+        editRefs = fresh;
+      }
+      const ref = editRefs[+el.dataset.ref];
+      ref.obj[ref.field] = el.innerText.replace(/\n+$/, "");
+      if (ref.field === "note") el.closest(".rp-toggle").classList.toggle("has", !!(ref.obj.note.trim() || ref.obj.children?.length));
+      scheduleSave();
+    });
+    el.addEventListener("blur", () => { flushSave(); });
+  });
+
+  const reset = document.getElementById("pageReset");
+  if (reset) reset.addEventListener("click", () => {
+    if (!confirm("استعادة نص الصفحة الأصلي؟ ستُمسح كل تعديلاتك وإضافاتك عليها.")) return;
+    delete plannerData.readPages[activePage];
+    flushSave();
+    renderPage(false);
+  });
 }
-function closePage(){ document.getElementById("pageOverlay").classList.remove("open"); }
+
+function openPage(pageId){
+  if (!READ_PAGES[pageId]) return;
+  activePage = pageId;
+  document.getElementById("pageTitle").textContent = READ_PAGES[pageId].title;
+  document.getElementById("pageBody").innerHTML = "";
+  renderPage(false);
+  document.getElementById("pageOverlay").classList.add("open");
+  document.getElementById("pageBody").closest(".note-sheet").scrollTop = 0;
+}
+function closePage(){ document.getElementById("pageOverlay").classList.remove("open"); flushSave(); }
 document.getElementById("pageBack").addEventListener("click", closePage);
 document.getElementById("pageClose").addEventListener("click", () => { closePage(); closeAdhkarTracker(); });
 document.getElementById("pageOverlay").addEventListener("click", (e) => { if (e.target.id === "pageOverlay") closePage(); });
