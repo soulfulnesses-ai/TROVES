@@ -322,6 +322,26 @@
   .adhkar-label{ font-family:'Amiri',serif; font-size:15px; color:var(--ink); flex:1; }
   .adhkar-label.done{ color:var(--ink-dim); text-decoration:line-through; }
   .adhkar-open{ font-size:11px; color:var(--ink-faint); font-family:'Tajawal',sans-serif; margin-inline-start:6px; }
+  /* صفحات القراءة (Appeal) */
+  .read-page{ direction:rtl; text-align:right; font-family:'Amiri',serif; color:var(--ink); padding-bottom:20px; }
+  .rp-callout{
+    display:flex; gap:14px; align-items:flex-start; background:var(--card-line); border-radius:14px;
+    padding:18px 16px; font-size:18px; line-height:1.75; margin:4px 0;
+  }
+  .rp-callout .rp-icon{ font-size:22px; line-height:1.4; flex:none; }
+  .rp-callout.bold{ font-weight:700; }
+  .rp-heading{
+    background:var(--card-line); border-radius:14px; padding:20px 12px; margin:4px 0;
+    text-align:center; font-size:30px; font-weight:700; color:var(--ink-dim); margin-bottom:14px;
+  }
+  .rp-hr{ border:none; border-top:1px solid var(--card-line); margin:14px 0; }
+  .rp-toggle-head{ display:flex; gap:12px; align-items:flex-start; font-size:18.5px; line-height:1.75; cursor:pointer; padding:2px 0; }
+  .rp-tri{ flex:none; font-size:12px; line-height:2.9; color:var(--ink-faint); transition:transform .2s; width:14px; text-align:center; }
+  .rp-toggle.has .rp-tri{ color:var(--ink); }
+  .rp-toggle.open .rp-tri{ transform:rotate(90deg); }
+  .rp-children{ display:none; padding:10px 26px 4px 0; }
+  .rp-toggle.open .rp-children{ display:block; }
+  .rp-center{ text-align:center; font-weight:700; font-size:17px; margin:6px 0 14px; color:var(--ink-dim); }
   .todo-add{ display:flex; gap:8px; margin-bottom:10px; }
   .todo-add input{
     flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--card-line); padding:8px 2px;
@@ -500,6 +520,17 @@
 
       <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
       <div class="prayer-summary" id="prayerSummary"></div>
+    </div>
+  </div>
+
+  <div class="note-overlay" id="pageOverlay" style="z-index:60;">
+    <div class="note-sheet prayer-sheet">
+      <div class="note-head">
+        <span class="note-close" id="pageBack">‹</span>
+        <span class="title" id="pageTitle"></span>
+        <span class="note-close" id="pageClose">✕</span>
+      </div>
+      <div class="read-page" id="pageBody"></div>
     </div>
   </div>
 
@@ -1240,7 +1271,7 @@ document.getElementById("prayerSummaryToggle").addEventListener("click", () => {
 // ============================================================
 const ADHKAR_ITEMS = [
   { key: "MorningAdhkar", label: "Morning Adhkar", fixed: true  },
-  { key: "Appeal",        label: "Appeal",         fixed: false },
+  { key: "Appeal",        label: "Appeal",         fixed: false, opens: "page:appeal" },
   { key: "Glorify",       label: "Glorify",        fixed: false },
   { key: "Entreaty",      label: "Entreaty",       fixed: false },
   { key: "EveningAdhkar", label: "Evening Adhkar", fixed: true  },
@@ -1337,7 +1368,7 @@ function renderAdhkarList(){
     return `
       <div class="adhkar-item" data-key="${item.key}">
         <div class="adhkar-cb ${done ? 'done' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens?.startsWith('page:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
         ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
       </div>`;
   }).join("");
@@ -1351,6 +1382,7 @@ function renderAdhkarList(){
     lbl.addEventListener("click", (e) => {
       e.stopPropagation();
       if (lbl.dataset.opens === "surahs") openSurahs();
+      else if (lbl.dataset.opens.startsWith("page:")) openPage(lbl.dataset.opens.slice(5));
       else if (lbl.dataset.opens.startsWith("todo:")) openTodo(lbl.dataset.opens, lbl.closest(".adhkar-item").querySelector(".adhkar-label").firstChild.textContent);
       else openSublist(lbl.dataset.opens, true);
     });
@@ -1541,6 +1573,85 @@ function openSurahs(){
   document.getElementById("surahOverlay").classList.add("open");
   renderSurahs();
 }
+// ============================================================
+// صفحات قراءة ثابتة (مثل Appeal داخل Rosary) — بتصميم الصناديق والقوائم المنسدلة
+// ============================================================
+const READ_PAGES = {
+  appeal: {
+    title: "Appeal",
+    blocks: [
+      { type: "callout", icon: "🌨️", text: "الحمدلله حمدًا كثيرًا طيبًا مباركًا فيه كما يحب ربنا ويرضى أن يحمد وينبغي له" },
+      { type: "hr" },
+      { type: "heading", text: "🌪️ استغاثة 🌪️" },
+      { type: "toggle", text: "لَّا إِلَهَ إِلاَّ أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ" },
+      { type: "hr" },
+      { type: "toggle", text: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا" },
+      { type: "hr" },
+      { type: "toggle", text: "أَنِّي مَغْلُوبٌ فَانتَصِرْ" },
+      { type: "hr" },
+      { type: "toggle", text: "رَبِّ أَنزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنزِلِينَ" },
+      { type: "hr" },
+      { type: "toggle", text: "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", children: [
+        { type: "center", text: "• الباقيات الصالحات •" },
+        { type: "callout", bold: true, text: "“إنَّ العَبدَ إذا قالَ: سُبحانَ اللهِ والحَمدُ للهِ ولا إلهَ إلَّا اللهُ واللهُ أكبَرُ وتَبارَكَ اللهُ، قَبَضَ عليهِنَّ مَلَكٌ فضَمَّهُنَّ تَحتَ جَناحِه وصَعَدَ بهِنَّ لا يَمُرُّ بهِنَّ على جَمعٍ مِنَ المَلائِكةِ إلَّا استَغفَروا لِقائِلِهِنَّ حتى يُحَيَّى بهِنَّ وَجهُ الرَّحمنِ”" },
+      ] },
+      { type: "hr" },
+      { type: "toggle", text: "وَجَعَلْنَا مِن بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَاهُمْ فَهُمْ لَا يُبْصِرُونَ" },
+      { type: "hr" },
+      { type: "toggle", text: "وَإِمَّا يَنْزَغَنَّكَ مِنَ الشَّيْطَانِ نَزْغٌ فَاسْتَعِذْ بِاللَّهِ إِنَّهُ سَمِيعٌ عَلِيمٌ * إِنَّ الَّذِينَ اتَّقَوْا إِذَا مَسَّهُمْ طَائِفٌ مِنَ الشَّيْطَانِ تَذَكَّرُوا فَإِذَا هُمْ مُبْصِرُونَ" },
+      { type: "hr" },
+      { type: "toggle", text: "يارب توكلت عليك" },
+      { type: "hr" },
+      { type: "toggle", text: "ربي اشرح لي صدري ويسر لي أمري" },
+      { type: "hr" },
+      { type: "toggle", text: "اللهم إني أستودعك نفسي وزوجي وأمي وأبي وإخوتي وأخواتي وأهلي وذريتي وكل من يعز علي فاحفظهم بعينك التي لا تنام" },
+      { type: "hr" },
+      { type: "toggle", text: "اللهم إني احتسبت يومي هذا لوجهك الكريم فتقبله مني ويسره لي وبارك لي فيه يا الله" },
+      { type: "hr" },
+      { type: "toggle", text: "اللهم من أراد بي سوءًا فرد كيده في نحره واجعل تدبيره تدميرًا عليه" },
+      { type: "hr" },
+      { type: "toggle", text: "اللهم دبر لي أموري فإني لا أحسن التدبير" },
+      { type: "hr" },
+      { type: "toggle", text: "اللهم إني لا أصلح للفقر ولا يصلح الفقر لي، اللهم أغنني من فضلك حتى أكون غنيًا مستغنيًا مكتفيًا منفقاً" },
+      { type: "hr" },
+      { type: "toggle", text: "لا إله إلا الله، والله أكبر؛ لا إله إلا الله وحده. لا إله إلا الله وحده لا شريكَ له. لا إله إلا الله، له الملك، وله الحمد. لا إله إلا الله، ولا حولَ ولا قوةَ إلا بالله" },
+    ]
+  }
+};
+
+function renderBlocks(blocks){
+  return blocks.map(b => {
+    if (b.type === "hr") return `<hr class="rp-hr">`;
+    if (b.type === "heading") return `<div class="rp-heading">${escapeHTML(b.text)}</div>`;
+    if (b.type === "center") return `<div class="rp-center">${escapeHTML(b.text)}</div>`;
+    if (b.type === "callout") return `<div class="rp-callout ${b.bold ? 'bold' : ''}">${b.icon ? `<span class="rp-icon">${b.icon}</span>` : ''}<span>${escapeHTML(b.text)}</span></div>`;
+    if (b.type === "toggle") {
+      const has = b.children && b.children.length;
+      return `<div class="rp-toggle ${has ? 'has' : ''}">
+        <div class="rp-toggle-head"><span class="rp-tri">◀</span><span>${escapeHTML(b.text)}</span></div>
+        ${has ? `<div class="rp-children">${renderBlocks(b.children)}</div>` : ''}
+      </div>`;
+    }
+    return "";
+  }).join("");
+}
+
+function openPage(pageId){
+  const page = READ_PAGES[pageId];
+  if (!page) return;
+  document.getElementById("pageTitle").textContent = page.title;
+  const body = document.getElementById("pageBody");
+  body.innerHTML = renderBlocks(page.blocks);
+  body.querySelectorAll(".rp-toggle.has > .rp-toggle-head").forEach(h =>
+    h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+  document.getElementById("pageOverlay").classList.add("open");
+  body.closest(".note-sheet").scrollTop = 0;
+}
+function closePage(){ document.getElementById("pageOverlay").classList.remove("open"); }
+document.getElementById("pageBack").addEventListener("click", closePage);
+document.getElementById("pageClose").addEventListener("click", () => { closePage(); closeAdhkarTracker(); });
+document.getElementById("pageOverlay").addEventListener("click", (e) => { if (e.target.id === "pageOverlay") closePage(); });
+
 // ============================================================
 // صفحات To-do داخل العناصر (Purgation / Nutrients) — صفحة جديدة لكل يوم
 // ============================================================
