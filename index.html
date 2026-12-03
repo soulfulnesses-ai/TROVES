@@ -336,9 +336,9 @@
   }
   .rp-hr{ border:none; border-top:1px solid var(--card-line); margin:14px 0; }
   .rp-toggle-head{ display:flex; gap:12px; align-items:flex-start; font-size:18.5px; line-height:1.75; cursor:pointer; padding:2px 0; }
-  .rp-tri{ flex:none; font-size:12px; line-height:2.9; color:var(--ink-faint); transition:transform .2s; width:14px; text-align:center; }
-  .rp-toggle.has .rp-tri{ color:var(--ink); }
-  .rp-toggle.open .rp-tri{ transform:rotate(90deg); }
+  .rp-tri{ flex:none; font-size:14px; line-height:2.4; width:18px; text-align:center; opacity:.45; transition:opacity .2s, transform .2s; }
+  .rp-toggle.has .rp-tri{ opacity:1; }
+  .rp-toggle.open .rp-tri{ transform:scale(1.15); }
   .rp-children{ display:none; padding:10px 26px 4px 0; }
   .rp-toggle.open .rp-children{ display:block; }
   .rp-center{ text-align:center; font-weight:700; font-size:17px; margin:6px 0 14px; color:var(--ink-dim); }
@@ -1628,7 +1628,7 @@ function renderBlocks(blocks){
     if (b.type === "toggle") {
       const has = b.children && b.children.length;
       return `<div class="rp-toggle ${has ? 'has' : ''}">
-        <div class="rp-toggle-head"><span class="rp-tri">◀</span><span>${escapeHTML(b.text)}</span></div>
+        <div class="rp-toggle-head"><span class="rp-tri">🔗</span><span>${escapeHTML(b.text)}</span></div>
         ${has ? `<div class="rp-children">${renderBlocks(b.children)}</div>` : ''}
       </div>`;
     }
