@@ -232,6 +232,54 @@
   .cal-cell.today{ box-shadow:0 0 0 1.5px var(--gold); }
   .cal-cell.viewing{ box-shadow:0 0 0 1.5px #e0629a; }
 
+  /* ===== Velvet Violet — AMARANTHINE ===== */
+  html.vv-mode{
+    --bg:#21182f; --card:#2d2242; --card-line:#45365f; --ink:#f1eafb; --ink-dim:#c9b8ea; --ink-faint:#9a88c0;
+    --gold:#d9c8f5; --velvet:#b9a0ea;
+    background:
+      radial-gradient(120% 55% at 50% 0%, rgba(124,96,176,.55) 0%, transparent 62%),
+      radial-gradient(80% 45% at 100% 100%, rgba(98,70,150,.45) 0%, transparent 60%),
+      radial-gradient(70% 40% at 0% 70%, rgba(150,110,190,.18) 0%, transparent 60%),
+      linear-gradient(180deg, #2a1f3f 0%, #1b1428 100%) !important;
+    background-attachment:fixed !important;
+  }
+  html.vv-mode .vv-hide{ display:none !important; }
+  .vv{ display:none; text-align:center; padding:8px 0 4px; }
+  html.vv-mode .vv{ display:block; }
+  .vv-edit{ outline:none; border-radius:8px; white-space:pre-wrap; -webkit-user-select:text; user-select:text; }
+  .vv-edit:focus{ box-shadow:0 0 0 1px rgba(201,184,234,.35); }
+  .vv-title{
+    font-family:'Amiri',serif; font-weight:700; font-size:30px; letter-spacing:7px; margin:18px 0 6px;
+    color:#f4ecff; text-shadow:0 0 18px rgba(185,160,234,.55), 0 0 40px rgba(140,110,200,.35);
+  }
+  .vv-quote{ font-family:'Amiri',serif; font-style:italic; font-size:17px; color:var(--ink-dim); margin:0 auto 26px; max-width:340px; line-height:1.7; }
+  .vv-moon{
+    font-size:38px; cursor:pointer; display:inline-block; margin:4px 0 10px; transition:transform .3s, filter .3s;
+    filter:drop-shadow(0 0 10px rgba(201,184,234,.45)) drop-shadow(0 0 22px rgba(140,110,200,.35));
+  }
+  .vv-moon:active{ transform:scale(.92); }
+  .vv-moon.open{ transform:scale(.8); }
+  .vv-tasks{
+    display:none; max-width:290px; margin:0 auto; text-align:left; padding:6px 18px 12px; border-radius:20px;
+    background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+    border:1px solid rgba(201,184,234,.2);
+    box-shadow:0 10px 30px rgba(10,4,24,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .vv-tasks.open{ display:block; }
+  .vv-tasks.open.anim{ animation:vvIn .35s ease-out; }
+  @keyframes vvIn{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+  .vv-tasks .task{ font-size:13.5px; padding:8px 0; }
+  .vv-tasks .task .t{ font-size:14.5px; }
+  .vv-tasks .task .t-icon{ font-size:14px; }
+  .vv-tasks .pick-chip{ background:rgba(255,255,255,.06); }
+  .vv-count{ text-align:center; font-size:11px; letter-spacing:1.5px; color:var(--ink-faint); margin-top:8px; direction:rtl; }
+  .vv-closing{ margin:46px auto 10px; max-width:330px; }
+  .vv-closing .vv-sep{ width:46px; height:1px; margin:0 auto 18px; background:linear-gradient(90deg, transparent, rgba(201,184,234,.6), transparent); }
+  .vv-rem-title{ font-size:10.5px; letter-spacing:3.5px; text-transform:uppercase; color:var(--ink-faint); margin-bottom:8px; }
+  .vv-rem-body{ font-family:'Amiri',serif; font-style:italic; font-size:16.5px; line-height:1.7; color:var(--ink); margin-bottom:26px; }
+  .vv-line{ font-size:10px; letter-spacing:3px; color:var(--ink-dim); margin-bottom:10px; }
+  .vv-world{ font-family:'Amiri',serif; font-size:13px; letter-spacing:5px; color:#e9dcff; text-shadow:0 0 14px rgba(185,160,234,.45); }
+
   .velvet-icon{ text-align:center; font-size:22px; margin-top:8px; opacity:.6; cursor:pointer; transition:.3s; }
   .velvet-icon.on{ opacity:1; text-shadow:0 0 18px var(--velvet), 0 0 32px var(--velvet); }
 
@@ -387,9 +435,9 @@
 </head>
 <body>
 
-  <div class="quote-line">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
+  <div class="quote-line vv-hide">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
 
-  <div class="cover" id="coverBox">
+  <div class="cover vv-hide" id="coverBox">
     <div class="placeholder-msg"><span class="plus">+</span><span>Season Cover</span></div>
     <img id="coverImg" alt="">
     <div class="overlay"></div>
@@ -397,13 +445,13 @@
   </div>
   <input type="file" id="coverInput" accept="image/*" style="display:none;">
 
-  <div class="season" id="seasonRow">
+  <div class="season vv-hide" id="seasonRow">
     <span id="seasonEmoji"></span>
     <span id="seasonName"></span>
     <span class="sync-toggle" id="syncToggle">🪽</span>
     <span class="arrow">🪩</span>
   </div>
-  <div class="picker" id="seasonPicker"></div>
+  <div class="picker vv-hide" id="seasonPicker"></div>
 
   <div class="status-row-inline">
     <input type="date" id="dateBadge" class="date-badge">
@@ -444,11 +492,13 @@
     <span class="back" id="viewingBack">↩ اليوم</span>
   </div>
 
-  <div class="boxes" id="boxesWrap"></div>
+  <div class="vv" id="vvWrap"></div>
 
-  <div class="stats-line" id="statsLine"></div>
-  <div class="cal-toggle" id="calToggle">CALENDAR</div>
-  <div class="calendar" id="calendarWrap"></div>
+  <div class="boxes vv-hide" id="boxesWrap"></div>
+
+  <div class="stats-line vv-hide" id="statsLine"></div>
+  <div class="cal-toggle vv-hide" id="calToggle">CALENDAR</div>
+  <div class="calendar vv-hide" id="calendarWrap"></div>
 
   <div class="foot-links">
     <div class="export-link" id="exportLink">⤓</div>
@@ -465,9 +515,9 @@
     </div>
   </div>
 
-  <div class="velvet-icon" id="velvetIcon">🪩</div>
+  <div class="velvet-icon vv-hide" id="velvetIcon">🪩</div>
 
-  <div class="streak-icon" id="streakIcon">⋆</div>
+  <div class="streak-icon vv-hide" id="streakIcon">⋆</div>
 
   <div class="wave-link" id="iconLink" aria-label="App Icon">
     <svg viewBox="0 0 40 8" width="26" height="6" aria-hidden="true"><path d="M1 4 Q 5.75 0.5 10.5 4 T 20 4 T 29.5 4 T 39 4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
@@ -667,6 +717,10 @@ let plannerData = {
   prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
   sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
   adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
+  vv: {           // صفحة Velvet Violet (AMARANTHINE): مهامها ونصوصها قابلة للتعديل
+    tasks: ["SANCTUM-Orison", "SANCTUM-Rosary", "FLUFFY-Opaline", "VITAL-Purgation", "SANCTUM-Sanctuary"],
+    texts: {}
+  },
   readPages: {},   // نسخ صفحات القراءة بعد تعديلها، مثل { appeal: [ ...blocks ] }
   todos: {},       // { "YYYY-MM-DD": { "todo:VITAL-Nutrients:Dairy🥛": [ { id, text, done } ] } }
   surahs: { done: Object.fromEntries([18, 19, ...Array.from({ length: 79 }, (_, i) => 36 + i)].map(n => [n, true])) }, // قائمة Reverie الدائمة (لا تتجدد يوميًا)
@@ -909,6 +963,10 @@ function mergeIntoPlanner(savedData){
       sublists: { ...savedData.sublists },
       todos: { ...savedData.todos },
       readPages: { ...savedData.readPages },
+      vv: {
+        tasks: Array.isArray(savedData.vv?.tasks) ? [...savedData.vv.tasks] : [...defaults.vv.tasks],
+        texts: { ...savedData.vv?.texts }
+      },
       surahs: savedData.surahs ? { done: { ...savedData.surahs.done } } : defaults.surahs,
       weeklyReview: { ...defaults.weeklyReview, ...savedData.weeklyReview },
       weekHistory: Array.isArray(savedData.weekHistory) ? savedData.weekHistory : []
@@ -1370,7 +1428,10 @@ function renderAdhkarList(){
   const rec = getSublistRecord();
   const hidden = rec.hidden || {};
   const restricted = isRestrictedMode() && def.items.some(i => i.fixed); // التقييد فقط للقوائم التي فيها عناصر ثابتة
-  const allowed = def.items.filter(item => !restricted || item.fixed);
+  const vvFilter = plannerData.settings.velvetVioletOn ? VV_SUBLIST_FILTER[activeSublist] : null;
+  const allowed = vvFilter
+    ? def.items.filter(item => vvFilter.includes(item.key))   // Velvet Violet: عناصر محددة فقط
+    : def.items.filter(item => !restricted || item.fixed);
   const visible = allowed.filter(item => !hidden[item.key]);
   const removed = allowed.filter(item => hidden[item.key]);
 
@@ -2336,7 +2397,7 @@ function renderSeason(){
   document.documentElement.className =
     `season-${state.season.key.toLowerCase()}` +
     (state.velvetOn ? " velvet-on" : "") +
-    (plannerData.settings.velvetVioletOn ? " violet-violet-on" : "");
+    (plannerData.settings.velvetVioletOn ? " violet-violet-on vv-mode" : "");
 
   el.seasonEmoji.textContent = state.season.emoji;
   el.seasonName.textContent = state.season.name;
@@ -2589,8 +2650,123 @@ function buildBoxElement(box){
 }
 
 // --- الصناديق (أو الحجاب الذي يخفيها في Dormancy/Velvet) ---
+// ============================================================
+// Velvet Violet — AMARANTHINE
+// ============================================================
+const VV_SUBLIST_FILTER = {
+  "SANCTUM-Rosary": ["MorningAdhkar", "EveningAdhkar"],
+  "FLUFFY-Opaline": ["Daybrush", "NightBrush"],
+};
+const VV_DEFAULT_TEXTS = {
+  title: "AMARANTHINE",
+  quote: "Today belongs to me, not to my checklist",
+  remTitle: "A Gentle Reminder",
+  remBody: "Rest is not a reward. It is part of the journey",
+  line: "—— ALL THE TIME IN THE WORLD ——",
+  world: "A WORLD OF YOUR OWN",
+};
+let vvOpen = false, vvAnim = false;
+const vvText = k => (plannerData.vv.texts[k] ?? VV_DEFAULT_TEXTS[k]);
+const vvEdit = (k, cls) => `<div class="vv-edit ${cls}" contenteditable="plaintext-only" spellcheck="false" data-vvtext="${k}">${escapeHTML(vvText(k))}</div>`;
+
+function buildVVTaskRow(id){
+  const boxKey = id.split('-')[0], title = id.slice(boxKey.length + 1);
+  const box = BOXES.find(b => b.key === boxKey);
+  const row = document.createElement("div");
+  const ck = "vv:" + id;
+
+  if (confirmingDelete.has(ck)) {
+    row.className = "task confirm-row";
+    row.innerHTML = `<span class="confirm-text">إزالة ${title} من هنا؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
+    row.querySelector(".confirm-yes").addEventListener("click", () => {
+      plannerData.vv.tasks = plannerData.vv.tasks.filter(x => x !== id);
+      confirmingDelete.delete(ck); updateTasksUI();
+    });
+    row.querySelector(".confirm-no").addEventListener("click", () => { confirmingDelete.delete(ck); renderBoxes(); });
+    return row;
+  }
+
+  const isDone = !!peekDayTask(id)?.completed;
+  row.className = "task";
+  row.innerHTML = `
+    <div class="cb ${isDone ? 'done' : ''}"></div>
+    <span class="t-icon">${TASK_ICONS[title] || "✦"}</span>
+    <span class="t ${isDone ? 'done' : ''}">${title} ${isDone ? `<i class="done-mark">${DONE_MARKS[boxKey] || "ꪜ"}</i>` : ''}</span>
+    <div class="hidden-del"></div>`;
+  row.querySelector(".cb").addEventListener("click", (e) => { e.stopPropagation(); getDayTask(id).completed = !isDone; updateTasksUI(); });
+  row.querySelector(".t").addEventListener("click", () => {
+    if (id === "SANCTUM-Orison") openPrayerTracker();
+    else if (SUBLISTS[id]) openSublist(id);
+    else openNote(id, title);
+  });
+  row.querySelector(".hidden-del").addEventListener("click", (e) => { e.stopPropagation(); confirmingDelete.add(ck); renderBoxes(); });
+  return row;
+}
+
+function renderVV(){
+  const wrap = document.getElementById("vvWrap");
+  const list = plannerData.vv.tasks.filter(id => BOXES.some(b => id.startsWith(b.key + "-")));
+  const doneCount = list.filter(id => peekDayTask(id)?.completed).length;
+
+  wrap.innerHTML = `
+    ${vvEdit("title", "vv-title")}
+    ${vvEdit("quote", "vv-quote")}
+    <div><span class="vv-moon ${vvOpen ? 'open' : ''}" id="vvMoon">🌑</span></div>
+    <div class="vv-tasks ${vvOpen ? 'open' : ''} ${vvAnim ? 'anim' : ''}" id="vvTasks"></div>
+    <div class="vv-closing">
+      <div class="vv-sep"></div>
+      ${vvEdit("remTitle", "vv-rem-title")}
+      ${vvEdit("remBody", "vv-rem-body")}
+      ${vvEdit("line", "vv-line")}
+      ${vvEdit("world", "vv-world")}
+    </div>`;
+
+  const tasksEl = document.getElementById("vvTasks");
+  list.forEach(id => tasksEl.appendChild(buildVVTaskRow(id)));
+
+  // إضافة مهام أخرى — بنفس طريقة الصناديق (العلامة الصغيرة ثم الاختيار)
+  const available = BOXES.flatMap(b => b.tasks.map(([t]) => `${b.key}-${t}`)).filter(id => !list.includes(id));
+  if (available.length) {
+    if (pickingBox.has("VV")) {
+      const pick = document.createElement("div");
+      pick.className = "pick-row";
+      available.forEach(id => {
+        const chip = document.createElement("span");
+        chip.className = "pick-chip";
+        chip.textContent = `+ ${id.slice(id.indexOf('-') + 1)}`;
+        chip.addEventListener("click", () => { plannerData.vv.tasks.push(id); pickingBox.delete("VV"); updateTasksUI(); });
+        pick.appendChild(chip);
+      });
+      tasksEl.appendChild(pick);
+    } else {
+      const add = document.createElement("div");
+      add.className = "hidden-add";
+      add.addEventListener("click", () => { pickingBox.add("VV"); renderBoxes(); });
+      tasksEl.appendChild(add);
+    }
+  }
+  const count = document.createElement("div");
+  count.className = "vv-count";
+  count.textContent = `${doneCount} من ${list.length}`;
+  tasksEl.appendChild(count);
+
+  vvAnim = false;
+  document.getElementById("vvMoon").addEventListener("click", () => { vvOpen = !vvOpen; vvAnim = true; pickingBox.delete("VV"); renderBoxes(); });
+
+  wrap.querySelectorAll("[data-vvtext]").forEach(ed => {
+    ed.addEventListener("input", () => { plannerData.vv.texts[ed.dataset.vvtext] = ed.innerText.replace(/\n+$/, ""); scheduleSave(); });
+    ed.addEventListener("blur", () => {
+      const k = ed.dataset.vvtext;
+      if (!ed.innerText.trim()) { delete plannerData.vv.texts[k]; ed.textContent = VV_DEFAULT_TEXTS[k]; } // فارغ = يرجع النص الأصلي
+      flushSave();
+    });
+  });
+}
+
 function renderBoxes(){
   el.boxesWrap.innerHTML = "";
+  if (plannerData.settings.velvetVioletOn) { renderVV(); return; }
+  document.getElementById("vvWrap").innerHTML = "";
 
   const isDormancyMode = state.phase.key === "DORMANCY";
   const veiled = state.velvetOn || isDormancyMode;
