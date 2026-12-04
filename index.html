@@ -233,18 +233,20 @@
   .cal-cell.viewing{ box-shadow:0 0 0 1.5px #e0629a; }
 
   /* ===== Velvet Violet — AMARANTHINE ===== */
-  html.vv-mode{
-    --bg:#21182f; --card:#2d2242; --card-line:#45365f; --ink:#f1eafb; --ink-dim:#c9b8ea; --ink-faint:#9a88c0;
-    --gold:#d9c8f5; --velvet:#b9a0ea;
-    background:
-      radial-gradient(120% 55% at 50% 0%, rgba(124,96,176,.55) 0%, transparent 62%),
-      radial-gradient(80% 45% at 100% 100%, rgba(98,70,150,.45) 0%, transparent 60%),
-      radial-gradient(70% 40% at 0% 70%, rgba(150,110,190,.18) 0%, transparent 60%),
-      linear-gradient(180deg, #2a1f3f 0%, #1b1428 100%) !important;
-    background-attachment:fixed !important;
-  }
+  /* طبقة مستقلة في منتصف الصفحة مكان الصناديق — بقية الصفحة تبقى بتصميم الموسم كما هي */
   html.vv-mode .vv-hide{ display:none !important; }
-  .vv{ display:none; text-align:center; padding:8px 0 4px; }
+  .vv{
+    display:none; text-align:center; margin-top:22px; padding:10px 18px 26px; border-radius:24px; overflow:hidden;
+    --card:#2d2242; --card-line:#45365f; --ink:#f1eafb; --ink-dim:#c9b8ea; --ink-faint:#9a88c0; --gold:#d9c8f5; --velvet:#b9a0ea;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 55% at 50% 0%, rgba(124,96,176,.6) 0%, transparent 62%),
+      radial-gradient(80% 45% at 100% 100%, rgba(98,70,150,.5) 0%, transparent 60%),
+      radial-gradient(70% 40% at 0% 70%, rgba(150,110,190,.2) 0%, transparent 60%),
+      linear-gradient(180deg, #2a1f3f 0%, #1b1428 100%);
+    border:1px solid rgba(201,184,234,.22);
+    box-shadow:0 14px 34px rgba(20,8,40,.35), inset 0 1px 0 rgba(255,255,255,.07);
+  }
   html.vv-mode .vv{ display:block; }
   .vv-edit{ outline:none; border-radius:8px; white-space:pre-wrap; -webkit-user-select:text; user-select:text; }
   .vv-edit:focus{ box-shadow:0 0 0 1px rgba(201,184,234,.35); }
@@ -435,9 +437,9 @@
 </head>
 <body>
 
-  <div class="quote-line vv-hide">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
+  <div class="quote-line">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
 
-  <div class="cover vv-hide" id="coverBox">
+  <div class="cover" id="coverBox">
     <div class="placeholder-msg"><span class="plus">+</span><span>Season Cover</span></div>
     <img id="coverImg" alt="">
     <div class="overlay"></div>
@@ -445,13 +447,13 @@
   </div>
   <input type="file" id="coverInput" accept="image/*" style="display:none;">
 
-  <div class="season vv-hide" id="seasonRow">
+  <div class="season" id="seasonRow">
     <span id="seasonEmoji"></span>
     <span id="seasonName"></span>
     <span class="sync-toggle" id="syncToggle">🪽</span>
     <span class="arrow">🪩</span>
   </div>
-  <div class="picker vv-hide" id="seasonPicker"></div>
+  <div class="picker" id="seasonPicker"></div>
 
   <div class="status-row-inline">
     <input type="date" id="dateBadge" class="date-badge">
@@ -496,9 +498,9 @@
 
   <div class="boxes vv-hide" id="boxesWrap"></div>
 
-  <div class="stats-line vv-hide" id="statsLine"></div>
-  <div class="cal-toggle vv-hide" id="calToggle">CALENDAR</div>
-  <div class="calendar vv-hide" id="calendarWrap"></div>
+  <div class="stats-line" id="statsLine"></div>
+  <div class="cal-toggle" id="calToggle">CALENDAR</div>
+  <div class="calendar" id="calendarWrap"></div>
 
   <div class="foot-links">
     <div class="export-link" id="exportLink">⤓</div>
@@ -515,9 +517,9 @@
     </div>
   </div>
 
-  <div class="velvet-icon vv-hide" id="velvetIcon">🪩</div>
+  <div class="velvet-icon" id="velvetIcon">🪩</div>
 
-  <div class="streak-icon vv-hide" id="streakIcon">⋆</div>
+  <div class="streak-icon" id="streakIcon">⋆</div>
 
   <div class="wave-link" id="iconLink" aria-label="App Icon">
     <svg viewBox="0 0 40 8" width="26" height="6" aria-hidden="true"><path d="M1 4 Q 5.75 0.5 10.5 4 T 20 4 T 29.5 4 T 39 4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
