@@ -2677,9 +2677,9 @@ function buildVVTaskRow(id){
 
   if (confirmingDelete.has(ck)) {
     row.className = "task confirm-row";
-    row.innerHTML = `<span class="confirm-text">إزالة ${title} من هنا؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
+    row.innerHTML = `<span class="confirm-text">تجاهل ${title} اليوم؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
     row.querySelector(".confirm-yes").addEventListener("click", () => {
-      plannerData.vv.tasks = plannerData.vv.tasks.filter(x => x !== id);
+      getDayTask(id).vvHidden = true; // حذف لهذا اليوم فقط — يرجع تلقائيًا مع اليوم الجديد
       confirmingDelete.delete(ck); updateTasksUI();
     });
     row.querySelector(".confirm-no").addEventListener("click", () => { confirmingDelete.delete(ck); renderBoxes(); });
@@ -2705,7 +2705,9 @@ function buildVVTaskRow(id){
 
 function renderVV(){
   const wrap = document.getElementById("vvWrap");
-  const list = plannerData.vv.tasks.filter(id => BOXES.some(b => id.startsWith(b.key + "-")));
+  const allVV = plannerData.vv.tasks.filter(id => BOXES.some(b => id.startsWith(b.key + "-")));
+  const hiddenToday = allVV.filter(id => peekDayTask(id)?.vvHidden);
+  const list = allVV.filter(id => !hiddenToday.includes(id));
   const doneCount = list.filter(id => peekDayTask(id)?.completed).length;
 
   wrap.innerHTML = `
@@ -2725,7 +2727,8 @@ function renderVV(){
   list.forEach(id => tasksEl.appendChild(buildVVTaskRow(id)));
 
   // إضافة مهام أخرى — بنفس طريقة الصناديق (العلامة الصغيرة ثم الاختيار)
-  const available = BOXES.flatMap(b => b.tasks.map(([t]) => `${b.key}-${t}`)).filter(id => !list.includes(id));
+  // المتجاهَلة اليوم أولًا (لإرجاعها)، ثم بقية مهام الصناديق (إضافة دائمة)
+  const available = [...hiddenToday, ...BOXES.flatMap(b => b.tasks.map(([t]) => `${b.key}-${t}`)).filter(id => !allVV.includes(id))];
   if (available.length) {
     if (pickingBox.has("VV")) {
       const pick = document.createElement("div");
@@ -2734,7 +2737,11 @@ function renderVV(){
         const chip = document.createElement("span");
         chip.className = "pick-chip";
         chip.textContent = `+ ${id.slice(id.indexOf('-') + 1)}`;
-        chip.addEventListener("click", () => { plannerData.vv.tasks.push(id); pickingBox.delete("VV"); updateTasksUI(); });
+        chip.addEventListener("click", () => {
+          if (hiddenToday.includes(id)) getDayTask(id).vvHidden = false;
+          else plannerData.vv.tasks.push(id);
+          pickingBox.delete("VV"); updateTasksUI();
+        });
         pick.appendChild(chip);
       });
       tasksEl.appendChild(pick);
