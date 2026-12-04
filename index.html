@@ -909,6 +909,7 @@ async function loadPlanner() {
 
   if (savedData) mergeIntoPlanner(savedData);
   stripPageEmojis();
+  migrateVVAdditions();
 
   migrateLegacyTasks();
 
@@ -924,6 +925,16 @@ async function loadPlanner() {
   applyAppIcon();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyAppIcon);
   savePlanner();
+}
+
+// الإضافات الدائمة القديمة في Velvet Violet تتحول إلى إضافات لليوم الحالي فقط
+const VV_BASE_TASKS = ["SANCTUM-Orison", "SANCTUM-Rosary", "FLUFFY-Opaline", "VITAL-Purgation", "SANCTUM-Sanctuary"];
+function migrateVVAdditions(){
+  const extra = plannerData.vv.tasks.filter(id => !VV_BASE_TASKS.includes(id));
+  if (!extra.length) return;
+  const d = dayTasks(todayDateKey());
+  extra.forEach(id => { d[id] ??= {}; d[id].vvAdded = true; });
+  plannerData.vv.tasks = plannerData.vv.tasks.filter(id => VV_BASE_TASKS.includes(id));
 }
 
 // إزالة أيقونات المربعات و🌪️ من نسخ الصفحات المعدّلة المحفوظة سابقًا
@@ -2679,7 +2690,9 @@ function buildVVTaskRow(id){
     row.className = "task confirm-row";
     row.innerHTML = `<span class="confirm-text">تجاهل ${title} اليوم؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
     row.querySelector(".confirm-yes").addEventListener("click", () => {
-      getDayTask(id).vvHidden = true; // حذف لهذا اليوم فقط — يرجع تلقائيًا مع اليوم الجديد
+      const t = getDayTask(id);
+      if (t.vvAdded) t.vvAdded = false;   // مهمة مضافة اليوم: تُزال
+      else t.vvHidden = true;             // مهمة أساسية: تُخفى لهذا اليوم فقط
       confirmingDelete.delete(ck); updateTasksUI();
     });
     row.querySelector(".confirm-no").addEventListener("click", () => { confirmingDelete.delete(ck); renderBoxes(); });
@@ -2705,7 +2718,10 @@ function buildVVTaskRow(id){
 
 function renderVV(){
   const wrap = document.getElementById("vvWrap");
-  const allVV = plannerData.vv.tasks.filter(id => BOXES.some(b => id.startsWith(b.key + "-")));
+  // القائمة الأساسية + ما أُضيف لهذا اليوم فقط
+  const dayRec = plannerData.dailyTasks[getViewingDateKey()] || {};
+  const addedToday = Object.keys(dayRec).filter(id => dayRec[id]?.vvAdded && !plannerData.vv.tasks.includes(id));
+  const allVV = [...plannerData.vv.tasks, ...addedToday].filter(id => BOXES.some(b => id.startsWith(b.key + "-")));
   const hiddenToday = allVV.filter(id => peekDayTask(id)?.vvHidden);
   const list = allVV.filter(id => !hiddenToday.includes(id));
   const doneCount = list.filter(id => peekDayTask(id)?.completed).length;
@@ -2739,7 +2755,7 @@ function renderVV(){
         chip.textContent = `+ ${id.slice(id.indexOf('-') + 1)}`;
         chip.addEventListener("click", () => {
           if (hiddenToday.includes(id)) getDayTask(id).vvHidden = false;
-          else plannerData.vv.tasks.push(id);
+          else getDayTask(id).vvAdded = true; // إضافة لهذا اليوم فقط
           pickingBox.delete("VV"); updateTasksUI();
         });
         pick.appendChild(chip);
