@@ -400,6 +400,15 @@
   .rp-tri{ cursor:pointer; }
   .rp-reset{ text-align:center; font-family:'Tajawal',sans-serif; font-size:11px; color:var(--ink-faint); margin-top:22px; cursor:pointer; text-decoration:underline; opacity:.7; }
   .todo-add{ display:flex; gap:8px; margin-bottom:10px; }
+  .lib-wrap{ margin-top:14px; padding-top:10px; border-top:1px dashed var(--card-line); }
+  .lib-head{ display:flex; justify-content:space-between; align-items:center; font-size:10.5px; letter-spacing:1px; color:var(--ink-faint); direction:rtl; }
+  .lib-close{ cursor:pointer; padding:4px 8px; opacity:.6; }
+  .lib-chip{ display:inline-flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; background:transparent; color:var(--ink); margin:0 4px 6px 0; }
+  .lib-chip.used{ opacity:.4; }
+  .lib-chip.confirm{ border-color:#e06060; color:#e06060; }
+  .lib-x{ width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; opacity:.6; }
+  .lib-empty{ font-size:12px; color:var(--ink-faint); font-style:italic; padding:8px 2px; direction:rtl; }
+  .lib-new{ margin:10px 0 0; }
   .todo-add input{
     flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--card-line); padding:8px 2px;
     font-family:'Amiri',serif; font-size:16px; color:var(--ink); outline:none;
@@ -605,6 +614,7 @@
         <span class="todo-add-btn" id="todoAddBtn">+</span>
       </div>
       <div class="adhkar-list" id="todoList"></div>
+      <div id="todoLib"></div>
     </div>
   </div>
 
@@ -723,6 +733,7 @@ let plannerData = {
     tasks: ["SANCTUM-Orison", "SANCTUM-Rosary", "FLUFFY-Opaline", "VITAL-Purgation", "SANCTUM-Sanctuary"],
     texts: {}
   },
+  todoLibrary: {}, // مخزن العناصر الجاهزة لكل صفحة في Nutrients: { "todo:VITAL-Nutrients:Fruits🫐": ["Apple", ...] }
   readPages: {},   // نسخ صفحات القراءة بعد تعديلها، مثل { appeal: [ ...blocks ] }
   todos: {},       // { "YYYY-MM-DD": { "todo:VITAL-Nutrients:Dairy🥛": [ { id, text, done } ] } }
   surahs: { done: Object.fromEntries([18, 19, ...Array.from({ length: 79 }, (_, i) => 36 + i)].map(n => [n, true])) }, // قائمة Reverie الدائمة (لا تتجدد يوميًا)
@@ -976,6 +987,7 @@ function mergeIntoPlanner(savedData){
       sublists: { ...savedData.sublists },
       todos: { ...savedData.todos },
       readPages: { ...savedData.readPages },
+      todoLibrary: { ...savedData.todoLibrary },
       vv: {
         tasks: Array.isArray(savedData.vv?.tasks) ? [...savedData.vv.tasks] : [...defaults.vv.tasks],
         texts: { ...savedData.vv?.texts }
@@ -1876,6 +1888,73 @@ document.getElementById("pageOverlay").addEventListener("click", (e) => { if (e.
 // صفحات To-do داخل العناصر (Purgation / Nutrients) — صفحة جديدة لكل يوم
 // ============================================================
 let activeTodo = null;
+let libOpen = false, libConfirm = null;
+
+// ---- مخزن العناصر الجاهزة (Nutrients) ----
+const isLibPage = id => !!id && id.startsWith("todo:VITAL-Nutrients:");
+function getLibrary(pageId){
+  if (!plannerData.todoLibrary[pageId]) { // أول مرة: نجمع كل ما كُتب سابقًا في هذه الصفحة
+    const seen = new Map();
+    Object.keys(plannerData.todos).sort().forEach(d => (plannerData.todos[d]?.[pageId] || []).forEach(t => {
+      const k = (t.text || "").trim().toLowerCase();
+      if (k && !seen.has(k)) seen.set(k, t.text.trim());
+    }));
+    plannerData.todoLibrary[pageId] = [...seen.values()];
+  }
+  return plannerData.todoLibrary[pageId];
+}
+function addToLibrary(pageId, text){
+  const lib = getLibrary(pageId), k = text.trim().toLowerCase();
+  if (k && !lib.some(x => x.toLowerCase() === k)) lib.push(text.trim());
+}
+function pushTodo(text){
+  getTodoItems().push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false });
+}
+
+function renderTodoLib(){
+  const box = document.getElementById("todoLib");
+  if (!isLibPage(activeTodo)) { box.innerHTML = ""; return; }
+  if (!libOpen) {
+    box.innerHTML = `<div class="hidden-add" id="libToggle"></div>`;
+    document.getElementById("libToggle").addEventListener("click", () => { libOpen = true; renderTodoLib(); });
+    return;
+  }
+  const lib = getLibrary(activeTodo);
+  const usedToday = new Set(getTodoItems(activeTodo, false).map(t => t.text.trim().toLowerCase()));
+  box.innerHTML = `<div class="lib-wrap">
+      <div class="lib-head"><span>العناصر الجاهزة</span><span class="lib-close" id="libToggle">ྀི</span></div>
+      ${lib.length ? `<div class="pick-row">${lib.map((x, i) => {
+        const c = libConfirm === x;
+        return `<span class="pick-chip lib-chip ${usedToday.has(x.toLowerCase()) ? 'used' : ''} ${c ? 'confirm' : ''}">
+          <span class="lib-add" data-i="${i}">${c ? 'حذف من المخزن؟' : '+ ' + escapeHTML(x)}</span>
+          <span class="lib-x" data-x="${i}">${c ? '✓' : '×'}</span></span>`;
+      }).join("")}</div>` : `<div class="lib-empty">لا توجد عناصر بعد — كل ما تكتبينه في الأعلى يُضاف هنا تلقائيًا</div>`}
+      <div class="todo-add lib-new"><input type="text" id="libInput" placeholder="+ عنصر جديد للمخزن" enterkeyhint="done"><span class="todo-add-btn" id="libAddBtn">+</span></div>
+    </div>`;
+
+  document.getElementById("libToggle").addEventListener("click", () => { libOpen = false; libConfirm = null; renderTodoLib(); });
+  box.querySelectorAll("[data-i]").forEach(el => el.addEventListener("click", () => {
+    const x = lib[+el.dataset.i];
+    if (libConfirm) { libConfirm = null; renderTodoLib(); return; }       // إلغاء وضع الحذف
+    if (usedToday.has(x.toLowerCase())) return;                           // موجود اليوم مسبقًا
+    pushTodo(x); scheduleSave(); renderTodo();
+  }));
+  box.querySelectorAll("[data-x]").forEach(el => el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const x = lib[+el.dataset.x];
+    if (libConfirm === x) { lib.splice(+el.dataset.x, 1); libConfirm = null; scheduleSave(); }
+    else libConfirm = x;
+    renderTodoLib();
+  }));
+  const addLib = () => {
+    const inp = document.getElementById("libInput");
+    if (!inp.value.trim()) return;
+    addToLibrary(activeTodo, inp.value); scheduleSave(); renderTodoLib();
+    document.getElementById("libInput").focus();
+  };
+  document.getElementById("libAddBtn").addEventListener("click", addLib);
+  document.getElementById("libInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addLib(); } });
+}
 const confirmingTodoDelete = new Set();
 
 function getTodoItems(pageId = activeTodo, create = true){
@@ -1892,6 +1971,7 @@ function todoCount(pageId){
 
 function openTodo(pageId, title){
   activeTodo = pageId;
+  libOpen = false; libConfirm = null;
   confirmingTodoDelete.clear();
   document.getElementById("todoTitle").textContent = title.trim();
   document.getElementById("todoInput").value = "";
@@ -1909,7 +1989,8 @@ function addTodo(){
   const input = document.getElementById("todoInput");
   const text = input.value.trim();
   if (!text || !activeTodo) return;
-  getTodoItems().push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false });
+  pushTodo(text);
+  if (isLibPage(activeTodo)) addToLibrary(activeTodo, text); // كل عنصر جديد يُضاف للمخزن تلقائيًا
   input.value = "";
   scheduleSave();
   renderTodo();
@@ -1917,6 +1998,7 @@ function addTodo(){
 }
 
 function renderTodo(){
+  renderTodoLib();
   const items = getTodoItems(activeTodo, false);
   const list = document.getElementById("todoList");
   if (!items.length) { list.innerHTML = `<div class="todo-empty">صفحة فارغة — اكتبي أول مهمة في الأعلى</div>`; return; }
