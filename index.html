@@ -1391,8 +1391,8 @@ const SUBLISTS = {
   "LUMINARY-Tranquil":   { title: "Tranquil",    items: simpleItems(["Affirmational", "Amaranthine", "Beyondquiet", "Breathease", "Bookhaven", "Floralorelle", "Listenwise", "Tintcalm"]) },
   "FLUFFY-Belle":        { title: "Belle",       items: simpleItems(["Refresh", "Outfit"]) },
   "FLUFFY-Velvet":       { title: "Velvet",      items: simpleItems(["Face care", "Body care", "Hair care"]).map(i => ({ ...i, opens: `FLUFFY-Velvet:${i.key}` })) },
-  "FLUFFY-Velvet:Facecare": { title: "Face care", items: simpleItems(["Face wash", "Face spray", "Face Moisturiser"]) },
-  "FLUFFY-Velvet:Bodycare": { title: "Body care", items: simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"]) },
+  "FLUFFY-Velvet:Facecare": { title: "Face care", items: withTodo("FLUFFY-Velvet:Facecare", simpleItems(["Face wash", "Face spray", "Face Moisturiser"])) },
+  "FLUFFY-Velvet:Bodycare": { title: "Body care", items: withTodo("FLUFFY-Velvet:Bodycare", simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"])) },
   "FLUFFY-Velvet:Haircare": { title: "Hair care", items: simpleItems(["Comb hair", "Scalp massage"]) },
   "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
   "VITAL-Elixir":        { title: "Elixir",      items: simpleItems(["Thyroid", "Propolis", "Milk thistle", "Magnesium"]) },
@@ -1891,7 +1891,7 @@ let activeTodo = null;
 let libOpen = false, libConfirm = null;
 
 // ---- مخزن العناصر الجاهزة (Nutrients) ----
-const isLibPage = id => !!id && id.startsWith("todo:VITAL-Nutrients:");
+const isLibPage = id => !!id && (id.startsWith("todo:VITAL-Nutrients:") || id.startsWith("todo:FLUFFY-Velvet:"));
 function getLibrary(pageId){
   if (!plannerData.todoLibrary[pageId]) { // أول مرة: نجمع كل ما كُتب سابقًا في هذه الصفحة
     const seen = new Map();
