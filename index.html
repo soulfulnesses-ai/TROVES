@@ -615,6 +615,7 @@
       </div>
       <div class="adhkar-list" id="todoList"></div>
       <div id="todoLib"></div>
+      <div class="lib-empty" id="todoOldNote" style="display:none;cursor:pointer;text-align:center">الملاحظات السابقة ›</div>
     </div>
   </div>
 
@@ -1393,7 +1394,7 @@ const SUBLISTS = {
   "FLUFFY-Velvet":       { title: "Velvet",      items: simpleItems(["Face care", "Body care", "Hair care"]).map(i => ({ ...i, opens: `FLUFFY-Velvet:${i.key}` })) },
   "FLUFFY-Velvet:Facecare": { title: "Face care", items: withTodo("FLUFFY-Velvet:Facecare", simpleItems(["Face wash", "Face spray", "Face Moisturiser"])) },
   "FLUFFY-Velvet:Bodycare": { title: "Body care", items: withTodo("FLUFFY-Velvet:Bodycare", simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"])) },
-  "FLUFFY-Velvet:Haircare": { title: "Hair care", items: simpleItems(["Comb hair", "Scalp massage"]) },
+  "FLUFFY-Velvet:Haircare": { title: "Hair care", items: withTodo("FLUFFY-Velvet:Haircare", simpleItems(["Comb hair", "Scalp massage"])) },
   "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
   "VITAL-Elixir":        { title: "Elixir",      items: simpleItems(["Thyroid", "Propolis", "Milk thistle", "Magnesium"]) },
   "VITAL-Water":         { title: "Water",       items: simpleItems(["More than one liter", "Less than a liter but more than 500 ml", "Less than 500 ml"]) },
@@ -1402,6 +1403,8 @@ const SUBLISTS = {
   "VITAL-Purgation":     { title: "Purgation",   items: withTodo("VITAL-Purgation", simpleItems(["Done", "None"]).map(i => ({ ...i, fixed: true }))) },
 };
 let activeSublist = null;
+// مهام في الصناديق تفتح مباشرة صفحة To-do يومية (مع العناصر الجاهزة)
+const TASK_TODOS = new Set(["SHELTER-Home", "SHELTER-Clever", "SHELTER-Driving", "SHELTER-Declutter"]);
 let sublistStack = []; // للرجوع من قائمة داخلية (مثل Face care) إلى قائمتها الأم (Velvet)
 
 // عدد المكتمل من الظاهر في قائمة فرعية لليوم المعروض — قراءة فقط
@@ -1891,7 +1894,7 @@ let activeTodo = null;
 let libOpen = false, libConfirm = null;
 
 // ---- مخزن العناصر الجاهزة (Nutrients) ----
-const isLibPage = id => !!id && (id.startsWith("todo:VITAL-Nutrients:") || id.startsWith("todo:FLUFFY-Velvet:"));
+const isLibPage = id => !!id && (id.startsWith("todo:VITAL-Nutrients:") || id.startsWith("todo:FLUFFY-Velvet:") || TASK_TODOS.has(id.slice(5)));
 function getLibrary(pageId){
   if (!plannerData.todoLibrary[pageId]) { // أول مرة: نجمع كل ما كُتب سابقًا في هذه الصفحة
     const seen = new Map();
@@ -1974,6 +1977,12 @@ function openTodo(pageId, title){
   libOpen = false; libConfirm = null;
   confirmingTodoDelete.clear();
   document.getElementById("todoTitle").textContent = title.trim();
+  document.getElementById("todoBack").style.visibility = state.adhkarOverlayOpen ? "" : "hidden"; // بلا رجوع عند الفتح من الصندوق
+  // ملاحظة قديمة كُتبت سابقًا لهذه المهمة (قبل تحويلها إلى To-do) تبقى في متناول اليد
+  const oldNoteId = pageId.slice(5), oldNote = TASK_TODOS.has(oldNoteId) && plannerData.tasks[oldNoteId]?.note;
+  const oldEl = document.getElementById("todoOldNote");
+  oldEl.style.display = oldNote ? "" : "none";
+  oldEl.onclick = () => { closeTodo(); openNote(oldNoteId, title.trim()); };
   document.getElementById("todoInput").value = "";
   document.getElementById("todoOverlay").classList.add("open");
   renderTodo();
@@ -2648,6 +2657,7 @@ function buildTaskRow(box, title, isFixed){
   taskRow.querySelector(".t").addEventListener("click", () => {
     if (box.key === "SANCTUM" && title === "Orison") openPrayerTracker();
     else if (SUBLISTS[id]) openSublist(id);
+    else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, title);
     else openNote(id, title);
   });
   taskRow.querySelector(".hidden-del").addEventListener("click", (e) => {
@@ -2794,6 +2804,7 @@ function buildVVTaskRow(id){
   row.querySelector(".t").addEventListener("click", () => {
     if (id === "SANCTUM-Orison") openPrayerTracker();
     else if (SUBLISTS[id]) openSublist(id);
+    else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, title);
     else openNote(id, title);
   });
   row.querySelector(".hidden-del").addEventListener("click", (e) => { e.stopPropagation(); confirmingDelete.add(ck); renderBoxes(); });
