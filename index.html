@@ -384,7 +384,7 @@
   .prayer-summary{ display:none; margin-top:12px; }
   .prayer-summary.open{ display:block; }
 
-  .prayer-stats-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .prayer-stats-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; }
   .prayer-stat{
     background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:10px; text-align:center;
   }
@@ -2214,10 +2214,9 @@ function renderPrayerSummary(){
       <div class="prayer-stat"><div class="num">${stats.onTime} / 35</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.delayed} / 35</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">SLEEP · ${pct35(stats.missed)}%</div></div>
-      <div class="prayer-stat"><div class="num">${stats.onTime + stats.delayed} / 35</div><div class="lbl">PRAYED · ${pct35(stats.onTime + stats.delayed)}%</div></div>
     </div>
-    <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime + stats.delayed)}%"></div></div>
-    <div class="prayer-progress-label">Overall · ${stats.onTime + stats.delayed} / 35 prayed · ${stats.onTime} on time</div>
+    <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime)}%"></div></div>
+    <div class="prayer-progress-label">Overall · ${stats.onTime} / 35 on time · ${pct35(stats.onTime)}%</div>
 
     <div class="summary-label">Sunnah</div>
     <div class="sunnah-stats">
