@@ -504,6 +504,7 @@
   .witr-min.done .witr-big b{ color:#ffd98a; text-shadow:0 0 18px rgba(255,217,138,.75); }
   .witr-min.done .witr-big small{ color:#f3d58c; }
   .witr-editor{ width:100%; margin-top:6px; }
+  .witr-empty{ min-height:46px; display:flex; align-items:center; justify-content:center; }
   .witr-lbl{ font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#9a88c0; text-align:center; margin:12px 0 2px; }
   .witr-row2.center{ justify-content:center; margin-top:4px; }
   .witr-row2.center .sn-count{ min-width:90px; }
@@ -1813,7 +1814,9 @@ function witrCardHTML(c, v, done){
   const quick = [1, 3, 5, 7];
   return `<div class="sn-card witr witr-min ${done ? 'done' : ''}" data-id="${c.id}">${witrSceneSVG()}
     <span class="witr-gear ${editing ? 'on' : ''}" data-wedit="${c.id}">🌕</span>
-    <div class="witr-big" data-check="${c.id}"><b>${done ? v : c.rakahs}</b><small>${done ? "prayed" : "rak'ahs"}</small>${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>
+    ${done
+      ? `<div class="witr-big" data-check="${c.id}"><b>${v}</b><small>prayed</small>${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>`
+      : `<div class="witr-empty">${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>`}
     ${editing ? `<div class="witr-editor">
       <div class="witr-lbl">Tonight</div>
       <div class="witr-row2 center">
@@ -1821,9 +1824,9 @@ function witrCardHTML(c, v, done){
         <span class="sn-count">${v} rak'ah${v === 1 ? "" : "s"}</span>
         <span class="witr-step" data-wstep="1">+</span>
       </div>
-      <div class="witr-lbl">Usual</div>
-      <div class="witr-opts">${quick.map(n => `<span class="witr-opt ${c.rakahs === n ? 'on' : ''}" data-wpreset="${n}">${n}</span>`).join("")}
-        <input class="witr-other" data-wpreset-other="1" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${quick.includes(c.rakahs) ? "" : c.rakahs}"></div>
+      <div class="witr-lbl">Choose</div>
+      <div class="witr-opts">${quick.map(n => `<span class="witr-opt ${v === n ? 'on' : ''}" data-wpreset="${n}">${n}</span>`).join("")}
+        <input class="witr-other" data-wpreset-other="1" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}"></div>
       <div class="witr-lbl">Time</div>
       <input class="witr-time-in" data-wtime="1" type="text" placeholder="e.g. 11:30 pm · before Fajr" value="${escapeHTML(c.timing || "")}">
     </div>` : ""}
@@ -1835,9 +1838,10 @@ function ensureWitrCard(){
     plannerData.sunnah.cards.push({ id: "witr", kind: "witr", name: "Witr", rakahs: 3, timing: "", note: "" });
   }
 }
+// اختيار العدد يسجّله لليلة ويحفظه كعدد معتاد — الرقم لا يظهر في البطاقة إلا بعد الاختيار
 function setWitrPreset(k, c, n){
   c.rakahs = Math.max(1, Math.min(99, n));
-  if (sunnahValue(k, c) > 0) setSunnahValue(k, c.id, c.rakahs); // إن كان مسجّلًا اليوم يتبع العدد الجديد
+  setSunnahValue(k, c.id, c.rakahs);
   sunnahChanged();
 }
 function renderCardList(wrap, cards, witrSection){
