@@ -466,6 +466,9 @@
     box-shadow:inset 0 0 30px rgba(0,0,0,.35);
   }
   .sn-card.witr > *:not(.witr-scene){ position:relative; z-index:1; }
+  .witr-head{ display:inline-flex; align-items:center; gap:12px; }
+  .witr-head-moon{ width:17px; height:17px; filter:drop-shadow(0 0 5px rgba(243,213,140,.8)); animation:moonBreath 4s ease-in-out infinite; }
+  .witr-add{ margin-top:0; }
   .witr-scene{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   .witr-scene .tw{ animation:twinkle 3.2s ease-in-out infinite; }
   .witr-scene .flake{ opacity:.8; animation:flakeFall linear infinite; }
@@ -831,6 +834,11 @@
         <div class="palace" id="grandPalace"></div>
       </div>
 
+      <div class="garden-toggle" id="witrToggle">
+        <div class="or-sec"><span class="or-sec-title witr-head"><svg class="witr-head-moon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 5 a12.5 12.5 0 1 0 9 17 a10 10 0 1 1 -9 -17 Z" fill="#f3d58c"/></svg>Witr<svg class="witr-head-moon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 5 a12.5 12.5 0 1 0 9 17 a10 10 0 1 1 -9 -17 Z" fill="#f3d58c"/></svg></span></div>
+      </div>
+      <div class="garden-body" id="witrBody"><div id="witrList"></div></div>
+
       <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
       <div class="prayer-summary" id="prayerSummary"></div>
     </div>
@@ -996,7 +1004,7 @@ let plannerData = {
     appIcon: { color: "velvet", custom: "#7c6aab", symbol: "🪩" } // أيقونة الشاشة الرئيسية
   },
   covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null },
-  ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false, gardenOpen: false },
+  ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false, gardenOpen: false, witrOpen: false },
   tasks: {},       // { taskId: { note: "", noteDate: "" } } — الملاحظات فقط (دائمة عبر الأيام)
   dailyTasks: {},  // { "YYYY-MM-DD": { taskId: { completed, deleted, pulled } } } — صفحة مستقلة لكل يوم
   phaseOverrides: {}, // { "YYYY-MM-DD": "DORMANCY" | ... } — تعديل يدوي لمرحلة يوم بعينه
@@ -1530,6 +1538,7 @@ function openPrayerTracker(){
   gardenForm = null; gardenArrange = false; gardenConfirm = null;
   // Home in Heaven والملخص الأسبوعي لا يُفتحان تلقائيًا أبدًا — فقط بالضغط
   plannerData.ui.gardenOpen = false;
+  plannerData.ui.witrOpen = false;
   plannerData.ui.prayerSummaryOpen = false;
   renderOrison();
   renderPrayerSummary();
@@ -1543,9 +1552,16 @@ function renderOrison(){
   // السنن والقصر مطويّة تحت عنوان Sunnah Garden
   document.getElementById("gardenToggle").classList.toggle("open", !!plannerData.ui.gardenOpen);
   document.getElementById("gardenBody").classList.toggle("open", !!plannerData.ui.gardenOpen);
+  document.getElementById("witrToggle").classList.toggle("open", !!plannerData.ui.witrOpen);
+  document.getElementById("witrBody").classList.toggle("open", !!plannerData.ui.witrOpen);
   renderGarden();
   renderPalace();
 }
+document.getElementById("witrToggle").addEventListener("click", () => {
+  plannerData.ui.witrOpen = !plannerData.ui.witrOpen;
+  scheduleSave();
+  renderOrison();
+});
 document.getElementById("gardenToggle").addEventListener("click", () => {
   plannerData.ui.gardenOpen = !plannerData.ui.gardenOpen;
   scheduleSave();
@@ -1665,12 +1681,16 @@ function cardSub(c){
   return parts.map(escapeHTML).join(" · ");
 }
 
+// الوتر في قسم مستقل بأيقونته الخاصة، وبقية البطاقات في Home in Heaven
 function renderGarden(){
+  const all = sunnahCards();
+  renderCardList(document.getElementById("sunnahGarden"), all.filter(c => c.kind !== "witr"), false);
+  renderCardList(document.getElementById("witrList"), all.filter(c => c.kind === "witr"), true);
+}
+function renderCardList(wrap, cards, witrSection){
   const k = getViewingDateKey();
-  const wrap = document.getElementById("sunnahGarden");
-  const cards = sunnahCards();
-  let html = `<div class="garden-tools">${cards.length ? `<span id="gardenArrange" class="${gardenArrange ? 'on' : ''}">${gardenArrange ? "Done" : "Arrange"}</span>` : ""}</div><div class="garden">`;
-  if (!cards.length) html += `<div class="box-empty" style="text-align:center">Your garden is empty — add a prayer below.</div>`;
+  let html = witrSection ? `<div class="garden">` : `<div class="garden-tools">${cards.length ? `<span id="gardenArrange" class="${gardenArrange ? 'on' : ''}">${gardenArrange ? "Done" : "Arrange"}</span>` : ""}</div><div class="garden">`;
+  if (!cards.length && !witrSection) html += `<div class="box-empty" style="text-align:center">Your garden is empty — add a prayer below.</div>`;
   cards.forEach((c, i) => {
     const v = sunnahValue(k, c), done = sunnahComplete(k, c);
     const isWitr = c.kind === "witr";
@@ -1682,9 +1702,9 @@ function renderGarden(){
           <div class="sn-sub">${cardSub(c)}</div>
           ${c.note ? `<div class="sn-note">${escapeHTML(c.note)}</div>` : ""}
         </div>
-        ${gardenArrange ? "" : `<div class="sn-check" data-check="${c.id}">${done ? "✓" : ""}</div>`}
+        ${gardenArrange && !witrSection ? "" : `<div class="sn-check" data-check="${c.id}">${done ? "✓" : ""}</div>`}
       </div>`;
-    if (gardenArrange) {
+    if (gardenArrange && !witrSection) {
       const confirming = gardenConfirm === c.id;
       html += `<div class="sn-arrange">
         <span class="sn-btn ${i === 0 ? 'dim' : ''}" data-move="-1" data-id="${c.id}">↑</span>
@@ -1709,10 +1729,17 @@ function renderGarden(){
     html += `</div>`;
   });
   html += `</div>`;
-  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn"><svg viewBox="0 0 30 30" aria-label="Add Prayer"><path d="M19 4 a11 11 0 1 0 8 15 a9 9 0 1 1 -8 -15 Z" fill="#fff1c9"/></svg></div>`;
+  if (witrSection) {
+    if (!cards.length) html += `<div class="garden-add witr-add" id="witrAddBtn">${moonSVG()}</div>`;
+  } else html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn"><svg viewBox="0 0 30 30" aria-label="Add Prayer"><path d="M19 4 a11 11 0 1 0 8 15 a9 9 0 1 1 -8 -15 Z" fill="#fff1c9"/></svg></div>`;
   wrap.innerHTML = html;
 
-  document.getElementById("gardenArrange")?.addEventListener("click", () => { gardenArrange = !gardenArrange; gardenConfirm = null; renderGarden(); });
+  if (witrSection) document.getElementById("witrAddBtn")?.addEventListener("click", () => {
+    const t = SUNNAH_TEMPLATES.witr;
+    plannerData.sunnah.cards.push({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind: "witr", name: t.name, rakahs: t.rakahs, timing: t.timing, note: "" });
+    sunnahChanged();
+  });
+  if (!witrSection) document.getElementById("gardenArrange")?.addEventListener("click", () => { gardenArrange = !gardenArrange; gardenConfirm = null; renderGarden(); });
   wrap.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", () => {
     const c = cards.find(x => x.id === b.dataset.check);
     const full = c.kind === "witr" ? (c.rakahs || 3) : c.rakahs;
@@ -1749,7 +1776,9 @@ function renderGarden(){
   wrap.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => {
     const i = cards.findIndex(x => x.id === b.dataset.id), j = i + parseInt(b.dataset.move, 10);
     if (j < 0 || j >= cards.length) return;
-    [cards[i], cards[j]] = [cards[j], cards[i]];
+    const all = plannerData.sunnah.cards;
+    const a = all.findIndex(x => x.id === cards[i].id), z = all.findIndex(x => x.id === cards[j].id);
+    [all[a], all[z]] = [all[z], all[a]];
     gardenConfirm = null; sunnahChanged();
   }));
   wrap.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
@@ -1761,21 +1790,21 @@ function renderGarden(){
   wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.del;
     if (gardenConfirm !== id) { gardenConfirm = id; renderGarden(); return; }
-    plannerData.sunnah.cards = cards.filter(x => x.id !== id); // السجلات السابقة تبقى، والبطاقة لا تظهر بعد اليوم
+    plannerData.sunnah.cards = plannerData.sunnah.cards.filter(x => x.id !== id); // السجلات السابقة تبقى، والبطاقة لا تظهر بعد اليوم
     gardenConfirm = null; sunnahChanged();
   }));
-  document.getElementById("gardenAddBtn")?.addEventListener("click", () => {
+  if (!witrSection) document.getElementById("gardenAddBtn")?.addEventListener("click", () => {
     gardenForm = { mode: "add", draft: { kind: "rawatib", ...SUNNAH_TEMPLATES.rawatib } };
     renderGarden();
   });
-  if (gardenForm) bindGardenForm();
+  if (gardenForm && !witrSection) bindGardenForm();
 }
 
 function gardenFormHTML(){
   const f = gardenForm, d = f.draft;
   return `<div class="garden-form">
     <div class="gf-title">${f.mode === "add" ? "Add a Prayer" : "Edit Prayer"}</div>
-    ${f.mode === "add" ? `<div class="gf-templates">${Object.entries(SUNNAH_TEMPLATES).map(([key, t]) =>
+    ${f.mode === "add" ? `<div class="gf-templates">${Object.entries(SUNNAH_TEMPLATES).filter(([key]) => key !== "witr").map(([key, t]) =>
       `<span class="gf-tpl ${d.kind === key ? 'on' : ''}" data-tpl="${key}">${t.label}</span>`).join("")}</div>` : ""}
     <div class="gf-row"><label>Name</label><input class="gf-in" id="gfName" value="${escapeHTML(d.name)}" placeholder="Prayer name"></div>
     <div class="gf-row"><label>${d.kind === "witr" ? "Usual" : "Rak'ahs"}</label>
