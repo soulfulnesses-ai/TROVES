@@ -459,22 +459,31 @@
   .sn-count{ font-size:11px; color:var(--ink-faint); margin-left:4px; }
   .sn-palace-tag{ font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-faint); border:1px solid var(--card-line); border-radius:8px; padding:1px 6px; margin-left:6px; vertical-align:2px; font-family:'Tajawal',sans-serif; font-weight:400; }
 
+  /* الوتر: سماء ليلية كمشهد البيت */
   .sn-card.witr{
-    border-radius:22px; border-color:var(--velvet);
-    background:radial-gradient(90% 120% at 88% 10%, rgba(185,160,234,.22), transparent 55%), linear-gradient(160deg, rgba(40,30,70,.35), transparent 70%);
+    border-radius:22px; border-color:#3d2a63; color:#efe6ff; overflow:hidden; padding-bottom:16px;
+    background:linear-gradient(180deg, #0b0a29 0%, #1f1b55 62%, #4b3a86 100%);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.35);
   }
-  .sn-moon{ width:34px; height:34px; flex:none; }
-  .sn-moon circle.lit{ fill:var(--velvet); }
-  .sn-card.witr .sn-check{ border-color:var(--velvet); }
-  .sn-card.witr.done .sn-check{ background:var(--velvet); border-color:var(--velvet); }
-  .witr-opts{ display:flex; gap:7px; margin-top:11px; flex-wrap:wrap; align-items:center; }
+  .sn-card.witr > *:not(.witr-scene){ position:relative; z-index:1; }
+  .witr-scene{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  .witr-scene .tw{ animation:twinkle 3.2s ease-in-out infinite; }
+  .witr-scene .flake{ opacity:.8; animation:flakeFall linear infinite; }
+  .sn-card.witr .sn-name{ color:#fff3d6; }
+  .sn-card.witr .sn-sub{ color:#b9a8dd; }
+  .sn-card.witr .sn-note{ color:#d9c8f5; }
+  .sn-moon{ width:36px; height:36px; flex:none; filter:drop-shadow(0 0 7px rgba(255,226,160,.75)); animation:moonBreath 4s ease-in-out infinite; }
+  .sn-card.witr .sn-check{ border-color:#8a76b6; color:#2a1f4a; }
+  .sn-card.witr.done .sn-check{ background:#ffd98a; border-color:#ffd98a; box-shadow:0 0 12px rgba(255,217,138,.6); }
+  .sn-card.witr.done{ border-color:#6a55a3; }
+  .witr-opts{ display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; align-items:center; }
   .witr-opt{
-    min-width:34px; height:34px; border-radius:50%; border:1px solid var(--card-line); display:flex; align-items:center; justify-content:center;
-    font-family:'Amiri',serif; font-size:15px; font-weight:700; cursor:pointer; color:var(--ink-dim); transition:.2s; padding:0 6px;
+    min-width:34px; height:34px; border-radius:50%; border:1px solid rgba(217,200,245,.4); display:flex; align-items:center; justify-content:center;
+    font-family:'Amiri',serif; font-size:15px; font-weight:700; cursor:pointer; color:#d9c8f5; transition:.2s; padding:0 6px; background:rgba(11,10,41,.35);
   }
-  .witr-opt.on{ background:var(--velvet); border-color:var(--velvet); color:#fff; box-shadow:0 0 14px rgba(185,160,234,.55); }
-  .witr-other{ width:62px; height:34px; border-radius:17px; border:1px solid var(--card-line); background:transparent; color:var(--ink); text-align:center; font-size:13px; outline:none; font-family:'Tajawal',sans-serif; }
-  .witr-other::placeholder{ color:var(--ink-faint); }
+  .witr-opt.on{ background:#ffd98a; border-color:#ffd98a; color:#2a1f4a; box-shadow:0 0 14px rgba(255,217,138,.6); }
+  .witr-other{ width:62px; height:34px; border-radius:17px; border:1px solid rgba(217,200,245,.4); background:rgba(11,10,41,.35); color:#fff3d6; text-align:center; font-size:13px; outline:none; font-family:'Tajawal',sans-serif; }
+  .witr-other::placeholder{ color:#9a88c0; }
 
   .sn-arrange{ display:flex; gap:6px; margin-top:10px; }
   .sn-btn{ flex:1; text-align:center; padding:6px 0; border-radius:12px; border:1px solid var(--card-line); font-size:12px; color:var(--ink-dim); cursor:pointer; user-select:none; -webkit-user-select:none; }
@@ -499,12 +508,12 @@
   .garden-add svg{ width:34px; height:34px; flex:none; filter:drop-shadow(0 0 8px rgba(255,226,160,.85)); animation:moonBreath 4s ease-in-out infinite; }
   @keyframes moonBreath{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(255,226,160,.6)); } 50%{ filter:drop-shadow(0 0 13px rgba(255,226,160,1)); } }
   .garden-add small{ display:block; font-family:'Tajawal',sans-serif; font-size:10px; font-weight:400; letter-spacing:1.5px; color:#c9b8ea; margin-top:1px; }
-  .witr-step{ width:28px; height:28px; border-radius:50%; border:1px solid var(--velvet); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-dim); user-select:none; -webkit-user-select:none; }
+  .witr-step{ width:28px; height:28px; border-radius:50%; border:1px solid rgba(217,200,245,.45); display:flex; align-items:center; justify-content:center; cursor:pointer; color:#efe6ff; background:rgba(11,10,41,.35); user-select:none; -webkit-user-select:none; }
   .witr-step.dim{ opacity:.3; pointer-events:none; }
   .witr-row2{ display:flex; align-items:center; gap:10px; margin-top:10px; }
-  .witr-row2 .sn-count{ margin:0; min-width:88px; text-align:center; }
-  .witr-del{ margin-left:auto; font-size:11px; color:var(--ink-faint); cursor:pointer; padding:4px 8px; border-radius:10px; }
-  .witr-del.danger{ color:#e06060; border:1px solid #e06060; }
+  .witr-row2 .sn-count{ margin:0; min-width:88px; text-align:center; color:#d9c8f5; }
+  .witr-del{ margin-left:auto; font-size:11px; color:#9a88c0; cursor:pointer; padding:4px 8px; border-radius:10px; }
+  .witr-del.danger{ color:#ff9a9a; border:1px solid #ff9a9a; }
   .garden-form{ margin-top:12px; border:1px solid var(--card-line); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .gf-title{ font-family:'Amiri',serif; font-size:15px; font-weight:700; text-align:center; }
   .gf-templates{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
@@ -1631,9 +1640,20 @@ function sunnahChanged(){
 }
 
 function moonSVG(){
-  return `<svg class="sn-moon" viewBox="0 0 34 34" aria-hidden="true">
-    <circle cx="17" cy="17" r="12" class="lit"/><circle cx="22" cy="13" r="10.5" fill="var(--card)"/>
-    <circle cx="27" cy="25" r="1" fill="var(--ink-faint)"/><circle cx="8" cy="7" r=".9" fill="var(--ink-faint)"/></svg>`;
+  return `<svg class="sn-moon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 5 a12.5 12.5 0 1 0 9 17 a10 10 0 1 1 -9 -17 Z" fill="#fff1c9"/></svg>`;
+}
+// خلفية بطاقة الوتر: نجوم، جبال مثلجة بعيدة، بحر، وثلج يتساقط — من مشهد البيت نفسه
+function witrSceneSVG(){
+  const stars = HOME_STARS.slice(0, 30).map(st => `<circle cx="${st.x.toFixed(1)}" cy="${(st.y * .55).toFixed(1)}" r="${(st.r * .8).toFixed(2)}" fill="#f1eeff" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".6"`}/>`).join("");
+  const flakes = HOME_FLAKES.slice(0, 18).map(f => `<circle class="flake" cx="${f.x.toFixed(1)}" cy="-6" r="${(f.r * .8).toFixed(2)}" fill="#fff" style="animation-duration:${(f.dur * 1.4).toFixed(1)}s;animation-delay:${f.d}s;--sway:${f.sway}px"/>`).join("");
+  return `<svg class="witr-scene" viewBox="0 0 300 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    ${stars}
+    <path d="M0 122 L24 106 L40 113 L66 92 L88 110 L108 101 L130 116 L176 116 L198 97 L216 107 L242 86 L264 104 L282 97 L300 108 V150 H0 Z" fill="#2a2760" opacity=".9"/>
+    <path d="M60 97 L66 92 L72 98 L67 97 L63 100 Z M237 91 L242 86 L249 93 L244 92 L240 95 Z M194 101 L198 97 L203 102 Z" fill="#dcd8f7" opacity=".7"/>
+    <rect y="121" width="300" height="29" fill="#10204d" opacity=".9"/>
+    <path d="M18 130 q6 -3 12 0 t12 0 M120 138 q6 -3 12 0 t12 0 M236 132 q6 -3 12 0 t12 0" stroke="#8fb0ff" stroke-width=".7" fill="none" opacity=".3"/>
+    ${flakes}
+  </svg>`;
 }
 
 function cardSub(c){
@@ -1654,7 +1674,7 @@ function renderGarden(){
   cards.forEach((c, i) => {
     const v = sunnahValue(k, c), done = sunnahComplete(k, c);
     const isWitr = c.kind === "witr";
-    html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${c.id}">
+    html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${c.id}">${isWitr ? witrSceneSVG() : ""}
       <div class="sn-top">
         ${isWitr ? moonSVG() : ""}
         <div class="sn-info">
