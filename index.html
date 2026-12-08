@@ -372,6 +372,7 @@
   .sleep-bar-day{ font-size:10px; color:var(--ink-faint); }
   .sleep-bar-col.selected .sleep-bar-day{ color:var(--ink); font-weight:700; }
   .sleep-q-counts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .cal-cell .homeq{ position:absolute; top:2px; left:3px; width:8px; height:8px; pointer-events:none; }
   .cal-cell .sleepq{ position:absolute; top:2px; right:3px; font-size:7.5px; line-height:1; pointer-events:none; }
 
   .prayer-summary-toggle{
@@ -424,6 +425,14 @@
   .fard-opt.missed.selected{ background:#7a1f2e; border-color:#7a1f2e; color:#fff; }
 
   .garden-toggle{ cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .garden-toggle .or-sec{ margin-bottom:2px; }
+  .home-ar{ text-align:center; font-family:'Amiri',serif; font-size:17px; color:var(--ink-dim); direction:rtl; line-height:1.4; }
+  .home-mini{ display:flex; align-items:center; justify-content:center; gap:7px; margin:6px 0 14px; font-size:11px; color:var(--ink-faint); letter-spacing:.5px; }
+  .home-mini svg{ width:20px; height:20px; overflow:visible; }
+  .home-mini .hm-line{ fill:none; stroke:var(--ink-faint); stroke-width:1.3; stroke-linejoin:round; }
+  .home-mini .hm-fill{ fill:var(--ink-dim); }
+  .home-mini.done .hm-fill{ fill:#f3dfa8; }
+  .home-mini.done .hm-line{ stroke:var(--ink-dim); }
   .garden-toggle .or-sec-title::after{ content:"▾"; font-size:9px; margin-left:4px; color:var(--ink-faint); letter-spacing:0; }
   .garden-toggle.open .or-sec-title::after{ content:"▴"; }
   .garden-body{ display:none; }
@@ -509,7 +518,7 @@
     margin-top:6px; border-radius:26px; padding:16px 14px 14px; text-align:center; position:relative; overflow:hidden;
     border:1px solid var(--card-line); background:radial-gradient(80% 70% at 50% 40%, rgba(255,255,255,.05), transparent 70%);
   }
-  .palace-title{ font-family:'Amiri',serif; font-size:14px; letter-spacing:4px; color:var(--ink-dim); }
+  .palace-title{ font-family:'Amiri',serif; font-size:16px; color:var(--ink-dim); }
   .palace-svg{ width:100%; max-width:300px; height:auto; display:block; margin:8px auto 4px; overflow:visible; }
   .palace-svg .pp{ opacity:0; transform:translateY(6px); transform-box:fill-box; transition:opacity .9s ease, transform .9s ease; }
   .palace-svg .pp.on{ opacity:1; transform:none; }
@@ -523,13 +532,16 @@
   .palace-svg .halo{ opacity:0; transition:opacity 1.4s; }
   .palace.complete .palace-svg .halo{ opacity:1; }
   .palace-progress{ font-family:'Amiri',serif; font-size:22px; font-weight:700; }
-  .palace-progress small{ font-family:'Tajawal',sans-serif; font-size:11px; font-weight:400; color:var(--ink-faint); letter-spacing:1px; }
+  .palace-progress small{ font-family:'Tajawal',sans-serif; font-size:11.5px; font-weight:400; color:var(--ink-faint); }
   .palace-beads{ display:flex; justify-content:center; gap:5px; margin:8px 0 4px; flex-wrap:wrap; }
   .palace-beads i{ width:7px; height:7px; transform:rotate(45deg); border:1px solid var(--ink-faint); transition:.4s; }
   .palace-beads i.on{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .palace-hint, .palace-msg, .palace-title{ direction:rtl; }
+  .palace-progress{ direction:rtl; }
+  .palace-progress bdi{ direction:ltr; unicode-bidi:isolate; }
   .palace-hint{ font-size:11px; color:var(--ink-faint); margin-top:6px; }
-  .palace-msg{ font-family:'Amiri',serif; font-size:15px; line-height:1.6; color:var(--ink); margin-top:8px; }
-  .palace-msg small{ display:block; font-family:'Tajawal',sans-serif; font-size:10.5px; letter-spacing:1.5px; color:var(--ink-faint); text-transform:uppercase; margin-top:4px; }
+  .palace-msg{ font-family:'Amiri',serif; font-size:18px; line-height:1.6; color:var(--ink); margin-top:8px; }
+  .palace-msg small{ display:block; font-family:'Tajawal',sans-serif; font-size:11px; letter-spacing:.3px; color:var(--ink-faint); text-transform:uppercase; margin-top:4px; }
   .palace.celebrate{ animation:palaceGlow 2.6s ease-out; }
   @keyframes palaceGlow{ 0%{ box-shadow:0 0 0 rgba(185,160,234,0); } 35%{ box-shadow:0 0 40px rgba(185,160,234,.55), inset 0 0 30px rgba(243,223,168,.25); } 100%{ box-shadow:0 0 0 rgba(185,160,234,0); } }
   .palace-spark{ position:absolute; width:4px; height:4px; border-radius:50%; background:#f3dfa8; pointer-events:none; opacity:0; animation:sparkUp 2.4s ease-out forwards; }
@@ -780,7 +792,11 @@
       <div class="or-sec-meta" id="fardMeta"></div>
       <div class="fard-list" id="prayerTable"></div>
 
-      <div class="or-sec garden-toggle" id="gardenToggle"><span class="or-sec-title"><i>❦</i>Sunnah Garden<i>❦</i></span></div>
+      <div class="garden-toggle" id="gardenToggle">
+        <div class="or-sec"><span class="or-sec-title"><i>❦</i>Home in Heaven<i>❦</i></span></div>
+        <div class="home-ar">بيتٌ في الجنة</div>
+        <div class="home-mini" id="homeMini"></div>
+      </div>
       <div class="garden-body" id="gardenBody">
         <div id="sunnahGarden"></div>
         <div class="palace" id="grandPalace"></div>
@@ -1584,6 +1600,7 @@ function syncPalace(k){
 function sunnahChanged(){
   const k = getViewingDateKey();
   syncPalace(k);
+  if (state.calOpen) renderCalendar();
   scheduleSave();
   renderGarden();
   renderPalace();
@@ -1747,57 +1764,86 @@ function bindGardenForm(){
 }
 
 // ============================================================
-// THE GRAND PALACE — يُبنى تدريجيًا مع ركعات الرواتب
+// HOME IN HEAVEN — بيت يُبنى تدريجيًا مع ركعات الرواتب (الاسم الداخلي للبيانات palace)
 // ============================================================
 function palaceSVG(stage, complete){
   const on = n => stage >= n ? "on" : "";
+  const lit = complete ? "lit" : "";
   const flower = (x, y, r) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a =>
     `<ellipse class="petal" rx="${r * .55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * .8})"/>`).join("")}<circle r="${r * .5}" class="gem"/></g>`;
+  const tree = (x, h) => `<path class="line" d="M${x} 148 V${148 - h * .45}"/><circle class="wall" cx="${x}" cy="${148 - h * .62}" r="${h * .3}"/><circle class="wall" cx="${x - h * .16}" cy="${148 - h * .48}" r="${h * .2}"/><circle class="wall" cx="${x + h * .17}" cy="${148 - h * .5}" r="${h * .19}"/>`;
   return `<svg class="palace-svg" viewBox="0 0 240 170" aria-hidden="true">
     <defs><radialGradient id="palHalo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f3dfa8" stop-opacity=".55"/><stop offset="1" stop-color="#f3dfa8" stop-opacity="0"/></radialGradient></defs>
-    <ellipse class="halo" cx="120" cy="80" rx="125" ry="85" fill="url(#palHalo)"/>
-    <!-- مخطط باهت للقصر الكامل -->
-    <g class="ghost-all" opacity="${complete ? 0 : 1}" style="transition:opacity 1s">
-      <path class="ghost" d="M30 150 H210 M44 150 V70 M196 150 V70 M70 150 V92 H170 V150 M92 92 Q120 34 148 92"/>
+    <ellipse class="halo" cx="120" cy="84" rx="120" ry="82" fill="url(#palHalo)"/>
+    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s">
+      <path class="ghost" d="M52 150 H188 M66 148 V96 M174 148 V96 M56 98 L120 44 L184 98"/>
     </g>
-    <g class="pp ${on(1)}"><rect class="wall" x="26" y="148" width="188" height="7" rx="2"/><rect class="wall" x="38" y="141" width="164" height="7" rx="2"/></g>
-    <g class="pp ${on(2)}"><rect class="wall" x="64" y="92" width="112" height="49"/><rect class="wall" x="50" y="106" width="16" height="35"/><rect class="wall" x="174" y="106" width="16" height="35"/>
-      <path class="line" d="M64 98 H176"/></g>
-    <g class="pp ${on(3)}"><path class="wall" d="M108 141 V118 Q120 102 132 118 V141 Z"/>
-      ${[78, 152].map(x => `<path class="win ${complete ? 'lit' : ''}" d="M${x} 132 V116 Q${x + 5} 108 ${x + 10} 116 V132 Z"/>`).join("")}
-      ${[54, 178].map(x => `<path class="win ${complete ? 'lit' : ''}" d="M${x} 134 V122 Q${x + 4} 116 ${x + 8} 122 V134 Z"/>`).join("")}</g>
-    <g class="pp ${on(4)}"><rect class="wall" x="88" y="80" width="64" height="12"/>
-      <path class="wall" d="M92 80 Q92 46 120 34 Q148 46 148 80 Z"/><path class="line" d="M120 34 V80 M104 80 Q104 54 120 40 M136 80 Q136 54 120 40"/></g>
-    <g class="pp ${on(5)}">${[38, 194].map(x => `<rect class="wall" x="${x}" y="70" width="10" height="71"/>
-      <path class="wall" d="M${x - 2} 70 Q${x + 5} 52 ${x + 12} 70 Z"/><path class="line" d="M${x + 5} 56 V48"/><rect class="win ${complete ? 'lit' : ''}" x="${x + 3}" y="86" width="4" height="10" rx="2"/>`).join("")}</g>
-    <g class="pp ${on(6)}"><path class="line" d="M120 34 V22"/><path d="M116 18 a6 6 0 1 0 8 -6 a5 5 0 1 1 -8 6 Z" fill="#f3dfa8" stroke="var(--ink-dim)" stroke-width=".6"/>
-      ${flower(22, 152, 4)}${flower(218, 152, 4)}${flower(98, 160, 3)}${flower(142, 160, 3)}${flower(120, 163, 3.5)}
-      <circle cx="40" cy="30" r="1.2" fill="#f3dfa8"/><circle cx="200" cy="24" r="1.4" fill="#f3dfa8"/><circle cx="172" cy="44" r=".9" fill="#f3dfa8"/><circle cx="64" cy="48" r=".9" fill="#f3dfa8"/></g>
+    <!-- ١ الأساس -->
+    <g class="pp ${on(1)}"><rect class="wall" x="54" y="146" width="132" height="7" rx="2"/><path class="line" d="M30 156 H210"/></g>
+    <!-- ٢ الجدران -->
+    <g class="pp ${on(2)}"><rect class="wall" x="66" y="96" width="108" height="50"/><path class="line" d="M66 104 H174" opacity=".5"/></g>
+    <!-- ٣ الباب والنوافذ -->
+    <g class="pp ${on(3)}">
+      <path class="wall" d="M109 146 V124 Q120 110 131 124 V146 Z"/><circle cx="126" cy="135" r="1.2" fill="var(--ink-dim)"/>
+      ${[78, 144].map(x => `<rect class="win ${lit}" x="${x}" y="114" width="18" height="18" rx="2"/><path class="line" d="M${x + 9} 114 V132 M${x} 123 H${x + 18}"/><path class="line" d="M${x - 2} 134 H${x + 20}"/>`).join("")}
+    </g>
+    <!-- ٤ السقف -->
+    <g class="pp ${on(4)}">
+      <path class="wall" d="M56 98 L120 44 L184 98 Z"/><path class="line" d="M70 90 L120 52 L170 90" opacity=".45"/>
+      <circle class="win ${lit}" cx="120" cy="76" r="8"/><path class="line" d="M120 68 V84 M112 76 H128"/>
+      <rect class="wall" x="150" y="56" width="10" height="20"/><rect class="wall" x="148" y="53" width="14" height="4" rx="1"/>
+    </g>
+    <!-- ٥ الحديقة -->
+    <g class="pp ${on(5)}">${tree(32, 46)}${tree(208, 40)}
+      <path class="line" d="M114 153 Q112 160 104 166 M126 153 Q128 160 136 166" opacity=".6"/></g>
+    <!-- ٦ الاكتمال: هلال ونجوم وزهور -->
+    <g class="pp ${on(6)}"><path d="M114 22 a7 7 0 1 0 9 -7 a5.8 5.8 0 1 1 -9 7 Z" fill="#f3dfa8" stroke="var(--ink-dim)" stroke-width=".6"/>
+      ${flower(58, 158, 3.5)}${flower(182, 158, 3.5)}${flower(92, 160, 3)}${flower(148, 160, 3)}
+      <circle cx="44" cy="40" r="1.2" fill="#f3dfa8"/><circle cx="200" cy="30" r="1.4" fill="#f3dfa8"/><circle cx="176" cy="18" r=".9" fill="#f3dfa8"/><circle cx="72" cy="24" r=".9" fill="#f3dfa8"/><circle cx="96" cy="12" r="1" fill="#f3dfa8"/></g>
   </svg>`;
+}
+
+// بيت صغير يملؤه التقدّم — يظهر بجانب العنوان حتى والقسم مطوي
+function homeMiniSVG(frac){
+  const h = 13 * frac;
+  return `<svg viewBox="0 0 20 20" aria-hidden="true">
+    <defs><clipPath id="hmClip"><path d="M3 9 L10 3 L17 9 V18 H3 Z"/></clipPath></defs>
+    <rect class="hm-fill" x="0" y="${18 - h - (frac >= 1 ? 2 : 0)}" width="20" height="${h + 2}" clip-path="url(#hmClip)"/>
+    <path class="hm-line" d="M3 9 L10 3 L17 9 V18 H3 Z"/></svg>`;
+}
+const HOME_MARK_SVG = `<svg class="homeq" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5 L5 1.4 L9 5 V9 H1 Z" fill="#f3dfa8" stroke="rgba(0,0,0,.35)" stroke-width=".7" stroke-linejoin="round"/></svg>`;
+
+function renderHomeMini(){
+  const st = palaceState(getViewingDateKey());
+  const mini = document.getElementById("homeMini");
+  if (!st.target) { mini.innerHTML = ""; return; }
+  mini.classList.toggle("done", st.complete);
+  mini.innerHTML = `${homeMiniSVG(Math.min(st.done / st.target, 1))}<span>${Math.min(st.done, st.target)} / ${st.target}</span>`;
 }
 
 function renderPalace(){
   const k = getViewingDateKey();
   const wrap = document.getElementById("grandPalace");
   const st = palaceState(k);
-  // ست مراحل: القاعدة ← الجدران ← الأقواس ← القبة ← المآذن ← الهلال والزهور (عند الاكتمال فقط)
+  renderHomeMini();
+  // ست مراحل: الأساس ← الجدران ← الباب والنوافذ ← السقف ← الحديقة ← الهلال والزهور (عند الاكتمال فقط)
   const frac = st.target ? Math.min(st.done / st.target, 1) : 0;
   const stage = st.complete ? 6 : st.done > 0 ? Math.min(5, 1 + Math.floor(frac * 5)) : 0;
   const beads = Math.min(st.target, 24);
   const doneBeads = st.target ? Math.round(Math.min(st.done, st.target) / st.target * beads) : 0;
   let hint = "";
-  if (!st.target) hint = "Add Sunnah Rawatib cards to begin building the palace.";
-  else if (st.done >= st.target && !st.ishaDone) hint = st.hasIsha ? "Complete the Sunnah after Isha to finish the palace." : "Mark a Rawatib card “After Isha” to finish the palace.";
-  else if (!st.complete) hint = "Each Rawatib rak'ah adds to today's palace.";
+  if (!st.target) hint = "أضيفي بطاقات الرواتب ليبدأ بناء البيت.";
+  else if (st.done >= st.target && !st.ishaDone) hint = st.hasIsha ? "بقيت سنة العشاء ليكتمل البيت." : "اجعلي إحدى بطاقات الرواتب «After Isha» ليكتمل البيت.";
+  else if (!st.complete) hint = "كل ركعة من الرواتب تضيف لبنة إلى بيتك اليوم.";
 
   wrap.classList.toggle("complete", st.complete);
   wrap.innerHTML = `
-    <div class="palace-title">THE GRAND PALACE</div>
+    <div class="palace-title">بيتك اليوم</div>
     ${palaceSVG(stage, st.complete)}
-    <div class="palace-progress">${Math.min(st.done, st.target)} / ${st.target} <small>RAWATIB RAK'AHS</small></div>
+    <div class="palace-progress"><bdi dir="ltr">${Math.min(st.done, st.target)} / ${st.target}</bdi> <small>ركعة من الرواتب</small></div>
     ${beads ? `<div class="palace-beads">${Array.from({ length: beads }, (_, i) => `<i class="${i < doneBeads ? 'on' : ''}"></i>`).join("")}</div>` : ""}
     ${st.complete
-      ? `<div class="palace-msg">Your palace stands complete today.<small>${st.target} rak'ahs · kept with care</small></div>`
+      ? `<div class="palace-msg">اكتمل بيتك اليوم<small>${st.target} ركعة · بحبٍّ وطمأنينة</small></div>`
       : `<div class="palace-hint">${hint}</div>`}`;
 
   const key = k + "|" + st.complete;
@@ -1849,7 +1895,7 @@ function renderPrayerSummary(){
     <div class="summary-label">Sunnah</div>
     <div class="sunnah-stats">
       <div class="prayer-stat"><div class="num">${stats.sunnahRakahs}</div><div class="lbl">RAWATIB RAK'AHS</div></div>
-      <div class="prayer-stat"><div class="num">${stats.palaceDays} / 7</div><div class="lbl">GRAND PALACE</div></div>
+      <div class="prayer-stat"><div class="num">${stats.palaceDays} / 7</div><div class="lbl">HOME IN HEAVEN</div></div>
       <div class="prayer-stat"><div class="num">${stats.witrNights}</div><div class="lbl">WITR NIGHTS</div></div>
     </div>
 
@@ -1872,7 +1918,7 @@ function renderPrayerSummary(){
       list.innerHTML = plannerData.weekHistory.map(w => `
         <div class="prayer-history-item">
           <span>${w.weekLabel}</span>
-          <span>On Time ${w.onTime}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${w.sunnahRakahs} · Palace ${w.palaceDays}/7` : ""}</span>
+          <span>On Time ${w.onTime}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${w.sunnahRakahs} · Home ${w.palaceDays}/7` : ""}</span>
         </div>
       `).join("");
     }
@@ -3163,6 +3209,7 @@ function renderCalendar() {
     const sleepQ = SLEEP_Q_EMOJI[plannerData.sleepLog[dateStr]?.quality]; // فقط إن سُجّلت جودة النوم
     cell.innerHTML = `
       ${sleepQ ? `<span class="sleepq">${sleepQ}</span>` : ''}
+      ${plannerData.palace[dateStr] ? HOME_MARK_SVG : ''}
       <span>${day}</span>
       ${isDormancy ? '<span class="snow">❄️</span>' : ''}
       ${dayData && dayData.completedCount > 0 ? '<span class="dot"></span>' : ''}
