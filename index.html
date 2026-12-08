@@ -423,6 +423,11 @@
   .fard-opt.delayed.selected{ background:#c98aa0; border-color:#c98aa0; color:#fff; }
   .fard-opt.missed.selected{ background:#7a1f2e; border-color:#7a1f2e; color:#fff; }
 
+  .garden-toggle{ cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .garden-toggle .or-sec-title::after{ content:"▾"; font-size:9px; margin-left:4px; color:var(--ink-faint); letter-spacing:0; }
+  .garden-toggle.open .or-sec-title::after{ content:"▴"; }
+  .garden-body{ display:none; }
+  .garden-body.open{ display:block; }
   .garden-tools{ display:flex; justify-content:center; gap:18px; margin:-4px 0 12px; font-size:11px; color:var(--ink-faint); }
   .garden-tools span{ cursor:pointer; letter-spacing:.5px; }
   .garden-tools span.on{ color:var(--ink); }
@@ -775,10 +780,11 @@
       <div class="or-sec-meta" id="fardMeta"></div>
       <div class="fard-list" id="prayerTable"></div>
 
-      <div class="or-sec"><span class="or-sec-title"><i>❦</i>Sunnah Garden<i>❦</i></span></div>
-      <div id="sunnahGarden"></div>
-
-      <div class="palace" id="grandPalace"></div>
+      <div class="or-sec garden-toggle" id="gardenToggle"><span class="or-sec-title"><i>❦</i>Sunnah Garden<i>❦</i></span></div>
+      <div class="garden-body" id="gardenBody">
+        <div id="sunnahGarden"></div>
+        <div class="palace" id="grandPalace"></div>
+      </div>
 
       <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
       <div class="prayer-summary" id="prayerSummary"></div>
@@ -945,7 +951,7 @@ let plannerData = {
     appIcon: { color: "velvet", custom: "#7c6aab", symbol: "🪩" } // أيقونة الشاشة الرئيسية
   },
   covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null },
-  ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false },
+  ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false, gardenOpen: false },
   tasks: {},       // { taskId: { note: "", noteDate: "" } } — الملاحظات فقط (دائمة عبر الأيام)
   dailyTasks: {},  // { "YYYY-MM-DD": { taskId: { completed, deleted, pulled } } } — صفحة مستقلة لكل يوم
   phaseOverrides: {}, // { "YYYY-MM-DD": "DORMANCY" | ... } — تعديل يدوي لمرحلة يوم بعينه
@@ -1486,9 +1492,17 @@ function renderOrison(){
   dayEl.textContent = parseKey(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   dayEl.classList.toggle("past", k !== todayDateKey());
   renderPrayerTable();
+  // السنن والقصر مطويّة تحت عنوان Sunnah Garden
+  document.getElementById("gardenToggle").classList.toggle("open", !!plannerData.ui.gardenOpen);
+  document.getElementById("gardenBody").classList.toggle("open", !!plannerData.ui.gardenOpen);
   renderGarden();
   renderPalace();
 }
+document.getElementById("gardenToggle").addEventListener("click", () => {
+  plannerData.ui.gardenOpen = !plannerData.ui.gardenOpen;
+  scheduleSave();
+  renderOrison();
+});
 
 function closePrayerTracker(){
   state.prayerOverlayOpen = false;
@@ -1502,7 +1516,7 @@ function renderPrayerTable(){
   const table = document.getElementById("prayerTable");
   const prayed = PRAYERS.filter(p => rec[p] === 'ontime' || rec[p] === 'delayed').length;
   document.getElementById("fardMeta").textContent = `${prayed} of 5 prayed`;
-  const opts = [["ontime", "On Time"], ["delayed", "Delayed"], ["missed", "Missed"]];
+  const opts = [["ontime", "On Time"], ["delayed", "Delayed"], ["missed", "Sleep"]];
   table.innerHTML = PRAYERS.map(p => `
     <div class="fard ${rec[p] ? 's-' + rec[p] : ''}">
       <div class="fard-name">${p}<small>${PRAYER_AR[p]}</small></div>
@@ -1826,7 +1840,7 @@ function renderPrayerSummary(){
     <div class="prayer-stats-grid">
       <div class="prayer-stat"><div class="num">${stats.onTime} / 35</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.delayed} / 35</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
-      <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">MISSED · ${pct35(stats.missed)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">SLEEP · ${pct35(stats.missed)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.onTime + stats.delayed} / 35</div><div class="lbl">PRAYED · ${pct35(stats.onTime + stats.delayed)}%</div></div>
     </div>
     <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime + stats.delayed)}%"></div></div>
@@ -1839,22 +1853,10 @@ function renderPrayerSummary(){
       <div class="prayer-stat"><div class="num">${stats.witrNights}</div><div class="lbl">WITR NIGHTS</div></div>
     </div>
 
-    <div class="prayer-review">
-      <div class="prayer-review-label">What helped me pray on time this week?</div>
-      <textarea id="reviewHelped">${escapeHTML(plannerData.weeklyReview.helped || "")}</textarea>
-      <div class="prayer-review-label">What prevented me from praying on time?</div>
-      <textarea id="reviewPrevented">${escapeHTML(plannerData.weeklyReview.prevented || "")}</textarea>
-      <div class="prayer-review-label">What will I focus on next?</div>
-      <textarea id="reviewFocus">${escapeHTML(plannerData.weeklyReview.focus || "")}</textarea>
-    </div>
-
     <div class="prayer-history-toggle" id="prayerHistoryToggle">${plannerData.ui.prayerHistoryOpen ? 'Hide history' : 'Show history'}</div>
     <div class="prayer-history-list ${plannerData.ui.prayerHistoryOpen ? 'open' : ''}" id="prayerHistoryList"></div>
   `;
 
-  document.getElementById("reviewHelped").addEventListener("input", (e) => { plannerData.weeklyReview.helped = e.target.value; scheduleSave(); });
-  document.getElementById("reviewPrevented").addEventListener("input", (e) => { plannerData.weeklyReview.prevented = e.target.value; scheduleSave(); });
-  document.getElementById("reviewFocus").addEventListener("input", (e) => { plannerData.weeklyReview.focus = e.target.value; scheduleSave(); });
 
   document.getElementById("prayerHistoryToggle").addEventListener("click", () => {
     plannerData.ui.prayerHistoryOpen = !plannerData.ui.prayerHistoryOpen;
