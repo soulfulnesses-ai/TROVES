@@ -376,10 +376,15 @@
   .cal-cell .sleepq{ position:absolute; top:2px; right:3px; font-size:7.5px; line-height:1; pointer-events:none; }
 
   .prayer-summary-toggle{
-    text-align:center; font-size:20px; line-height:1; margin-top:22px; padding:6px; cursor:pointer; letter-spacing:-2px;
-    opacity:.6; transition:opacity .3s, filter .3s; user-select:none; -webkit-user-select:none;
+    display:flex; justify-content:center; margin-top:22px; padding:6px; cursor:pointer;
+    opacity:.75; transition:opacity .3s, filter .3s; user-select:none; -webkit-user-select:none;
   }
-  .prayer-summary-toggle.open{ opacity:1; filter:drop-shadow(0 0 6px rgba(180,200,255,.6)); }
+  .prayer-summary-toggle.open{ opacity:1; filter:drop-shadow(0 0 6px rgba(140,175,255,.55)); }
+  .sea-waves{ width:110px; height:34px; display:block; overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+  .sea-waves .sw-back{ animation:swDrift 7s ease-in-out infinite alternate; }
+  .sea-waves .sw-mid{ animation:swDrift 5s ease-in-out infinite alternate-reverse; }
+  .sea-waves .sw-front{ animation:swDrift 4s ease-in-out infinite alternate; }
+  @keyframes swDrift{ from{ transform:translateX(-5px); } to{ transform:translateX(5px); } }
   .prayer-summary{ display:none; margin-top:12px; }
   .prayer-summary.open{ display:block; }
 
@@ -884,7 +889,15 @@
       <div id="addPrayerWrap"></div>
       </div>
 
-      <div class="prayer-summary-toggle" id="prayerSummaryToggle" aria-label="Weekly Summary">〰️〰️</div>
+      <div class="prayer-summary-toggle" id="prayerSummaryToggle" aria-label="Weekly Summary">
+        <svg class="sea-waves" viewBox="0 0 84 30" aria-hidden="true">
+          <g class="sw-back"><path d="M-10 13 Q-4 7 2 13 T14 13 T26 13 T38 13 T50 13 T62 13 T74 13 T86 13 T98 13 V30 H-10 Z" fill="#a9c1f2"/></g>
+          <g class="sw-mid"><path d="M-12 18 Q-5 11 2 18 T16 18 T30 18 T44 18 T58 18 T72 18 T86 18 T100 18 V30 H-12 Z" fill="#6f92dc"/>
+            <path d="M-12 18 Q-5 11 2 18 T16 18 T30 18 T44 18 T58 18 T72 18 T86 18 T100 18" fill="none" stroke="#e8f0ff" stroke-width="1" stroke-linecap="round" opacity=".8"/></g>
+          <g class="sw-front"><path d="M-8 23 Q0 16 8 23 T24 23 T40 23 T56 23 T72 23 T88 23 T104 23 V30 H-8 Z" fill="#3f63b8"/>
+            <path d="M6 22 q3 -4 6 -1 M38 22 q3 -4 6 -1 M70 22 q3 -4 6 -1" fill="none" stroke="#f4f8ff" stroke-width="1.1" stroke-linecap="round"/></g>
+        </svg>
+      </div>
       <div class="prayer-summary" id="prayerSummary"></div>
     </div>
   </div>
