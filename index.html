@@ -422,6 +422,7 @@
     width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1;
     border:1px solid var(--card-line); cursor:pointer; user-select:none; -webkit-user-select:none; transition:.2s; opacity:.55;
   }
+  .fard-reveal{ width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; filter:grayscale(1); opacity:.35; user-select:none; -webkit-user-select:none; }
   .fard-opt.selected{ opacity:1; border-color:transparent; font-size:24px; animation:fardPop .35s ease; }
   @keyframes fardPop{ 0%{ transform:scale(.6); } 70%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
 
@@ -1595,7 +1596,7 @@ function getTodayPrayerRecord(){
 function openPrayerTracker(){
   state.prayerOverlayOpen = true;
   document.getElementById("prayerOverlay").classList.add("open");
-  gardenForm = null; gardenArrange = false; gardenConfirm = null; witrEdit = null;
+  gardenForm = null; gardenArrange = false; gardenConfirm = null; witrEdit = null; fardOpen.clear();
   // Home in Heaven والملخص الأسبوعي لا يُفتحان تلقائيًا أبدًا — فقط بالضغط
   plannerData.ui.gardenOpen = false;
   plannerData.ui.witrOpen = false;
@@ -1682,25 +1683,30 @@ function closePrayerTracker(){
   flushSave();
 }
 
+const fardOpen = new Set(); // صلوات فُتحت خياراتها الثلاثة مؤقتًا
 const PRAYER_AR = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
 function renderPrayerTable(){
   const rec = getTodayPrayerRecord();
   const table = document.getElementById("prayerTable");
-  const prayed = PRAYERS.filter(p => rec[p] === 'ontime' || rec[p] === 'delayed').length;
-  document.getElementById("fardMeta").textContent = `${prayed} of 5 prayed`;
+  const onTime = PRAYERS.filter(p => rec[p] === 'ontime').length; // المتأخرة لا تُحسب
+  document.getElementById("fardMeta").textContent = `${onTime} of 5 on time`;
   // 💠 في وقتها · ✖️ متأخرة · 💤 نوم — بعد الاختيار لا تظهر إلا الحالة المختارة (ضغطة عليها تعيد الخيارات)
   const opts = [["ontime", "💠", "On Time"], ["delayed", "✖️", "Delayed"], ["missed", "💤", "Sleep"]];
   table.innerHTML = PRAYERS.map(p => `
     <div class="fard ${rec[p] ? 's-' + rec[p] : ''}">
       <div class="fard-name">${p}<small>${PRAYER_AR[p]}</small></div>
-      <div class="fard-opts">${opts.filter(([st]) => !rec[p] || rec[p] === st).map(([st, icon, lbl]) =>
-        `<span class="fard-opt ${st} ${rec[p] === st ? 'selected' : ''}" data-prayer="${p}" data-status="${st}" aria-label="${lbl}">${icon}</span>`).join("")}</div>
+      <div class="fard-opts">${!rec[p] && !fardOpen.has(p)
+        ? `<span class="fard-reveal" data-reveal="${p}" aria-label="Choose">❄️</span>`
+        : opts.filter(([st]) => !rec[p] || rec[p] === st).map(([st, icon, lbl]) =>
+          `<span class="fard-opt ${st} ${rec[p] === st ? 'selected' : ''}" data-prayer="${p}" data-status="${st}" aria-label="${lbl}">${icon}</span>`).join("")}</div>
     </div>`).join("");
+  table.querySelectorAll("[data-reveal]").forEach(b => b.addEventListener("click", () => { fardOpen.add(b.dataset.reveal); renderPrayerTable(); }));
   table.querySelectorAll(".fard-opt").forEach(opt => {
     opt.addEventListener("click", () => {
       const p = opt.dataset.prayer, status = opt.dataset.status;
       const r = getTodayPrayerRecord();
       r[p] = (r[p] === status) ? null : status;
+      fardOpen.delete(p); // بعد الاختيار أو الإلغاء تعود الخيارات مخفية تحت ❄️
       scheduleSave();
       renderPrayerTable();
       renderPrayerSummary();
@@ -3173,7 +3179,7 @@ function handleDatePicked(picked){
   confirmingDelete.clear();
   confirmingAdhkarDelete.clear();
   render();
-  if (state.prayerOverlayOpen) { gardenForm = null; gardenConfirm = null; renderOrison(); renderPrayerSummary(); }
+  if (state.prayerOverlayOpen) { gardenForm = null; gardenConfirm = null; fardOpen.clear(); renderOrison(); renderPrayerSummary(); }
   if (state.adhkarOverlayOpen) { renderAdhkarList(); }
   if (activeTodo) { renderTodo(); }
   if (sleepOpen) { setSleepDate(getViewingDateKey()); }
