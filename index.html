@@ -555,6 +555,9 @@
   .palace.complete .palace-svg .glow{ opacity:1; }
   .palace-svg .smoke{ animation:smokeUp 4s ease-in-out infinite; }
   @keyframes smokeUp{ 0%{ opacity:0; transform:translateY(4px); } 40%{ opacity:.7; } 100%{ opacity:0; transform:translateY(-10px); } }
+  .palace-svg .flake{ opacity:.85; animation:flakeFall linear infinite; }
+  @keyframes flakeFall{ 0%{ transform:translate(0,0); } 50%{ transform:translate(var(--sway),115px); } 100%{ transform:translate(0,232px); } }
+  .palace-svg .lit .glass{ fill:#ffcf7a; }
   .palace-svg .ff{ animation:firefly 3.6s ease-in-out infinite; }
   @keyframes firefly{ 0%,100%{ opacity:.15; transform:translate(0,0); } 50%{ opacity:1; transform:translate(3px,-4px); } }
   .palace-progress{ font-family:'Amiri',serif; font-size:22px; font-weight:700; color:#f4ecff; }
@@ -1811,100 +1814,121 @@ const HOME_STARS = (() => {
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   return Array.from({ length: 46 }, () => ({ x: rnd() * 300, y: rnd() * 108, r: .35 + rnd() * .95, d: (rnd() * 3).toFixed(2), tw: rnd() > .55 }));
 })();
+// ندف ثلج تتساقط ببطء
+const HOME_FLAKES = (() => {
+  let seed = 31; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 42 }, () => ({ x: rnd() * 300, r: .6 + rnd() * 1.3, dur: (7 + rnd() * 7).toFixed(1), d: (-rnd() * 14).toFixed(1), sway: (rnd() * 10 - 5).toFixed(1) }));
+})();
 function palaceSVG(stage, complete){
   const on = n => stage >= n ? "on" : "";
   const lit = complete ? "lit" : "";
-  const stars = HOME_STARS.map(st => `<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="${st.r.toFixed(2)}" fill="#fff6e0" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".7"`}/>`).join("");
-  // خشب دافئ: ألواح عسلية، سقف من ألواح داكنة، إطارات وباب من خشب الجوز
-  const W = "#c99467", INK = "#5a3826", ROOF = "#7c4a30", ROOF2 = "#8e5a3a", GLASS = "#3b2b55", LIGHTWOOD = "#e2b98b";
-  // نافذة بستارتين وصندوق زهور
-  const win = x => `<g class="${lit}">
-      <rect class="glass" x="${x}" y="132" width="20" height="20" rx="10" ry="10" fill="${GLASS}" stroke="${ROOF}" stroke-width="2"/>
-      <rect class="glass" x="${x}" y="142" width="20" height="10" fill="${GLASS}" stroke="none"/>
-      <path d="M${x} 152 H${x + 20}" stroke="${INK}" stroke-width="1.2"/>
-      <path d="M${x + 10} 132 V152 M${x} 143 H${x + 20}" stroke="${INK}" stroke-width=".8" opacity=".7"/>
-      <path d="M${x + 1} 136 Q${x + 6} 140 ${x + 3} 151 L${x + 1} 151 Z M${x + 19} 136 Q${x + 14} 140 ${x + 17} 151 L${x + 19} 151 Z" fill="#f7c6d9" opacity=".85"/>
-      <rect x="${x - 2}" y="152" width="24" height="5" rx="1.5" fill="${ROOF2}" stroke="${INK}" stroke-width=".6"/>
-      ${[2, 7, 12, 17, 21].map((dx, i) => `<circle cx="${x + dx}" cy="${151 - (i % 2)}" r="1.6" fill="${i % 2 ? "#f7a8c8" : "#ffe1ec"}"/>`).join("")}
+  const stars = HOME_STARS.map(st => `<circle cx="${st.x.toFixed(1)}" cy="${(st.y * .9).toFixed(1)}" r="${st.r.toFixed(2)}" fill="#f1eeff" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".7"`}/>`).join("");
+  const flakes = HOME_FLAKES.map(f => `<circle class="flake" cx="${f.x.toFixed(1)}" cy="-6" r="${f.r.toFixed(2)}" fill="#fff" style="animation-duration:${f.dur}s;animation-delay:${f.d}s;--sway:${f.sway}px"/>`).join("");
+  // خشب دافئ تحت الثلج
+  const W = "#9c6b46", BEAM = "#4e3020", INK = "#3e2618", GLASS = "#2a2147", SNOW = "url(#hSnow)";
+  // نافذة دافئة بإطار خشبي وثلج على حافتها
+  const win = (x, y, w, h) => `<g class="${lit}">
+      <rect class="glass" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${GLASS}" stroke="${BEAM}" stroke-width="2.2"/>
+      <path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="${BEAM}" stroke-width="1.2"/>
+      <path d="M${x + 1.5} ${y + 2} Q${x + 5} ${y + h / 2} ${x + 3} ${y + h - 1} L${x + 1.5} ${y + h - 1} Z M${x + w - 1.5} ${y + 2} Q${x + w - 5} ${y + h / 2} ${x + w - 3} ${y + h - 1} L${x + w - 1.5} ${y + h - 1} Z" fill="#c98aa0" opacity=".7"/>
+      <path d="M${x - 3} ${y + h + 1} H${x + w + 3}" stroke="${BEAM}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M${x - 3.5} ${y + h - .5} Q${x + w / 2} ${y + h - 4} ${x + w + 3.5} ${y + h - .5} Z" fill="#f4f2ff"/>
     </g>`;
-  return `<svg class="palace-svg" viewBox="0 0 300 210" aria-hidden="true">
+  return `<svg class="palace-svg" viewBox="0 0 300 220" aria-hidden="true">
     <defs>
-      <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0820"/><stop offset=".65" stop-color="#24154a"/><stop offset="1" stop-color="#3a2470"/></linearGradient>
-      <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16306b"/><stop offset="1" stop-color="#0a1838"/></linearGradient>
-      <linearGradient id="hLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset="1" stop-color="#170d2b"/></linearGradient>
-      <radialGradient id="hGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="hMoonGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff1c9" stop-opacity=".45"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a29"/><stop offset=".55" stop-color="#1f1b55"/><stop offset="1" stop-color="#4b3a86"/></linearGradient>
+      <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2f6e"/><stop offset="1" stop-color="#0b1638"/></linearGradient>
+      <linearGradient id="hLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e7fb"/><stop offset=".5" stop-color="#bdb6e4"/><stop offset="1" stop-color="#8f86c4"/></linearGradient>
+      <linearGradient id="hSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfc9ef"/></linearGradient>
+      <linearGradient id="hMount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4588"/><stop offset="1" stop-color="#2a2760"/></linearGradient>
+      <radialGradient id="hGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".65"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="hStar" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".9"/><stop offset="1" stop-color="#7f9cff" stop-opacity="0"/></radialGradient>
     </defs>
-    <!-- السماء والنجوم -->
-    <rect width="300" height="210" fill="url(#hSky)"/>
+    <!-- السماء البنفسجية الغامقة -->
+    <rect width="300" height="220" fill="url(#hSky)"/>
     ${stars}
-    <!-- القمر: هلال خافت يكتمل نوره مع البيت -->
-    <g opacity="${complete ? 1 : .35}" style="transition:opacity 1.4s">
-      <circle cx="238" cy="38" r="26" fill="url(#hMoonGlow)"/>
-      <path d="M232 26 a13 13 0 1 0 15 19 a10.5 10.5 0 1 1 -15 -19 Z" fill="#fff1c9"/>
+    <!-- نجمة ساطعة تزداد نورًا مع اكتمال البيت -->
+    <g opacity="${complete ? 1 : .45}" style="transition:opacity 1.4s">
+      <circle cx="232" cy="30" r="16" fill="url(#hStar)"/>
+      <path d="M232 18 L233 29 L244 30 L233 31 L232 42 L231 31 L220 30 L231 29 Z" fill="#f2f6ff"/>
+      <circle cx="232" cy="30" r="1.8" fill="#fff"/>
     </g>
-    <!-- البحر خلف البيت -->
-    <rect y="112" width="300" height="50" fill="url(#hSea)"/>
-    <path d="M0 112 H300" stroke="#5d7fd1" stroke-width=".6" opacity=".55"/>
+    <!-- جبال مثلجة بعيدة -->
+    <path d="M0 112 L22 94 L38 102 L62 78 L84 98 L104 88 L126 106 L176 106 L196 84 L214 96 L240 72 L262 92 L280 84 L300 98 V114 H0 Z" fill="url(#hMount)"/>
+    <path d="M56 83 L62 78 L69 85 L64 84 L60 87 Z M235 77 L240 72 L247 79 L242 78 L238 81 Z M192 88 L196 84 L201 89 L197 88 Z M100 91 L104 88 L109 92 Z" fill="#dcd8f7" opacity=".85"/>
+    <!-- البحر -->
+    <rect y="112" width="300" height="40" fill="url(#hSea)"/>
     <g class="wave" stroke="#8fb0ff" stroke-width=".7" fill="none" opacity=".35">
-      <path d="M10 122 q6 -3 12 0 t12 0 M60 130 q6 -3 12 0 t12 0 M250 124 q6 -3 12 0 t12 0 M210 140 q6 -3 12 0 t12 0 M20 146 q6 -3 12 0 t12 0 M268 150 q6 -3 12 0 t12 0"/>
+      <path d="M10 122 q6 -3 12 0 t12 0 M60 132 q6 -3 12 0 t12 0 M250 124 q6 -3 12 0 t12 0 M214 140 q6 -3 12 0 t12 0 M24 144 q6 -3 12 0 t12 0"/>
     </g>
-    <g opacity="${complete ? .9 : .3}" style="transition:opacity 1.4s" stroke="#fff1c9" stroke-width="1.2" stroke-linecap="round">
-      <path d="M228 120 H248 M231 127 H245 M226 134 H250 M233 141 H243"/>
+    <g opacity="${complete ? .8 : .25}" style="transition:opacity 1.4s" stroke="#cfe0ff" stroke-width="1.1" stroke-linecap="round">
+      <path d="M224 120 H240 M227 127 H237 M222 134 H242"/>
     </g>
-    <!-- اليابسة -->
-    <path d="M0 160 Q70 148 150 154 T300 158 V210 H0 Z" fill="url(#hLand)"/>
-    <!-- توهّج دافئ خلف البيت عند الاكتمال -->
-    <ellipse class="glow" cx="150" cy="140" rx="92" ry="62" fill="url(#hGlow)"/>
-    <!-- مخطط باهت للبيت -->
-    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s"><path class="ghost" d="M100 182 V122 M200 182 V122 M92 124 Q150 58 208 124"/></g>
+    <!-- أرض مغطاة بالثلج -->
+    <path d="M0 154 Q70 142 150 148 T300 152 V220 H0 Z" fill="url(#hLand)"/>
+    <!-- بقع الضوء الدافئ على الثلج عند الاكتمال -->
+    <g class="glow"><ellipse cx="150" cy="152" rx="96" ry="58" fill="url(#hGlow)" opacity=".7"/><ellipse cx="122" cy="196" rx="30" ry="9" fill="url(#hGlow)"/><ellipse cx="178" cy="196" rx="30" ry="9" fill="url(#hGlow)"/><ellipse cx="238" cy="200" rx="26" ry="9" fill="url(#hGlow)"/></g>
+    <!-- مخطط باهت -->
+    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s"><path class="ghost" d="M104 186 V122 M196 186 V122 M92 124 L150 56 L208 124"/></g>
 
-    <!-- ١ الأساس والممر -->
+    <!-- ١ الأساس والممر الحجري -->
     <g class="pp ${on(1)}">
-      <rect x="94" y="180" width="112" height="7" rx="3.5" fill="#a98a73" stroke="${INK}" stroke-width="1"/>
-      ${[104, 122, 140, 158, 176, 194].map(x => `<path d="M${x} 180.5 V186.5" stroke="${INK}" stroke-width=".6" opacity=".5"/>`).join("")}
-      ${[[146, 192, 7], [141, 200, 8], [150, 206, 9]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="2.6" fill="#b89a82" opacity=".8"/>`).join("")}
+      <rect x="98" y="182" width="104" height="7" rx="2" fill="#7d7398" stroke="${INK}" stroke-width=".8"/>
+      <path d="M140 189 L160 189 L196 220 L104 220 Z" fill="#5e5684"/>
+      ${[[146, 193, 4], [154, 193, 4], [142, 199, 5], [152, 199, 5], [161, 199, 4], [136, 206, 5], [147, 206, 6], [158, 206, 5], [168, 206, 4], [128, 214, 6], [141, 214, 6], [154, 214, 6], [167, 214, 6], [178, 214, 5]].map(([x, y, w]) =>
+        `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .45}" fill="#857ca8" opacity=".85"/>`).join("")}
+      <path d="M104 220 L140 189 M196 220 L160 189" stroke="#e9e7fb" stroke-width="2.4" opacity=".8"/>
     </g>
-    <!-- ٢ الجدران -->
+    <!-- ٢ الجدران الخشبية بإطار من العوارض -->
     <g class="pp ${on(2)}">
-      <rect x="102" y="120" width="96" height="60" rx="3" fill="${W}" stroke="${INK}" stroke-width="1.3"/>
-      ${Array.from({ length: 9 }, (_, i) => `<path d="M103 ${126 + i * 6.4} H197" stroke="${INK}" stroke-width=".7" opacity=".45"/>`).join("")}
-      ${[[118, 129], [176, 148], [126, 167], [186, 161], [110, 154]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1" fill="none" stroke="${INK}" stroke-width=".5" opacity=".45"/>`).join("")}
-      <path d="M102.5 121 V179.5 M197.5 121 V179.5" stroke="${ROOF}" stroke-width="3"/>
+      <rect x="104" y="120" width="92" height="62" fill="${W}" stroke="${INK}" stroke-width="1.2"/>
+      ${Array.from({ length: 9 }, (_, i) => `<path d="M105 ${126 + i * 6.6} H195" stroke="${INK}" stroke-width=".6" opacity=".35"/>`).join("")}
+      <path d="M105 121 V181 M195 121 V181 M105 140 H195 M130 140 L105 160 M170 140 L195 160" stroke="${BEAM}" stroke-width="3" fill="none"/>
+      <path d="M101 182 Q118 176 134 182 Z M166 182 Q182 176 199 182 Z" fill="#f4f2ff"/>
     </g>
-    <!-- ٣ الباب بقلب صغير، والنوافذ بستائرها -->
+    <!-- ٣ الباب بإكليله، والنوافذ الدافئة -->
     <g class="pp ${on(3)}">
-      <path d="M138 180 V154 Q150 140 162 154 V180 Z" fill="${ROOF2}" stroke="${INK}" stroke-width="1.2"/>
-      <path d="M144 180 V151 M150 180 V147 M156 180 V151" stroke="${INK}" stroke-width=".6" opacity=".5"/>
-      <g class="${lit}"><circle class="glass" cx="134" cy="150" r="2.4" fill="#7a5a3a"/></g><path d="M134 146 V143 M131.5 147.6 H136.5" stroke="${INK}" stroke-width=".8"/>
-      <g class="${lit}"><path class="glass" d="M150 157 c-2.4 -3 -6.6 -.6 -4.4 2.6 L150 164 L154.4 159.6 c2.2 -3.2 -2 -5.6 -4.4 -2.6 Z" fill="#f7c6d9"/></g>
-      <circle cx="157.5" cy="169" r="1.3" fill="#ffd98a"/>
-      ${win(112)}${win(168)}
+      <path d="M140 182 V158 Q150 147 160 158 V182 Z" fill="#5a3422" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M145 182 V154 M150 182 V151 M155 182 V154" stroke="${INK}" stroke-width=".6" opacity=".6"/>
+      <circle cx="150" cy="163" r="5" fill="none" stroke="#3f6b4a" stroke-width="2.6"/>
+      <circle cx="148" cy="159" r=".9" fill="#d9465f"/><circle cx="153" cy="166" r=".9" fill="#d9465f"/><path d="M149 168 l1 2 l1 -2" stroke="#c23a52" stroke-width="1" fill="none"/>
+      <circle cx="156.5" cy="173" r="1.1" fill="#e9c27a"/>
+      ${win(112, 146, 20, 22)}${win(168, 146, 20, 22)}
     </g>
-    <!-- ٤ السقف المقوّس والمدخنة -->
+    <!-- ٤ سقف حادّ مغطى بالثلج، ومدخنة -->
     <g class="pp ${on(4)}">
-      <rect x="170" y="84" width="12" height="26" rx="1.5" fill="#9a8476" stroke="${INK}" stroke-width="1.1"/>
-      <path d="M170 92 H182 M170 100 H182 M176 84 V92 M173 92 V100 M179 100 V108" stroke="${INK}" stroke-width=".6" opacity=".55"/>
-      <path d="M92 124 Q150 58 208 124 Z" fill="${ROOF}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
-      <path d="M100 118 Q150 66 200 118 M108 111 Q150 74 192 111 M117 103 Q150 80 183 103 M127 95 Q150 82 173 95" fill="none" stroke="#9b6744" stroke-width="1" opacity=".8"/>
-      <path d="M92 124 Q150 58 208 124" fill="none" stroke="${LIGHTWOOD}" stroke-width="2.2" opacity=".55"/>
-      <g class="${lit}"><circle class="glass" cx="150" cy="104" r="8" fill="${GLASS}" stroke="${INK}" stroke-width="1.1"/></g>
-      <path d="M150 96 V112 M142 104 H158" stroke="${INK}" stroke-width=".7" opacity=".6"/>
+      <rect x="170" y="70" width="12" height="34" fill="#6f6488" stroke="${INK}" stroke-width="1"/>
+      <path d="M170 78 H182 M170 86 H182 M170 94 H182 M176 70 V78 M173 78 V86 M179 86 V94" stroke="${INK}" stroke-width=".5" opacity=".6"/>
+      <path d="M167 70 Q176 62 185 70 Q182 73 176 71 Q170 73 167 70 Z" fill="${SNOW}"/>
+      <path d="M90 125 L150 54 L210 125 Z" fill="#5a3826" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M150 52 L212 124 Q209 131 204 126 Q201 133 196 127 Q192 132 188 127 L150 80 L112 127 Q108 132 104 127 Q99 133 96 126 Q91 131 88 124 Z" fill="${SNOW}"/>
+      <path d="M150 80 L188 127 L112 127 Z" fill="${W}" stroke="${INK}" stroke-width=".8"/>
+      <path d="M150 82 V127 M131 104 L169 104" stroke="${BEAM}" stroke-width="2.2"/>
+      <g class="${lit}"><path class="glass" d="M143 120 V109 Q150 101 157 109 V120 Z" fill="${GLASS}" stroke="${BEAM}" stroke-width="1.8"/></g>
+      <path d="M141 121 Q150 118 159 121 Z" fill="#f4f2ff"/>
+      ${[100, 108, 192, 200].map((x, i) => `<path d="M${x} ${127 + (i % 2)} l1.2 ${4 + (i % 2) * 2} l1.2 ${-4 - (i % 2) * 2}" fill="#e6f0ff" opacity=".9"/>`).join("")}
     </g>
-    <!-- ٥ الحديقة: سياج صغير وخزامى -->
+    <!-- ٥ السياج المثلج وعمود الإنارة -->
     <g class="pp ${on(5)}">
-      ${[72, 80, 88, 212, 220, 228].map(x => `<path d="M${x} 186 V176 l2 -3 l2 3 V186" fill="${LIGHTWOOD}" stroke="${INK}" stroke-width=".5"/>`).join("")}
-      <path d="M70 180 H94 M210 180 H234" stroke="${W}" stroke-width="1.6"/>
-      <g transform="translate(240 170)"><path d="M0 18 V2" stroke="${INK}" stroke-width="1.4"/><rect x="-3.5" y="-5" width="7" height="8" rx="1.5" fill="#3b2b55" stroke="${INK}" stroke-width=".8"/><g class="${lit}"><rect class="glass" x="-2" y="-3.5" width="4" height="5" rx="1" fill="#5a4a6a"/></g></g>
-      ${[60, 64, 238, 243, 98, 202].map((x, i) => `<path d="M${x} 188 V${178 - (i % 3) * 2}" stroke="#7d6aa8" stroke-width="1"/>${[0, 3, 6].map(dy => `<circle cx="${x}" cy="${178 - (i % 3) * 2 + dy}" r="1.3" fill="#b9a0ea"/>`).join("")}`).join("")}
+      ${[66, 74, 82, 90].map(x => `<path d="M${x} 190 V178 l2 -3 l2 3 V190" fill="#6b4630" stroke="${INK}" stroke-width=".5"/><ellipse cx="${x + 2}" cy="175.5" rx="2.6" ry="1.4" fill="#fff"/>`).join("")}
+      <path d="M62 182 H98 M62 187 H98" stroke="#6b4630" stroke-width="1.6"/><path d="M62 181 H98" stroke="#fff" stroke-width="1" opacity=".9"/>
+      <g transform="translate(238 0)">
+        <path d="M0 204 V132" stroke="#2c2438" stroke-width="2.6"/><path d="M-4 204 H4" stroke="#2c2438" stroke-width="3"/>
+        <path d="M0 140 q8 -2 10 -8 q1 -4 -3 -4" fill="none" stroke="#2c2438" stroke-width="1.2"/>
+        <path d="M-6 132 L6 132 L4 118 L-4 118 Z" fill="#2a2147" stroke="#2c2438" stroke-width="1.4"/>
+        <g class="${lit}"><path class="glass" d="M-4 130.5 L4 130.5 L2.8 120 L-2.8 120 Z" fill="#4a4060"/></g>
+        <path d="M-6 118 L0 112 L6 118 Z" fill="#2c2438"/><path d="M-6.5 117.5 Q0 110 6.5 117.5 Q3 116 0 116.5 Q-3 116 -6.5 117.5 Z" fill="#fff"/>
+      </g>
+      <path d="M52 196 Q62 188 74 196 Z M216 202 Q230 194 246 202 Z" fill="#f4f2ff"/>
     </g>
-    <!-- ٦ الاكتمال: دخان دافئ ويراعات ونجمة عابرة -->
+    <!-- ٦ الاكتمال: هالة المصباح ودخان دافئ -->
     <g class="pp ${on(6)}">
-      <circle cx="134" cy="150" r="7" fill="url(#hGlow)"/><circle cx="240" cy="169" r="8" fill="url(#hGlow)"/>
-      <path class="smoke" d="M176 80 q-5 -6 0 -11 q5 -5 0 -11" fill="none" stroke="#efe6ff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
-      ${[[66, 164, 0], [236, 166, 1.2], [122, 196, .6], [186, 198, 1.8], [52, 150, 2.4], [252, 146, .3]].map(([x, y, d]) => `<circle class="ff" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="1.4" fill="#ffe7a3"/>`).join("")}
-      <path d="M40 30 l26 8" stroke="#fff6e0" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+      <circle cx="238" cy="125" r="14" fill="url(#hGlow)"/>
+      <circle cx="122" cy="157" r="16" fill="url(#hGlow)" opacity=".7"/><circle cx="178" cy="157" r="16" fill="url(#hGlow)" opacity=".7"/>
+      <path class="smoke" d="M176 64 q-5 -6 0 -11 q5 -5 0 -11" fill="none" stroke="#efe6ff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
     </g>
+    <!-- الثلج المتساقط -->
+    ${flakes}
   </svg>`;
 }
 
