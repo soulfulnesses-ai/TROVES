@@ -493,6 +493,16 @@
   .snow-toggle span{ font-size:22px; line-height:1; transition:transform .5s, filter .4s; filter:drop-shadow(0 0 0 rgba(180,200,255,0)); }
   .snow-toggle.open span{ transform:rotate(60deg); filter:drop-shadow(0 0 8px rgba(180,200,255,.8)); }
   #addPrayerWrap{ margin-top:18px; }
+  .witr-min{ min-height:128px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px 14px 16px; }
+  .sn-card.witr.witr-min > .witr-gear{ position:absolute; top:9px; right:12px; z-index:2; font-size:11px; line-height:1; cursor:pointer; opacity:.75; transition:.3s; padding:4px; }
+  .sn-card.witr.witr-min > .witr-gear.on{ opacity:1; filter:drop-shadow(0 0 6px rgba(255,241,201,.9)); }
+  .witr-big{ display:flex; flex-direction:column; align-items:center; cursor:pointer; user-select:none; -webkit-user-select:none; padding:6px 22px; }
+  .witr-big b{ font-family:'Amiri',serif; font-size:46px; line-height:1; color:#efe6ff; transition:.4s; text-shadow:0 0 10px rgba(205,184,255,.35); }
+  .witr-big small{ font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#b9a8dd; margin-top:4px; }
+  .witr-min.done .witr-big b{ color:#ffd98a; text-shadow:0 0 18px rgba(255,217,138,.75); }
+  .witr-min.done .witr-big small{ color:#f3d58c; }
+  .witr-editor{ width:100%; margin-top:6px; }
+  .witr-editor .witr-opts{ justify-content:center; }
   .witr-head{ display:inline-flex; align-items:center; gap:12px; }
   .witr-head-moon{ width:17px; height:17px; filter:drop-shadow(0 0 5px rgba(243,213,140,.8)); animation:moonBreath 4s ease-in-out infinite; }
   .witr-add{ margin-top:0; }
@@ -1569,7 +1579,7 @@ function getTodayPrayerRecord(){
 function openPrayerTracker(){
   state.prayerOverlayOpen = true;
   document.getElementById("prayerOverlay").classList.add("open");
-  gardenForm = null; gardenArrange = false; gardenConfirm = null;
+  gardenForm = null; gardenArrange = false; gardenConfirm = null; witrEdit = null;
   // Home in Heaven والملخص الأسبوعي لا يُفتحان تلقائيًا أبدًا — فقط بالضغط
   plannerData.ui.gardenOpen = false;
   plannerData.ui.witrOpen = false;
@@ -1695,7 +1705,7 @@ const SUNNAH_TEMPLATES = {
   duha:     { label: "Duha",           name: "Duha",     rakahs: 2, timing: "After sunrise" },
   custom:   { label: "Custom Prayer",  name: "",         rakahs: 2, timing: "" },
 };
-let gardenForm = null, gardenArrange = false, gardenConfirm = null, palaceWasComplete = null;
+let gardenForm = null, gardenArrange = false, gardenConfirm = null, palaceWasComplete = null, witrEdit = null;
 
 const sunnahCards = () => plannerData.sunnah.cards;
 const sunnahDay = k => plannerData.sunnahLog[k] || {};
@@ -1780,6 +1790,29 @@ function renderAddPrayer(){
     renderGarden();
   });
 }
+// بطاقة الوتر: مظهر فارغ لا يظهر فيه إلا عدد الركعات المضبوط، والتعديل تحت 🌕
+function witrCardHTML(c, v, done){
+  const editing = witrEdit === c.id;
+  const quick = [1, 3, 5, 7];
+  return `<div class="sn-card witr witr-min ${done ? 'done' : ''}" data-id="${c.id}">${witrSceneSVG()}
+    <span class="witr-gear ${editing ? 'on' : ''}" data-wedit="${c.id}">🌕</span>
+    <div class="witr-big" data-check="${c.id}"><b>${done ? v : c.rakahs}</b><small>${done ? "prayed" : "rak'ahs"}</small></div>
+    ${editing ? `<div class="witr-editor">
+      <div class="witr-opts">${quick.map(n => `<span class="witr-opt ${c.rakahs === n ? 'on' : ''}" data-wpreset="${n}">${n}</span>`).join("")}
+        <input class="witr-other" data-wpreset-other="1" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${quick.includes(c.rakahs) ? "" : c.rakahs}"></div>
+      <div class="witr-row2">
+        <span class="witr-step ${c.rakahs > 1 ? '' : 'dim'}" data-wpstep="-1">−</span>
+        <span class="sn-count">${c.rakahs} rak'ah${c.rakahs === 1 ? "" : "s"}</span>
+        <span class="witr-step" data-wpstep="1">+</span>
+        <span class="witr-del ${gardenConfirm === c.id ? 'danger' : ''}" data-wdel="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>
+      </div></div>` : ""}
+  </div>`;
+}
+function setWitrPreset(k, c, n){
+  c.rakahs = Math.max(1, Math.min(99, n));
+  if (sunnahValue(k, c) > 0) setSunnahValue(k, c.id, c.rakahs); // إن كان مسجّلًا اليوم يتبع العدد الجديد
+  sunnahChanged();
+}
 function renderCardList(wrap, cards, witrSection){
   const k = getViewingDateKey();
   let html = witrSection ? `<div class="garden">` : `<div class="garden-tools">${cards.length ? `<span id="gardenArrange" class="${gardenArrange ? 'on' : ''}">${gardenArrange ? "Done" : "Arrange"}</span>` : ""}</div><div class="garden">`;
@@ -1787,6 +1820,7 @@ function renderCardList(wrap, cards, witrSection){
   cards.forEach((c, i) => {
     const v = sunnahValue(k, c), done = sunnahComplete(k, c);
     const isWitr = c.kind === "witr";
+    if (isWitr && witrSection) { html += witrCardHTML(c, v, done); return; }
     html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${c.id}">${isWitr ? witrSceneSVG() : ""}
       <div class="sn-top">
         ${isWitr ? moonSVG() : ""}
@@ -1851,6 +1885,10 @@ function renderCardList(wrap, cards, witrSection){
       setSunnahValue(k, c.id, sunnahValue(k, c) === n ? 0 : n);
       sunnahChanged();
     }));
+    card.querySelector("[data-wedit]")?.addEventListener("click", () => { witrEdit = witrEdit === c.id ? null : c.id; gardenConfirm = null; renderGarden(); });
+    card.querySelectorAll("[data-wpreset]").forEach(o => o.addEventListener("click", () => setWitrPreset(k, c, parseInt(o.dataset.wpreset, 10))));
+    card.querySelectorAll("[data-wpstep]").forEach(b => b.addEventListener("click", () => setWitrPreset(k, c, c.rakahs + parseInt(b.dataset.wpstep, 10))));
+    card.querySelector("[data-wpreset-other]")?.addEventListener("change", (e) => { const n = parseInt(e.target.value, 10); if (n > 0) setWitrPreset(k, c, n); });
     card.querySelectorAll("[data-wstep]").forEach(b => b.addEventListener("click", () => {
       setSunnahValue(k, c.id, Math.max(0, Math.min(99, sunnahValue(k, c) + parseInt(b.dataset.wstep, 10)))); // إضافة ركعة أو حذفها بعد الاختيار
       sunnahChanged();
