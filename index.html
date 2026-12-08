@@ -466,6 +466,28 @@
     box-shadow:inset 0 0 30px rgba(0,0,0,.35);
   }
   .sn-card.witr > *:not(.witr-scene){ position:relative; z-index:1; }
+  /* أيقونتا Home in Heaven والوتر: كل واحدة داخل لوحة */
+  .scene-toggle{
+    position:relative; height:132px; border-radius:22px; overflow:hidden; cursor:pointer; margin:14px 0 10px;
+    border:1px solid #3d2a63; box-shadow:0 6px 22px rgba(20,10,50,.35); user-select:none; -webkit-user-select:none;
+    transition:box-shadow .4s, transform .2s; background:#0b0a29;
+  }
+  #gardenToggle.scene-toggle{ height:190px; }
+  .scene-toggle:active{ transform:scale(.985); }
+  .scene-toggle.open{ box-shadow:0 0 0 1px #8a76b6, 0 8px 28px rgba(120,90,220,.45); }
+  .scene-art, .scene-art svg{ position:absolute; inset:0; width:100%; height:100%; display:block; margin:0; border-radius:0; }
+  .scene-art .shim{ animation:shimmer 3s ease-in-out infinite; }
+  @keyframes shimmer{ 0%,100%{ opacity:.25; } 50%{ opacity:.9; } }
+  .scene-art .glow{ opacity:1 !important; }
+  .scene-toggle::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 45%, rgba(8,6,28,.72)); pointer-events:none; }
+  .scene-title{
+    position:absolute; left:0; right:0; bottom:12px; z-index:1; text-align:center; font-family:'Amiri',serif; font-size:15px;
+    letter-spacing:4px; text-transform:uppercase; color:#fff3d6; text-shadow:0 0 12px rgba(255,217,138,.55), 0 1px 3px rgba(0,0,0,.6);
+  }
+  .scene-title i.hh-orn{ color:#fff3d6; }
+  .scene-chev{ display:inline-block; margin-left:8px; font-size:9px; letter-spacing:0; color:#d9c8f5; font-weight:400; }
+  .scene-chev::before{ content:"▾"; }
+  .scene-toggle.open .scene-chev::before{ content:"▴"; }
   .snow-toggle{ display:flex; align-items:center; gap:12px; margin:22px 0 6px; cursor:pointer; user-select:none; -webkit-user-select:none; }
   .snow-toggle::before, .snow-toggle::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--card-line), transparent); }
   .snow-toggle span{ font-size:22px; line-height:1; transition:transform .5s, filter .4s; filter:drop-shadow(0 0 0 rgba(180,200,255,0)); }
@@ -833,16 +855,18 @@
 
       <div class="snow-toggle" id="snowToggle"><span>❄️</span></div>
       <div class="garden-body" id="snowBody">
-      <div class="garden-toggle" id="gardenToggle">
-        <div class="or-sec"><span class="or-sec-title"><i class="hh-orn"> ྀི </i>Home in Heaven<i class="hh-orn"> ྀི </i></span></div>
+      <div class="scene-toggle" id="gardenToggle">
+        <div class="scene-art" id="homeBannerArt"></div>
+        <div class="scene-title"><i class="hh-orn"> ྀི </i>Home in Heaven<i class="hh-orn"> ྀི </i><b class="scene-chev"></b></div>
       </div>
       <div class="garden-body" id="gardenBody">
         <div id="sunnahGarden"></div>
         <div class="palace" id="grandPalace"></div>
       </div>
 
-      <div class="garden-toggle" id="witrToggle">
-        <div class="or-sec"><span class="or-sec-title witr-head"><svg class="witr-head-moon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 5 a12.5 12.5 0 1 0 9 17 a10 10 0 1 1 -9 -17 Z" fill="#f3d58c"/></svg>Witr<svg class="witr-head-moon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 5 a12.5 12.5 0 1 0 9 17 a10 10 0 1 1 -9 -17 Z" fill="#f3d58c"/></svg></span></div>
+      <div class="scene-toggle" id="witrToggle">
+        <div class="scene-art" id="witrBannerArt"></div>
+        <div class="scene-title">Witr<b class="scene-chev"></b></div>
       </div>
       <div class="garden-body" id="witrBody"><div id="witrList"></div></div>
 
@@ -1554,12 +1578,52 @@ function openPrayerTracker(){
   renderOrison();
   renderPrayerSummary();
 }
+// تُرسم اللوحتان مرة واحدة (حتى لا تتكرر حركة الثلج والأمواج مع كل تحديث)
+function renderSceneBanners(){
+  const home = document.getElementById("homeBannerArt");
+  if (!home.firstChild) {
+    // البيت المكتمل — بمعرّفات مستقلة عن رسمة "بيتك اليوم"
+    home.innerHTML = palaceSVG(6, true).replace(/id="h/g, 'id="bh').replace(/url\(#h/g, 'url(#bh')
+      .replace('viewBox="0 0 300 220"', 'viewBox="0 36 300 168" preserveAspectRatio="xMidYMid slice"');
+  }
+  const witr = document.getElementById("witrBannerArt");
+  if (!witr.firstChild) witr.innerHTML = witrBannerSVG();
+}
+// الوتر: بحر وسماء بنجوم وقمر مكتمل
+function witrBannerSVG(){
+  const stars = HOME_STARS.map(st => `<circle cx="${st.x.toFixed(1)}" cy="${(st.y * .78).toFixed(1)}" r="${st.r.toFixed(2)}" fill="#f1eeff" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".7"`}/>`).join("");
+  const shimmer = Array.from({ length: 9 }, (_, i) => {
+    const y = 104 + i * 6.5, w = 26 - i * 1.2 + (i % 2) * 6;
+    return `<path class="shim" style="animation-delay:${(i * .35).toFixed(2)}s" d="M${210 - w / 2} ${y} H${210 + w / 2}" stroke="#fff1c9" stroke-width="${1.6 - i * .08}" stroke-linecap="round"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090824"/><stop offset=".7" stop-color="#1e1a55"/><stop offset="1" stop-color="#3a2f78"/></linearGradient>
+      <linearGradient id="wbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3478"/><stop offset="1" stop-color="#081233"/></linearGradient>
+      <radialGradient id="wbHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".5" stop-color="#cdb8ff" stop-opacity=".18"/><stop offset="1" stop-color="#cdb8ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="wbMoon" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#fbe9bf"/><stop offset="1" stop-color="#ecd19a"/></radialGradient>
+    </defs>
+    <rect width="300" height="150" fill="url(#wbSky)"/>
+    ${stars}
+    <circle cx="210" cy="50" r="46" fill="url(#wbHalo)"/>
+    <circle cx="210" cy="50" r="19" fill="url(#wbMoon)"/>
+    <circle cx="203" cy="45" r="3.2" fill="#e8d3a2" opacity=".55"/><circle cx="216" cy="56" r="2.4" fill="#e8d3a2" opacity=".5"/><circle cx="213" cy="42" r="1.5" fill="#e8d3a2" opacity=".5"/><circle cx="204" cy="58" r="1.2" fill="#e8d3a2" opacity=".45"/>
+    <rect y="98" width="300" height="52" fill="url(#wbSea)"/>
+    <path d="M0 98 H300" stroke="#7f9cff" stroke-width=".6" opacity=".55"/>
+    <ellipse cx="210" cy="104" rx="40" ry="5" fill="#fff1c9" opacity=".12"/>
+    ${shimmer}
+    <g class="wave" stroke="#8fb0ff" stroke-width=".7" fill="none" opacity=".35">
+      <path d="M12 108 q6 -3 12 0 t12 0 M70 118 q6 -3 12 0 t12 0 M130 110 q6 -3 12 0 t12 0 M30 132 q6 -3 12 0 t12 0 M110 140 q6 -3 12 0 t12 0 M262 126 q6 -3 12 0 t12 0 M250 142 q6 -3 12 0 t12 0"/>
+    </g>
+  </svg>`;
+}
 function renderOrison(){
   const k = getViewingDateKey();
   const dayEl = document.getElementById("orDay");
   dayEl.textContent = parseKey(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   dayEl.classList.toggle("past", k !== todayDateKey());
   renderPrayerTable();
+  renderSceneBanners();
   // السنن والقصر مطويّة تحت عنوان Sunnah Garden
   document.getElementById("gardenToggle").classList.toggle("open", !!plannerData.ui.gardenOpen);
   document.getElementById("gardenBody").classList.toggle("open", !!plannerData.ui.gardenOpen);
