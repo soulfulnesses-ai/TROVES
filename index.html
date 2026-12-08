@@ -392,6 +392,146 @@
   .prayer-progress-fill{ height:100%; background:var(--gold); border-radius:5px; }
   .prayer-progress-label{ text-align:center; font-size:11px; color:var(--ink-dim); margin-bottom:16px; }
 
+
+  /* --- Orison: دفتر الصلاة --- */
+  .or-day{ text-align:center; font-size:11px; letter-spacing:1.4px; color:var(--ink-faint); text-transform:uppercase; margin:-4px 0 6px; }
+  .or-day.past{ color:var(--ink-dim); }
+  .or-sec{ display:flex; align-items:center; gap:10px; margin:22px 0 12px; color:var(--ink-faint); }
+  .or-sec::before, .or-sec::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--card-line), transparent); }
+  .or-sec-title{ font-family:'Amiri',serif; font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--ink-dim); white-space:nowrap; }
+  .or-sec-title i{ font-style:normal; color:var(--ink-faint); margin:0 6px; font-size:10px; }
+  .or-sec-meta{ text-align:center; font-size:11px; color:var(--ink-faint); margin:-6px 0 12px; letter-spacing:.5px; }
+
+  .fard-list{ display:flex; flex-direction:column; gap:10px; }
+  .fard{
+    display:flex; align-items:center; gap:10px; padding:14px 12px 14px 16px; border-radius:16px;
+    border:1px solid var(--card-line); background:linear-gradient(180deg, rgba(255,255,255,.035), transparent);
+    position:relative; overflow:hidden;
+  }
+  .fard::before{ content:""; position:absolute; left:0; top:12px; bottom:12px; width:2px; border-radius:2px; background:var(--card-line); transition:.25s; }
+  .fard.s-ontime::before{ background:var(--ink-dim); }
+  .fard.s-delayed::before{ background:#c98aa0; }
+  .fard.s-missed::before{ background:#7a1f2e; }
+  .fard-name{ flex:1; min-width:0; font-family:'Amiri',serif; font-size:19px; font-weight:700; line-height:1.1; }
+  .fard-name small{ display:block; font-family:'Amiri',serif; font-weight:400; font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .fard-opts{ display:flex; gap:5px; flex:none; }
+  .fard-opt{
+    font-size:10.5px; letter-spacing:.3px; padding:7px 9px; border-radius:14px; cursor:pointer; user-select:none; -webkit-user-select:none;
+    border:1px solid var(--card-line); color:var(--ink-faint); transition:.18s; white-space:nowrap;
+  }
+  .fard-opt.ontime.selected{ background:var(--ink-dim); border-color:var(--ink-dim); color:var(--card); }
+  .fard-opt.delayed.selected{ background:#c98aa0; border-color:#c98aa0; color:#fff; }
+  .fard-opt.missed.selected{ background:#7a1f2e; border-color:#7a1f2e; color:#fff; }
+
+  .garden-tools{ display:flex; justify-content:center; gap:18px; margin:-4px 0 12px; font-size:11px; color:var(--ink-faint); }
+  .garden-tools span{ cursor:pointer; letter-spacing:.5px; }
+  .garden-tools span.on{ color:var(--ink); }
+  .garden{ display:flex; flex-direction:column; gap:10px; }
+  .sn-card{
+    border-radius:22px 22px 22px 6px; padding:14px 14px 12px 16px; border:1px solid var(--card-line);
+    background:radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.05), transparent 60%);
+    transition:.25s; position:relative;
+  }
+  .sn-card.done{ border-color:var(--ink-faint); background:radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.09), transparent 65%); }
+  .sn-top{ display:flex; align-items:flex-start; gap:10px; }
+  .sn-info{ flex:1; min-width:0; }
+  .sn-name{ font-family:'Amiri',serif; font-size:17px; font-weight:700; line-height:1.2; }
+  .sn-sub{ font-size:11px; color:var(--ink-faint); margin-top:3px; letter-spacing:.3px; }
+  .sn-note{ font-size:11.5px; color:var(--ink-dim); font-style:italic; margin-top:5px; white-space:pre-wrap; }
+  .sn-check{
+    width:26px; height:26px; border-radius:50%; border:1.5px solid var(--card-line); flex:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--card); transition:.2s;
+  }
+  .sn-card.done .sn-check{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .sn-pips{ display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; align-items:center; }
+  .sn-pip{
+    width:22px; height:22px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); border:1.5px solid var(--card-line);
+    cursor:pointer; transition:.2s;
+  }
+  .sn-pip.on{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .sn-count{ font-size:11px; color:var(--ink-faint); margin-left:4px; }
+  .sn-palace-tag{ font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-faint); border:1px solid var(--card-line); border-radius:8px; padding:1px 6px; margin-left:6px; vertical-align:2px; font-family:'Tajawal',sans-serif; font-weight:400; }
+
+  .sn-card.witr{
+    border-radius:22px; border-color:var(--velvet);
+    background:radial-gradient(90% 120% at 88% 10%, rgba(185,160,234,.22), transparent 55%), linear-gradient(160deg, rgba(40,30,70,.35), transparent 70%);
+  }
+  .sn-moon{ width:34px; height:34px; flex:none; }
+  .sn-moon circle.lit{ fill:var(--velvet); }
+  .sn-card.witr .sn-check{ border-color:var(--velvet); }
+  .sn-card.witr.done .sn-check{ background:var(--velvet); border-color:var(--velvet); }
+  .witr-opts{ display:flex; gap:7px; margin-top:11px; flex-wrap:wrap; align-items:center; }
+  .witr-opt{
+    min-width:34px; height:34px; border-radius:50%; border:1px solid var(--card-line); display:flex; align-items:center; justify-content:center;
+    font-family:'Amiri',serif; font-size:15px; font-weight:700; cursor:pointer; color:var(--ink-dim); transition:.2s; padding:0 6px;
+  }
+  .witr-opt.on{ background:var(--velvet); border-color:var(--velvet); color:#fff; box-shadow:0 0 14px rgba(185,160,234,.55); }
+  .witr-other{ width:62px; height:34px; border-radius:17px; border:1px solid var(--card-line); background:transparent; color:var(--ink); text-align:center; font-size:13px; outline:none; font-family:'Tajawal',sans-serif; }
+  .witr-other::placeholder{ color:var(--ink-faint); }
+
+  .sn-arrange{ display:flex; gap:6px; margin-top:10px; }
+  .sn-btn{ flex:1; text-align:center; padding:6px 0; border-radius:12px; border:1px solid var(--card-line); font-size:12px; color:var(--ink-dim); cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .sn-btn.dim{ opacity:.3; pointer-events:none; }
+  .sn-btn.danger{ color:#e06060; border-color:#e06060; }
+
+  .garden-add{
+    margin-top:12px; text-align:center; padding:11px; border-radius:18px; border:1px dashed var(--card-line);
+    font-size:12.5px; color:var(--ink-dim); cursor:pointer; letter-spacing:.5px;
+  }
+  .garden-form{ margin-top:12px; border:1px solid var(--card-line); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .gf-title{ font-family:'Amiri',serif; font-size:15px; font-weight:700; text-align:center; }
+  .gf-templates{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .gf-tpl{ font-size:11.5px; padding:6px 11px; border-radius:14px; border:1px solid var(--card-line); color:var(--ink-dim); cursor:pointer; }
+  .gf-tpl.on{ background:var(--ink-dim); border-color:var(--ink-dim); color:var(--card); }
+  .gf-row{ display:flex; align-items:center; gap:8px; }
+  .gf-row label{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-faint); width:74px; flex:none; }
+  .gf-in{
+    flex:1; min-width:0; background:transparent; border:none; border-bottom:1px solid var(--card-line); color:var(--ink);
+    font-family:'Tajawal',sans-serif; font-size:14px; padding:6px 2px; outline:none; border-radius:0;
+  }
+  .gf-in::placeholder{ color:var(--ink-faint); }
+  select.gf-in{ -webkit-appearance:none; appearance:none; }
+  select.gf-in option{ background:var(--card); color:var(--ink); }
+  .gf-step{ display:flex; align-items:center; gap:12px; }
+  .gf-step span{ width:30px; height:30px; border-radius:50%; border:1px solid var(--card-line); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-dim); }
+  .gf-step b{ font-family:'Amiri',serif; font-size:19px; min-width:22px; text-align:center; }
+  .gf-actions{ display:flex; gap:8px; margin-top:4px; }
+  .gf-actions span{ flex:1; text-align:center; padding:9px; border-radius:16px; font-size:12.5px; cursor:pointer; border:1px solid var(--card-line); color:var(--ink-dim); }
+  .gf-actions span.main{ background:var(--ink-dim); border-color:var(--ink-dim); color:var(--card); font-weight:700; }
+
+  /* القصر الكبير */
+  .palace{
+    margin-top:6px; border-radius:26px; padding:16px 14px 14px; text-align:center; position:relative; overflow:hidden;
+    border:1px solid var(--card-line); background:radial-gradient(80% 70% at 50% 40%, rgba(255,255,255,.05), transparent 70%);
+  }
+  .palace-title{ font-family:'Amiri',serif; font-size:14px; letter-spacing:4px; color:var(--ink-dim); }
+  .palace-svg{ width:100%; max-width:300px; height:auto; display:block; margin:8px auto 4px; overflow:visible; }
+  .palace-svg .pp{ opacity:0; transform:translateY(6px); transform-box:fill-box; transition:opacity .9s ease, transform .9s ease; }
+  .palace-svg .pp.on{ opacity:1; transform:none; }
+  .palace-svg .ghost{ fill:none; stroke:var(--card-line); stroke-width:1; stroke-dasharray:3 4; }
+  .palace-svg .wall{ fill:var(--card); stroke:var(--ink-dim); stroke-width:1.2; }
+  .palace-svg .line{ fill:none; stroke:var(--ink-dim); stroke-width:1.1; }
+  .palace-svg .win{ fill:var(--card-line); stroke:var(--ink-dim); stroke-width:1; transition:fill 1s; }
+  .palace-svg .win.lit{ fill:#f3dfa8; }
+  .palace-svg .petal{ fill:var(--ink-faint); }
+  .palace-svg .gem{ fill:var(--velvet); }
+  .palace-svg .halo{ opacity:0; transition:opacity 1.4s; }
+  .palace.complete .palace-svg .halo{ opacity:1; }
+  .palace-progress{ font-family:'Amiri',serif; font-size:22px; font-weight:700; }
+  .palace-progress small{ font-family:'Tajawal',sans-serif; font-size:11px; font-weight:400; color:var(--ink-faint); letter-spacing:1px; }
+  .palace-beads{ display:flex; justify-content:center; gap:5px; margin:8px 0 4px; flex-wrap:wrap; }
+  .palace-beads i{ width:7px; height:7px; transform:rotate(45deg); border:1px solid var(--ink-faint); transition:.4s; }
+  .palace-beads i.on{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .palace-hint{ font-size:11px; color:var(--ink-faint); margin-top:6px; }
+  .palace-msg{ font-family:'Amiri',serif; font-size:15px; line-height:1.6; color:var(--ink); margin-top:8px; }
+  .palace-msg small{ display:block; font-family:'Tajawal',sans-serif; font-size:10.5px; letter-spacing:1.5px; color:var(--ink-faint); text-transform:uppercase; margin-top:4px; }
+  .palace.celebrate{ animation:palaceGlow 2.6s ease-out; }
+  @keyframes palaceGlow{ 0%{ box-shadow:0 0 0 rgba(185,160,234,0); } 35%{ box-shadow:0 0 40px rgba(185,160,234,.55), inset 0 0 30px rgba(243,223,168,.25); } 100%{ box-shadow:0 0 0 rgba(185,160,234,0); } }
+  .palace-spark{ position:absolute; width:4px; height:4px; border-radius:50%; background:#f3dfa8; pointer-events:none; opacity:0; animation:sparkUp 2.4s ease-out forwards; }
+  @keyframes sparkUp{ 0%{ opacity:0; transform:translateY(0) scale(.4); } 25%{ opacity:1; } 100%{ opacity:0; transform:translateY(-90px) scale(1.2); } }
+
+  .sunnah-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; }
+  .summary-label{ font-family:'Amiri',serif; font-size:13px; letter-spacing:2px; color:var(--ink-dim); text-align:center; margin:16px 0 10px; text-transform:uppercase; }
   .prayer-review-label{ font-size:12px; color:var(--ink-dim); margin:10px 0 4px; }
   .prayer-review textarea{
     width:100%; min-height:56px; resize:vertical; background:var(--card); border:1px solid var(--card-line);
@@ -629,10 +769,16 @@
         <span class="note-close" id="prayerClose">✕</span>
       </div>
 
-      <div class="prayer-table" id="prayerTable"></div>
+      <div class="or-day" id="orDay"></div>
 
-      <div class="prayer-section-label">Sleep Before Target Time</div>
-      <div class="sleep-row" id="sleepRow"></div>
+      <div class="or-sec"><span class="or-sec-title"><i>✧</i>The Five Prayers<i>✧</i></span></div>
+      <div class="or-sec-meta" id="fardMeta"></div>
+      <div class="fard-list" id="prayerTable"></div>
+
+      <div class="or-sec"><span class="or-sec-title"><i>❦</i>Sunnah Garden<i>❦</i></span></div>
+      <div id="sunnahGarden"></div>
+
+      <div class="palace" id="grandPalace"></div>
 
       <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
       <div class="prayer-summary" id="prayerSummary"></div>
@@ -817,6 +963,16 @@ let plannerData = {
   todos: {},       // { "YYYY-MM-DD": { "todo:VITAL-Nutrients:Dairy🥛": [ { id, text, done } ] } }
   surahs: { done: Object.fromEntries([18, 19, ...Array.from({ length: 79 }, (_, i) => 36 + i)].map(n => [n, true])) }, // قائمة Reverie الدائمة (لا تتجدد يوميًا)
   sublists: {},    // { "YYYY-MM-DD": { "SANCTUM-Quranic": { Tilawa:true, hidden:{} }, ... } }
+  // Sunnah Garden: بنية البطاقات دائمة عبر الأيام، والإنجاز يُحفظ لكل يوم على حدة
+  sunnah: { cards: [
+    { id: "r-fajr",      kind: "rawatib", name: "Fajr Sunnah",    rakahs: 2, place: "before-fajr",   timing: "", note: "" },
+    { id: "r-dhuhr-b",   kind: "rawatib", name: "Dhuhr Sunnah",   rakahs: 4, place: "before-dhuhr",  timing: "", note: "" },
+    { id: "r-dhuhr-a",   kind: "rawatib", name: "Dhuhr Sunnah",   rakahs: 2, place: "after-dhuhr",   timing: "", note: "" },
+    { id: "r-maghrib",   kind: "rawatib", name: "Maghrib Sunnah", rakahs: 2, place: "after-maghrib", timing: "", note: "" },
+    { id: "r-isha",      kind: "rawatib", name: "Isha Sunnah",    rakahs: 2, place: "after-isha",    timing: "", note: "" },
+  ] },
+  sunnahLog: {},   // { "YYYY-MM-DD": { cardId: عدد الركعات المنجزة } }
+  palace: {},      // أرشيف القصر الكبير: { "YYYY-MM-DD": { at, target } }
   weeklyReview: { helped: "", prevented: "", focus: "" },
   currentWeekStart: null,
   weekHistory: [],
@@ -1068,6 +1224,9 @@ function mergeIntoPlanner(savedData){
       todos: { ...savedData.todos },
       readPages: { ...savedData.readPages },
       todoLibrary: { ...savedData.todoLibrary },
+      sunnah: Array.isArray(savedData.sunnah?.cards) ? { cards: savedData.sunnah.cards.map(c => ({ ...c })) } : defaults.sunnah,
+      sunnahLog: { ...savedData.sunnahLog },
+      palace: { ...savedData.palace },
       vv: {
         tasks: Array.isArray(savedData.vv?.tasks) ? [...savedData.vv.tasks] : [...defaults.vv.tasks],
         texts: { ...savedData.vv?.texts }
@@ -1269,8 +1428,11 @@ function getWeekNumber(date){
 
 function computeWeekStats(weekStartStr){
   const dates = getWeekDates(weekStartStr);
-  let onTime = 0, delayed = 0, missed = 0, sleepGood = 0, sleepTotal = 0;
+  let onTime = 0, delayed = 0, missed = 0, sunnahRakahs = 0, palaceDays = 0, witrNights = 0;
   dates.forEach(d => {
+    sunnahRakahs += rawatibDone(d);
+    if (plannerData.palace[d]) palaceDays++;
+    if (witrPrayed(d)) witrNights++;
     const rec = plannerData.prayers[d];
     if (rec) {
       PRAYERS.forEach(p => {
@@ -1279,10 +1441,8 @@ function computeWeekStats(weekStartStr){
         else if (rec[p] === 'missed') missed++;
       });
     }
-    const s = plannerData.sleep[d];
-    if (s) { sleepTotal++; if (s === 'yes') sleepGood++; }
   });
-  return { onTime, delayed, missed, sleepGood, sleepTotal, total: onTime + delayed + missed };
+  return { onTime, delayed, missed, total: onTime + delayed + missed, sunnahRakahs, palaceDays, witrNights };
 }
 
 function checkWeeklyReset(){
@@ -1316,9 +1476,18 @@ function getTodayPrayerRecord(){
 function openPrayerTracker(){
   state.prayerOverlayOpen = true;
   document.getElementById("prayerOverlay").classList.add("open");
-  renderPrayerTable();
-  renderSleepRow();
+  gardenForm = null; gardenArrange = false; gardenConfirm = null;
+  renderOrison();
   renderPrayerSummary();
+}
+function renderOrison(){
+  const k = getViewingDateKey();
+  const dayEl = document.getElementById("orDay");
+  dayEl.textContent = parseKey(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  dayEl.classList.toggle("past", k !== todayDateKey());
+  renderPrayerTable();
+  renderGarden();
+  renderPalace();
 }
 
 function closePrayerTracker(){
@@ -1327,20 +1496,20 @@ function closePrayerTracker(){
   flushSave();
 }
 
+const PRAYER_AR = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
 function renderPrayerTable(){
   const rec = getTodayPrayerRecord();
   const table = document.getElementById("prayerTable");
-  let html = `<div class="prayer-head-row"><span></span><span style="text-align:center">On Time</span><span style="text-align:center">Delayed</span><span style="text-align:center">Missed</span></div>`;
-  PRAYERS.forEach(p => {
-    html += `<div class="prayer-row">
-      <span class="prayer-name">${p}</span>
-      <span class="prayer-opt ontime ${rec[p] === 'ontime' ? 'selected' : ''}" data-prayer="${p}" data-status="ontime"></span>
-      <span class="prayer-opt delayed ${rec[p] === 'delayed' ? 'selected' : ''}" data-prayer="${p}" data-status="delayed"></span>
-      <span class="prayer-opt missed ${rec[p] === 'missed' ? 'selected' : ''}" data-prayer="${p}" data-status="missed"></span>
-    </div>`;
-  });
-  table.innerHTML = html;
-  table.querySelectorAll(".prayer-opt").forEach(opt => {
+  const prayed = PRAYERS.filter(p => rec[p] === 'ontime' || rec[p] === 'delayed').length;
+  document.getElementById("fardMeta").textContent = `${prayed} of 5 prayed`;
+  const opts = [["ontime", "On Time"], ["delayed", "Delayed"], ["missed", "Missed"]];
+  table.innerHTML = PRAYERS.map(p => `
+    <div class="fard ${rec[p] ? 's-' + rec[p] : ''}">
+      <div class="fard-name">${p}<small>${PRAYER_AR[p]}</small></div>
+      <div class="fard-opts">${opts.map(([st, lbl]) =>
+        `<span class="fard-opt ${st} ${rec[p] === st ? 'selected' : ''}" data-prayer="${p}" data-status="${st}">${lbl}</span>`).join("")}</div>
+    </div>`).join("");
+  table.querySelectorAll(".fard-opt").forEach(opt => {
     opt.addEventListener("click", () => {
       const p = opt.dataset.prayer, status = opt.dataset.status;
       const r = getTodayPrayerRecord();
@@ -1352,23 +1521,286 @@ function renderPrayerTable(){
   });
 }
 
-function renderSleepRow(){
-  const key = getViewingDateKey();
-  const val = plannerData.sleep[key];
-  const row = document.getElementById("sleepRow");
-  row.innerHTML = `
-    <div class="sleep-opt ${val === 'yes' ? 'selected' : ''}" data-val="yes">Yes</div>
-    <div class="sleep-opt ${val === 'no' ? 'selected' : ''}" data-val="no">No</div>
-  `;
-  row.querySelectorAll(".sleep-opt").forEach(opt => {
-    opt.addEventListener("click", () => {
-      const v = opt.dataset.val;
-      plannerData.sleep[key] = (plannerData.sleep[key] === v) ? null : v;
-      scheduleSave();
-      renderSleepRow();
-      renderPrayerSummary();
+// ============================================================
+// Sunnah Garden — بطاقات مرنة (رواتب، وتر، تهجد، ضحى، مخصصة)
+// ============================================================
+const SUNNAH_PLACES = [
+  ["before-fajr", "Before Fajr"], ["before-dhuhr", "Before Dhuhr"], ["after-dhuhr", "After Dhuhr"],
+  ["after-maghrib", "After Maghrib"], ["after-isha", "After Isha"], ["other", "Other"],
+];
+const SUNNAH_TEMPLATES = {
+  rawatib:  { label: "Sunnah Rawatib", name: "Sunnah",   rakahs: 2, place: "other", timing: "" },
+  witr:     { label: "Witr",           name: "Witr",     rakahs: 3, timing: "After Isha" },
+  tahajjud: { label: "Tahajjud",       name: "Tahajjud", rakahs: 2, timing: "Last third of the night" },
+  duha:     { label: "Duha",           name: "Duha",     rakahs: 2, timing: "After sunrise" },
+  custom:   { label: "Custom Prayer",  name: "",         rakahs: 2, timing: "" },
+};
+let gardenForm = null, gardenArrange = false, gardenConfirm = null, palaceWasComplete = null;
+
+const sunnahCards = () => plannerData.sunnah.cards;
+const sunnahDay = k => plannerData.sunnahLog[k] || {};
+function sunnahValue(k, card){
+  const v = Number(sunnahDay(k)[card.id]) || 0;
+  return card.kind === "witr" ? v : Math.min(v, card.rakahs);
+}
+const sunnahComplete = (k, card) => card.kind === "witr" ? sunnahValue(k, card) > 0 : sunnahValue(k, card) >= card.rakahs;
+function setSunnahValue(k, id, v){
+  const day = { ...(plannerData.sunnahLog[k] || {}) };
+  if (v > 0) day[id] = v; else delete day[id];
+  if (Object.keys(day).length) plannerData.sunnahLog[k] = day; else delete plannerData.sunnahLog[k];
+}
+const rawatibCards = () => sunnahCards().filter(c => c.kind === "rawatib");
+const rawatibTarget = () => rawatibCards().reduce((a, c) => a + c.rakahs, 0);
+const rawatibDone = k => rawatibCards().reduce((a, c) => a + sunnahValue(k, c), 0);
+const witrPrayed = k => sunnahCards().some(c => c.kind === "witr" && sunnahValue(k, c) > 0);
+
+// يكتمل القصر حين تكتمل كل ركعات الرواتب المحددة + سنة العشاء البعدية
+function palaceState(k){
+  const target = rawatibTarget(), done = rawatibDone(k);
+  const isha = rawatibCards().filter(c => c.place === "after-isha");
+  const ishaDone = isha.length > 0 && isha.every(c => sunnahComplete(k, c));
+  return { target, done, ishaDone, hasIsha: isha.length > 0, complete: target > 0 && done >= target && ishaDone };
+}
+function syncPalace(k){
+  const st = palaceState(k);
+  if (st.complete) { if (!plannerData.palace[k]) plannerData.palace[k] = { at: Date.now(), target: st.target }; }
+  else delete plannerData.palace[k];
+}
+
+function sunnahChanged(){
+  const k = getViewingDateKey();
+  syncPalace(k);
+  scheduleSave();
+  renderGarden();
+  renderPalace();
+  renderPrayerSummary();
+}
+
+function moonSVG(){
+  return `<svg class="sn-moon" viewBox="0 0 34 34" aria-hidden="true">
+    <circle cx="17" cy="17" r="12" class="lit"/><circle cx="22" cy="13" r="10.5" fill="var(--card)"/>
+    <circle cx="27" cy="25" r="1" fill="var(--ink-faint)"/><circle cx="8" cy="7" r=".9" fill="var(--ink-faint)"/></svg>`;
+}
+
+function cardSub(c){
+  const parts = [`${c.rakahs} rak'ah${c.rakahs === 1 ? "" : "s"}`];
+  if (c.kind === "witr") parts[0] = "Odd rak'ahs";
+  const place = c.kind === "rawatib" && c.place && c.place !== "other" ? SUNNAH_PLACES.find(p => p[0] === c.place)?.[1] : "";
+  if (place) parts.push(place.toLowerCase());
+  if (c.timing) parts.push(c.timing);
+  return parts.map(escapeHTML).join(" · ");
+}
+
+function renderGarden(){
+  const k = getViewingDateKey();
+  const wrap = document.getElementById("sunnahGarden");
+  const cards = sunnahCards();
+  let html = `<div class="garden-tools">${cards.length ? `<span id="gardenArrange" class="${gardenArrange ? 'on' : ''}">${gardenArrange ? "Done" : "Arrange"}</span>` : ""}</div><div class="garden">`;
+  if (!cards.length) html += `<div class="box-empty" style="text-align:center">Your garden is empty — add a prayer below.</div>`;
+  cards.forEach((c, i) => {
+    const v = sunnahValue(k, c), done = sunnahComplete(k, c);
+    const isWitr = c.kind === "witr";
+    html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${c.id}">
+      <div class="sn-top">
+        ${isWitr ? moonSVG() : ""}
+        <div class="sn-info">
+          <div class="sn-name">${escapeHTML(c.name || "Prayer")}${c.kind === "rawatib" ? `<span class="sn-palace-tag">Rawatib</span>` : ""}</div>
+          <div class="sn-sub">${cardSub(c)}</div>
+          ${c.note ? `<div class="sn-note">${escapeHTML(c.note)}</div>` : ""}
+        </div>
+        ${gardenArrange ? "" : `<div class="sn-check" data-check="${c.id}">${done ? "✓" : ""}</div>`}
+      </div>`;
+    if (gardenArrange) {
+      const confirming = gardenConfirm === c.id;
+      html += `<div class="sn-arrange">
+        <span class="sn-btn ${i === 0 ? 'dim' : ''}" data-move="-1" data-id="${c.id}">↑</span>
+        <span class="sn-btn ${i === cards.length - 1 ? 'dim' : ''}" data-move="1" data-id="${c.id}">↓</span>
+        <span class="sn-btn" data-edit="${c.id}">Edit</span>
+        <span class="sn-btn ${confirming ? 'danger' : ''}" data-del="${c.id}">${confirming ? "Remove?" : "×"}</span>
+      </div>`;
+    } else if (isWitr) {
+      const quick = [1, 3, 5, 7];
+      html += `<div class="witr-opts">${quick.map(n => `<span class="witr-opt ${v === n ? 'on' : ''}" data-witr="${n}">${n}</span>`).join("")}
+        <input class="witr-other" data-witr-other="${c.id}" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}">
+        ${v ? `<span class="sn-count">${v} rak'ah${v === 1 ? "" : "s"} tonight</span>` : ""}</div>`;
+    } else {
+      html += `<div class="sn-pips">${Array.from({ length: c.rakahs }, (_, n) => `<span class="sn-pip ${n < v ? 'on' : ''}" data-pip="${n + 1}"></span>`).join("")}
+        <span class="sn-count">${v} / ${c.rakahs}</span></div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div>`;
+  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn">+ Add Prayer</div>`;
+  wrap.innerHTML = html;
+
+  document.getElementById("gardenArrange")?.addEventListener("click", () => { gardenArrange = !gardenArrange; gardenConfirm = null; renderGarden(); });
+  wrap.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", () => {
+    const c = cards.find(x => x.id === b.dataset.check);
+    const full = c.kind === "witr" ? (c.rakahs || 3) : c.rakahs;
+    setSunnahValue(k, c.id, sunnahComplete(k, c) ? 0 : full);
+    sunnahChanged();
+  }));
+  wrap.querySelectorAll(".sn-card").forEach(card => {
+    const c = cards.find(x => x.id === card.dataset.id);
+    card.querySelectorAll("[data-pip]").forEach(pip => pip.addEventListener("click", () => {
+      const n = parseInt(pip.dataset.pip, 10);
+      setSunnahValue(k, c.id, sunnahValue(k, c) === n ? n - 1 : n); // ضغطة على آخر ركعة منجزة تتراجع عنها
+      sunnahChanged();
+    }));
+    card.querySelectorAll("[data-witr]").forEach(o => o.addEventListener("click", () => {
+      const n = parseInt(o.dataset.witr, 10);
+      setSunnahValue(k, c.id, sunnahValue(k, c) === n ? 0 : n);
+      sunnahChanged();
+    }));
+    card.querySelector("[data-witr-other]")?.addEventListener("change", (e) => {
+      const n = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0));
+      setSunnahValue(k, c.id, n);
+      sunnahChanged();
     });
   });
+  wrap.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => {
+    const i = cards.findIndex(x => x.id === b.dataset.id), j = i + parseInt(b.dataset.move, 10);
+    if (j < 0 || j >= cards.length) return;
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+    gardenConfirm = null; sunnahChanged();
+  }));
+  wrap.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+    const c = cards.find(x => x.id === b.dataset.edit);
+    gardenForm = { mode: "edit", id: c.id, draft: { kind: c.kind, name: c.name, rakahs: c.rakahs, place: c.place || "other", timing: c.timing || "", note: c.note || "" } };
+    renderGarden();
+    document.getElementById("gfName")?.focus();
+  }));
+  wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.del;
+    if (gardenConfirm !== id) { gardenConfirm = id; renderGarden(); return; }
+    plannerData.sunnah.cards = cards.filter(x => x.id !== id); // السجلات السابقة تبقى، والبطاقة لا تظهر بعد اليوم
+    gardenConfirm = null; sunnahChanged();
+  }));
+  document.getElementById("gardenAddBtn")?.addEventListener("click", () => {
+    gardenForm = { mode: "add", draft: { kind: "rawatib", ...SUNNAH_TEMPLATES.rawatib } };
+    renderGarden();
+  });
+  if (gardenForm) bindGardenForm();
+}
+
+function gardenFormHTML(){
+  const f = gardenForm, d = f.draft;
+  return `<div class="garden-form">
+    <div class="gf-title">${f.mode === "add" ? "Add a Prayer" : "Edit Prayer"}</div>
+    ${f.mode === "add" ? `<div class="gf-templates">${Object.entries(SUNNAH_TEMPLATES).map(([key, t]) =>
+      `<span class="gf-tpl ${d.kind === key ? 'on' : ''}" data-tpl="${key}">${t.label}</span>`).join("")}</div>` : ""}
+    <div class="gf-row"><label>Name</label><input class="gf-in" id="gfName" value="${escapeHTML(d.name)}" placeholder="Prayer name"></div>
+    <div class="gf-row"><label>${d.kind === "witr" ? "Usual" : "Rak'ahs"}</label>
+      <div class="gf-step"><span data-step="-1">−</span><b id="gfRakahs">${d.rakahs}</b><span data-step="1">+</span></div></div>
+    ${d.kind === "rawatib" ? `<div class="gf-row"><label>Placement</label><select class="gf-in" id="gfPlace">${SUNNAH_PLACES.map(([v, l]) =>
+      `<option value="${v}" ${d.place === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
+    <div class="gf-row"><label>Timing</label><input class="gf-in" id="gfTiming" value="${escapeHTML(d.timing)}" placeholder="optional"></div>
+    <div class="gf-row"><label>Notes</label><input class="gf-in" id="gfNote" value="${escapeHTML(d.note || "")}" placeholder="optional"></div>
+    <div class="gf-actions"><span id="gfCancel">Cancel</span><span class="main" id="gfSave">${f.mode === "add" ? "Add" : "Save"}</span></div>
+  </div>`;
+}
+function bindGardenForm(){
+  const d = gardenForm.draft;
+  document.querySelectorAll("[data-tpl]").forEach(t => t.addEventListener("click", () => {
+    const tpl = SUNNAH_TEMPLATES[t.dataset.tpl];
+    gardenForm.draft = { kind: t.dataset.tpl, name: tpl.name, rakahs: tpl.rakahs, place: tpl.place || "other", timing: tpl.timing, note: d.note || "" };
+    renderGarden();
+  }));
+  document.getElementById("gfName").addEventListener("input", e => d.name = e.target.value);
+  document.getElementById("gfTiming").addEventListener("input", e => d.timing = e.target.value);
+  document.getElementById("gfNote").addEventListener("input", e => d.note = e.target.value);
+  document.getElementById("gfPlace")?.addEventListener("change", e => d.place = e.target.value);
+  document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+    d.rakahs = Math.max(1, Math.min(20, d.rakahs + parseInt(b.dataset.step, 10)));
+    document.getElementById("gfRakahs").textContent = d.rakahs;
+  }));
+  document.getElementById("gfCancel").addEventListener("click", () => { gardenForm = null; renderGarden(); });
+  document.getElementById("gfSave").addEventListener("click", () => {
+    const card = {
+      kind: d.kind, name: d.name.trim() || SUNNAH_TEMPLATES[d.kind]?.label || "Prayer", rakahs: d.rakahs,
+      timing: d.timing.trim(), note: (d.note || "").trim(),
+      ...(d.kind === "rawatib" ? { place: d.place || "other" } : {}),
+    };
+    if (gardenForm.mode === "add") {
+      plannerData.sunnah.cards.push({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...card });
+    } else {
+      const i = plannerData.sunnah.cards.findIndex(x => x.id === gardenForm.id);
+      if (i >= 0) { const { place, ...rest } = plannerData.sunnah.cards[i]; plannerData.sunnah.cards[i] = { ...rest, ...card }; }
+    }
+    gardenForm = null;
+    sunnahChanged();
+  });
+}
+
+// ============================================================
+// THE GRAND PALACE — يُبنى تدريجيًا مع ركعات الرواتب
+// ============================================================
+function palaceSVG(stage, complete){
+  const on = n => stage >= n ? "on" : "";
+  const flower = (x, y, r) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a =>
+    `<ellipse class="petal" rx="${r * .55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * .8})"/>`).join("")}<circle r="${r * .5}" class="gem"/></g>`;
+  return `<svg class="palace-svg" viewBox="0 0 240 170" aria-hidden="true">
+    <defs><radialGradient id="palHalo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f3dfa8" stop-opacity=".55"/><stop offset="1" stop-color="#f3dfa8" stop-opacity="0"/></radialGradient></defs>
+    <ellipse class="halo" cx="120" cy="80" rx="125" ry="85" fill="url(#palHalo)"/>
+    <!-- مخطط باهت للقصر الكامل -->
+    <g class="ghost-all" opacity="${complete ? 0 : 1}" style="transition:opacity 1s">
+      <path class="ghost" d="M30 150 H210 M44 150 V70 M196 150 V70 M70 150 V92 H170 V150 M92 92 Q120 34 148 92"/>
+    </g>
+    <g class="pp ${on(1)}"><rect class="wall" x="26" y="148" width="188" height="7" rx="2"/><rect class="wall" x="38" y="141" width="164" height="7" rx="2"/></g>
+    <g class="pp ${on(2)}"><rect class="wall" x="64" y="92" width="112" height="49"/><rect class="wall" x="50" y="106" width="16" height="35"/><rect class="wall" x="174" y="106" width="16" height="35"/>
+      <path class="line" d="M64 98 H176"/></g>
+    <g class="pp ${on(3)}"><path class="wall" d="M108 141 V118 Q120 102 132 118 V141 Z"/>
+      ${[78, 152].map(x => `<path class="win ${complete ? 'lit' : ''}" d="M${x} 132 V116 Q${x + 5} 108 ${x + 10} 116 V132 Z"/>`).join("")}
+      ${[54, 178].map(x => `<path class="win ${complete ? 'lit' : ''}" d="M${x} 134 V122 Q${x + 4} 116 ${x + 8} 122 V134 Z"/>`).join("")}</g>
+    <g class="pp ${on(4)}"><rect class="wall" x="88" y="80" width="64" height="12"/>
+      <path class="wall" d="M92 80 Q92 46 120 34 Q148 46 148 80 Z"/><path class="line" d="M120 34 V80 M104 80 Q104 54 120 40 M136 80 Q136 54 120 40"/></g>
+    <g class="pp ${on(5)}">${[38, 194].map(x => `<rect class="wall" x="${x}" y="70" width="10" height="71"/>
+      <path class="wall" d="M${x - 2} 70 Q${x + 5} 52 ${x + 12} 70 Z"/><path class="line" d="M${x + 5} 56 V48"/><rect class="win ${complete ? 'lit' : ''}" x="${x + 3}" y="86" width="4" height="10" rx="2"/>`).join("")}</g>
+    <g class="pp ${on(6)}"><path class="line" d="M120 34 V22"/><path d="M116 18 a6 6 0 1 0 8 -6 a5 5 0 1 1 -8 6 Z" fill="#f3dfa8" stroke="var(--ink-dim)" stroke-width=".6"/>
+      ${flower(22, 152, 4)}${flower(218, 152, 4)}${flower(98, 160, 3)}${flower(142, 160, 3)}${flower(120, 163, 3.5)}
+      <circle cx="40" cy="30" r="1.2" fill="#f3dfa8"/><circle cx="200" cy="24" r="1.4" fill="#f3dfa8"/><circle cx="172" cy="44" r=".9" fill="#f3dfa8"/><circle cx="64" cy="48" r=".9" fill="#f3dfa8"/></g>
+  </svg>`;
+}
+
+function renderPalace(){
+  const k = getViewingDateKey();
+  const wrap = document.getElementById("grandPalace");
+  const st = palaceState(k);
+  // ست مراحل: القاعدة ← الجدران ← الأقواس ← القبة ← المآذن ← الهلال والزهور (عند الاكتمال فقط)
+  const frac = st.target ? Math.min(st.done / st.target, 1) : 0;
+  const stage = st.complete ? 6 : st.done > 0 ? Math.min(5, 1 + Math.floor(frac * 5)) : 0;
+  const beads = Math.min(st.target, 24);
+  const doneBeads = st.target ? Math.round(Math.min(st.done, st.target) / st.target * beads) : 0;
+  let hint = "";
+  if (!st.target) hint = "Add Sunnah Rawatib cards to begin building the palace.";
+  else if (st.done >= st.target && !st.ishaDone) hint = st.hasIsha ? "Complete the Sunnah after Isha to finish the palace." : "Mark a Rawatib card “After Isha” to finish the palace.";
+  else if (!st.complete) hint = "Each Rawatib rak'ah adds to today's palace.";
+
+  wrap.classList.toggle("complete", st.complete);
+  wrap.innerHTML = `
+    <div class="palace-title">THE GRAND PALACE</div>
+    ${palaceSVG(stage, st.complete)}
+    <div class="palace-progress">${Math.min(st.done, st.target)} / ${st.target} <small>RAWATIB RAK'AHS</small></div>
+    ${beads ? `<div class="palace-beads">${Array.from({ length: beads }, (_, i) => `<i class="${i < doneBeads ? 'on' : ''}"></i>`).join("")}</div>` : ""}
+    ${st.complete
+      ? `<div class="palace-msg">Your palace stands complete today.<small>${st.target} rak'ahs · kept with care</small></div>`
+      : `<div class="palace-hint">${hint}</div>`}`;
+
+  const key = k + "|" + st.complete;
+  if (palaceWasComplete && palaceWasComplete.startsWith(k + "|") && palaceWasComplete !== key && st.complete) celebratePalace(wrap);
+  palaceWasComplete = key;
+}
+function celebratePalace(wrap){
+  wrap.classList.remove("celebrate"); void wrap.offsetWidth; wrap.classList.add("celebrate");
+  for (let i = 0; i < 14; i++) {
+    const sp = document.createElement("span");
+    sp.className = "palace-spark";
+    sp.style.left = (12 + Math.random() * 76) + "%";
+    sp.style.top = (35 + Math.random() * 40) + "%";
+    sp.style.animationDelay = (Math.random() * .9) + "s";
+    wrap.appendChild(sp);
+  }
+  setTimeout(() => { wrap.classList.remove("celebrate"); wrap.querySelectorAll(".palace-spark").forEach(x => x.remove()); }, 3600);
 }
 
 function escapeHTML(s){
@@ -1389,24 +1821,30 @@ function renderPrayerSummary(){
   const weekStart = plannerData.currentWeekStart || getWeekStart(new Date());
   const stats = computeWeekStats(weekStart);
   const pct35 = n => Math.round((n / 35) * 100);
-  const sleepPct = Math.round((stats.sleepGood / 7) * 100);
 
   panel.innerHTML = `
     <div class="prayer-stats-grid">
       <div class="prayer-stat"><div class="num">${stats.onTime} / 35</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.delayed} / 35</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
       <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">MISSED · ${pct35(stats.missed)}%</div></div>
-      <div class="prayer-stat"><div class="num">${stats.sleepGood} / 7</div><div class="lbl">HEALTHY SLEEP · ${sleepPct}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.onTime + stats.delayed} / 35</div><div class="lbl">PRAYED · ${pct35(stats.onTime + stats.delayed)}%</div></div>
     </div>
-    <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime)}%"></div></div>
-    <div class="prayer-progress-label">${stats.onTime} / 35 · ${pct35(stats.onTime)}%</div>
+    <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime + stats.delayed)}%"></div></div>
+    <div class="prayer-progress-label">Overall · ${stats.onTime + stats.delayed} / 35 prayed · ${stats.onTime} on time</div>
+
+    <div class="summary-label">Sunnah</div>
+    <div class="sunnah-stats">
+      <div class="prayer-stat"><div class="num">${stats.sunnahRakahs}</div><div class="lbl">RAWATIB RAK'AHS</div></div>
+      <div class="prayer-stat"><div class="num">${stats.palaceDays} / 7</div><div class="lbl">GRAND PALACE</div></div>
+      <div class="prayer-stat"><div class="num">${stats.witrNights}</div><div class="lbl">WITR NIGHTS</div></div>
+    </div>
 
     <div class="prayer-review">
       <div class="prayer-review-label">What helped me pray on time this week?</div>
       <textarea id="reviewHelped">${escapeHTML(plannerData.weeklyReview.helped || "")}</textarea>
       <div class="prayer-review-label">What prevented me from praying on time?</div>
       <textarea id="reviewPrevented">${escapeHTML(plannerData.weeklyReview.prevented || "")}</textarea>
-      <div class="prayer-review-label">My focus for next week</div>
+      <div class="prayer-review-label">What will I focus on next?</div>
       <textarea id="reviewFocus">${escapeHTML(plannerData.weeklyReview.focus || "")}</textarea>
     </div>
 
@@ -1432,7 +1870,7 @@ function renderPrayerSummary(){
       list.innerHTML = plannerData.weekHistory.map(w => `
         <div class="prayer-history-item">
           <span>${w.weekLabel}</span>
-          <span>On Time ${w.onTime}/35 · Sleep ${w.sleepGood}/7</span>
+          <span>On Time ${w.onTime}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${w.sunnahRakahs} · Palace ${w.palaceDays}/7` : ""}</span>
         </div>
       `).join("");
     }
@@ -2366,7 +2804,7 @@ function handleDatePicked(picked){
   confirmingDelete.clear();
   confirmingAdhkarDelete.clear();
   render();
-  if (state.prayerOverlayOpen) { renderPrayerTable(); renderSleepRow(); renderPrayerSummary(); }
+  if (state.prayerOverlayOpen) { gardenForm = null; gardenConfirm = null; renderOrison(); renderPrayerSummary(); }
   if (state.adhkarOverlayOpen) { renderAdhkarList(); }
   if (activeTodo) { renderTodo(); }
   if (sleepOpen) { setSleepDate(getViewingDateKey()); }
