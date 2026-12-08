@@ -376,9 +376,10 @@
   .cal-cell .sleepq{ position:absolute; top:2px; right:3px; font-size:7.5px; line-height:1; pointer-events:none; }
 
   .prayer-summary-toggle{
-    text-align:center; font-size:11px; color:var(--ink-dim); margin-top:18px;
-    padding:8px; border:1px solid var(--card-line); border-radius:16px; cursor:pointer;
+    text-align:center; font-size:20px; line-height:1; margin-top:22px; padding:6px; cursor:pointer; letter-spacing:-2px;
+    opacity:.6; transition:opacity .3s, filter .3s; user-select:none; -webkit-user-select:none;
   }
+  .prayer-summary-toggle.open{ opacity:1; filter:drop-shadow(0 0 6px rgba(180,200,255,.6)); }
   .prayer-summary{ display:none; margin-top:12px; }
   .prayer-summary.open{ display:block; }
 
@@ -883,7 +884,7 @@
       <div id="addPrayerWrap"></div>
       </div>
 
-      <div class="prayer-summary-toggle" id="prayerSummaryToggle">Weekly Summary ▾</div>
+      <div class="prayer-summary-toggle" id="prayerSummaryToggle" aria-label="Weekly Summary">〰️〰️</div>
       <div class="prayer-summary" id="prayerSummary"></div>
     </div>
   </div>
@@ -2155,7 +2156,7 @@ function renderPrayerSummary(){
   const toggle = document.getElementById("prayerSummaryToggle");
   const panel = document.getElementById("prayerSummary");
   panel.classList.toggle("open", plannerData.ui.prayerSummaryOpen);
-  toggle.textContent = "Weekly Summary " + (plannerData.ui.prayerSummaryOpen ? "▴" : "▾");
+  toggle.classList.toggle("open", !!plannerData.ui.prayerSummaryOpen); // الملخص الأسبوعي تحت أيقونة 〰️〰️
   if (!plannerData.ui.prayerSummaryOpen) return;
 
   // لا نعيد بناء خانات المراجعة أثناء الكتابة فيها (كان ذلك يُفقد المؤشر)
