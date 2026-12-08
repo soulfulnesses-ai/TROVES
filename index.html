@@ -326,6 +326,54 @@
   }
   .sleep-opt.selected{ background:var(--gold); border-color:var(--gold); color:#181818; }
 
+  /* --- متتبّع النوم (Vital → Sleep) --- */
+  .sleep-day-nav, .sleep-week-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .sleep-day-nav{ margin:-6px 0 2px; }
+  .sleep-day-label, .sleep-week-label{ flex:1; text-align:center; font-size:12px; color:var(--ink-dim); }
+  .sleep-nav-btn{ font-size:20px; line-height:1; color:var(--ink-dim); cursor:pointer; padding:6px 14px; user-select:none; -webkit-user-select:none; }
+  .sleep-nav-btn.disabled{ opacity:.2; pointer-events:none; }
+  .sleep-times{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sleep-time{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 8px 8px;
+    border:1px solid var(--card-line); border-radius:10px; cursor:pointer;
+    font-size:10px; letter-spacing:1px; color:var(--ink-faint); text-transform:uppercase;
+  }
+  .sleep-time input{
+    width:100%; min-height:34px; padding:0; border:none; outline:none; background:transparent; color:var(--ink);
+    font-family:'Amiri',serif; font-size:21px; font-weight:700; text-align:center; color-scheme:dark light;
+    -webkit-appearance:none; appearance:none;
+  }
+  .sleep-time input::-webkit-date-and-time-value{ text-align:center; }
+  .sleep-time input::-webkit-calendar-picker-indicator{ opacity:.35; }
+  .sleep-time .ph{ display:none; position:absolute; left:0; right:0; bottom:12px; pointer-events:none; text-align:center; font-family:'Amiri',serif; font-size:20px; color:var(--ink-faint); letter-spacing:2px; }
+  .sleep-time.empty .ph{ display:block; }
+  .sleep-time.empty input{ color:transparent; }
+  .sleep-time.empty:focus-within .ph{ display:none; }
+  .sleep-time.empty input:focus{ color:var(--ink); }
+  .sleep-duration{ text-align:center; margin:16px 0 2px; }
+  .sleep-duration .num{ font-family:'Amiri',serif; font-weight:700; font-size:36px; line-height:1.15; }
+  .sleep-duration .num.none{ color:var(--ink-faint); }
+  .sleep-duration .lbl{ font-size:10px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; }
+  .sleep-q{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; font-weight:500; }
+  .sleep-q .q-emoji{ font-size:19px; line-height:1; }
+  .sleep-history-label{ margin-top:24px; padding-top:16px; border-top:1px dashed var(--card-line); }
+  .sleep-avg{ text-align:center; margin:6px 0 12px; }
+  .sleep-avg .num{ font-family:'Amiri',serif; font-weight:700; font-size:24px; }
+  .sleep-avg .lbl{ font-size:10px; letter-spacing:1px; color:var(--ink-faint); }
+  .sleep-chart{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:14px; }
+  .sleep-bar-col{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0; border-radius:8px; cursor:pointer; }
+  .sleep-bar-col.selected{ box-shadow:inset 0 0 0 1px var(--card-line); }
+  .sleep-bar-col.future{ opacity:.3; pointer-events:none; }
+  .sleep-bar-val{ font-size:9px; color:var(--ink-dim); min-height:11px; white-space:nowrap; }
+  .sleep-bar-track{ width:14px; height:84px; border-radius:5px; background:var(--card-line); display:flex; align-items:flex-end; overflow:hidden; }
+  .sleep-bar{ width:100%; background:var(--ink-dim); border-radius:5px; }
+  .sleep-bar-col.selected .sleep-bar{ background:var(--ink); }
+  .sleep-bar-q{ font-size:10px; line-height:1.2; min-height:12px; }
+  .sleep-bar-day{ font-size:10px; color:var(--ink-faint); }
+  .sleep-bar-col.selected .sleep-bar-day{ color:var(--ink); font-weight:700; }
+  .sleep-q-counts{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .cal-cell .sleepq{ position:absolute; top:2px; right:3px; font-size:7.5px; line-height:1; pointer-events:none; }
+
   .prayer-summary-toggle{
     text-align:center; font-size:11px; color:var(--ink-dim); margin-top:18px;
     padding:8px; border:1px solid var(--card-line); border-radius:16px; cursor:pointer;
@@ -591,6 +639,35 @@
     </div>
   </div>
 
+  <div class="note-overlay" id="sleepOverlay">
+    <div class="note-sheet prayer-sheet">
+      <div class="note-head">
+        <span class="icon">☾</span>
+        <span class="title">Sleep</span>
+        <span class="note-close" id="sleepClose">✕</span>
+      </div>
+
+      <div class="sleep-day-nav">
+        <span class="sleep-nav-btn" id="sleepPrevDay">‹</span>
+        <span class="sleep-day-label" id="sleepDayLabel"></span>
+        <span class="sleep-nav-btn" id="sleepNextDay">›</span>
+      </div>
+
+      <div class="prayer-section-label">Sleep Schedule</div>
+      <div class="sleep-times">
+        <label class="sleep-time" id="sleepBedWrap">Bedtime<input type="time" id="sleepBed"><span class="ph">— : —</span></label>
+        <label class="sleep-time" id="sleepWakeWrap">Wake-up<input type="time" id="sleepWake"><span class="ph">— : —</span></label>
+      </div>
+      <div class="sleep-duration" id="sleepDuration"></div>
+
+      <div class="prayer-section-label">Sleep Quality</div>
+      <div class="sleep-row" id="sleepQuality"></div>
+
+      <div class="prayer-section-label sleep-history-label">Sleep History</div>
+      <div id="sleepHistory"></div>
+    </div>
+  </div>
+
   <div class="note-overlay" id="pageOverlay" style="z-index:60;">
     <div class="note-sheet prayer-sheet">
       <div class="note-head">
@@ -706,12 +783,12 @@ const BOXES = [
   { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
   { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
   { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
-  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true] ] },
+  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true], ["Sleep",false] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"☾" };
 
 // --- الهيكل الموحد للبيانات ---
 let plannerData = {
@@ -728,7 +805,8 @@ let plannerData = {
   phaseOverrides: {}, // { "YYYY-MM-DD": "DORMANCY" | ... } — تعديل يدوي لمرحلة يوم بعينه
   calendar: {},    // { "YYYY-MM-DD": { completedCount, boxCounts, phase, velvetMode } }
   prayers: {},     // { "YYYY-MM-DD": { Fajr:"ontime"|"delayed"|"missed"|null, ... } }
-  sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null }
+  sleep: {},       // { "YYYY-MM-DD": "yes"|"no"|null } — خانة Orison القديمة (Sleep Before Target Time)
+  sleepLog: {},    // متتبّع النوم في Vital: { "YYYY-MM-DD" (تاريخ الاستيقاظ): { bed:"22:30", wake:"06:10", quality:"poor"|"fair"|"good" } }
   adhkar: {},      // { "YYYY-MM-DD": { MorningAdhkar:false, ..., hidden:{ Appeal:true } } }
   vv: {           // صفحة Velvet Violet (AMARANTHINE): مهامها ونصوصها قابلة للتعديل
     tasks: ["SANCTUM-Orison", "SANCTUM-Rosary", "FLUFFY-Opaline", "VITAL-Purgation", "SANCTUM-Sanctuary"],
@@ -984,6 +1062,7 @@ function mergeIntoPlanner(savedData){
       calendar: { ...savedData.calendar },
       prayers: { ...savedData.prayers },
       sleep: { ...savedData.sleep },
+      sleepLog: { ...savedData.sleepLog },
       adhkar: { ...savedData.adhkar },
       sublists: { ...savedData.sublists },
       todos: { ...savedData.todos },
@@ -1369,6 +1448,161 @@ document.getElementById("prayerSummaryToggle").addEventListener("click", () => {
   scheduleSave();
   renderPrayerSummary();
 });
+
+// ============================================================
+// متتبّع النوم (Vital → Sleep) — سجل مستقل لكل يوم بتاريخ الاستيقاظ
+// ============================================================
+const SLEEP_QUALITIES = [
+  { key: "poor", emoji: "🌕", label: "Poor" },
+  { key: "fair", emoji: "🌓", label: "Fair" },
+  { key: "good", emoji: "🌑", label: "Good" },
+];
+const SLEEP_Q_EMOJI = Object.fromEntries(SLEEP_QUALITIES.map(q => [q.key, q.emoji]));
+let sleepOpen = false, sleepDate = null, sleepWeek = null;
+
+const isSleepTime = v => typeof v === "string" && /^\d{1,2}:\d{2}/.test(v);
+const sleepTimeMin = v => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
+// المدة بالدقائق بين وقت النوم والاستيقاظ — عبر منتصف الليل إن كان الاستيقاظ "أصغر" من النوم
+function sleepMinutes(rec){
+  if (!rec || !isSleepTime(rec.bed) || !isSleepTime(rec.wake)) return null;
+  const diff = (sleepTimeMin(rec.wake) - sleepTimeMin(rec.bed) + 1440) % 1440;
+  return diff > 0 ? diff : null;
+}
+function fmtSleep(min, compact){
+  const h = Math.floor(min / 60), m = min % 60;
+  return compact ? `${h}h${m ? String(m).padStart(2, "0") : ""}` : `${h}h ${m}m`;
+}
+// يُحذف السجل حين تفرغ كل خاناته — لا سجلات فارغة ولا أيام بصفر ساعات
+function setSleepField(k, field, val){
+  const rec = { ...(plannerData.sleepLog[k] || {}) };
+  if (val) rec[field] = val; else delete rec[field];
+  if (Object.keys(rec).length) plannerData.sleepLog[k] = rec;
+  else delete plannerData.sleepLog[k];
+  scheduleSave();
+}
+
+function openSleep(){
+  sleepOpen = true;
+  document.getElementById("sleepOverlay").classList.add("open");
+  setSleepDate(getViewingDateKey());
+}
+function closeSleep(){
+  sleepOpen = false;
+  document.getElementById("sleepOverlay").classList.remove("open");
+  flushSave();
+  if (state.calOpen) renderCalendar();
+}
+function setSleepDate(k){
+  const today = todayDateKey();
+  sleepDate = k > today ? today : k;
+  sleepWeek = getWeekStart(parseKey(sleepDate));
+  renderSleep();
+}
+function shiftKey(k, days){ const d = parseKey(k); d.setDate(d.getDate() + days); return dateKey(d); }
+
+function renderSleep(){
+  const today = todayDateKey();
+  const rec = plannerData.sleepLog[sleepDate] || {};
+  const label = parseKey(sleepDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  document.getElementById("sleepDayLabel").textContent = `Woke up · ${sleepDate === today ? "Today, " : ""}${label}`;
+  document.getElementById("sleepNextDay").classList.toggle("disabled", sleepDate >= today);
+
+  [["sleepBed", "bed"], ["sleepWake", "wake"]].forEach(([id, field]) => {
+    const inp = document.getElementById(id);
+    inp.value = isSleepTime(rec[field]) ? rec[field] : "";
+    inp.parentElement.classList.toggle("empty", !inp.value);
+  });
+  renderSleepDuration();
+  renderSleepQuality();
+  renderSleepHistory();
+}
+
+function renderSleepDuration(){
+  const min = sleepMinutes(plannerData.sleepLog[sleepDate]);
+  document.getElementById("sleepDuration").innerHTML = min !== null
+    ? `<div class="num">${fmtSleep(min)}</div><div class="lbl">Total Sleep</div>`
+    : `<div class="num none">—</div><div class="lbl">Total Sleep</div>`;
+}
+
+function renderSleepQuality(){
+  const q = plannerData.sleepLog[sleepDate]?.quality;
+  const row = document.getElementById("sleepQuality");
+  row.innerHTML = SLEEP_QUALITIES.map(o => `
+    <div class="sleep-opt sleep-q ${q === o.key ? 'selected' : ''}" data-q="${o.key}">
+      <span class="q-emoji">${o.emoji}</span><span>${o.label}</span>
+    </div>`).join("");
+  row.querySelectorAll(".sleep-q").forEach(opt => {
+    opt.addEventListener("click", () => {
+      const cur = plannerData.sleepLog[sleepDate]?.quality;
+      setSleepField(sleepDate, "quality", cur === opt.dataset.q ? null : opt.dataset.q); // ضغطة ثانية تلغي الاختيار
+      renderSleepQuality();
+      renderSleepHistory();
+    });
+  });
+}
+
+function renderSleepHistory(){
+  const wrap = document.getElementById("sleepHistory");
+  const today = todayDateKey();
+  const curWeek = getWeekStart(new Date());
+  const dates = getWeekDates(sleepWeek);
+  const mins = dates.map(d => sleepMinutes(plannerData.sleepLog[d]));
+  const recorded = mins.filter(m => m !== null); // الأيام غير المسجّلة لا تدخل في المتوسط
+  const avg = recorded.length ? Math.round(recorded.reduce((a, b) => a + b, 0) / recorded.length) : null;
+  const counts = { good: 0, fair: 0, poor: 0 };
+  dates.forEach(d => { const q = plannerData.sleepLog[d]?.quality; if (q in counts) counts[q]++; });
+  const scale = Math.max(600, ...recorded); // ١٠ ساعات أعلى المخطط على الأقل
+  const fmtD = k => parseKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  wrap.innerHTML = `
+    <div class="sleep-week-nav">
+      <span class="sleep-nav-btn" data-wk="-7">‹</span>
+      <span class="sleep-week-label">${sleepWeek === curWeek ? "This week · " : ""}${fmtD(dates[0])} – ${fmtD(dates[6])}</span>
+      <span class="sleep-nav-btn ${sleepWeek >= curWeek ? 'disabled' : ''}" data-wk="7">›</span>
+    </div>
+    <div class="sleep-avg">
+      <div class="num">${avg !== null ? fmtSleep(avg) : "—"}</div>
+      <div class="lbl">WEEKLY AVERAGE${recorded.length ? ` · ${recorded.length} ${recorded.length === 1 ? "NIGHT" : "NIGHTS"}` : ""}</div>
+    </div>
+    <div class="sleep-chart">
+      ${dates.map((d, i) => {
+        const m = mins[i], q = SLEEP_Q_EMOJI[plannerData.sleepLog[d]?.quality] || "";
+        return `<div class="sleep-bar-col ${d === sleepDate ? 'selected' : ''} ${d > today ? 'future' : ''}" data-date="${d}">
+          <div class="sleep-bar-val">${m !== null ? fmtSleep(m, true) : ""}</div>
+          <div class="sleep-bar-track"><div class="sleep-bar" style="height:${m !== null ? Math.max(4, Math.round(m / scale * 100)) : 0}%"></div></div>
+          <div class="sleep-bar-q">${q}</div>
+          <div class="sleep-bar-day">${"SMTWTFS"[i]}</div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="sleep-q-counts">
+      ${[...SLEEP_QUALITIES].reverse().map(o => `<div class="prayer-stat"><div class="num">${counts[o.key]}</div><div class="lbl">${o.emoji} ${o.label.toUpperCase()}</div></div>`).join("")}
+    </div>`;
+
+  wrap.querySelectorAll("[data-wk]").forEach(b => b.addEventListener("click", () => {
+    sleepWeek = shiftKey(sleepWeek, parseInt(b.dataset.wk, 10));
+    renderSleepHistory();
+  }));
+  wrap.querySelectorAll(".sleep-bar-col").forEach(c => c.addEventListener("click", () => setSleepDate(c.dataset.date)));
+}
+
+[["sleepBed", "bed"], ["sleepWake", "wake"]].forEach(([id, field]) => {
+  const inp = document.getElementById(id);
+  const onTime = () => {
+    if (!sleepDate) return;
+    setSleepField(sleepDate, field, inp.value || null);
+    inp.parentElement.classList.toggle("empty", !inp.value);
+    renderSleepDuration();
+    renderSleepHistory();
+  };
+  inp.addEventListener("input", onTime);
+  inp.addEventListener("change", onTime);
+});
+document.getElementById("sleepPrevDay").addEventListener("click", () => setSleepDate(shiftKey(sleepDate, -1)));
+document.getElementById("sleepNextDay").addEventListener("click", () => setSleepDate(shiftKey(sleepDate, 1)));
+document.getElementById("sleepClose").addEventListener("click", closeSleep);
+document.getElementById("sleepOverlay").addEventListener("click", (e) => { if (e.target.id === "sleepOverlay") closeSleep(); });
+
 
 // ============================================================
 // القوائم الفرعية للمهام (Rosary وأخواتها) — صفحة مستقلة لكل يوم
@@ -2135,6 +2369,7 @@ function handleDatePicked(picked){
   if (state.prayerOverlayOpen) { renderPrayerTable(); renderSleepRow(); renderPrayerSummary(); }
   if (state.adhkarOverlayOpen) { renderAdhkarList(); }
   if (activeTodo) { renderTodo(); }
+  if (sleepOpen) { setSleepDate(getViewingDateKey()); }
 }
 el.dateBadge.addEventListener("change", () => handleDatePicked(el.dateBadge.value));
 el.dayBadge.addEventListener("change", () => handleDatePicked(el.dayBadge.value));
@@ -2485,7 +2720,9 @@ function renderCalendar() {
     // الثلج: من سجل اليوم، أو من الدورة للأيام التي لم تُسجَّل بعد
     const phaseShown = dayData?.phase || (dateStr >= todayStr ? phaseKeyFor(dateStr) : null);
     const isDormancy = phaseShown === "DORMANCY";
+    const sleepQ = SLEEP_Q_EMOJI[plannerData.sleepLog[dateStr]?.quality]; // فقط إن سُجّلت جودة النوم
     cell.innerHTML = `
+      ${sleepQ ? `<span class="sleepq">${sleepQ}</span>` : ''}
       <span>${day}</span>
       ${isDormancy ? '<span class="snow">❄️</span>' : ''}
       ${dayData && dayData.completedCount > 0 ? '<span class="dot"></span>' : ''}
@@ -2656,6 +2893,7 @@ function buildTaskRow(box, title, isFixed){
   });
   taskRow.querySelector(".t").addEventListener("click", () => {
     if (box.key === "SANCTUM" && title === "Orison") openPrayerTracker();
+    else if (id === "VITAL-Sleep") openSleep();
     else if (SUBLISTS[id]) openSublist(id);
     else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, title);
     else openNote(id, title);
@@ -2803,6 +3041,7 @@ function buildVVTaskRow(id){
   row.querySelector(".cb").addEventListener("click", (e) => { e.stopPropagation(); getDayTask(id).completed = !isDone; updateTasksUI(); });
   row.querySelector(".t").addEventListener("click", () => {
     if (id === "SANCTUM-Orison") openPrayerTracker();
+    else if (id === "VITAL-Sleep") openSleep();
     else if (SUBLISTS[id]) openSublist(id);
     else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, title);
     else openNote(id, title);
