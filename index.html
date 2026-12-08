@@ -554,6 +554,8 @@
   .witr-step.dim{ opacity:.3; pointer-events:none; }
   .witr-row2{ display:flex; align-items:center; gap:10px; margin-top:10px; }
   .witr-row2 .sn-count{ margin:0; min-width:88px; text-align:center; color:#d9c8f5; }
+  .sn-del{ margin-left:auto; font-size:12px; color:var(--ink-faint); cursor:pointer; padding:4px 9px; border-radius:10px; opacity:.7; transform:none; }
+  .sn-del.danger{ color:#e06060; border:1px solid #e06060; opacity:1; }
   .witr-del{ margin-left:auto; font-size:11px; color:#9a88c0; cursor:pointer; padding:4px 8px; border-radius:10px; }
   .witr-del.danger{ color:#ff9a9a; border:1px solid #ff9a9a; }
   .garden-form{ margin-top:12px; border:1px solid var(--card-line); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; }
@@ -1855,7 +1857,8 @@ function renderCardList(wrap, cards, witrSection){
         </div>`;
     } else {
       html += `<div class="sn-pips">${Array.from({ length: c.rakahs }, (_, n) => `<span class="sn-pip ${n < v ? 'on' : ''}" data-pip="${n + 1}"></span>`).join("")}
-        <span class="sn-count">${v} / ${c.rakahs}</span></div>`;
+        <span class="sn-count">${v} / ${c.rakahs}</span>
+        ${c.id.startsWith("r-") ? "" : `<span class="sn-del ${gardenConfirm === c.id ? 'danger' : ''}" data-del="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>`}</div>`;
     }
     html += `</div>`;
   });
