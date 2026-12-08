@@ -425,14 +425,7 @@
   .fard-opt.missed.selected{ background:#7a1f2e; border-color:#7a1f2e; color:#fff; }
 
   .garden-toggle{ cursor:pointer; user-select:none; -webkit-user-select:none; }
-  .garden-toggle .or-sec{ margin-bottom:2px; }
-  .home-ar{ text-align:center; font-family:'Amiri',serif; font-size:17px; color:var(--ink-dim); direction:rtl; line-height:1.4; }
-  .home-mini{ display:flex; align-items:center; justify-content:center; gap:7px; margin:6px 0 14px; font-size:11px; color:var(--ink-faint); letter-spacing:.5px; }
-  .home-mini svg{ width:20px; height:20px; overflow:visible; }
-  .home-mini .hm-line{ fill:none; stroke:var(--ink-faint); stroke-width:1.3; stroke-linejoin:round; }
-  .home-mini .hm-fill{ fill:var(--ink-dim); }
-  .home-mini.done .hm-fill{ fill:#f3dfa8; }
-  .home-mini.done .hm-line{ stroke:var(--ink-dim); }
+  .or-sec-title i.hh-orn{ display:inline-block; font-size:17px; line-height:1; margin:0 4px 0 14px; transform:translateY(8px); color:var(--ink-dim); letter-spacing:0; }
   .garden-toggle .or-sec-title::after{ content:"▾"; font-size:9px; margin-left:4px; color:var(--ink-faint); letter-spacing:0; }
   .garden-toggle.open .or-sec-title::after{ content:"▴"; }
   .garden-body{ display:none; }
@@ -503,7 +496,7 @@
     transition:transform .2s, box-shadow .3s;
   }
   .garden-add:active{ transform:scale(.98); box-shadow:0 0 32px rgba(255,226,160,.45); }
-  .garden-add svg{ width:30px; height:30px; flex:none; filter:drop-shadow(0 0 8px rgba(255,226,160,.85)); animation:moonBreath 4s ease-in-out infinite; }
+  .garden-add svg{ width:34px; height:34px; flex:none; filter:drop-shadow(0 0 8px rgba(255,226,160,.85)); animation:moonBreath 4s ease-in-out infinite; }
   @keyframes moonBreath{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(255,226,160,.6)); } 50%{ filter:drop-shadow(0 0 13px rgba(255,226,160,1)); } }
   .garden-add small{ display:block; font-family:'Tajawal',sans-serif; font-size:10px; font-weight:400; letter-spacing:1.5px; color:#c9b8ea; margin-top:1px; }
   .witr-step{ width:28px; height:28px; border-radius:50%; border:1px solid var(--velvet); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-dim); user-select:none; -webkit-user-select:none; }
@@ -822,9 +815,7 @@
       <div class="fard-list" id="prayerTable"></div>
 
       <div class="garden-toggle" id="gardenToggle">
-        <div class="or-sec"><span class="or-sec-title"><i>❦</i>Home in Heaven<i>❦</i></span></div>
-        <div class="home-ar">بيتٌ في الجنة</div>
-        <div class="home-mini" id="homeMini"></div>
+        <div class="or-sec"><span class="or-sec-title"><i class="hh-orn"> ྀི </i>Home in Heaven<i class="hh-orn"> ྀི </i></span></div>
       </div>
       <div class="garden-body" id="gardenBody">
         <div id="sunnahGarden"></div>
@@ -1528,6 +1519,9 @@ function openPrayerTracker(){
   state.prayerOverlayOpen = true;
   document.getElementById("prayerOverlay").classList.add("open");
   gardenForm = null; gardenArrange = false; gardenConfirm = null;
+  // Home in Heaven والملخص الأسبوعي لا يُفتحان تلقائيًا أبدًا — فقط بالضغط
+  plannerData.ui.gardenOpen = false;
+  plannerData.ui.prayerSummaryOpen = false;
   renderOrison();
   renderPrayerSummary();
 }
@@ -1695,7 +1689,7 @@ function renderGarden(){
     html += `</div>`;
   });
   html += `</div>`;
-  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M19 4 a11 11 0 1 0 8 15 a9 9 0 1 1 -8 -15 Z" fill="#fff1c9"/></svg><span>+ Add Prayer<small>أضيفي صلاة</small></span></div>`;
+  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn"><svg viewBox="0 0 30 30" aria-label="Add Prayer"><path d="M19 4 a11 11 0 1 0 8 15 a9 9 0 1 1 -8 -15 Z" fill="#fff1c9"/></svg></div>`;
   wrap.innerHTML = html;
 
   document.getElementById("gardenArrange")?.addEventListener("click", () => { gardenArrange = !gardenArrange; gardenConfirm = null; renderGarden(); });
@@ -1932,29 +1926,12 @@ function palaceSVG(stage, complete){
   </svg>`;
 }
 
-// بيت صغير يملؤه التقدّم — يظهر بجانب العنوان حتى والقسم مطوي
-function homeMiniSVG(frac){
-  const h = 13 * frac;
-  return `<svg viewBox="0 0 20 20" aria-hidden="true">
-    <defs><clipPath id="hmClip"><path d="M3 9 L10 3 L17 9 V18 H3 Z"/></clipPath></defs>
-    <rect class="hm-fill" x="0" y="${18 - h - (frac >= 1 ? 2 : 0)}" width="20" height="${h + 2}" clip-path="url(#hmClip)"/>
-    <path class="hm-line" d="M3 9 L10 3 L17 9 V18 H3 Z"/></svg>`;
-}
 const HOME_MARK_SVG = `<svg class="homeq" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5 L5 1.4 L9 5 V9 H1 Z" fill="#f3dfa8" stroke="rgba(0,0,0,.35)" stroke-width=".7" stroke-linejoin="round"/></svg>`;
-
-function renderHomeMini(){
-  const st = palaceState(getViewingDateKey());
-  const mini = document.getElementById("homeMini");
-  if (!st.target) { mini.innerHTML = ""; return; }
-  mini.classList.toggle("done", st.complete);
-  mini.innerHTML = `${homeMiniSVG(Math.min(st.done / st.target, 1))}<span>${Math.min(st.done, st.target)} / ${st.target}</span>`;
-}
 
 function renderPalace(){
   const k = getViewingDateKey();
   const wrap = document.getElementById("grandPalace");
   const st = palaceState(k);
-  renderHomeMini();
   // ست مراحل: الأساس ← الجدران ← الباب والنوافذ ← السقف ← الحديقة ← الهلال والزهور (عند الاكتمال فقط)
   const frac = st.target ? Math.min(st.done / st.target, 1) : 0;
   const stage = st.complete ? 6 : st.done > 0 ? Math.min(5, 1 + Math.floor(frac * 5)) : 0;
