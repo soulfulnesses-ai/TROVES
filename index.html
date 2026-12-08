@@ -504,6 +504,15 @@
   .witr-min.done .witr-big b{ color:#ffd98a; text-shadow:0 0 18px rgba(255,217,138,.75); }
   .witr-min.done .witr-big small{ color:#f3d58c; }
   .witr-editor{ width:100%; margin-top:6px; }
+  .witr-lbl{ font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#9a88c0; text-align:center; margin:12px 0 2px; }
+  .witr-row2.center{ justify-content:center; margin-top:4px; }
+  .witr-row2.center .sn-count{ min-width:90px; }
+  .witr-time{ display:block; font-style:normal; font-size:11.5px; color:#d9c8f5; margin-top:5px; letter-spacing:.5px; }
+  .witr-time-in{
+    display:block; width:100%; margin-top:6px; background:rgba(11,10,41,.35); border:1px solid rgba(217,200,245,.4); border-radius:16px;
+    color:#fff3d6; text-align:center; font-family:'Tajawal',sans-serif; font-size:14px; padding:8px 12px; outline:none;
+  }
+  .witr-time-in::placeholder{ color:#8a76b6; }
   .witr-editor .witr-opts{ justify-content:center; }
   .witr-head{ display:inline-flex; align-items:center; gap:12px; }
   .witr-head-moon{ width:17px; height:17px; filter:drop-shadow(0 0 5px rgba(243,213,140,.8)); animation:moonBreath 4s ease-in-out infinite; }
@@ -1269,6 +1278,7 @@ async function loadPlanner() {
   migrateVVAdditions();
 
   migrateLegacyTasks();
+  ensureWitrCard();
 
   state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
   state.capacity = plannerData.settings.capacityLevel || "Minimal";
@@ -1781,6 +1791,7 @@ function cardSub(c){
 
 // الوتر في قسم مستقل بأيقونته الخاصة، وبقية البطاقات في Home in Heaven
 function renderGarden(){
+  ensureWitrCard();
   const all = sunnahCards();
   renderCardList(document.getElementById("sunnahGarden"), all.filter(c => c.kind !== "witr"), false);
   renderCardList(document.getElementById("witrList"), all.filter(c => c.kind === "witr"), true);
@@ -1802,17 +1813,27 @@ function witrCardHTML(c, v, done){
   const quick = [1, 3, 5, 7];
   return `<div class="sn-card witr witr-min ${done ? 'done' : ''}" data-id="${c.id}">${witrSceneSVG()}
     <span class="witr-gear ${editing ? 'on' : ''}" data-wedit="${c.id}">🌕</span>
-    <div class="witr-big" data-check="${c.id}"><b>${done ? v : c.rakahs}</b><small>${done ? "prayed" : "rak'ahs"}</small></div>
+    <div class="witr-big" data-check="${c.id}"><b>${done ? v : c.rakahs}</b><small>${done ? "prayed" : "rak'ahs"}</small>${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>
     ${editing ? `<div class="witr-editor">
+      <div class="witr-lbl">Tonight</div>
+      <div class="witr-row2 center">
+        <span class="witr-step ${v ? '' : 'dim'}" data-wstep="-1">−</span>
+        <span class="sn-count">${v} rak'ah${v === 1 ? "" : "s"}</span>
+        <span class="witr-step" data-wstep="1">+</span>
+      </div>
+      <div class="witr-lbl">Usual</div>
       <div class="witr-opts">${quick.map(n => `<span class="witr-opt ${c.rakahs === n ? 'on' : ''}" data-wpreset="${n}">${n}</span>`).join("")}
         <input class="witr-other" data-wpreset-other="1" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${quick.includes(c.rakahs) ? "" : c.rakahs}"></div>
-      <div class="witr-row2">
-        <span class="witr-step ${c.rakahs > 1 ? '' : 'dim'}" data-wpstep="-1">−</span>
-        <span class="sn-count">${c.rakahs} rak'ah${c.rakahs === 1 ? "" : "s"}</span>
-        <span class="witr-step" data-wpstep="1">+</span>
-        <span class="witr-del ${gardenConfirm === c.id ? 'danger' : ''}" data-wdel="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>
-      </div></div>` : ""}
+      <div class="witr-lbl">Time</div>
+      <input class="witr-time-in" data-wtime="1" type="text" placeholder="e.g. 11:30 pm · before Fajr" value="${escapeHTML(c.timing || "")}">
+    </div>` : ""}
   </div>`;
+}
+// الوتر دائم: إن لم توجد بطاقته (حُذفت سابقًا) تعود تلقائيًا
+function ensureWitrCard(){
+  if (!plannerData.sunnah.cards.some(c => c.kind === "witr")) {
+    plannerData.sunnah.cards.push({ id: "witr", kind: "witr", name: "Witr", rakahs: 3, timing: "", note: "" });
+  }
 }
 function setWitrPreset(k, c, n){
   c.rakahs = Math.max(1, Math.min(99, n));
@@ -1892,6 +1913,11 @@ function renderCardList(wrap, cards, witrSection){
       setSunnahValue(k, c.id, sunnahValue(k, c) === n ? 0 : n);
       sunnahChanged();
     }));
+    const timeIn = card.querySelector("[data-wtime]");
+    if (timeIn) {
+      timeIn.addEventListener("input", () => { c.timing = timeIn.value; scheduleSave(); });
+      timeIn.addEventListener("change", () => { c.timing = timeIn.value.trim(); scheduleSave(); });
+    }
     card.querySelector("[data-wedit]")?.addEventListener("click", () => { witrEdit = witrEdit === c.id ? null : c.id; gardenConfirm = null; renderGarden(); });
     card.querySelectorAll("[data-wpreset]").forEach(o => o.addEventListener("click", () => setWitrPreset(k, c, parseInt(o.dataset.wpreset, 10))));
     card.querySelectorAll("[data-wpstep]").forEach(b => b.addEventListener("click", () => setWitrPreset(k, c, c.rakahs + parseInt(b.dataset.wpstep, 10))));
@@ -3370,6 +3396,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   if (!confirm("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟")) return;
   mergeIntoPlanner(data);
   migrateLegacyTasks();
+  ensureWitrCard();
   state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
   state.capacity = plannerData.settings.capacityLevel || "Minimal";
   state.velvetOn = !!plannerData.settings.velvetMode;
