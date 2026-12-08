@@ -515,33 +515,39 @@
 
   /* القصر الكبير */
   .palace{
-    margin-top:6px; border-radius:26px; padding:16px 14px 14px; text-align:center; position:relative; overflow:hidden;
-    border:1px solid var(--card-line); background:radial-gradient(80% 70% at 50% 40%, rgba(255,255,255,.05), transparent 70%);
+    margin-top:6px; border-radius:26px; padding:16px 12px 16px; text-align:center; position:relative; overflow:hidden;
+    border:1px solid #3d2a63; color:#efe6ff;
+    background:radial-gradient(120% 70% at 50% 0%, #2c1a4f 0%, #1c1033 55%, #140b26 100%);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.35);
   }
-  .palace-title{ font-family:'Amiri',serif; font-size:16px; color:var(--ink-dim); }
-  .palace-svg{ width:100%; max-width:300px; height:auto; display:block; margin:8px auto 4px; overflow:visible; }
-  .palace-svg .pp{ opacity:0; transform:translateY(6px); transform-box:fill-box; transition:opacity .9s ease, transform .9s ease; }
+  .palace-title{ font-family:'Amiri',serif; font-size:16px; color:#d9c8f5; }
+  .palace-svg{ width:100%; height:auto; display:block; margin:8px auto 6px; border-radius:18px; overflow:hidden; }
+  .palace-svg .pp{ opacity:0; transform:translateY(5px); transform-box:fill-box; transition:opacity 1s ease, transform 1s ease; }
   .palace-svg .pp.on{ opacity:1; transform:none; }
-  .palace-svg .ghost{ fill:none; stroke:var(--card-line); stroke-width:1; stroke-dasharray:3 4; }
-  .palace-svg .wall{ fill:var(--card); stroke:var(--ink-dim); stroke-width:1.2; }
-  .palace-svg .line{ fill:none; stroke:var(--ink-dim); stroke-width:1.1; }
-  .palace-svg .win{ fill:var(--card-line); stroke:var(--ink-dim); stroke-width:1; transition:fill 1s; }
-  .palace-svg .win.lit{ fill:#f3dfa8; }
-  .palace-svg .petal{ fill:var(--ink-faint); }
-  .palace-svg .gem{ fill:var(--velvet); }
-  .palace-svg .halo{ opacity:0; transition:opacity 1.4s; }
-  .palace.complete .palace-svg .halo{ opacity:1; }
-  .palace-progress{ font-family:'Amiri',serif; font-size:22px; font-weight:700; }
-  .palace-progress small{ font-family:'Tajawal',sans-serif; font-size:11.5px; font-weight:400; color:var(--ink-faint); }
+  .palace-svg .ghost{ fill:none; stroke:rgba(217,200,245,.28); stroke-width:1; stroke-dasharray:3 4; }
+  .palace-svg .tw{ animation:twinkle 3.2s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
+  .palace-svg .wave{ animation:waveDrift 6s ease-in-out infinite alternate; }
+  @keyframes waveDrift{ from{ transform:translateX(-4px); } to{ transform:translateX(4px); } }
+  .palace-svg .glass{ transition:fill 1.2s; }
+  .palace-svg .lit .glass{ fill:#ffd98a; }
+  .palace-svg .glow{ opacity:0; transition:opacity 1.4s; }
+  .palace.complete .palace-svg .glow{ opacity:1; }
+  .palace-svg .smoke{ animation:smokeUp 4s ease-in-out infinite; }
+  @keyframes smokeUp{ 0%{ opacity:0; transform:translateY(4px); } 40%{ opacity:.7; } 100%{ opacity:0; transform:translateY(-10px); } }
+  .palace-svg .ff{ animation:firefly 3.6s ease-in-out infinite; }
+  @keyframes firefly{ 0%,100%{ opacity:.15; transform:translate(0,0); } 50%{ opacity:1; transform:translate(3px,-4px); } }
+  .palace-progress{ font-family:'Amiri',serif; font-size:22px; font-weight:700; color:#f4ecff; }
+  .palace-progress small{ font-family:'Tajawal',sans-serif; font-size:11.5px; font-weight:400; color:#a996cf; }
   .palace-beads{ display:flex; justify-content:center; gap:5px; margin:8px 0 4px; flex-wrap:wrap; }
-  .palace-beads i{ width:7px; height:7px; transform:rotate(45deg); border:1px solid var(--ink-faint); transition:.4s; }
-  .palace-beads i.on{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .palace-beads i{ width:7px; height:7px; transform:rotate(45deg); border:1px solid #8a76b6; transition:.4s; }
+  .palace-beads i.on{ background:#ffd98a; border-color:#ffd98a; box-shadow:0 0 6px rgba(255,217,138,.6); }
   .palace-hint, .palace-msg, .palace-title{ direction:rtl; }
   .palace-progress{ direction:rtl; }
   .palace-progress bdi{ direction:ltr; unicode-bidi:isolate; }
-  .palace-hint{ font-size:11px; color:var(--ink-faint); margin-top:6px; }
-  .palace-msg{ font-family:'Amiri',serif; font-size:18px; line-height:1.6; color:var(--ink); margin-top:8px; }
-  .palace-msg small{ display:block; font-family:'Tajawal',sans-serif; font-size:11px; letter-spacing:.3px; color:var(--ink-faint); text-transform:uppercase; margin-top:4px; }
+  .palace-hint{ font-size:11px; color:#a996cf; margin-top:6px; }
+  .palace-msg{ font-family:'Amiri',serif; font-size:18px; line-height:1.6; color:#fff3d6; margin-top:8px; text-shadow:0 0 14px rgba(255,217,138,.35); }
+  .palace-msg small{ display:block; font-family:'Tajawal',sans-serif; font-size:11px; letter-spacing:.3px; color:#b9a8dd; margin-top:4px; text-shadow:none; }
   .palace.celebrate{ animation:palaceGlow 2.6s ease-out; }
   @keyframes palaceGlow{ 0%{ box-shadow:0 0 0 rgba(185,160,234,0); } 35%{ box-shadow:0 0 40px rgba(185,160,234,.55), inset 0 0 30px rgba(243,223,168,.25); } 100%{ box-shadow:0 0 0 rgba(185,160,234,0); } }
   .palace-spark{ position:absolute; width:4px; height:4px; border-radius:50%; background:#f3dfa8; pointer-events:none; opacity:0; animation:sparkUp 2.4s ease-out forwards; }
@@ -1766,40 +1772,95 @@ function bindGardenForm(){
 // ============================================================
 // HOME IN HEAVEN — بيت يُبنى تدريجيًا مع ركعات الرواتب (الاسم الداخلي للبيانات palace)
 // ============================================================
+// نجوم ثابتة المواقع (عشوائية مُبذَرة حتى لا تتحرك مع كل رسم)
+const HOME_STARS = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 46 }, () => ({ x: rnd() * 300, y: rnd() * 108, r: .35 + rnd() * .95, d: (rnd() * 3).toFixed(2), tw: rnd() > .55 }));
+})();
 function palaceSVG(stage, complete){
   const on = n => stage >= n ? "on" : "";
   const lit = complete ? "lit" : "";
-  const flower = (x, y, r) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a =>
-    `<ellipse class="petal" rx="${r * .55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * .8})"/>`).join("")}<circle r="${r * .5}" class="gem"/></g>`;
-  const tree = (x, h) => `<path class="line" d="M${x} 148 V${148 - h * .45}"/><circle class="wall" cx="${x}" cy="${148 - h * .62}" r="${h * .3}"/><circle class="wall" cx="${x - h * .16}" cy="${148 - h * .48}" r="${h * .2}"/><circle class="wall" cx="${x + h * .17}" cy="${148 - h * .5}" r="${h * .19}"/>`;
-  return `<svg class="palace-svg" viewBox="0 0 240 170" aria-hidden="true">
-    <defs><radialGradient id="palHalo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f3dfa8" stop-opacity=".55"/><stop offset="1" stop-color="#f3dfa8" stop-opacity="0"/></radialGradient></defs>
-    <ellipse class="halo" cx="120" cy="84" rx="120" ry="82" fill="url(#palHalo)"/>
-    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s">
-      <path class="ghost" d="M52 150 H188 M66 148 V96 M174 148 V96 M56 98 L120 44 L184 98"/>
+  const stars = HOME_STARS.map(st => `<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="${st.r.toFixed(2)}" fill="#fff6e0" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".7"`}/>`).join("");
+  const W = "#f6eaf3", INK = "#6b4f96", ROOF = "#8f6cc6", ROOF2 = "#7a58b3", GLASS = "#3b2b63";
+  // نافذة بستارتين وصندوق زهور
+  const win = x => `<g class="${lit}">
+      <rect class="glass" x="${x}" y="132" width="20" height="20" rx="10" ry="10" fill="${GLASS}" stroke="${INK}" stroke-width="1.2"/>
+      <rect class="glass" x="${x}" y="142" width="20" height="10" fill="${GLASS}" stroke="none"/>
+      <path d="M${x} 152 H${x + 20}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M${x + 10} 132 V152 M${x} 143 H${x + 20}" stroke="${INK}" stroke-width=".8" opacity=".7"/>
+      <path d="M${x + 1} 136 Q${x + 6} 140 ${x + 3} 151 L${x + 1} 151 Z M${x + 19} 136 Q${x + 14} 140 ${x + 17} 151 L${x + 19} 151 Z" fill="#f7c6d9" opacity=".85"/>
+      <rect x="${x - 2}" y="152" width="24" height="5" rx="2" fill="${ROOF2}"/>
+      ${[2, 7, 12, 17, 21].map((dx, i) => `<circle cx="${x + dx}" cy="${151 - (i % 2)}" r="1.6" fill="${i % 2 ? "#f7a8c8" : "#ffe1ec"}"/>`).join("")}
+    </g>`;
+  return `<svg class="palace-svg" viewBox="0 0 300 210" aria-hidden="true">
+    <defs>
+      <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0820"/><stop offset=".65" stop-color="#24154a"/><stop offset="1" stop-color="#3a2470"/></linearGradient>
+      <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16306b"/><stop offset="1" stop-color="#0a1838"/></linearGradient>
+      <linearGradient id="hLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset="1" stop-color="#170d2b"/></linearGradient>
+      <radialGradient id="hGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="hMoonGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff1c9" stop-opacity=".45"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- السماء والنجوم -->
+    <rect width="300" height="210" fill="url(#hSky)"/>
+    ${stars}
+    <!-- القمر: هلال خافت يكتمل نوره مع البيت -->
+    <g opacity="${complete ? 1 : .35}" style="transition:opacity 1.4s">
+      <circle cx="238" cy="38" r="26" fill="url(#hMoonGlow)"/>
+      <path d="M232 26 a13 13 0 1 0 15 19 a10.5 10.5 0 1 1 -15 -19 Z" fill="#fff1c9"/>
     </g>
-    <!-- ١ الأساس -->
-    <g class="pp ${on(1)}"><rect class="wall" x="54" y="146" width="132" height="7" rx="2"/><path class="line" d="M30 156 H210"/></g>
+    <!-- البحر خلف البيت -->
+    <rect y="112" width="300" height="50" fill="url(#hSea)"/>
+    <path d="M0 112 H300" stroke="#5d7fd1" stroke-width=".6" opacity=".55"/>
+    <g class="wave" stroke="#8fb0ff" stroke-width=".7" fill="none" opacity=".35">
+      <path d="M10 122 q6 -3 12 0 t12 0 M60 130 q6 -3 12 0 t12 0 M250 124 q6 -3 12 0 t12 0 M210 140 q6 -3 12 0 t12 0 M20 146 q6 -3 12 0 t12 0 M268 150 q6 -3 12 0 t12 0"/>
+    </g>
+    <g opacity="${complete ? .9 : .3}" style="transition:opacity 1.4s" stroke="#fff1c9" stroke-width="1.2" stroke-linecap="round">
+      <path d="M228 120 H248 M231 127 H245 M226 134 H250 M233 141 H243"/>
+    </g>
+    <!-- اليابسة -->
+    <path d="M0 160 Q70 148 150 154 T300 158 V210 H0 Z" fill="url(#hLand)"/>
+    <!-- توهّج دافئ خلف البيت عند الاكتمال -->
+    <ellipse class="glow" cx="150" cy="140" rx="92" ry="62" fill="url(#hGlow)"/>
+    <!-- مخطط باهت للبيت -->
+    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s"><path class="ghost" d="M100 182 V122 M200 182 V122 M92 124 Q150 58 208 124"/></g>
+
+    <!-- ١ الأساس والممر -->
+    <g class="pp ${on(1)}">
+      <rect x="94" y="180" width="112" height="7" rx="3.5" fill="#d9c8f5" stroke="${INK}" stroke-width="1"/>
+      ${[[146, 192, 7], [141, 200, 8], [150, 206, 9]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="2.6" fill="#d9c8f5" opacity=".75"/>`).join("")}
+    </g>
     <!-- ٢ الجدران -->
-    <g class="pp ${on(2)}"><rect class="wall" x="66" y="96" width="108" height="50"/><path class="line" d="M66 104 H174" opacity=".5"/></g>
-    <!-- ٣ الباب والنوافذ -->
+    <g class="pp ${on(2)}">
+      <rect x="102" y="120" width="96" height="60" rx="3" fill="${W}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M102 128 H198" stroke="${INK}" stroke-width=".6" opacity=".35"/>
+    </g>
+    <!-- ٣ الباب بقلب صغير، والنوافذ بستائرها -->
     <g class="pp ${on(3)}">
-      <path class="wall" d="M109 146 V124 Q120 110 131 124 V146 Z"/><circle cx="126" cy="135" r="1.2" fill="var(--ink-dim)"/>
-      ${[78, 144].map(x => `<rect class="win ${lit}" x="${x}" y="114" width="18" height="18" rx="2"/><path class="line" d="M${x + 9} 114 V132 M${x} 123 H${x + 18}"/><path class="line" d="M${x - 2} 134 H${x + 20}"/>`).join("")}
+      <path d="M138 180 V154 Q150 140 162 154 V180 Z" fill="${ROOF2}" stroke="${INK}" stroke-width="1.2"/>
+      <g class="${lit}"><path class="glass" d="M150 157 c-2.4 -3 -6.6 -.6 -4.4 2.6 L150 164 L154.4 159.6 c2.2 -3.2 -2 -5.6 -4.4 -2.6 Z" fill="#f7c6d9"/></g>
+      <circle cx="157.5" cy="169" r="1.3" fill="#ffd98a"/>
+      ${win(112)}${win(168)}
     </g>
-    <!-- ٤ السقف -->
+    <!-- ٤ السقف المقوّس والمدخنة -->
     <g class="pp ${on(4)}">
-      <path class="wall" d="M56 98 L120 44 L184 98 Z"/><path class="line" d="M70 90 L120 52 L170 90" opacity=".45"/>
-      <circle class="win ${lit}" cx="120" cy="76" r="8"/><path class="line" d="M120 68 V84 M112 76 H128"/>
-      <rect class="wall" x="150" y="56" width="10" height="20"/><rect class="wall" x="148" y="53" width="14" height="4" rx="1"/>
+      <rect x="170" y="84" width="12" height="26" rx="2" fill="#d9c8f5" stroke="${INK}" stroke-width="1.1"/>
+      <path d="M92 124 Q150 58 208 124 Z" fill="${ROOF}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M104 116 Q150 72 196 116 M116 108 Q150 80 184 108" fill="none" stroke="#a989dc" stroke-width=".9" opacity=".7"/>
+      <g class="${lit}"><circle class="glass" cx="150" cy="104" r="8" fill="${GLASS}" stroke="${INK}" stroke-width="1.1"/></g>
+      <path d="M150 96 V112 M142 104 H158" stroke="${INK}" stroke-width=".7" opacity=".6"/>
     </g>
-    <!-- ٥ الحديقة -->
-    <g class="pp ${on(5)}">${tree(32, 46)}${tree(208, 40)}
-      <path class="line" d="M114 153 Q112 160 104 166 M126 153 Q128 160 136 166" opacity=".6"/></g>
-    <!-- ٦ الاكتمال: هلال ونجوم وزهور -->
-    <g class="pp ${on(6)}"><path d="M114 22 a7 7 0 1 0 9 -7 a5.8 5.8 0 1 1 -9 7 Z" fill="#f3dfa8" stroke="var(--ink-dim)" stroke-width=".6"/>
-      ${flower(58, 158, 3.5)}${flower(182, 158, 3.5)}${flower(92, 160, 3)}${flower(148, 160, 3)}
-      <circle cx="44" cy="40" r="1.2" fill="#f3dfa8"/><circle cx="200" cy="30" r="1.4" fill="#f3dfa8"/><circle cx="176" cy="18" r=".9" fill="#f3dfa8"/><circle cx="72" cy="24" r=".9" fill="#f3dfa8"/><circle cx="96" cy="12" r="1" fill="#f3dfa8"/></g>
+    <!-- ٥ الحديقة: سياج صغير وخزامى -->
+    <g class="pp ${on(5)}">
+      ${[72, 80, 88, 212, 220, 228].map(x => `<path d="M${x} 186 V176 l2 -3 l2 3 V186" fill="#d9c8f5" opacity=".8"/>`).join("")}
+      <path d="M70 180 H94 M210 180 H234" stroke="#d9c8f5" stroke-width="1.2" opacity=".8"/>
+      ${[60, 64, 238, 243, 98, 202].map((x, i) => `<path d="M${x} 188 V${178 - (i % 3) * 2}" stroke="#7d6aa8" stroke-width="1"/>${[0, 3, 6].map(dy => `<circle cx="${x}" cy="${178 - (i % 3) * 2 + dy}" r="1.3" fill="#b9a0ea"/>`).join("")}`).join("")}
+    </g>
+    <!-- ٦ الاكتمال: دخان دافئ ويراعات ونجمة عابرة -->
+    <g class="pp ${on(6)}">
+      <path class="smoke" d="M176 80 q-5 -6 0 -11 q5 -5 0 -11" fill="none" stroke="#efe6ff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+      ${[[66, 164, 0], [236, 166, 1.2], [122, 196, .6], [186, 198, 1.8], [52, 150, 2.4], [252, 146, .3]].map(([x, y, d]) => `<circle class="ff" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="1.4" fill="#ffe7a3"/>`).join("")}
+      <path d="M40 30 l26 8" stroke="#fff6e0" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+    </g>
   </svg>`;
 }
 
