@@ -427,7 +427,7 @@
   @keyframes fardPop{ 0%{ transform:scale(.6); } 70%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
 
   .garden-toggle{ cursor:pointer; user-select:none; -webkit-user-select:none; }
-  .or-sec-title i.hh-orn{ display:inline-block; font-size:17px; line-height:1; margin:0 4px 0 14px; transform:translateY(8px); color:var(--ink-dim); letter-spacing:0; }
+  .in-title i.hh-orn, .or-sec-title i.hh-orn{ display:inline-block; font-size:17px; line-height:1; margin:0 4px 0 14px; transform:translateY(8px); color:var(--ink-dim); letter-spacing:0; }
   .garden-toggle .or-sec-title::after{ content:"▾"; font-size:9px; margin-left:4px; color:var(--ink-faint); letter-spacing:0; }
   .garden-toggle.open .or-sec-title::after{ content:"▴"; }
   .garden-body{ display:none; }
@@ -482,6 +482,8 @@
   @keyframes shimmer{ 0%,100%{ opacity:.25; } 50%{ opacity:.9; } }
   .scene-art .glow{ opacity:1 !important; }
   .scene-toggle::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 45%, rgba(8,6,28,.72)); pointer-events:none; }
+  .in-title{ text-align:center; font-family:'Amiri',serif; font-size:14px; letter-spacing:4px; text-transform:uppercase; color:var(--ink-dim); margin:4px 0 12px; }
+  .in-title i.hh-orn{ color:var(--ink-dim); }
   .scene-title{
     position:absolute; left:0; right:0; bottom:12px; z-index:1; text-align:center; font-family:'Amiri',serif; font-size:15px;
     letter-spacing:4px; text-transform:uppercase; color:#fff3d6; text-shadow:0 0 12px rgba(255,217,138,.55), 0 1px 3px rgba(0,0,0,.6);
@@ -881,18 +883,17 @@
       <div class="garden-body" id="snowBody">
       <div class="scene-toggle" id="gardenToggle">
         <div class="scene-art" id="homeBannerArt"></div>
-        <div class="scene-title"><i class="hh-orn"> ྀི </i>Home in Heaven<i class="hh-orn"> ྀི </i><b class="scene-chev"></b></div>
       </div>
       <div class="garden-body" id="gardenBody">
+        <div class="in-title"><i class="hh-orn"> ྀི </i>Home in Heaven<i class="hh-orn"> ྀི </i></div>
         <div id="sunnahGarden"></div>
         <div class="palace" id="grandPalace"></div>
       </div>
 
       <div class="scene-toggle" id="witrToggle">
         <div class="scene-art" id="witrBannerArt"></div>
-        <div class="scene-title">Witr<b class="scene-chev"></b></div>
       </div>
-      <div class="garden-body" id="witrBody"><div id="witrList"></div></div>
+      <div class="garden-body" id="witrBody"><div class="in-title">Witr</div><div id="witrList"></div></div>
 
       <div id="addPrayerWrap"></div>
       </div>
@@ -2084,7 +2085,7 @@ function palaceSVG(stage, complete){
     <!-- بقع الضوء الدافئ على الثلج عند الاكتمال -->
     <g class="glow"><ellipse cx="150" cy="152" rx="96" ry="58" fill="url(#hGlow)" opacity=".7"/><ellipse cx="122" cy="196" rx="30" ry="9" fill="url(#hGlow)"/><ellipse cx="178" cy="196" rx="30" ry="9" fill="url(#hGlow)"/><ellipse cx="238" cy="200" rx="26" ry="9" fill="url(#hGlow)"/></g>
     <!-- مخطط باهت -->
-    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s"><path class="ghost" d="M104 186 V122 M196 186 V122 M92 124 L150 56 L208 124"/></g>
+    <g opacity="${complete ? 0 : 1}" style="transition:opacity 1s"><path class="ghost" d="M104 186 V122 M196 186 V122 M92 124 L141 72 Q150 63 159 72 L208 124"/></g>
 
     <!-- ١ الأساس والممر الحجري -->
     <g class="pp ${on(1)}">
@@ -2105,8 +2106,6 @@ function palaceSVG(stage, complete){
     <g class="pp ${on(3)}">
       <path d="M140 182 V158 Q150 147 160 158 V182 Z" fill="#5a3422" stroke="${INK}" stroke-width="1.2"/>
       <path d="M145 182 V154 M150 182 V151 M155 182 V154" stroke="${INK}" stroke-width=".6" opacity=".6"/>
-      <circle cx="150" cy="163" r="5" fill="none" stroke="#3f6b4a" stroke-width="2.6"/>
-      <circle cx="148" cy="159" r=".9" fill="#d9465f"/><circle cx="153" cy="166" r=".9" fill="#d9465f"/><path d="M149 168 l1 2 l1 -2" stroke="#c23a52" stroke-width="1" fill="none"/>
       <circle cx="156.5" cy="173" r="1.1" fill="#e9c27a"/>
       ${win(112, 146, 20, 22)}${win(168, 146, 20, 22)}
     </g>
@@ -2115,10 +2114,10 @@ function palaceSVG(stage, complete){
       <rect x="170" y="70" width="12" height="34" fill="#6f6488" stroke="${INK}" stroke-width="1"/>
       <path d="M170 78 H182 M170 86 H182 M170 94 H182 M176 70 V78 M173 78 V86 M179 86 V94" stroke="${INK}" stroke-width=".5" opacity=".6"/>
       <path d="M167 70 Q176 62 185 70 Q182 73 176 71 Q170 73 167 70 Z" fill="${SNOW}"/>
-      <path d="M90 125 L150 54 L210 125 Z" fill="#5a3826" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M150 52 L212 124 Q209 131 204 126 Q201 133 196 127 Q192 132 188 127 L150 80 L112 127 Q108 132 104 127 Q99 133 96 126 Q91 131 88 124 Z" fill="${SNOW}"/>
-      <path d="M150 80 L188 127 L112 127 Z" fill="${W}" stroke="${INK}" stroke-width=".8"/>
-      <path d="M150 82 V127 M131 104 L169 104" stroke="${BEAM}" stroke-width="2.2"/>
+      <path d="M90 125 Q91 120 96 116 L141 72 Q150 63 159 72 L204 116 Q209 120 210 125 Z" fill="#5a3826" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M87 124 Q89 118 94 114 L140 69 Q150 59 160 69 L206 114 Q211 118 213 124 Q209 131 204 126 Q201 133 196 127 Q192 132 188 127 L157 96 Q150 89 143 96 L112 127 Q108 132 104 127 Q99 133 96 126 Q91 131 87 124 Z" fill="${SNOW}"/>
+      <path d="M112 127 L143 97 Q150 90 157 97 L188 127 Z" fill="${W}" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M150 92 V127 M131 108 L169 108" stroke="${BEAM}" stroke-width="2.2"/>
       <g class="${lit}"><path class="glass" d="M143 120 V109 Q150 101 157 109 V120 Z" fill="${GLASS}" stroke="${BEAM}" stroke-width="1.8"/></g>
       <path d="M141 121 Q150 118 159 121 Z" fill="#f4f2ff"/>
       ${[100, 108, 192, 200].map((x, i) => `<path d="M${x} ${127 + (i % 2)} l1.2 ${4 + (i % 2) * 2} l1.2 ${-4 - (i % 2) * 2}" fill="#e6f0ff" opacity=".9"/>`).join("")}
