@@ -489,9 +489,29 @@
   .sn-btn.danger{ color:#e06060; border-color:#e06060; }
 
   .garden-add{
-    margin-top:12px; text-align:center; padding:11px; border-radius:18px; border:1px dashed var(--card-line);
-    font-size:12.5px; color:var(--ink-dim); cursor:pointer; letter-spacing:.5px;
+    margin-top:14px; position:relative; overflow:hidden; cursor:pointer; user-select:none; -webkit-user-select:none;
+    display:flex; align-items:center; justify-content:center; gap:12px; padding:16px 14px; border-radius:24px;
+    border:1px solid #4a3880; color:#fff4dc; font-family:'Amiri',serif; font-size:17px; font-weight:700; letter-spacing:1px;
+    background:
+      radial-gradient(1px 1px at 12% 30%, #fff 60%, transparent), radial-gradient(1px 1px at 26% 72%, #fff 60%, transparent),
+      radial-gradient(1.2px 1.2px at 44% 22%, #fff 60%, transparent), radial-gradient(1px 1px at 63% 78%, #fff 60%, transparent),
+      radial-gradient(1.3px 1.3px at 78% 34%, #fff 60%, transparent), radial-gradient(1px 1px at 90% 66%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 55% 50%, #fff 60%, transparent), radial-gradient(1px 1px at 6% 80%, #fff 60%, transparent),
+      radial-gradient(60% 140% at 30% 50%, rgba(255,226,160,.28), transparent 70%),
+      linear-gradient(120deg, #1b1240, #2f2163 55%, #3d2d7a);
+    box-shadow:0 0 22px rgba(160,130,240,.35), inset 0 0 18px rgba(255,226,160,.12);
+    transition:transform .2s, box-shadow .3s;
   }
+  .garden-add:active{ transform:scale(.98); box-shadow:0 0 32px rgba(255,226,160,.45); }
+  .garden-add svg{ width:30px; height:30px; flex:none; filter:drop-shadow(0 0 8px rgba(255,226,160,.85)); animation:moonBreath 4s ease-in-out infinite; }
+  @keyframes moonBreath{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(255,226,160,.6)); } 50%{ filter:drop-shadow(0 0 13px rgba(255,226,160,1)); } }
+  .garden-add small{ display:block; font-family:'Tajawal',sans-serif; font-size:10px; font-weight:400; letter-spacing:1.5px; color:#c9b8ea; margin-top:1px; }
+  .witr-step{ width:28px; height:28px; border-radius:50%; border:1px solid var(--velvet); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-dim); user-select:none; -webkit-user-select:none; }
+  .witr-step.dim{ opacity:.3; pointer-events:none; }
+  .witr-row2{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .witr-row2 .sn-count{ margin:0; min-width:88px; text-align:center; }
+  .witr-del{ margin-left:auto; font-size:11px; color:var(--ink-faint); cursor:pointer; padding:4px 8px; border-radius:10px; }
+  .witr-del.danger{ color:#e06060; border:1px solid #e06060; }
   .garden-form{ margin-top:12px; border:1px solid var(--card-line); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .gf-title{ font-family:'Amiri',serif; font-size:15px; font-weight:700; text-align:center; }
   .gf-templates{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
@@ -1658,8 +1678,13 @@ function renderGarden(){
     } else if (isWitr) {
       const quick = [1, 3, 5, 7];
       html += `<div class="witr-opts">${quick.map(n => `<span class="witr-opt ${v === n ? 'on' : ''}" data-witr="${n}">${n}</span>`).join("")}
-        <input class="witr-other" data-witr-other="${c.id}" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}">
-        ${v ? `<span class="sn-count">${v} rak'ah${v === 1 ? "" : "s"} tonight</span>` : ""}</div>`;
+        <input class="witr-other" data-witr-other="${c.id}" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}"></div>
+        <div class="witr-row2">
+          <span class="witr-step ${v ? '' : 'dim'}" data-wstep="-1">−</span>
+          <span class="sn-count">${v ? `${v} rak'ah${v === 1 ? "" : "s"} tonight` : "not yet tonight"}</span>
+          <span class="witr-step" data-wstep="1">+</span>
+          <span class="witr-del ${gardenConfirm === c.id ? 'danger' : ''}" data-wdel="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>
+        </div>`;
     } else {
       html += `<div class="sn-pips">${Array.from({ length: c.rakahs }, (_, n) => `<span class="sn-pip ${n < v ? 'on' : ''}" data-pip="${n + 1}"></span>`).join("")}
         <span class="sn-count">${v} / ${c.rakahs}</span></div>`;
@@ -1667,7 +1692,7 @@ function renderGarden(){
     html += `</div>`;
   });
   html += `</div>`;
-  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn">+ Add Prayer</div>`;
+  html += gardenForm ? gardenFormHTML() : `<div class="garden-add" id="gardenAddBtn"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M19 4 a11 11 0 1 0 8 15 a9 9 0 1 1 -8 -15 Z" fill="#fff1c9"/></svg><span>+ Add Prayer<small>أضيفي صلاة</small></span></div>`;
   wrap.innerHTML = html;
 
   document.getElementById("gardenArrange")?.addEventListener("click", () => { gardenArrange = !gardenArrange; gardenConfirm = null; renderGarden(); });
@@ -1689,6 +1714,15 @@ function renderGarden(){
       setSunnahValue(k, c.id, sunnahValue(k, c) === n ? 0 : n);
       sunnahChanged();
     }));
+    card.querySelectorAll("[data-wstep]").forEach(b => b.addEventListener("click", () => {
+      setSunnahValue(k, c.id, Math.max(0, Math.min(99, sunnahValue(k, c) + parseInt(b.dataset.wstep, 10)))); // إضافة ركعة أو حذفها بعد الاختيار
+      sunnahChanged();
+    }));
+    card.querySelector("[data-wdel]")?.addEventListener("click", () => {
+      if (gardenConfirm !== c.id) { gardenConfirm = c.id; renderGarden(); return; }
+      plannerData.sunnah.cards = plannerData.sunnah.cards.filter(x => x.id !== c.id);
+      gardenConfirm = null; sunnahChanged();
+    });
     card.querySelector("[data-witr-other]")?.addEventListener("change", (e) => {
       const n = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0));
       setSunnahValue(k, c.id, n);
@@ -1781,15 +1815,16 @@ function palaceSVG(stage, complete){
   const on = n => stage >= n ? "on" : "";
   const lit = complete ? "lit" : "";
   const stars = HOME_STARS.map(st => `<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="${st.r.toFixed(2)}" fill="#fff6e0" ${st.tw ? `class="tw" style="animation-delay:${st.d}s"` : `opacity=".7"`}/>`).join("");
-  const W = "#f6eaf3", INK = "#6b4f96", ROOF = "#8f6cc6", ROOF2 = "#7a58b3", GLASS = "#3b2b63";
+  // خشب دافئ: ألواح عسلية، سقف من ألواح داكنة، إطارات وباب من خشب الجوز
+  const W = "#c99467", INK = "#5a3826", ROOF = "#7c4a30", ROOF2 = "#8e5a3a", GLASS = "#3b2b55", LIGHTWOOD = "#e2b98b";
   // نافذة بستارتين وصندوق زهور
   const win = x => `<g class="${lit}">
-      <rect class="glass" x="${x}" y="132" width="20" height="20" rx="10" ry="10" fill="${GLASS}" stroke="${INK}" stroke-width="1.2"/>
+      <rect class="glass" x="${x}" y="132" width="20" height="20" rx="10" ry="10" fill="${GLASS}" stroke="${ROOF}" stroke-width="2"/>
       <rect class="glass" x="${x}" y="142" width="20" height="10" fill="${GLASS}" stroke="none"/>
       <path d="M${x} 152 H${x + 20}" stroke="${INK}" stroke-width="1.2"/>
       <path d="M${x + 10} 132 V152 M${x} 143 H${x + 20}" stroke="${INK}" stroke-width=".8" opacity=".7"/>
       <path d="M${x + 1} 136 Q${x + 6} 140 ${x + 3} 151 L${x + 1} 151 Z M${x + 19} 136 Q${x + 14} 140 ${x + 17} 151 L${x + 19} 151 Z" fill="#f7c6d9" opacity=".85"/>
-      <rect x="${x - 2}" y="152" width="24" height="5" rx="2" fill="${ROOF2}"/>
+      <rect x="${x - 2}" y="152" width="24" height="5" rx="1.5" fill="${ROOF2}" stroke="${INK}" stroke-width=".6"/>
       ${[2, 7, 12, 17, 21].map((dx, i) => `<circle cx="${x + dx}" cy="${151 - (i % 2)}" r="1.6" fill="${i % 2 ? "#f7a8c8" : "#ffe1ec"}"/>`).join("")}
     </g>`;
   return `<svg class="palace-svg" viewBox="0 0 300 210" aria-hidden="true">
@@ -1826,37 +1861,46 @@ function palaceSVG(stage, complete){
 
     <!-- ١ الأساس والممر -->
     <g class="pp ${on(1)}">
-      <rect x="94" y="180" width="112" height="7" rx="3.5" fill="#d9c8f5" stroke="${INK}" stroke-width="1"/>
-      ${[[146, 192, 7], [141, 200, 8], [150, 206, 9]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="2.6" fill="#d9c8f5" opacity=".75"/>`).join("")}
+      <rect x="94" y="180" width="112" height="7" rx="3.5" fill="#a98a73" stroke="${INK}" stroke-width="1"/>
+      ${[104, 122, 140, 158, 176, 194].map(x => `<path d="M${x} 180.5 V186.5" stroke="${INK}" stroke-width=".6" opacity=".5"/>`).join("")}
+      ${[[146, 192, 7], [141, 200, 8], [150, 206, 9]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="2.6" fill="#b89a82" opacity=".8"/>`).join("")}
     </g>
     <!-- ٢ الجدران -->
     <g class="pp ${on(2)}">
       <rect x="102" y="120" width="96" height="60" rx="3" fill="${W}" stroke="${INK}" stroke-width="1.3"/>
-      <path d="M102 128 H198" stroke="${INK}" stroke-width=".6" opacity=".35"/>
+      ${Array.from({ length: 9 }, (_, i) => `<path d="M103 ${126 + i * 6.4} H197" stroke="${INK}" stroke-width=".7" opacity=".45"/>`).join("")}
+      ${[[118, 129], [176, 148], [126, 167], [186, 161], [110, 154]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1" fill="none" stroke="${INK}" stroke-width=".5" opacity=".45"/>`).join("")}
+      <path d="M102.5 121 V179.5 M197.5 121 V179.5" stroke="${ROOF}" stroke-width="3"/>
     </g>
     <!-- ٣ الباب بقلب صغير، والنوافذ بستائرها -->
     <g class="pp ${on(3)}">
       <path d="M138 180 V154 Q150 140 162 154 V180 Z" fill="${ROOF2}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M144 180 V151 M150 180 V147 M156 180 V151" stroke="${INK}" stroke-width=".6" opacity=".5"/>
+      <g class="${lit}"><circle class="glass" cx="134" cy="150" r="2.4" fill="#7a5a3a"/></g><path d="M134 146 V143 M131.5 147.6 H136.5" stroke="${INK}" stroke-width=".8"/>
       <g class="${lit}"><path class="glass" d="M150 157 c-2.4 -3 -6.6 -.6 -4.4 2.6 L150 164 L154.4 159.6 c2.2 -3.2 -2 -5.6 -4.4 -2.6 Z" fill="#f7c6d9"/></g>
       <circle cx="157.5" cy="169" r="1.3" fill="#ffd98a"/>
       ${win(112)}${win(168)}
     </g>
     <!-- ٤ السقف المقوّس والمدخنة -->
     <g class="pp ${on(4)}">
-      <rect x="170" y="84" width="12" height="26" rx="2" fill="#d9c8f5" stroke="${INK}" stroke-width="1.1"/>
+      <rect x="170" y="84" width="12" height="26" rx="1.5" fill="#9a8476" stroke="${INK}" stroke-width="1.1"/>
+      <path d="M170 92 H182 M170 100 H182 M176 84 V92 M173 92 V100 M179 100 V108" stroke="${INK}" stroke-width=".6" opacity=".55"/>
       <path d="M92 124 Q150 58 208 124 Z" fill="${ROOF}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
-      <path d="M104 116 Q150 72 196 116 M116 108 Q150 80 184 108" fill="none" stroke="#a989dc" stroke-width=".9" opacity=".7"/>
+      <path d="M100 118 Q150 66 200 118 M108 111 Q150 74 192 111 M117 103 Q150 80 183 103 M127 95 Q150 82 173 95" fill="none" stroke="#9b6744" stroke-width="1" opacity=".8"/>
+      <path d="M92 124 Q150 58 208 124" fill="none" stroke="${LIGHTWOOD}" stroke-width="2.2" opacity=".55"/>
       <g class="${lit}"><circle class="glass" cx="150" cy="104" r="8" fill="${GLASS}" stroke="${INK}" stroke-width="1.1"/></g>
       <path d="M150 96 V112 M142 104 H158" stroke="${INK}" stroke-width=".7" opacity=".6"/>
     </g>
     <!-- ٥ الحديقة: سياج صغير وخزامى -->
     <g class="pp ${on(5)}">
-      ${[72, 80, 88, 212, 220, 228].map(x => `<path d="M${x} 186 V176 l2 -3 l2 3 V186" fill="#d9c8f5" opacity=".8"/>`).join("")}
-      <path d="M70 180 H94 M210 180 H234" stroke="#d9c8f5" stroke-width="1.2" opacity=".8"/>
+      ${[72, 80, 88, 212, 220, 228].map(x => `<path d="M${x} 186 V176 l2 -3 l2 3 V186" fill="${LIGHTWOOD}" stroke="${INK}" stroke-width=".5"/>`).join("")}
+      <path d="M70 180 H94 M210 180 H234" stroke="${W}" stroke-width="1.6"/>
+      <g transform="translate(240 170)"><path d="M0 18 V2" stroke="${INK}" stroke-width="1.4"/><rect x="-3.5" y="-5" width="7" height="8" rx="1.5" fill="#3b2b55" stroke="${INK}" stroke-width=".8"/><g class="${lit}"><rect class="glass" x="-2" y="-3.5" width="4" height="5" rx="1" fill="#5a4a6a"/></g></g>
       ${[60, 64, 238, 243, 98, 202].map((x, i) => `<path d="M${x} 188 V${178 - (i % 3) * 2}" stroke="#7d6aa8" stroke-width="1"/>${[0, 3, 6].map(dy => `<circle cx="${x}" cy="${178 - (i % 3) * 2 + dy}" r="1.3" fill="#b9a0ea"/>`).join("")}`).join("")}
     </g>
     <!-- ٦ الاكتمال: دخان دافئ ويراعات ونجمة عابرة -->
     <g class="pp ${on(6)}">
+      <circle cx="134" cy="150" r="7" fill="url(#hGlow)"/><circle cx="240" cy="169" r="8" fill="url(#hGlow)"/>
       <path class="smoke" d="M176 80 q-5 -6 0 -11 q5 -5 0 -11" fill="none" stroke="#efe6ff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
       ${[[66, 164, 0], [236, 166, 1.2], [122, 196, .6], [186, 198, 1.8], [52, 150, 2.4], [252, 146, .3]].map(([x, y, d]) => `<circle class="ff" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="1.4" fill="#ffe7a3"/>`).join("")}
       <path d="M40 30 l26 8" stroke="#fff6e0" stroke-width="1" stroke-linecap="round" opacity=".7"/>
