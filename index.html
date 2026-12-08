@@ -642,7 +642,7 @@
   <div class="note-overlay" id="sleepOverlay">
     <div class="note-sheet prayer-sheet">
       <div class="note-head">
-        <span class="icon">☾</span>
+        <span class="icon">🛌</span>
         <span class="title">Sleep</span>
         <span class="note-close" id="sleepClose">✕</span>
       </div>
@@ -783,12 +783,12 @@ const BOXES = [
   { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
   { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
   { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
-  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true], ["Sleep",false] ] },
+  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Elixir",false], ["Sleep",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"☾" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌" };
 
 // --- الهيكل الموحد للبيانات ---
 let plannerData = {
@@ -1453,9 +1453,9 @@ document.getElementById("prayerSummaryToggle").addEventListener("click", () => {
 // متتبّع النوم (Vital → Sleep) — سجل مستقل لكل يوم بتاريخ الاستيقاظ
 // ============================================================
 const SLEEP_QUALITIES = [
-  { key: "poor", emoji: "🌕", label: "Poor" },
-  { key: "fair", emoji: "🌓", label: "Fair" },
   { key: "good", emoji: "🌑", label: "Good" },
+  { key: "fair", emoji: "🌓", label: "Fair" },
+  { key: "poor", emoji: "🌕", label: "Poor" },
 ];
 const SLEEP_Q_EMOJI = Object.fromEntries(SLEEP_QUALITIES.map(q => [q.key, q.emoji]));
 let sleepOpen = false, sleepDate = null, sleepWeek = null;
@@ -1576,7 +1576,7 @@ function renderSleepHistory(){
       }).join("")}
     </div>
     <div class="sleep-q-counts">
-      ${[...SLEEP_QUALITIES].reverse().map(o => `<div class="prayer-stat"><div class="num">${counts[o.key]}</div><div class="lbl">${o.emoji} ${o.label.toUpperCase()}</div></div>`).join("")}
+      ${SLEEP_QUALITIES.map(o => `<div class="prayer-stat"><div class="num">${counts[o.key]}</div><div class="lbl">${o.emoji} ${o.label.toUpperCase()}</div></div>`).join("")}
     </div>`;
 
   wrap.querySelectorAll("[data-wk]").forEach(b => b.addEventListener("click", () => {
