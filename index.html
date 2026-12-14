@@ -4603,7 +4603,7 @@ function essCount(e, k = getViewingDateKey()){
       const r = sub("VITAL-Fitness");
       const n = doneIn("VITAL-Fitness");
       const m = Object.entries(r.minutes || {}).reduce((a, [key, v]) => a + (r[key] ? v : 0), 0);
-      return [n ? `🤸${n}` : "", m ? `⏱️${m}m` : ""].filter(Boolean).join(" ");
+      return [n ? `🩰${n}` : "", m ? `⌚️${m}m` : ""].filter(Boolean).join(" ");
     }
     case "FLUFFY-Opaline": {
       const n = doneIn("FLUFFY-Opaline");
