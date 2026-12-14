@@ -1206,7 +1206,7 @@ const BOXES = [
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Wellbeing":"🪭", "Viands":"🧉" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Wellbeing":"🪭", "Viands":"🍯" };
 
 // ============================================================
 // Weekly Focus — ONE DAY · ONE FOCUS · ONE VISIBLE PROGRESS
@@ -1255,7 +1255,7 @@ const DEFAULT_LAYER = {
   "SANCTUM-Quranic":"optional", "SANCTUM-Magnificent":"optional", "SHELTER-Home":"optional", "SHELTER-Declutter":"optional",
   "VITAL-Nutrients":"optional", "VITAL-Elixir":"optional", "VITAL-Fitness":"optional",
   "SHELTER-Clever":"joy", "LUMINARY-Tranquil":"joy", "FLUFFY-Delicate":"joy",
-  "LUMINARY-Slow living":"essential", "FLUFFY-Belle":"optional", "FLUFFY-Velvet":"optional",
+  "LUMINARY-Slow living":"essential", "FLUFFY-Belle":"essential", "FLUFFY-Velvet":"optional",
   "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream",
 };
 // مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
@@ -1494,9 +1494,14 @@ async function savePlanner() {
 
 // نقل بيانات الإصدار السابق (حالة المهام كانت مخزّنة بلا تاريخ) إلى صفحة يومها
 function migrateLegacyTasks(){
+  if (!plannerData.settings.belleEssential) { // طلبتها صراحةً: Belle ضمن الأساسيات
+    plannerData.taskMeta ??= {};
+    if (plannerData.taskMeta["FLUFFY-Belle"]) plannerData.taskMeta["FLUFFY-Belle"].layer = "essential";
+    plannerData.settings.belleEssential = true;
+  }
   if (!plannerData.settings.collectionsV2) {
     plannerData.taskMeta ??= {};
-    [["LUMINARY-Slow living","essential"], ["LUMINARY-Tranquil","joy"], ["FLUFFY-Delicate","joy"], ["FLUFFY-Belle","optional"], ["FLUFFY-Velvet","optional"]]
+    [["LUMINARY-Slow living","essential"], ["LUMINARY-Tranquil","joy"], ["FLUFFY-Delicate","joy"], ["FLUFFY-Belle","essential"], ["FLUFFY-Velvet","optional"]]
       .forEach(([id, layer]) => { if (plannerData.taskMeta[id]) plannerData.taskMeta[id].layer = layer; });
     plannerData.settings.collectionsV2 = true;
   }
