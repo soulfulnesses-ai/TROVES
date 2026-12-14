@@ -213,9 +213,6 @@
   .focus-prog{ display:flex; align-items:center; gap:10px; padding:0 16px 12px 76px; margin-top:-4px; }
   .box.focus .box-tasks{ padding-left:76px; }
 
-  .brand{ display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 -2px; color:var(--ink-faint); }
-  .brand-mark{ display:block; }
-  .brand-name{ font-family:'Amiri',serif; font-size:11px; letter-spacing:4.5px; padding-top:2px; }
 
   .ted-sheet{ max-height:86vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .ted-row{ padding:10px 0; border-bottom:1px dashed var(--card-line); }
@@ -236,28 +233,83 @@
   .ted-add input{ flex:1; background:transparent; border:none; border-bottom:1px solid var(--card-line); color:var(--ink); font-family:'Amiri',serif; font-size:15px; padding:4px 0; outline:none; }
   .ted-add .ted-act{ font-size:13px; }
 
+  /* THE TREASURE CHEST */
+  .chest-wrap{ margin:2px 0 6px; }
+  .chest-row{ display:flex; align-items:center; justify-content:center; gap:18px; }
+  .chest-side{ width:28px; height:28px; flex:none; }
+  .dreams-btn{ display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-faint); opacity:.5; cursor:pointer; border-radius:50%; transition:.2s; }
+  .dreams-btn.open{ opacity:1; color:var(--ink-dim); box-shadow:inset 0 0 0 1px var(--card-line); }
+  .chest{ display:flex; flex-direction:column; align-items:center; cursor:pointer; color:var(--ink-dim); -webkit-tap-highlight-color:transparent; transition:transform .25s; }
+  .chest:active{ transform:scale(.95); }
+  .chest-svg{ width:70px; height:56px; display:block; overflow:visible; }
+  .chest-svg .c-fill{ fill:var(--card); stroke:currentColor; stroke-width:1.1; stroke-linejoin:round; }
+  .chest-svg .c-inner{ fill:var(--card-line); stroke:currentColor; stroke-width:1.1; stroke-linejoin:round; }
+  .chest-svg .c-band{ fill:none; stroke:currentColor; stroke-width:.7; opacity:.45; }
+  .chest-svg .c-foot{ fill:currentColor; opacity:.6; }
+  .chest-svg .c-lock path{ fill:currentColor; }
+  .chest-svg .c-ribbon{ fill:none; stroke:currentColor; stroke-width:.6; opacity:.5; stroke-dasharray:1.4 1.6; }
+  .chest-svg .c-keyheart path{ fill:none; stroke:currentColor; stroke-width:1.2; }
+  .chest-svg .c-keyline{ fill:none; stroke:currentColor; stroke-width:1.1; stroke-linecap:round; }
+  .chest-svg .c-key{ transition:transform .4s; }
+  .chest-svg .c-glow{ fill:#fff6d8; opacity:.85; filter:blur(1.6px); }
+  .chest-svg .c-star{ fill:currentColor; animation:twinkle 2.4s ease-in-out infinite; }
+  .chest-svg .c-star.small{ animation-delay:.8s; } .chest-svg .c-star.small2{ animation-delay:1.5s; }
+  @keyframes twinkle{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+  .chest-name{ font-family:'Amiri',serif; font-weight:700; font-size:12px; letter-spacing:5px; margin-top:4px; padding-left:5px; color:var(--ink-dim); }
+  .chest-sub{ font-size:8.5px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-faint); opacity:.7; }
+
+  .treasures{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px 8px; margin:14px 0 10px; }
+  .treasure{ grid-column:span 2; display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px 10px; cursor:pointer;
+    background:var(--card); border:1px solid var(--card-line); border-radius:18px; transition:.2s; }
+  .treasure:nth-child(4){ grid-column:2 / span 2; }
+  .treasure .box-icon{ width:42px; height:42px; border-radius:50%; font-size:18px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.15); }
+  .tr-name{ font-family:'Amiri',serif; font-weight:700; font-size:12.5px; letter-spacing:1px; text-transform:uppercase; }
+  .treasure.today{ box-shadow:0 0 0 1px var(--bx), 0 0 16px color-mix(in srgb, var(--bx) 55%, transparent); }
+  .treasure.sel{ background:var(--bg); border-color:var(--bx); }
+  .treasure:active{ transform:scale(.96); }
+  .box.in-chest{ margin-bottom:10px; }
+
+  .dreams-panel{ margin:14px 0 6px; }
+  .dreams-title{ text-align:center; font-family:'Amiri',serif; font-size:14px; letter-spacing:1.5px; color:var(--ink-dim); margin-bottom:8px; }
+
+  /* المجموعات الأربع — إطار لكل صندوق بلونه واسمه في الزاوية */
+  .coll-toggle{ display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; color:var(--ink-faint); padding:6px 0; }
+  .coll-toggle .ct-sym{ font-size:13px; }
+  .coll-toggle .ct-name{ font-family:'Amiri',serif; font-size:13px; letter-spacing:1.6px; text-transform:uppercase; }
+  .coll-toggle.main .ct-name{ font-size:15px; letter-spacing:2.4px; }
+  .coll-toggle.open{ color:var(--ink-dim); }
+  .coll-sub{ display:flex; justify-content:center; gap:26px; margin-top:-2px; }
+  .coll-sub .coll-toggle{ opacity:.8; }
+  .coll-sub .coll-toggle .ct-name{ font-size:11.5px; }
+  .coll-groups{ display:flex; flex-direction:column; gap:10px; }
+  .coll-group{ position:relative; background:var(--card); border:1px solid color-mix(in srgb, var(--bx) 45%, var(--card-line)); border-radius:14px;
+    padding:20px 14px 4px; box-shadow:inset 3px 0 0 var(--bx); }
+  .coll-corner{ position:absolute; top:-1px; right:-1px; font-family:'Amiri',serif; font-weight:700; font-size:10px; letter-spacing:1.4px; text-transform:uppercase;
+    color:#fff; background:var(--bx); padding:2px 10px 1px; border-radius:0 14px 0 10px; }
+  .coll-group .task{ padding:7px 0; }
+  .task.tracker, .task.plain{ cursor:pointer; }
+  .tr-pad{ width:18px; flex:none; }
+  .coll-head{ text-align:center; font-family:'Amiri',serif; font-size:11.5px; letter-spacing:1.8px; text-transform:uppercase; color:var(--ink-faint); margin:4px 0 -4px; }
+  .tr-status{ font-size:12px; color:var(--ink-dim); white-space:nowrap; }
+  .tr-status.empty{ color:var(--ink-faint); opacity:.5; }
+
+  /* أجواء الأيام الخاصة */
+  .fb-lights{ position:absolute; left:0; right:0; top:0; width:100%; height:34px; color:var(--ink-faint); }
+  .day-thursday{ padding-top:30px !important; }
+  .day-thursday::before{ background:radial-gradient(circle at 10% 10%,#f6c36b,transparent 45%),radial-gradient(circle at 90% 20%,#f39ac0,transparent 50%),radial-gradient(circle at 50% 120%,#b9a6ec,transparent 60%) !important; opacity:.4 !important; }
+  .day-friday::before{ background:radial-gradient(circle at 20% 0%,#a9c6e0,transparent 60%),radial-gradient(circle at 100% 100%,#c9d8ea,transparent 60%) !important; }
+  .day-saturday::before{ background:radial-gradient(circle at 15% 0%,#cabdf0,transparent 60%),radial-gradient(circle at 100% 100%,#7c6aab,transparent 65%) !important; opacity:.42 !important; }
+  .fb-moon{ position:absolute; left:14px; top:8px; font-size:22px; color:var(--ink-faint); opacity:.45; }
+  .fb-moon.sat{ font-size:18px; top:10px; }
+
   .layer-label{ font-size:9.5px; letter-spacing:1.8px; text-transform:uppercase; color:var(--ink-faint); margin-top:10px; padding-bottom:2px; }
   .layer-label:first-child{ margin-top:0; }
-  .treasure-label{ cursor:pointer; }
-  .treasure-label span{ font-size:8px; opacity:.6; margin-inline-start:4px; }
-  .treasure-label.open span{ opacity:1; }
   .task.off-day{ opacity:.45; }
   .box-foot{ display:flex; align-items:center; justify-content:space-between; height:22px; margin-top:4px; }
   .box-edit{ font-size:11px; color:var(--ink-faint); opacity:.4; cursor:pointer; padding:2px 6px 2px 0; }
   .box-foot .hidden-add{ margin:0; flex:1; }
 
-  .rituals-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 4px; padding:2px 0; }
-  .ritual-chip{ width:60px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:6px 0 4px; border-radius:12px; transition:.2s; }
-  .rc-icon{ font-size:19px; opacity:.4; filter:grayscale(.5); transition:.2s; }
-  .rc-name{ font-family:'Amiri',serif; font-size:11px; color:var(--ink-faint); max-width:58px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ritual-chip.done{ background:var(--card); box-shadow:inset 0 0 0 1px var(--card-line); }
-  .ritual-chip.done .rc-icon{ opacity:1; filter:none; }
-  .ritual-chip.done .rc-name{ color:var(--ink-dim); }
-  .ritual-chip:active{ transform:scale(.94); }
 
-  .focus-stars{ font-size:10px; letter-spacing:4px; color:var(--ink-dim); }
-  .focus-stars.empty{ color:var(--ink-faint); opacity:.5; }
-  .treasures-card{ background:var(--card); border:1px solid var(--card-line); border-radius:14px; padding:12px 16px 6px; }
   .wf-others{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
   .box.mini{ box-shadow:none; }
   .box.mini:not(.open){ opacity:.78; }
@@ -817,16 +869,7 @@
 </head>
 <body>
 
-  <div class="brand" aria-label="TROVES">
-    <svg class="brand-mark" viewBox="0 0 24 22" width="17" height="16" aria-hidden="true">
-      <path d="M12 1.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor"/>
-      <path d="M4.2 11.5L5.6 6.2l14 3.4-1.4 1.9" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
-      <path d="M3.5 11.5h17v7.2a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
-      <path d="M3.5 14.2h17" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>
-      <circle cx="12" cy="14.2" r="1" fill="currentColor"/>
-    </svg>
-    <span class="brand-name">TROVES</span>
-  </div>
+  <div class="chest-wrap" id="chestWrap"></div>
 
   <div class="quote-line">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
 
@@ -1146,15 +1189,15 @@ function getBadgeGradient(){
 
 const BOXES = [
   { key:"SANCTUM",  name:"Sanctum",  icon:"icon-sanctum",  emoji:"🗝️", tasks:[ ["Orison",false], ["Rosary",true], ["Quranic",false], ["Sanctuary",false], ["Magnificent",false] ] },
-  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
-  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
-  { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
-  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Sleep",false], ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true] ] },
+  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true], ["Journaling",false] ] },
+  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false], ["Investing",false], ["Saving",false] ] },
+  { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false], ["Voice training",false], ["Light shower",false], ["Everything shower",false] ] },
+  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Sleep",false], ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false], ["Purgation",true], ["Body monitoring",false] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Investing":"🪙", "Saving":"🫙", "Voice training":"🎐", "Light shower":"🚿", "Everything shower":"🛁", "Body monitoring":"🩺", "Journaling":"🪶" };
 
 // ============================================================
 // Weekly Focus — ONE DAY · ONE FOCUS · ONE VISIBLE PROGRESS
@@ -1165,9 +1208,9 @@ const WEEK_FOCUS = [
   { day:"MONDAY",    name:"Vital",        line:"Health & strength",                            box:"VITAL",    rest:false, emoji:"🥢" },
   { day:"TUESDAY",   name:"Fluffy",       line:"Femininity & intensive self-care",             box:"FLUFFY",   rest:false, emoji:"🌸" },
   { day:"WEDNESDAY", name:"Luminary",     line:"Mind · healing · creativity · deep work",      box:"LUMINARY", rest:false, emoji:"🪽" },
-  { day:"THURSDAY",  name:"Velvet Day",   line:"A free day — nothing to catch up on",          box:null,       rest:true,  emoji:"🎀" },
+  { day:"THURSDAY",  name:"Wander Day",   line:"Going out · cafés · exploring · little adventures", box:null,  rest:true,  emoji:"🎀" },
   { day:"FRIDAY",    name:"Sanctum",      line:"Worship · stillness · rest",                   box:"SANCTUM",  rest:true,  emoji:"🗝️" },
-  { day:"SATURDAY",  name:"Slow Living",  line:"Complete rest — all the time in the world",    box:null,       rest:true,  emoji:"🌨️" },
+  { day:"SATURDAY",  name:"Velvet Day",   line:"Complete rest · sleep · reading · cozy home",  box:null,       rest:true,  emoji:"🌨️" },
 ];
 const weeklyFocusOn = () => plannerData.settings.weeklyFocusOn !== false;
 const focusFor = k => WEEK_FOCUS[parseKey(k).getDay()];
@@ -1178,20 +1221,34 @@ const isRestDayKey = k => WEEK_FOCUS[parseKey(k).getDay()].rest;
 // التصنيف الافتراضي يُقرأ فقط ولا يُكتب في البيانات — لا ترحيل ولا مساس بالسجلات
 // ============================================================
 const LAYERS = [
-  { key:"ritual",   label:"Rituals" },
-  { key:"focus",    label:"Focus" },
-  { key:"treasure", label:"Little Treasures" },
-  { key:"review",   label:"To sort" },
+  { key:"essential", label:"Essentials", sym:"✧" },
+  { key:"optional",  label:"Optional",   sym:"◇" },
+  { key:"joy",       label:"Joy",        sym:"♡" },
+  { key:"dream",     label:"Dreams",     sym:"✩" },
+  { key:"review",    label:"To sort",    sym:"·" },
 ];
+// أسماء المرحلة السابقة تُقرأ بمقابلها الجديد (لا إعادة كتابة للبيانات)
+const LEGACY_LAYER = { ritual:"essential", focus:"optional", treasure:"joy" };
 const DEFAULT_LAYER = {
-  "SANCTUM-Orison":"ritual", "SANCTUM-Rosary":"ritual", "VITAL-Sleep":"ritual", "VITAL-Elixir":"ritual",
-  "VITAL-Water":"ritual", "VITAL-Nutrients":"ritual", "VITAL-Purgation":"ritual", "FLUFFY-Opaline":"ritual",
-  "SANCTUM-Magnificent":"focus", "LUMINARY-Tranquil":"focus", "SHELTER-Home":"focus", "SHELTER-Declutter":"focus", "VITAL-Fitness":"focus",
+  "SANCTUM-Orison":"essential", "SANCTUM-Rosary":"essential", "SANCTUM-Sanctuary":"essential",
+  "VITAL-Sleep":"essential", "VITAL-Purgation":"essential", "VITAL-Water":"essential", "VITAL-Body monitoring":"essential",
+  "FLUFFY-Opaline":"essential", "FLUFFY-Light shower":"essential", "LUMINARY-Journaling":"essential",
+  "SANCTUM-Quranic":"optional", "SANCTUM-Magnificent":"optional", "SHELTER-Home":"optional", "SHELTER-Declutter":"optional",
+  "VITAL-Nutrients":"optional", "VITAL-Elixir":"optional", "VITAL-Fitness":"optional",
+  "SHELTER-Clever":"joy", "FLUFFY-Voice training":"joy", "FLUFFY-Everything shower":"joy",
+  "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream", "SHELTER-Investing":"dream", "SHELTER-Saving":"dream",
 };
+// مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
+const DEFAULT_DAYS = { "FLUFFY-Light shower":[5], "FLUFFY-Everything shower":[2] };
+// مهام متابعة: تُعرض حالتها بدل مربع التأشير
+const TRACKERS = new Set(["SANCTUM-Orison", "VITAL-Sleep", "VITAL-Water", "VITAL-Body monitoring"]);
+const BOX_COLORS = { SANCTUM:"#7fa3c4", LUMINARY:"#9c8fc9", SHELTER:"#a97b4f", FLUFFY:"#d48aa6", VITAL:"#a3324a" };
 const DAY_LETTERS = ["S","M","T","W","T","F","S"];
 function taskMeta(id){
   const m = plannerData.taskMeta?.[id] || {};
-  return { layer: m.layer || DEFAULT_LAYER[id] || "review", days: Array.isArray(m.days) ? m.days : null, archived: !!m.archived, box: m.box || null };
+  const layer = LEGACY_LAYER[m.layer] || m.layer || DEFAULT_LAYER[id] || "review";
+  const days = Array.isArray(m.days) ? m.days : (m.days === null ? null : DEFAULT_DAYS[id] || null);
+  return { layer, days, archived: !!m.archived, box: m.box || null };
 }
 function setTaskMeta(id, patch){
   plannerData.taskMeta[id] = { ...(plannerData.taskMeta[id] || {}), ...patch };
@@ -1213,9 +1270,9 @@ function isEntryVisible(e){
   if (state.phase.key === "DORMANCY" && !e.fixed && !t?.pulled) return false;
   return true;
 }
-function isRitualToday(e, k = getViewingDateKey()){
-  const m = taskMeta(e.id);
-  return m.layer === "ritual" && (!m.days || m.days.includes(parseKey(k).getDay()));
+function isScheduled(e, k = getViewingDateKey()){
+  const d = taskMeta(e.id).days;
+  return !d || d.includes(parseKey(k).getDay());
 }
 const entryIcon = e => TASK_ICONS[e.title] || "✦";
 
@@ -1850,6 +1907,7 @@ function closePrayerTracker(){
   state.prayerOverlayOpen = false;
   document.getElementById("prayerOverlay").classList.remove("open");
   flushSave();
+  renderBoxes();
 }
 
 const fardOpen = new Set(); // صلوات فُتحت خياراتها الثلاثة مؤقتًا
@@ -2469,6 +2527,7 @@ function closeSleep(){
   sleepOpen = false;
   document.getElementById("sleepOverlay").classList.remove("open");
   flushSave();
+  renderBoxes();
   if (state.calOpen) renderCalendar();
 }
 function setSleepDate(k){
@@ -2661,6 +2720,7 @@ function closeAdhkarTracker(){
   confirmingAdhkarDelete.clear();
   document.getElementById("adhkarOverlay").classList.remove("open");
   flushSave();
+  renderBoxes();
 }
 
 function renderAdhkarList(){
@@ -3898,13 +3958,13 @@ function openTaskPage(e){
 function buildBoxElement(box, opts = {}){
   // opts.focus: صندوق اليوم (مفتوح افتراضيًا) · opts.progress: تقدّم Focus وحده · opts.mini: صندوق جانبي هادئ
   const focusKey = "focus:" + getViewingDateKey();
-  const isExpanded = opts.focus ? !plannerData.ui.expandedBoxes[focusKey] : !!plannerData.ui.expandedBoxes[box.key];
+  const isExpanded = opts.onHead ? true : opts.focus ? !plannerData.ui.expandedBoxes[focusKey] : !!plannerData.ui.expandedBoxes[box.key];
   const boxEl = document.createElement("div");
   boxEl.className = "box" + (isExpanded ? " open" : "") + (opts.focus ? " focus" : "") + (opts.mini ? " mini" : "");
 
   const entries = boxEntries(box.key);
   const visible = entries.filter(isEntryVisible);
-  const core = visible.filter(e => taskMeta(e.id).layer !== "treasure");
+  const core = visible.filter(e => ["essential", "optional"].includes(taskMeta(e.id).layer));
   const allDone = core.length > 0 && core.every(e => peekDayTask(e.id)?.completed);
 
   const headEl = document.createElement("div");
@@ -3915,6 +3975,7 @@ function buildBoxElement(box, opts = {}){
     <div class="box-caret">▼</div>
   `;
   headEl.addEventListener("click", () => {
+    if (opts.onHead) { opts.onHead(); return; }
     if (opts.focus) {
       if (isExpanded) plannerData.ui.expandedBoxes[focusKey] = true;
       else delete plannerData.ui.expandedBoxes[focusKey];
@@ -3938,24 +3999,11 @@ function buildBoxElement(box, opts = {}){
   LAYERS.forEach(L => {
     const list = visible.filter(e => taskMeta(e.id).layer === L.key);
     if (!list.length) return;
-    if (L.key === "treasure") {
-      const tOpen = !!plannerData.ui.expandedBoxes["treasure:" + box.key];
-      const lab = document.createElement("div");
-      lab.className = "layer-label treasure-label" + (tOpen ? " open" : "");
-      lab.innerHTML = `${L.label} <span>✦</span>`;
-      lab.addEventListener("click", () => {
-        plannerData.ui.expandedBoxes["treasure:" + box.key] = !tOpen;
-        updateTasksUI();
-      });
-      tasksEl.appendChild(lab);
-      if (tOpen) list.forEach(e => tasksEl.appendChild(buildTaskRow(e)));
-      return;
-    }
     const lab = document.createElement("div");
     lab.className = "layer-label";
-    lab.textContent = L.label;
+    lab.textContent = `${L.sym} ${L.label}`;
     tasksEl.appendChild(lab);
-    list.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: L.key === "ritual" && !isRitualToday(e) })));
+    list.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: !isScheduled(e) })));
   });
 
   // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
@@ -4138,12 +4186,13 @@ function renderVV(){
 // --- Weekly Focus: لافتة اليوم + الأساسيات + صندوق التركيز ---
 function buildFocusBanner(f){
   const b = document.createElement("div");
-  b.className = "focus-banner" + (f.rest ? " rest" : "") + (f.box ? ` fb-${f.box.toLowerCase()}` : " fb-free");
+  b.className = "focus-banner" + (f.rest ? " rest" : "") + (f.box ? ` fb-${f.box.toLowerCase()}` : " fb-free") + ` day-${f.day.toLowerCase()}`;
   b.innerHTML = `
     <div class="fb-kicker">${f.day} · ${f.rest ? (f.day === "FRIDAY" ? "SERENITY" : f.day === "THURSDAY" ? "FREEDOM" : "REST") : "FOCUS"}</div>
     <div class="fb-name"><span class="fb-emoji">${f.emoji}</span>${f.name}</div>
     <div class="fb-line">${f.line}</div>
-    <div class="fb-switch" title="العرض الكلاسيكي">◌</div>`;
+    <div class="fb-switch" title="العرض الكلاسيكي">◌</div>
+    ${f.day === "THURSDAY" ? WANDER_LIGHTS : f.day === "FRIDAY" ? `<div class="fb-moon">☾</div>` : f.day === "SATURDAY" ? `<div class="fb-moon sat">☁︎</div>` : ""}`;
   b.querySelector(".fb-switch").addEventListener("click", (e) => {
     e.stopPropagation();
     plannerData.settings.weeklyFocusOn = false;
@@ -4156,9 +4205,9 @@ function buildFocusBanner(f){
 // ✎ تنظيم مهام صندوق: الطبقة، أيام الطقس، النقل، الأرشفة، الإضافة
 // الأرشفة تُخفي المهمة فقط — سجلّاتها السابقة تبقى كما هي
 // ============================================================
-let tedBox = null, tedNewLayer = "treasure", tedConfirm = null, tedMove = null;
+let tedBox = null, tedNewLayer = "optional", tedConfirm = null, tedMove = null;
 function openTaskEditor(boxKey){
-  tedBox = boxKey; tedNewLayer = "treasure"; tedConfirm = null; tedMove = null;
+  tedBox = boxKey; tedNewLayer = "optional"; tedConfirm = null; tedMove = null;
   renderTaskEditor();
   document.getElementById("taskEdOverlay").classList.add("open");
 }
@@ -4190,7 +4239,7 @@ function renderTaskEditor(){
       <div class="ted-pills">
         ${LAYERS.map(L => `<span class="ted-pill ${m.layer === L.key ? "on" : ""}" data-layer="${L.key}" data-id="${e.id}">${L.label}</span>`).join("")}
       </div>
-      ${m.layer === "ritual" ? `<div class="ted-days">${DAY_LETTERS.map((d, i) =>
+      ${m.layer !== "dream" ? `<div class="ted-days">${DAY_LETTERS.map((d, i) =>
         `<span class="ted-day ${!m.days || m.days.includes(i) ? "on" : ""}" data-day="${i}" data-id="${e.id}">${d}</span>`).join("")}</div>` : ""}
       ${tedMove !== e.id ? "" : `<div class="ted-pills">
         ${BOXES.filter(b => b.key !== tedBox).map(b => `<span class="ted-pill" data-move="${b.key}" data-id="${e.id}">→ ${b.name}</span>`).join("")}
@@ -4261,31 +4310,181 @@ function renderTaskEditor(){
 document.getElementById("tedClose").addEventListener("click", closeTaskEditor);
 document.getElementById("taskEdOverlay").addEventListener("click", (e) => { if (e.target.id === "taskEdOverlay") closeTaskEditor(); });
 
-// طقوس اليوم: صف أيقونات صغير هادئ — فقط ما هو مجدول لهذا اليوم، بلا عدّاد
-function buildRitualsRow(list){
-  const row = document.createElement("div");
-  row.className = "rituals-row";
-  list.forEach(e => {
-    const done = !!peekDayTask(e.id)?.completed;
-    const chip = document.createElement("div");
-    chip.className = "ritual-chip" + (done ? " done" : "");
-    chip.innerHTML = `<span class="rc-icon">${entryIcon(e)}</span><span class="rc-name">${escapeHTML(e.title)}</span>`;
-    chip.addEventListener("click", () => { getDayTask(e.id).completed = !done; updateTasksUI(); });
-    row.appendChild(chip);
+// ============================================================
+// THE TREASURE CHEST — صندوق الكنز ومفتاحه يفتح كنوز الحياة الخمسة
+// ============================================================
+const WANDER_LIGHTS = `<svg class="fb-lights" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 6 Q80 34 160 14 T320 8" fill="none" stroke="currentColor" stroke-width=".8" opacity=".35"/>
+  ${[[22,15],[58,24],[96,28],[134,22],[172,13],[212,10],[252,13],[292,10]].map(([x,y],i) =>
+    `<circle cx="${x}" cy="${y + 4}" r="3.2" fill="${["#f6c36b","#f39ac0","#b9a6ec","#9fd3e8"][i % 4]}" opacity=".85"/>`).join("")}
+</svg>`;
+
+function chestSVG(open){
+  const heart = (x, y, sc) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M0 2.2C0 .6 1.3-.4 2.6.3 3.2.6 3.5 1.1 3.5 1.1S3.8.6 4.4.3C5.7-.4 7 .6 7 2.2 7 4.3 3.5 6.6 3.5 6.6S0 4.3 0 2.2z"/>`;
+  const lid = open
+    ? `<path d="M14 27L18 8Q34 3.5 50 8L54 27Z" class="c-inner"/>
+       <path d="M18 8Q34 3.5 50 8" class="c-band"/>
+       <ellipse cx="34" cy="27" rx="20" ry="3.4" class="c-glow"/>
+       <path d="M34 -3l1.3 3.2 3.2 1.3-3.2 1.3L34 6l-1.3-3.2-3.2-1.3 3.2-1.3z" class="c-star"/>
+       <path d="M24 2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" class="c-star small"/>
+       <path d="M45 0l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="c-star small2"/>`
+    : `<path d="M11 27Q11 11 34 11Q57 11 57 27Z" class="c-fill"/>
+       <path d="M15.5 21Q34 12.5 52.5 21" class="c-band"/>
+       <path d="M24 12.6V27M44 12.6V27" class="c-band"/>`;
+  return `<svg class="chest-svg ${open ? "is-open" : ""}" viewBox="0 -6 76 60" aria-hidden="true">
+    ${lid}
+    <path d="M11 27H57V44Q57 50 51 50H17Q11 50 11 44Z" class="c-fill"/>
+    <path d="M11 30.5H57" class="c-band"/>
+    <path d="M24 30.5V50M44 30.5V50" class="c-band"/>
+    <circle cx="16" cy="51.6" r="1.6" class="c-foot"/><circle cx="52" cy="51.6" r="1.6" class="c-foot"/>
+    <g class="c-lock">${heart(30.5, 27.5, 1)}</g>
+    <g class="c-key" transform="rotate(${open ? -8 : 18} 66 40)">
+      <path d="M38 33Q50 36 62.5 37.5" class="c-ribbon"/>
+      <g class="c-keyheart">${heart(62.6, 35.4, .9)}</g>
+      <path d="M65.8 41.4V50.5M65.8 48.2h2.4M65.8 45.6h1.8" class="c-keyline"/>
+    </g>
+  </svg>`;
+}
+
+function renderChest(){
+  const wrap = document.getElementById("chestWrap");
+  if (!wrap) return;
+  const ui = plannerData.ui;
+  const k = getViewingDateKey();
+  const f = focusFor(k);
+  const glowKey = weeklyFocusOn() ? f.box : null;
+  wrap.innerHTML = `
+    <div class="chest-row">
+      <span class="chest-side"></span>
+      <div class="chest ${ui.chestOpen ? "open" : ""}" id="chestBtn" role="button" aria-label="TROVES">
+        ${chestSVG(!!ui.chestOpen)}
+        <div class="chest-name">TROVES</div>
+        <div class="chest-sub">Your life collection</div>
+      </div>
+      <span class="chest-side dreams-btn ${ui.dreamsOpen ? "open" : ""}" id="dreamsBtn" title="Dreams & Life Projects">✩</span>
+    </div>`;
+  wrap.querySelector("#chestBtn").addEventListener("click", () => {
+    ui.chestOpen = !ui.chestOpen;
+    if (!ui.chestOpen) ui.chestSel = null;
+    scheduleSave(); renderChest();
   });
+  wrap.querySelector("#dreamsBtn").addEventListener("click", () => {
+    ui.dreamsOpen = !ui.dreamsOpen; scheduleSave(); renderChest();
+  });
+
+  if (ui.dreamsOpen) {
+    const panel = document.createElement("div");
+    panel.className = "dreams-panel";
+    panel.innerHTML = `<div class="dreams-title">✩ Dreams & Life Projects</div>`;
+    const c = buildCollection("dream", { anyDay: true, plain: true });
+    if (c) panel.appendChild(c);
+    else panel.insertAdjacentHTML("beforeend", `<div class="box-empty">—</div>`);
+    wrap.appendChild(panel);
+  }
+
+  if (!ui.chestOpen) return;
+  const grid = document.createElement("div");
+  grid.className = "treasures";
+  BOXES.forEach(box => {
+    const t = document.createElement("div");
+    t.className = "treasure" + (ui.chestSel === box.key ? " sel" : "") + (glowKey === box.key ? " today" : "");
+    t.style.setProperty("--bx", BOX_COLORS[box.key]);
+    t.innerHTML = `<div class="box-icon ${box.icon}">${box.emoji}</div><div class="tr-name">${box.name}</div>`;
+    t.addEventListener("click", () => {
+      ui.chestSel = ui.chestSel === box.key ? null : box.key;
+      scheduleSave(); renderChest();
+    });
+    grid.appendChild(t);
+  });
+  wrap.appendChild(grid);
+  const sel = BOXES.find(b => b.key === ui.chestSel);
+  if (sel) {
+    const boxEl = buildBoxElement(sel, { onHead: () => { ui.chestSel = null; scheduleSave(); renderChest(); } });
+    boxEl.classList.add("in-chest");
+    wrap.appendChild(boxEl);
+  }
+}
+
+// ============================================================
+// المجموعات الأربع: تجمع المهام من الصناديق الخمسة، كل صندوق في إطار بلونه
+// ============================================================
+// حالة مهام المتابعة (بدل مربع التأشير)
+function trackerStatus(e, k = getViewingDateKey()){
+  if (e.id === "SANCTUM-Orison") {
+    const rec = plannerData.prayers[k] || {};
+    const logged = PRAYERS.filter(pr => rec[pr]).length;
+    if (!logged) return "";
+    return `${PRAYERS.filter(pr => rec[pr] === "ontime").length}/5 💠`;
+  }
+  if (e.id === "VITAL-Sleep") {
+    const rec = plannerData.sleepLog[k];
+    const min = sleepMinutes(rec);
+    return [min ? fmtSleep(min, true) : "", SLEEP_Q_EMOJI[rec?.quality] || ""].filter(Boolean).join(" ");
+  }
+  if (e.id === "VITAL-Water") {
+    const rec = plannerData.sublists[k]?.["VITAL-Water"] || {};
+    const it = SUBLISTS["VITAL-Water"].items.find(i => rec[i.key]);
+    return it ? ({ Morethanoneliter:"1L+", Lessthanaliterbutmorethan500ml:"½–1L", Lessthan500ml:"<½L" }[it.key] || "✓") : "";
+  }
+  if (e.id === "VITAL-Body monitoring") {
+    const t = plannerData.tasks[e.id];
+    return t?.note && t.noteDate === k ? "✎" : "";
+  }
+  return "";
+}
+
+function buildTrackerRow(e){
+  const row = document.createElement("div");
+  row.className = "task tracker";
+  const st = trackerStatus(e);
+  row.innerHTML = `<span class="tr-pad"></span><span class="t-icon">${entryIcon(e)}</span><span class="t">${escapeHTML(e.title)}</span><span class="tr-status ${st ? "" : "empty"}">${st || "·"}</span>`;
+  row.addEventListener("click", () => openTaskPage(e));
   return row;
 }
 
-// Little Treasures من كل الصناديق — ليوم Velvet الحر (بلا عدّاد ولا التزام)
-function buildTreasuresCard(list){
-  const card = document.createElement("div");
-  card.className = "treasures-card";
-  const lab = document.createElement("div");
-  lab.className = "layer-label";
-  lab.textContent = "Little Treasures";
-  card.appendChild(lab);
-  list.forEach(e => card.appendChild(buildTaskRow(e)));
-  return card;
+// تبني مجموعة: إطار لكل صندوق فيه مهام من هذا التصنيف لهذا اليوم
+function buildCollection(layerKey, opts = {}){
+  const k = getViewingDateKey();
+  const list = allTaskEntries().filter(e => {
+    const m = taskMeta(e.id);
+    return m.layer === layerKey && !m.archived && !peekDayTask(e.id, k)?.deleted && (opts.anyDay || isScheduled(e, k));
+  });
+  const wrap = document.createElement("div");
+  wrap.className = "coll-groups";
+  BOXES.forEach(box => {
+    const items = list.filter(e => entryBox(e) === box.key && (!opts.except || !opts.except(e)));
+    if (!items.length) return;
+    const g = document.createElement("div");
+    g.className = "coll-group";
+    g.style.setProperty("--bx", BOX_COLORS[box.key]);
+    g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
+    items.forEach(e => g.appendChild(
+      opts.plain ? buildPlainRow(e) : TRACKERS.has(e.id) ? buildTrackerRow(e) : buildTaskRow(e)));
+    wrap.appendChild(g);
+  });
+  return wrap.childElementCount ? wrap : null;
+}
+
+// صف بلا مربع تأشير (للأحلام والمشاريع: لا تأخير ولا إنجاز يومي)
+function buildPlainRow(e){
+  const row = document.createElement("div");
+  row.className = "task plain";
+  row.innerHTML = `<span class="t-icon">${entryIcon(e)}</span><span class="t">${escapeHTML(e.title)}</span>`;
+  row.addEventListener("click", () => openTaskPage(e));
+  return row;
+}
+
+function collToggle(key, layer, label){
+  const open = !!plannerData.ui.collOpen?.[key];
+  const t = document.createElement("div");
+  t.className = "coll-toggle" + (open ? " open" : "");
+  t.innerHTML = `<span class="ct-sym">${layer.sym}</span><span class="ct-name">${label}</span>`;
+  t.addEventListener("click", () => {
+    plannerData.ui.collOpen ??= {};
+    plannerData.ui.collOpen[key] = !open;
+    updateTasksUI();
+  });
+  return { el: t, open };
 }
 
 function renderWeeklyFocus(){
@@ -4306,28 +4505,56 @@ function renderWeeklyFocus(){
     if (!state.veilOpen) return;
   }
 
-  const focusBox = f.box && BOXES.find(b => b.key === f.box);
-  const live = allTaskEntries().filter(e => !taskMeta(e.id).archived && isEntryVisible(e));
+  const L = key => LAYERS.find(x => x.key === key);
+  // ✧ Essentials — كل يوم (مفتوحة افتراضيًا)
+  plannerData.ui.collOpen ??= {};
+  if (plannerData.ui.collOpen.essential === undefined) plannerData.ui.collOpen.essential = true;
+  const ess = collToggle("essential", L("essential"), "Essentials");
+  ess.el.classList.add("main");
+  wrap.appendChild(ess.el);
+  if (ess.open) {
+    const c = buildCollection("essential");
+    if (c) wrap.appendChild(c);
 
-  // طقوس اليوم — ما عدا طقوس صندوق اليوم (تبقى داخله بلا تكرار)
-  const rituals = live.filter(e => isRitualToday(e, k) && entryBox(e) !== f.box);
-  if (rituals.length) wrap.appendChild(buildRitualsRow(rituals));
-
-  if (focusBox) wrap.appendChild(buildBoxElement(focusBox, { focus: true, progress: !f.rest }));
-
-  if (f.day === "THURSDAY") {
-    const treasures = live.filter(e => taskMeta(e.id).layer === "treasure");
-    if (treasures.length) wrap.appendChild(buildTreasuresCard(treasures));
+    // الأحد–الأربعاء: ◇ و ♡ أيقونتان صغيرتان في نهاية الأساسيات
+    if (!f.rest) {
+      const row = document.createElement("div");
+      row.className = "coll-sub";
+      const opt = collToggle("optional", L("optional"), "Optional");
+      const joy = collToggle("joy", L("joy"), "Joy");
+      row.append(opt.el, joy.el);
+      wrap.appendChild(row);
+      [[opt, "optional"], [joy, "joy"]].forEach(([t, key]) => {
+        if (!t.open) return;
+        const lay = L(key);
+        const head = document.createElement("div");
+        head.className = "coll-head";
+        head.textContent = `${lay.sym} ${lay.label}`;
+        wrap.appendChild(head);
+        const c = buildCollection(key);
+        if (c) wrap.appendChild(c);
+      });
+    }
   }
 
-  // بقية الصناديق: حاضرة ومطوية بهدوء — ليست التزامات اليوم
-  const others = document.createElement("div");
-  others.className = "wf-others";
-  BOXES.filter(b => b !== focusBox).forEach(b => others.appendChild(buildBoxElement(b, { mini: true })));
-  wrap.appendChild(others);
+  // الجمعة: مساحة Sanctum كاملة بهدوء (ما عدا ما في الأساسيات)
+  if (f.day === "FRIDAY") {
+    const sanctum = allTaskEntries().filter(e => entryBox(e) === "SANCTUM" && !taskMeta(e.id).archived
+      && taskMeta(e.id).layer !== "essential" && !peekDayTask(e.id, k)?.deleted);
+    if (sanctum.length) {
+      const g = document.createElement("div");
+      g.className = "coll-group friday";
+      g.style.setProperty("--bx", BOX_COLORS.SANCTUM);
+      g.innerHTML = `<span class="coll-corner">Sanctum · Friday</span>`;
+      sanctum.forEach(e => g.appendChild(buildTaskRow(e)));
+      const w = document.createElement("div"); w.className = "coll-groups"; w.appendChild(g);
+      wrap.appendChild(w);
+    }
+  }
 }
 
-function renderBoxes(){
+function renderBoxes(){ renderBoxesInner(); renderChest(); }
+function renderBoxesInner(){
   el.boxesWrap.innerHTML = "";
   el.boxesWrap.classList.remove("wf");
   if (plannerData.settings.velvetVioletOn) { renderVV(); return; }
