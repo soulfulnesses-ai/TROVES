@@ -882,6 +882,14 @@
   .surah-ar{ font-family:'Amiri',serif; font-size:16px; color:var(--ink); direction:rtl; }
   .surah-en{ flex:1; font-size:11px; color:var(--ink-faint); text-align:right; }
   .surah-item.done .surah-ar{ color:var(--ink-dim); text-decoration:line-through; }
+  .heart-row{ display:flex; align-items:center; gap:8px; padding:12px 0 6px; font-family:'Amiri',serif; color:var(--ink-dim); }
+  .heart-row .hr-ic{ font-size:15px; }
+  .heart-row .hr-name{ flex:1; font-size:15px; }
+  .heart-row label{ display:flex; align-items:center; gap:2px; font-size:12px; color:var(--ink-faint); }
+  .heart-row input{ width:42px; text-align:center; background:transparent; border:none; border-bottom:1px solid var(--card-line); color:var(--ink);
+    font-family:'Amiri',serif; font-size:15px; padding:2px 0; outline:none; }
+  .heart-row input::placeholder{ color:var(--ink-faint); opacity:.5; font-size:11px; }
+  .heart-row .hr-unit{ font-size:10px; color:var(--ink-faint); }
   .min-in{ width:46px; flex:none; text-align:center; background:transparent; border:none; border-bottom:1px solid var(--card-line); color:var(--ink-dim);
     font-family:'Amiri',serif; font-size:15px; padding:2px 0; outline:none; margin-inline-end:6px; }
   .min-in::placeholder{ color:var(--ink-faint); opacity:.5; font-size:11px; }
@@ -1373,6 +1381,7 @@ let plannerData = {
   taskMeta: {},    // الطبقات الثلاث: { taskId: { layer:"ritual"|"focus"|"treasure"|"review", days:[0..6]|null, archived, box } }
   customTasks: [], // مهام أضافتها هي: [ { id, box, title } ]
   sunnahLog: {},   // { "YYYY-MM-DD": { cardId: عدد الركعات المنجزة } }
+  heart: {},       // نبضات القلب: { "YYYY-MM-DD": { high: 142, low: 58 } } — تُسجَّل من Fitness وتظهر في Wellbeing
   weights: {},     // الوزن الأسبوعي: { "YYYY-MM-DD" (يوم الاثنين): 62.4 }
   palace: {},      // أرشيف القصر الكبير: { "YYYY-MM-DD": { at, target } }
   weeklyReview: { helped: "", prevented: "", focus: "" },
@@ -1533,6 +1542,12 @@ async function savePlanner() {
 
 // نقل بيانات الإصدار السابق (حالة المهام كانت مخزّنة بلا تاريخ) إلى صفحة يومها
 function migrateLegacyTasks(){
+  if (!plannerData.settings.kegelMoved) { // Kegel انتقلت من Fitness إلى Wellbeing: نسخ تأشيراتها السابقة
+    Object.entries(plannerData.sublists || {}).forEach(([d, day]) => {
+      if (day?.["VITAL-Fitness"]?.Kegel) { day["VITAL-Wellbeing"] ??= {}; day["VITAL-Wellbeing"].Kegel = true; }
+    });
+    plannerData.settings.kegelMoved = true;
+  }
   if (!plannerData.settings.belleEssential) { // طلبتها صراحةً: Belle ضمن الأساسيات
     plannerData.taskMeta ??= {};
     if (plannerData.taskMeta["FLUFFY-Belle"]) plannerData.taskMeta["FLUFFY-Belle"].layer = "essential";
@@ -1646,6 +1661,7 @@ function mergeIntoPlanner(savedData){
       customTasks: Array.isArray(savedData.customTasks) ? savedData.customTasks.map(t => ({ ...t })) : [],
       palace: { ...savedData.palace },
       weights: { ...savedData.weights },
+      heart: { ...savedData.heart },
       vv: {
         tasks: Array.isArray(savedData.vv?.tasks) ? [...savedData.vv.tasks] : [...defaults.vv.tasks],
         texts: { ...savedData.vv?.texts }
@@ -2750,7 +2766,7 @@ const SUBLISTS = {
   "FLUFFY-Velvet:Haircare": { title: "Hair care", items: withTodo("FLUFFY-Velvet:Haircare", simpleItems(["Comb hair", "Scalp massage"])) },
   "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
   "VITAL-Health":        { title: "Health",      items: simpleItems(["⏱️ Thyroid", "⏳ Weight", "💉 Blood", "🖱️ Teeth", "🏹 Eyes"]).map(i => i.key === "⏳Weight" ? { ...i, opens: "weight" } : i) },
-  "VITAL-Fitness":       { title: "Fitness",     items: simpleItems(["Walk", "Kegel", "Bicycle", "Stretch", "中国运动", "Treadmill", "Resistance", "Flaying Deer"]) },
+  "VITAL-Fitness":       { title: "Fitness",     items: simpleItems(["Walk", "Stairs", "Bicycle", "Stretch", "中国运动", "Treadmill", "Resistance", "Flaying Deer"]) },
   "VITAL-Elixir":        { title: "Elixir",      items: simpleItems(["Thyroid", "Propolis", "Milk thistle", "Magnesium"]) },
   "VITAL-Water":         { title: "Water",       items: simpleItems(["More than one liter", "Less than a liter but more than 500 ml", "Less than 500 ml"]) },
   "VITAL-Nutrients":     { title: "Nutrients",   items: withTodo("VITAL-Nutrients", simpleItems(["Dairy 🥛", "Fruits 🫐", "Protein 🍣", "Vegetables 🥕", "Healthy Fats 🥑", "Carbohydrates 🍠"])) },
@@ -2764,6 +2780,7 @@ const SUBLISTS = {
   "VITAL-Wellbeing":     { title: "Wellbeing",   items: [
     { key: "Purgation", label: "Purgation", fixed: true, opens: "VITAL-Purgation" },
     { key: "Sleep",     label: "Sleep",     fixed: true, opens: "sleep" },
+    { key: "Kegel",     label: "Kegel",     fixed: false },
   ] },
   "VITAL-Purgation":     { title: "Purgation",   items: withTodo("VITAL-Purgation", simpleItems(["Done", "None"]).map(i => ({ ...i, fixed: true }))) },
 };
@@ -2852,6 +2869,13 @@ function renderAdhkarList(){
       </div>`;
   }).join("");
 
+  if (activeSublist === "VITAL-Fitness" || activeSublist === "VITAL-Wellbeing") {
+    const h = plannerData.heart?.[getViewingDateKey()] || {};
+    html += `<div class="heart-row"><span class="hr-ic">🫀</span><span class="hr-name">Heart rate</span>
+      <label>↑<input data-heart="high" type="text" inputmode="numeric" placeholder="max" value="${h.high || ""}"></label>
+      <label>↓<input data-heart="low" type="text" inputmode="numeric" placeholder="min" value="${h.low || ""}"></label>
+      <span class="hr-unit">bpm</span></div>`;
+  }
   if (removed.length) {
     html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
   }
@@ -2866,6 +2890,20 @@ function renderAdhkarList(){
       else if (lbl.dataset.opens.startsWith("page:")) openPage(lbl.dataset.opens.slice(5));
       else if (lbl.dataset.opens.startsWith("todo:")) openTodo(lbl.dataset.opens, lbl.closest(".adhkar-item").querySelector(".adhkar-label").firstChild.textContent);
       else openSublist(lbl.dataset.opens, true);
+    });
+  });
+  // نبضات القلب العليا والدنيا — سجل واحد لليوم يظهر في Fitness و Wellbeing معًا
+  list.querySelectorAll("[data-heart]").forEach(inp => {
+    inp.addEventListener("click", (e) => e.stopPropagation());
+    inp.addEventListener("input", () => {
+      const k = getViewingDateKey();
+      const txt = inp.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const n = parseInt(txt.replace(/[^\d]/g, ""), 10);
+      plannerData.heart ??= {};
+      const h = plannerData.heart[k] ??= {};
+      if (n > 0) h[inp.dataset.heart] = n; else delete h[inp.dataset.heart];
+      if (!h.high && !h.low) delete plannerData.heart[k];
+      scheduleSave();
     });
   });
   // دقائق كل تمرين في Fitness — كتابة الدقائق تؤشّر التمرين تلقائيًا
@@ -4602,7 +4640,8 @@ function essCount(e, k = getViewingDateKey()){
       // عدد التمارين المنجزة ومجموع دقائقها
       const r = sub("VITAL-Fitness");
       const n = doneIn("VITAL-Fitness");
-      const m = Object.entries(r.minutes || {}).reduce((a, [key, v]) => a + (r[key] ? v : 0), 0);
+      const keys = SUBLISTS["VITAL-Fitness"].items.map(i => i.key);
+      const m = Object.entries(r.minutes || {}).reduce((a, [key, v]) => a + (r[key] && keys.includes(key) ? v : 0), 0);
       return [n ? `🩰${n}` : "", m ? `⌚️${m}m` : ""].filter(Boolean).join(" ");
     }
     case "FLUFFY-Opaline": {
@@ -4617,7 +4656,9 @@ function essCount(e, k = getViewingDateKey()){
     case "VITAL-Wellbeing": {
       const rec = plannerData.sleepLog[k];
       const min = sleepMinutes(rec);
-      return [min ? `🛌${fmtSleep(min, true)}` : "", SLEEP_Q_EMOJI[rec?.quality] || "", sub("VITAL-Purgation").Done ? "🌸" : ""].filter(Boolean).join(" ");
+      const h = plannerData.heart?.[k] || {};
+      const hr = h.low && h.high ? `🫀${h.low}–${h.high}` : h.high ? `🫀↑${h.high}` : h.low ? `🫀↓${h.low}` : "";
+      return [min ? `🛌${fmtSleep(min, true)}` : "", SLEEP_Q_EMOJI[rec?.quality] || "", sub("VITAL-Purgation").Done ? "🌸" : "", hr].filter(Boolean).join(" ");
     }
   }
   const marks = ESS_ITEM_MARKS[e.id];
