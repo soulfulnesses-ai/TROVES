@@ -1196,15 +1196,15 @@ function getBadgeGradient(){
 
 const BOXES = [
   { key:"SANCTUM",  name:"Sanctum",  icon:"icon-sanctum",  emoji:"🗝️", tasks:[ ["Orison",false], ["Rosary",true], ["Quranic",false], ["Sanctuary",false], ["Magnificent",false] ] },
-  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true], ["Journaling",false] ] },
-  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false], ["Investing",false], ["Saving",false] ] },
-  { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false], ["Voice training",false], ["Light shower",false], ["Everything shower",false] ] },
+  { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
+  { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
+  { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false], ["Shower",false] ] },
   { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Wellbeing",true], ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Investing":"🪙", "Saving":"🫙", "Voice training":"🎐", "Light shower":"🚿", "Everything shower":"🛁", "Wellbeing":"🪭", "Journaling":"🪶" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Shower":"🚿", "Wellbeing":"🪭" };
 
 // ============================================================
 // Weekly Focus — ONE DAY · ONE FOCUS · ONE VISIBLE PROGRESS
@@ -1249,14 +1249,14 @@ const LEGACY_LAYER = { ritual:"essential", focus:"optional", treasure:"joy" };
 const DEFAULT_LAYER = {
   "SANCTUM-Orison":"essential", "SANCTUM-Rosary":"essential", "SANCTUM-Sanctuary":"essential",
   "VITAL-Wellbeing":"essential", "VITAL-Water":"essential",
-  "FLUFFY-Opaline":"essential", "FLUFFY-Light shower":"essential", "LUMINARY-Journaling":"essential",
+  "FLUFFY-Opaline":"essential", "FLUFFY-Shower":"essential",
   "SANCTUM-Quranic":"optional", "SANCTUM-Magnificent":"optional", "SHELTER-Home":"optional", "SHELTER-Declutter":"optional",
   "VITAL-Nutrients":"optional", "VITAL-Elixir":"optional", "VITAL-Fitness":"optional",
-  "SHELTER-Clever":"joy", "FLUFFY-Voice training":"joy", "FLUFFY-Everything shower":"joy",
-  "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream", "SHELTER-Investing":"dream", "SHELTER-Saving":"dream",
+  "SHELTER-Clever":"joy",
+  "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream",
 };
 // مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
-const DEFAULT_DAYS = { "FLUFFY-Light shower":[5], "FLUFFY-Everything shower":[2] };
+const DEFAULT_DAYS = { "FLUFFY-Shower":[2, 5] }; // Everything shower الثلاثاء · Light shower الجمعة
 // مهام متابعة: تُعرض حالتها بدل مربع التأشير
 const TRACKERS = new Set(["SANCTUM-Orison", "VITAL-Wellbeing", "VITAL-Water"]);
 const BOX_COLORS = { SANCTUM:"#7fa3c4", LUMINARY:"#9c8fc9", SHELTER:"#a97b4f", FLUFFY:"#d48aa6", VITAL:"#a3324a" };
@@ -2688,6 +2688,7 @@ const SUBLISTS = {
   "FLUFFY-Velvet:Facecare": { title: "Face care", items: withTodo("FLUFFY-Velvet:Facecare", simpleItems(["Face wash", "Face spray", "Face Moisturiser"])) },
   "FLUFFY-Velvet:Bodycare": { title: "Body care", items: withTodo("FLUFFY-Velvet:Bodycare", simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"])) },
   "FLUFFY-Velvet:Haircare": { title: "Hair care", items: withTodo("FLUFFY-Velvet:Haircare", simpleItems(["Comb hair", "Scalp massage"])) },
+  "FLUFFY-Shower":       { title: "Shower",      items: simpleItems(["Everything shower", "Light shower"]).map(i => ({ ...i, fixed: true })) },
   "FLUFFY-Opaline":      { title: "Opaline",     items: simpleItems(["Day brush", "Dental floss", "Coconut Oil", "Xylitol", "Night Brush"]) },
   "VITAL-Elixir":        { title: "Elixir",      items: simpleItems(["Thyroid", "Propolis", "Milk thistle", "Magnesium"]) },
   "VITAL-Water":         { title: "Water",       items: simpleItems(["More than one liter", "Less than a liter but more than 500 ml", "Less than 500 ml"]) },
