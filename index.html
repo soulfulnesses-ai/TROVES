@@ -273,31 +273,31 @@
   .dreams-title{ text-align:center; font-family:'Amiri',serif; font-size:14px; letter-spacing:1.5px; color:var(--ink-dim); margin-bottom:8px; }
 
   /* المجموعات الأربع — إطار لكل صندوق بلونه واسمه في الزاوية */
-  .coll-toggle{ display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; color:var(--ink-faint); padding:6px 0; }
+  .coll-toggle{ display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-faint); padding:4px 10px; opacity:.7; }
   .lay-ic{ display:inline-flex; width:15px; height:15px; flex:none; color:var(--ink-faint); vertical-align:-2px; }
   .lay-ic svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.1; }
   .task .lay-ic{ opacity:.75; }
   .lay-ic[data-lay="review"]{ opacity:.5; }
-  .coll-toggle .lay-ic{ width:16px; height:16px; color:inherit; }
+  .coll-toggle .lay-ic{ width:17px; height:17px; color:inherit; }
+  .coll-toggle.main .lay-ic{ width:20px; height:20px; }
   .coll-head .lay-ic, .dreams-title .lay-ic{ color:inherit; margin-inline-end:3px; }
   .ted-pill .lay-ic{ width:12px; height:12px; color:inherit; vertical-align:-2px; }
   .dreams-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.1; }
-  .coll-toggle .ct-name{ font-family:'Amiri',serif; font-size:13px; letter-spacing:1.6px; text-transform:uppercase; }
-  .coll-toggle.main .ct-name{ font-size:15px; letter-spacing:2.4px; }
-  .coll-toggle.open{ color:var(--ink-dim); }
-  .coll-sub{ display:flex; justify-content:center; gap:26px; margin-top:-2px; }
-  .coll-sub .coll-toggle{ opacity:.8; }
-  .coll-sub .coll-toggle .ct-name{ font-size:11.5px; }
-  .coll-groups{ display:flex; flex-direction:column; gap:10px; }
-  .coll-group{ position:relative; background:var(--card); border:1px solid color-mix(in srgb, var(--bx) 45%, var(--card-line)); border-radius:14px;
-    padding:20px 14px 4px; box-shadow:inset 3px 0 0 var(--bx); }
-  .coll-corner{ position:absolute; top:-1px; right:-1px; font-family:'Amiri',serif; font-weight:700; font-size:10px; letter-spacing:1.4px; text-transform:uppercase;
-    color:#fff; background:var(--bx); padding:2px 10px 1px; border-radius:0 14px 0 10px; }
-  .coll-group .task{ padding:7px 0; }
+  .coll-toggle.open{ color:var(--ink-dim); opacity:1; }
+  .coll-sub{ display:flex; justify-content:center; gap:18px; margin-top:2px; }
+  .coll-groups{ display:flex; flex-direction:column; gap:5px; }
+  .coll-group{ position:relative; border-radius:16px; padding:13px 12px 1px;
+    background:color-mix(in srgb, var(--bx) 6%, transparent); border:1px solid color-mix(in srgb, var(--bx) 18%, transparent); }
+  .coll-corner{ position:absolute; top:5px; right:12px; font-size:8px; letter-spacing:1.6px; text-transform:uppercase;
+    color:color-mix(in srgb, var(--bx) 70%, var(--ink-faint)); opacity:.85; }
+  .coll-group .task{ padding:4px 0; gap:9px; font-size:13.5px; border-bottom-color:color-mix(in srgb, var(--card-line) 55%, transparent); }
+  .coll-group .task .t{ font-size:14px; }
+  .coll-group .task .t-icon{ font-size:14px; }
+  .coll-group .task .cb{ width:15px; height:15px; border-radius:5px; }
   .task.tracker, .task.plain{ cursor:pointer; }
-  .tr-pad{ width:18px; flex:none; }
-  .coll-head{ text-align:center; font-family:'Amiri',serif; font-size:11.5px; letter-spacing:1.8px; text-transform:uppercase; color:var(--ink-faint); margin:4px 0 -4px; }
-  .tr-status{ font-size:12px; color:var(--ink-dim); white-space:nowrap; }
+  .tr-pad{ width:15px; flex:none; }
+  .coll-head{ display:flex; justify-content:center; color:var(--ink-faint); opacity:.6; margin:6px 0 1px; }
+  .tr-status{ font-size:11px; color:var(--ink-dim); white-space:nowrap; }
   .tr-status.empty{ color:var(--ink-faint); opacity:.5; }
 
   /* أجواء الأيام الخاصة */
@@ -1252,7 +1252,8 @@ const DEFAULT_LAYER = {
   "FLUFFY-Opaline":"essential", "FLUFFY-Shower":"essential",
   "SANCTUM-Quranic":"optional", "SANCTUM-Magnificent":"optional", "SHELTER-Home":"optional", "SHELTER-Declutter":"optional",
   "VITAL-Nutrients":"optional", "VITAL-Elixir":"optional", "VITAL-Fitness":"optional",
-  "SHELTER-Clever":"joy",
+  "SHELTER-Clever":"joy", "LUMINARY-Tranquil":"joy", "FLUFFY-Delicate":"joy",
+  "LUMINARY-Slow living":"essential", "FLUFFY-Belle":"optional", "FLUFFY-Velvet":"optional",
   "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream",
 };
 // مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
@@ -1491,6 +1492,12 @@ async function savePlanner() {
 
 // نقل بيانات الإصدار السابق (حالة المهام كانت مخزّنة بلا تاريخ) إلى صفحة يومها
 function migrateLegacyTasks(){
+  if (!plannerData.settings.collectionsV2) {
+    plannerData.taskMeta ??= {};
+    [["LUMINARY-Slow living","essential"], ["LUMINARY-Tranquil","joy"], ["FLUFFY-Delicate","joy"], ["FLUFFY-Belle","optional"], ["FLUFFY-Velvet","optional"]]
+      .forEach(([id, layer]) => { if (plannerData.taskMeta[id]) plannerData.taskMeta[id].layer = layer; });
+    plannerData.settings.collectionsV2 = true;
+  }
   const bm = plannerData.tasks["VITAL-Body monitoring"];
   if (bm?.note && !plannerData.tasks["VITAL-Wellbeing"]?.note) plannerData.tasks["VITAL-Wellbeing"] = { ...bm };
   const legacyDate = plannerData.lastActiveDate || todayDateKey();
@@ -4497,7 +4504,8 @@ function collToggle(key, layer, label){
   const open = !!plannerData.ui.collOpen?.[key];
   const t = document.createElement("div");
   t.className = "coll-toggle" + (open ? " open" : "");
-  t.innerHTML = `${layerIcon(layer.key, "ct-sym")}<span class="ct-name">${label}</span>`;
+  t.innerHTML = layerIcon(layer.key, "ct-sym");
+  t.title = label;
   t.addEventListener("click", () => {
     plannerData.ui.collOpen ??= {};
     plannerData.ui.collOpen[key] = !open;
@@ -4548,7 +4556,7 @@ function renderWeeklyFocus(){
         const lay = L(key);
         const head = document.createElement("div");
         head.className = "coll-head";
-        head.innerHTML = `${layerIcon(lay.key)} ${lay.label}`;
+        head.innerHTML = layerIcon(lay.key);
         wrap.appendChild(head);
         const c = buildCollection(key);
         if (c) wrap.appendChild(c);
