@@ -1275,7 +1275,8 @@ function allTaskEntries(){
   const list = [];
   BOXES.forEach(b => b.tasks.forEach(([title, fixed]) => list.push({ id:`${b.key}-${title}`, title, home:b.key, fixed, custom:false })));
   (plannerData.customTasks || []).forEach(t => list.push({ id:t.id, title:t.title, home:t.box, fixed:false, custom:true }));
-  return list;
+  // ترتيب المهام حسب طول الاسم: من الأقصر إلى الأطول (ترتيب ثابت عند التساوي)
+  return list.sort((a, b) => [...a.title].length - [...b.title].length);
 }
 const entryBox = e => taskMeta(e.id).box || e.home;
 function boxEntries(boxKey, archived = false){
@@ -4023,11 +4024,7 @@ function buildBoxElement(box, opts = {}){
   const tasksEl = document.createElement("div");
   tasksEl.className = "box-tasks";
 
-  LAYERS.forEach(L => {
-    const list = visible.filter(e => taskMeta(e.id).layer === L.key);
-    if (!list.length) return;
-    list.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: !isScheduled(e), layer: L.key })));
-  });
+  visible.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: !isScheduled(e), layer: taskMeta(e.id).layer })));
 
   // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
   const hiddenTasks = entries.filter(e => !isEntryVisible(e));
