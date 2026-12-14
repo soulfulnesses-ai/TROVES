@@ -3983,6 +3983,7 @@ function buildTaskRow(e, opts = {}){
     <span class="t-icon">${entryIcon(e)}</span>
     <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
     ${opts.layer ? layerIcon(opts.layer) : ""}
+    ${opts.status ? `<span class="tr-status">${opts.status}</span>` : ""}
     <div class="hidden-del"></div>
   `;
 
@@ -4462,6 +4463,14 @@ function waterShort(k){
   const it = SUBLISTS["VITAL-Water"].items.find(i => rec[i.key]);
   return it ? ({ Morethanoneliter:"1L+", Lessthanaliterbutmorethan500ml:"½–1L", Lessthan500ml:"<½L" }[it.key] || "✓") : "";
 }
+// عدّاد مهمة في Essentials بنفس طريقة Orison: المنجز من الكل (مع بقاء مربع التأشير)
+function essCount(e, k = getViewingDateKey()){
+  if (e.id === "SANCTUM-Orison") {
+    const rec = plannerData.prayers[k] || {};
+    return `${PRAYERS.filter(pr => rec[pr] === "ontime").length}/5`;
+  }
+  return SUBLISTS[e.id] ? sublistCount(e.id) : "";
+}
 // حالة مهام المتابعة (بدل مربع التأشير)
 function trackerStatus(e, k = getViewingDateKey()){
   if (e.id === "SANCTUM-Orison") {
@@ -4511,7 +4520,9 @@ function buildCollection(layerKey, opts = {}){
     g.style.setProperty("--bx", BOX_COLORS[box.key]);
     g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
     items.forEach(e => g.appendChild(
-      opts.plain ? buildPlainRow(e) : TRACKERS.has(e.id) ? buildTrackerRow(e) : buildTaskRow(e)));
+      opts.plain ? buildPlainRow(e)
+      : layerKey === "essential" ? buildTaskRow(e, { status: essCount(e) })
+      : TRACKERS.has(e.id) ? buildTrackerRow(e) : buildTaskRow(e)));
     wrap.appendChild(g);
   });
   return wrap.childElementCount ? wrap : null;
