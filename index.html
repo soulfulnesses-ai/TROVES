@@ -1201,12 +1201,12 @@ const BOXES = [
   { key:"LUMINARY", name:"Luminary", icon:"icon-luminary", emoji:"🪽", tasks:[ ["Tranquil",false], ["Fabletale",false], ["Slow living",true] ] },
   { key:"SHELTER",  name:"Shelter",  icon:"icon-shelter",  emoji:"🪹", tasks:[ ["Trove",false], ["Home",false], ["Clever",true], ["Driving",false], ["Declutter",false] ] },
   { key:"FLUFFY",   name:"Fluffy",   icon:"icon-fluffy",   emoji:"🌸", tasks:[ ["Belle",false], ["Velvet",false], ["Opaline",true], ["Delicate",false] ] },
-  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Wellbeing",true], ["Elixir",false], ["Water",false], ["Fitness",false], ["Nutrients",false] ] },
+  { key:"VITAL",    name:"Vital",    icon:"icon-vital",    emoji:"🥢", tasks:[ ["Wellbeing",true], ["Viands",false], ["Elixir",false], ["Fitness",false] ] },
 ];
 
 const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", SHELTER: "ꪜ 𐙚", VITAL: "ꪜ❆" };
 
-const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Wellbeing":"🪭" };
+const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌", "Wellbeing":"🪭", "Viands":"🧉" };
 
 // ============================================================
 // Weekly Focus — ONE DAY · ONE FOCUS · ONE VISIBLE PROGRESS
@@ -1250,7 +1250,7 @@ const layerIcon = (key, cls = "") => `<span class="lay-ic ${cls}" data-lay="${ke
 const LEGACY_LAYER = { ritual:"essential", focus:"optional", treasure:"joy" };
 const DEFAULT_LAYER = {
   "SANCTUM-Orison":"essential", "SANCTUM-Rosary":"essential", "SANCTUM-Sanctuary":"essential",
-  "VITAL-Wellbeing":"essential", "VITAL-Water":"essential",
+  "VITAL-Wellbeing":"essential", "VITAL-Viands":"essential",
   "FLUFFY-Opaline":"essential",
   "SANCTUM-Quranic":"optional", "SANCTUM-Magnificent":"optional", "SHELTER-Home":"optional", "SHELTER-Declutter":"optional",
   "VITAL-Nutrients":"optional", "VITAL-Elixir":"optional", "VITAL-Fitness":"optional",
@@ -1261,7 +1261,7 @@ const DEFAULT_LAYER = {
 // مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
 const DEFAULT_DAYS = {};
 // مهام متابعة: تُعرض حالتها بدل مربع التأشير
-const TRACKERS = new Set(["SANCTUM-Orison", "VITAL-Wellbeing", "VITAL-Water"]);
+const TRACKERS = new Set(["SANCTUM-Orison", "VITAL-Wellbeing", "VITAL-Viands"]);
 const BOX_COLORS = { SANCTUM:"#7fa3c4", LUMINARY:"#9c8fc9", SHELTER:"#a97b4f", FLUFFY:"#d48aa6", VITAL:"#a3324a" };
 const DAY_LETTERS = ["S","M","T","W","T","F","S"];
 function taskMeta(id){
@@ -2709,6 +2709,11 @@ const SUBLISTS = {
   "VITAL-Nutrients":     { title: "Nutrients",   items: withTodo("VITAL-Nutrients", simpleItems(["Dairy 🥛", "Fruits 🫐", "Protein 🍣", "Vegetables 🥕", "Healthy Fats 🥑", "Carbohydrates 🍠"])) },
   // بلا زر حذف (fixed) ولكل منهما صفحة كتابة
   // Wellbeing يجمع Purgation و Sleep (كلٌّ يفتح صفحته كما كان)
+  // Viands يجمع Water و Nutrients (كلٌّ يفتح صفحته كما كان)
+  "VITAL-Viands":        { title: "Viands",      items: [
+    { key: "Water",     label: "Water",     fixed: false, opens: "VITAL-Water" },
+    { key: "Nutrients", label: "Nutrients", fixed: false, opens: "VITAL-Nutrients" },
+  ] },
   "VITAL-Wellbeing":     { title: "Wellbeing",   items: [
     { key: "Purgation", label: "Purgation", fixed: true, opens: "VITAL-Purgation" },
     { key: "Sleep",     label: "Sleep",     fixed: true, opens: "sleep" },
@@ -2794,7 +2799,7 @@ function renderAdhkarList(){
     return `
       <div class="adhkar-item${item.child ? " child" : ""}" data-key="${item.key}">
         <div class="adhkar-cb ${done ? 'done' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'VITAL-Water' ? `<span class="adhkar-open">${waterShort(getViewingDateKey())} ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
         ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
       </div>`;
   }).join("");
@@ -4446,6 +4451,12 @@ function renderChest(){
 // ============================================================
 // المجموعات الأربع: تجمع المهام من الصناديق الخمسة، كل صندوق في إطار بلونه
 // ============================================================
+// كمية الماء المسجّلة لليوم باختصار
+function waterShort(k){
+  const rec = plannerData.sublists[k]?.["VITAL-Water"] || {};
+  const it = SUBLISTS["VITAL-Water"].items.find(i => rec[i.key]);
+  return it ? ({ Morethanoneliter:"1L+", Lessthanaliterbutmorethan500ml:"½–1L", Lessthan500ml:"<½L" }[it.key] || "✓") : "";
+}
 // حالة مهام المتابعة (بدل مربع التأشير)
 function trackerStatus(e, k = getViewingDateKey()){
   if (e.id === "SANCTUM-Orison") {
@@ -4461,10 +4472,10 @@ function trackerStatus(e, k = getViewingDateKey()){
     const pur = plannerData.sublists[k]?.["VITAL-Purgation"] || {};
     return [min ? fmtSleep(min, true) : "", SLEEP_Q_EMOJI[rec?.quality] || "", pur.Done ? "🌸" : ""].filter(Boolean).join(" ");
   }
-  if (e.id === "VITAL-Water") {
-    const rec = plannerData.sublists[k]?.["VITAL-Water"] || {};
-    const it = SUBLISTS["VITAL-Water"].items.find(i => rec[i.key]);
-    return it ? ({ Morethanoneliter:"1L+", Lessthanaliterbutmorethan500ml:"½–1L", Lessthan500ml:"<½L" }[it.key] || "✓") : "";
+  if (e.id === "VITAL-Viands") {
+    // Viands = Water + Nutrients: كمية الماء، وعدد ما أُكل من Nutrients
+    const n = SUBLISTS["VITAL-Nutrients"].items.filter(i => plannerData.sublists[k]?.["VITAL-Nutrients"]?.[i.key]).length;
+    return [waterShort(k), n ? `🍱${n}` : ""].filter(Boolean).join(" ");
   }
 return "";
 }
