@@ -186,6 +186,58 @@
   .hidden-add::after{ content:"ྀི"; width:26px; text-align:center; font-size:8px; color:var(--ink-faint); opacity:.3; }
   .box-empty{ font-size:12.5px; color:var(--ink-faint); font-style:italic; padding:4px 0 4px; }
 
+  /* Weekly Focus */
+  .focus-banner{ position:relative; overflow:hidden; border-radius:16px; padding:18px 18px 16px; text-align:center;
+    background:var(--card); border:1px solid var(--card-line); box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  .focus-banner::before{ content:""; position:absolute; inset:0; opacity:.28; pointer-events:none; }
+  .focus-banner > *{ position:relative; }
+  .fb-sanctum::before{ background:radial-gradient(circle at 15% 0%,#a9c6e0,transparent 60%),radial-gradient(circle at 100% 100%,#4d6f92,transparent 65%); }
+  .fb-luminary::before{ background:radial-gradient(circle at 15% 0%,#cabdf0,transparent 60%),radial-gradient(circle at 100% 100%,#6b58a3,transparent 65%); }
+  .fb-shelter::before{ background:radial-gradient(circle at 15% 0%,#d1a67e,transparent 60%),radial-gradient(circle at 100% 100%,#7a5330,transparent 65%); }
+  .fb-fluffy::before{ background:radial-gradient(circle at 15% 0%,#f5c9da,transparent 60%),radial-gradient(circle at 100% 100%,#c26f8e,transparent 65%); }
+  .fb-vital::before{ background:radial-gradient(circle at 15% 0%,#e08095,transparent 60%),radial-gradient(circle at 100% 100%,#7d1f30,transparent 65%); }
+  .fb-free::before{ background:radial-gradient(circle at 15% 0%,#f3c6dc,transparent 60%),radial-gradient(circle at 100% 100%,#7c6aab,transparent 65%); }
+  .focus-banner.rest::before{ opacity:.34; }
+  .focus-banner.rest{ padding:26px 18px 22px; }
+  .fb-kicker{ font-size:10px; letter-spacing:2.2px; color:var(--ink-faint); }
+  .fb-name{ font-family:'Amiri',serif; font-weight:700; font-size:27px; letter-spacing:1px; text-transform:uppercase; margin-top:4px; line-height:1.3; }
+  .fb-emoji{ font-size:20px; margin-inline-end:10px; vertical-align:2px; }
+  .fb-line{ font-family:'Amiri',serif; font-size:14.5px; color:var(--ink-dim); margin-top:2px; }
+  .focus-banner.rest .fb-line{ font-style:italic; }
+  .fb-switch{ position:absolute; top:6px; right:8px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--ink-faint); opacity:.35; cursor:pointer; }
+  .wf-back{ text-align:center; font-size:9.5px; letter-spacing:2px; color:var(--ink-faint); opacity:.4; cursor:pointer; padding:2px 0; }
+
+  .essentials .ess-head{ padding:12px 16px; }
+  .ess-title{ font-family:'Amiri',serif; font-weight:700; font-size:15px; letter-spacing:1.2px; text-transform:uppercase; flex:1; color:var(--ink-dim); }
+  .ess-num{ font-size:11px; color:var(--ink-faint); }
+  .essentials .ess-tasks{ padding:0 16px 10px 16px; }
+  .ess-label{ font-size:9.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-faint); margin-top:8px; }
+  .ess-grid{ display:grid; grid-template-columns:1fr 1fr; column-gap:14px; }
+  .ess-tasks .task{ padding:7px 0; gap:8px; min-width:0; }
+  .ess-tasks .task:last-child{ border-bottom:1px dashed var(--card-line); }
+  .ess-grid .task .t{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ess-grid .task .t-icon{ font-size:14px; }
+  .ess-grid .task .hidden-del{ width:14px; }
+
+  .box.focus{ border-color:var(--ink-faint); box-shadow:0 0 0 1px var(--card-line), 0 10px 26px rgba(0,0,0,.24); }
+  .box.focus .box-icon{ width:48px; height:48px; }
+  .box.focus .box-name{ font-size:21px; }
+  .focus-prog{ display:flex; align-items:center; gap:10px; padding:0 16px 12px 76px; margin-top:-4px; }
+  .focus-bar{ flex:1; height:4px; border-radius:4px; background:var(--card-line); overflow:hidden; }
+  .focus-bar i{ display:block; height:100%; background:var(--ink-dim); border-radius:4px; transition:width .3s; }
+  .focus-num{ font-size:10.5px; color:var(--ink-faint); }
+  .box.focus .box-tasks{ padding-left:76px; }
+
+  .wf-others{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .box.dim{ opacity:.72; box-shadow:none; }
+  .box.dim.open{ opacity:1; }
+  .box.dim .box-head{ padding:9px 14px; gap:10px; }
+  .box.dim .box-icon{ width:30px; height:30px; border-radius:8px; font-size:14px; }
+  .box.dim .box-name{ font-size:15px; }
+  .box.dim .box-tasks{ padding-left:54px; }
+  .rest-toggle{ text-align:center; font-size:13px; color:var(--ink-faint); opacity:.35; cursor:pointer; padding:10px 0; }
+  .rest-toggle.open{ opacity:.6; }
+
   /* التقويم */
   .streak-icon{
     text-align:center; font-size:14px; color:var(--ink-faint); opacity:.4;
@@ -1055,6 +1107,31 @@ const DONE_MARKS = { SANCTUM: "ꪜ𖤝", LUMINARY: "ꪜ🝳", FLUFFY: "ꪜ❀", 
 
 const TASK_ICONS = { "Orison":"❄️", "Rosary":"🪟", "Quranic":"🧊", "Sanctuary":"🪹", "Magnificent":"🌨️", "Tranquil":"🪽", "Slow living":"🌨️", "Home":"🧺", "Clever":"♟️", "Driving":"🎀", "Declutter":"🪹", "Belle":"🪞", "Velvet":"🧴", "Opaline":"🫧", "Delicate":"🩰", "Elixir":"🍉", "Water":"🧊", "Fitness":"🧘‍♀️", "Nutrients":"🍱", "Purgation":"🌸", "Fabletale":"❄️", "Trove":"🪐", "Sleep":"🛌" };
 
+// ============================================================
+// Weekly Focus — ONE DAY · ONE FOCUS · ONE VISIBLE PROGRESS
+// ============================================================
+// 0=Sun … 6=Sat. أيام التركيز لها صندوق، وأيام الراحة بلا عدّاد إنجاز
+const WEEK_FOCUS = [
+  { day:"SUNDAY",    name:"Actual Life",  line:"Home reset · cleaning · laundry · meal prep", box:"SHELTER",  rest:false, emoji:"🪹" },
+  { day:"MONDAY",    name:"Vital",        line:"Health & strength",                            box:"VITAL",    rest:false, emoji:"🥢" },
+  { day:"TUESDAY",   name:"Fluffy",       line:"Femininity & intensive self-care",             box:"FLUFFY",   rest:false, emoji:"🌸" },
+  { day:"WEDNESDAY", name:"Luminary",     line:"Mind · healing · creativity · deep work",      box:"LUMINARY", rest:false, emoji:"🪽" },
+  { day:"THURSDAY",  name:"Velvet Day",   line:"A free day — nothing to catch up on",          box:null,       rest:true,  emoji:"🎀" },
+  { day:"FRIDAY",    name:"Sanctum",      line:"Worship · stillness · rest",                   box:"SANCTUM",  rest:true,  emoji:"🗝️" },
+  { day:"SATURDAY",  name:"Slow Living",  line:"Complete rest — all the time in the world",    box:null,       rest:true,  emoji:"🌨️" },
+];
+// الأساسيات اليومية (لا تُحذف من صناديقها — تُعرض هنا فقط)
+const ESSENTIALS = [
+  { label:"Sanctum", ids:["SANCTUM-Orison", "SANCTUM-Quranic", "SANCTUM-Rosary"] },
+  { label:"Vital",   ids:["VITAL-Sleep", "VITAL-Elixir", "VITAL-Water", "VITAL-Nutrients", "VITAL-Fitness"] },
+  { label:"Fluffy",  ids:["FLUFFY-Opaline", "FLUFFY-Velvet"] },
+];
+// مستقلة عن جدول الأسبوع (في أيام التركيز فقط؛ الأربعاء Fabletale داخل Luminary كعمل عميق)
+const INDEPENDENT = ["SHELTER-Driving", "LUMINARY-Fabletale"];
+const weeklyFocusOn = () => plannerData.settings.weeklyFocusOn !== false;
+const focusFor = k => WEEK_FOCUS[parseKey(k).getDay()];
+const isRestDayKey = k => WEEK_FOCUS[parseKey(k).getDay()].rest;
+
 // --- الهيكل الموحد للبيانات ---
 let plannerData = {
   settings: {
@@ -1372,7 +1449,8 @@ function applyVioletVioletDefault(){
   }
 
   const dow = today.getDay(); // 0=Sun ... 5=Fri, 6=Sat
-  if (dow === 5) plannerData.settings.velvetVioletOn = true;
+  // مع Weekly Focus للجمعة تصميمها الخاص (Sanctum) فلا يُفعَّل Violet تلقائيًا
+  if (dow === 5 && !weeklyFocusOn()) plannerData.settings.velvetVioletOn = true;
   else if (dow === 0) plannerData.settings.velvetVioletOn = false;
 }
 
@@ -3433,9 +3511,11 @@ function computeStreak(){
   if (!(plannerData.calendar[todayKey] && plannerData.calendar[todayKey].completedCount > 0)) {
     d.setDate(d.getDate() - 1); // لم يُنجز شيء اليوم بعد — لا نكسر العدّ قبل انتهاء اليوم
   }
-  while (true) {
-    const day = plannerData.calendar[dateKey(d)];
+  for (let guard = 0; guard < 4000; guard++) {
+    const k = dateKey(d);
+    const day = plannerData.calendar[k];
     if (day && day.completedCount > 0) { streak++; d.setDate(d.getDate() - 1); }
+    else if (weeklyFocusOn() && isRestDayKey(k)) d.setDate(d.getDate() - 1); // أيام الراحة لا تكسر السلسلة
     else break;
   }
   return streak;
@@ -3505,7 +3585,7 @@ function renderCalendar() {
     const dateStr = dateKey(cellDate);
     const dayData = plannerData.calendar[dateStr];
     const cellDow = cellDate.getDay();
-    const isWeekendCell = (cellDow === 5 || cellDow === 6);
+    const isWeekendCell = (cellDow === 5 || cellDow === 6 || (cellDow === 4 && weeklyFocusOn()));
     const isMonthlyReviewDay = day >= 29;
 
     const cell = document.createElement("div");
@@ -3731,13 +3811,17 @@ function getVisibleTasks(box){
 }
 
 // --- بناء صندوق واحد كامل (رأس + مهام) ---
-function buildBoxElement(box){
-  const isExpanded = !!plannerData.ui.expandedBoxes[box.key];
+function buildBoxElement(box, opts = {}){
+  // opts.exclude: مهام تُعرض في الأساسيات بدل الصندوق · opts.focus: صندوق اليوم · opts.dim: صندوق جانبي
+  const ex = opts.exclude || new Set();
+  const focusKey = "focus:" + getViewingDateKey();
+  const isExpanded = opts.focus ? !plannerData.ui.expandedBoxes[focusKey] : !!plannerData.ui.expandedBoxes[box.key];
   const boxEl = document.createElement("div");
-  boxEl.className = "box" + (isExpanded ? " open" : "");
+  boxEl.className = "box" + (isExpanded ? " open" : "") + (opts.focus ? " focus" : "") + (opts.dim ? " dim" : "");
 
-  const visible = getVisibleTasks(box);
-  const allDone = visible.length > 0 && visible.every(([title]) => peekDayTask(`${box.key}-${title}`)?.completed);
+  const visibleAll = getVisibleTasks(box);
+  const visible = visibleAll.filter(([title]) => !ex.has(`${box.key}-${title}`));
+  const allDone = visibleAll.length > 0 && visibleAll.every(([title]) => peekDayTask(`${box.key}-${title}`)?.completed);
 
   const headEl = document.createElement("div");
   headEl.className = "box-head";
@@ -3747,10 +3831,22 @@ function buildBoxElement(box){
     <div class="box-caret">▼</div>
   `;
   headEl.addEventListener("click", () => {
-    plannerData.ui.expandedBoxes[box.key] = !isExpanded;
+    if (opts.focus) {
+      // صندوق التركيز مفتوح افتراضيًا؛ نحفظ الإغلاق لهذا اليوم فقط
+      if (isExpanded) plannerData.ui.expandedBoxes[focusKey] = true;
+      else delete plannerData.ui.expandedBoxes[focusKey];
+    } else plannerData.ui.expandedBoxes[box.key] = !isExpanded;
     updateTasksUI();
   });
   boxEl.appendChild(headEl);
+  if (opts.progress) {
+    const done = visibleAll.filter(([title]) => peekDayTask(`${box.key}-${title}`)?.completed).length;
+    const pct = visibleAll.length ? Math.round(done / visibleAll.length * 100) : 0;
+    const prog = document.createElement("div");
+    prog.className = "focus-prog";
+    prog.innerHTML = `<div class="focus-bar"><i style="width:${pct}%"></i></div><span class="focus-num"><bdi dir="ltr">${done} / ${visibleAll.length}</bdi></span>`;
+    boxEl.appendChild(prog);
+  }
 
   const tasksEl = document.createElement("div");
   tasksEl.className = "box-tasks";
@@ -3760,6 +3856,7 @@ function buildBoxElement(box){
   // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
   const isDormancy = state.phase.key === "DORMANCY";
   const hiddenTasks = box.tasks.filter(([title, isFixed]) => {
+    if (ex.has(`${box.key}-${title}`)) return false;
     const t = peekDayTask(`${box.key}-${title}`);
     return t?.deleted || (isDormancy && !isFixed && !t?.pulled);
   });
@@ -3932,10 +4029,129 @@ function renderVV(){
   });
 }
 
+// --- Weekly Focus: لافتة اليوم + الأساسيات + صندوق التركيز ---
+function buildFocusBanner(f){
+  const b = document.createElement("div");
+  b.className = "focus-banner" + (f.rest ? " rest" : "") + (f.box ? ` fb-${f.box.toLowerCase()}` : " fb-free");
+  b.innerHTML = `
+    <div class="fb-kicker">${f.day} · ${f.rest ? (f.day === "FRIDAY" ? "SERENITY" : f.day === "THURSDAY" ? "FREEDOM" : "REST") : "FOCUS"}</div>
+    <div class="fb-name"><span class="fb-emoji">${f.emoji}</span>${f.name}</div>
+    <div class="fb-line">${f.line}</div>
+    <div class="fb-switch" title="العرض الكلاسيكي">◌</div>`;
+  b.querySelector(".fb-switch").addEventListener("click", (e) => {
+    e.stopPropagation();
+    plannerData.settings.weeklyFocusOn = false;
+    updateTasksUI();
+  });
+  return b;
+}
+
+function buildEssentials(ids, rest){
+  const card = document.createElement("div");
+  const open = !plannerData.ui.essentialsClosed;
+  card.className = "box essentials" + (open ? " open" : "");
+  const all = ids.flatMap(g => g.ids);
+  const done = all.filter(id => peekDayTask(id)?.completed).length;
+  const head = document.createElement("div");
+  head.className = "box-head ess-head";
+  head.innerHTML = `<div class="ess-title">Daily Essentials</div>${rest ? '' : `<div class="ess-num"><bdi dir="ltr">${done} / ${all.length}</bdi></div>`}<div class="box-caret">▼</div>`;
+  head.addEventListener("click", () => { plannerData.ui.essentialsClosed = open; updateTasksUI(); });
+  card.appendChild(head);
+  const body = document.createElement("div");
+  body.className = "box-tasks ess-tasks";
+  ids.forEach(g => {
+    const lab = document.createElement("div");
+    lab.className = "ess-label";
+    lab.textContent = g.label;
+    body.appendChild(lab);
+    const grid = document.createElement("div");
+    grid.className = "ess-grid";
+    body.appendChild(grid);
+    g.ids.forEach(id => {
+      const boxKey = id.split('-')[0], title = id.slice(boxKey.length + 1);
+      const box = BOXES.find(b => b.key === boxKey);
+      const tt = box && box.tasks.find(([t]) => t === title);
+      if (tt) grid.appendChild(buildTaskRow(box, title, tt[1]));
+    });
+  });
+  card.appendChild(body);
+  return card;
+}
+
+function renderWeeklyFocus(){
+  const k = getViewingDateKey();
+  const f = focusFor(k);
+  const wrap = el.boxesWrap;
+  wrap.classList.add("wf");
+  wrap.appendChild(buildFocusBanner(f));
+
+  // الأساسيات: ما لم يكن ضمن صندوق التركيز نفسه (حتى لا يتكرر)
+  const dayRec = plannerData.dailyTasks[k] || {};
+  const visibleId = id => !dayRec[id]?.deleted;
+  const groups = ESSENTIALS.map(g => ({ label: g.label, ids: g.ids.filter(id => visibleId(id) && !(f.box && id.startsWith(f.box + "-"))) }));
+  if (!f.rest) {
+    const ind = INDEPENDENT.filter(id => visibleId(id) && !id.startsWith(f.box + "-"));
+    if (ind.length) groups.push({ label: "Always", ids: ind });
+  }
+  const shown = groups.filter(g => g.ids.length);
+  const exclude = new Set(shown.flatMap(g => g.ids));
+  if (shown.length) wrap.appendChild(buildEssentials(shown, f.rest));
+
+  const isDormancyMode = state.phase.key === "DORMANCY";
+  const veiled = state.velvetOn || isDormancyMode;
+  const focusBox = f.box && BOXES.find(b => b.key === f.box);
+
+  if (veiled) {
+    const veil = document.createElement("div");
+    veil.className = "veil" + (state.veilOpen ? " open" : "");
+    veil.textContent = state.velvetOn ? "🌂" : "❄️";
+    veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
+    wrap.appendChild(veil);
+    if (!state.veilOpen) return;
+  }
+
+  if (!f.rest) {
+    // يوم تركيز: صندوق اليوم بارز، والبقية حاضرة بهدوء
+    wrap.appendChild(buildBoxElement(focusBox, { focus: true, progress: true }));
+    const others = document.createElement("div");
+    others.className = "wf-others";
+    BOXES.filter(b => b !== focusBox).forEach(b => others.appendChild(buildBoxElement(b, { dim: true, exclude })));
+    wrap.appendChild(others);
+    return;
+  }
+
+  // يوم راحة: الجمعة يبقى Sanctum حاضرًا بلطف، والبقية تحت لمسة واحدة
+  if (focusBox) wrap.appendChild(buildBoxElement(focusBox, { focus: true }));
+  const restKey = "rest:" + k;
+  const restOpen = !!plannerData.ui.expandedBoxes[restKey];
+  const tog = document.createElement("div");
+  tog.className = "rest-toggle" + (restOpen ? " open" : "");
+  tog.innerHTML = `<span>✦</span>`;
+  tog.addEventListener("click", () => {
+    if (restOpen) delete plannerData.ui.expandedBoxes[restKey]; else plannerData.ui.expandedBoxes[restKey] = true;
+    updateTasksUI();
+  });
+  wrap.appendChild(tog);
+  if (!restOpen) return;
+  const others = document.createElement("div");
+  others.className = "wf-others";
+  BOXES.filter(b => b !== focusBox).forEach(b => others.appendChild(buildBoxElement(b, { dim: true, exclude })));
+  wrap.appendChild(others);
+}
+
 function renderBoxes(){
   el.boxesWrap.innerHTML = "";
+  el.boxesWrap.classList.remove("wf");
   if (plannerData.settings.velvetVioletOn) { renderVV(); return; }
   document.getElementById("vvWrap").innerHTML = "";
+  if (weeklyFocusOn()) { renderWeeklyFocus(); return; }
+
+  // العرض الكلاسيكي — مع خيط صغير للعودة إلى Weekly Focus
+  const back = document.createElement("div");
+  back.className = "wf-back";
+  back.textContent = "ONE DAY · ONE FOCUS";
+  back.addEventListener("click", () => { plannerData.settings.weeklyFocusOn = true; updateTasksUI(); });
+  el.boxesWrap.appendChild(back);
 
   const isDormancyMode = state.phase.key === "DORMANCY";
   const veiled = state.velvetOn || isDormancyMode;
