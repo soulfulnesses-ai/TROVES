@@ -297,6 +297,8 @@
   .task.tracker, .task.plain{ cursor:pointer; }
   .tr-pad{ width:15px; flex:none; }
   .coll-head{ display:flex; justify-content:center; color:var(--ink-faint); opacity:.6; margin:6px 0 1px; }
+  .ess-badge{ font-size:10.5px; line-height:1; white-space:nowrap; color:var(--ink-dim); padding:4px 8px; border-radius:11px;
+    background:color-mix(in srgb, var(--bx, var(--ink-faint)) 12%, transparent); border:1px solid color-mix(in srgb, var(--bx, var(--ink-faint)) 22%, transparent); }
   .tr-status{ font-size:11px; color:var(--ink-dim); white-space:nowrap; }
   .tr-status.empty{ color:var(--ink-faint); opacity:.5; }
 
@@ -3983,7 +3985,7 @@ function buildTaskRow(e, opts = {}){
     <span class="t-icon">${entryIcon(e)}</span>
     <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
     ${opts.layer ? layerIcon(opts.layer) : ""}
-    ${opts.status ? `<span class="tr-status">${opts.status}</span>` : ""}
+    ${opts.status ? `<span class="ess-badge">${opts.status}</span>` : ""}
     <div class="hidden-del"></div>
   `;
 
@@ -4463,13 +4465,42 @@ function waterShort(k){
   const it = SUBLISTS["VITAL-Water"].items.find(i => rec[i.key]);
   return it ? ({ Morethanoneliter:"1L+", Lessthanaliterbutmorethan500ml:"½–1L", Lessthan500ml:"<½L" }[it.key] || "✓") : "";
 }
-// عدّاد مهمة في Essentials بنفس طريقة Orison: المنجز من الكل (مع بقاء مربع التأشير)
+// شارة صغيرة في Essentials: رمز المهمة مع قيمتها (كم لتر، كم ساعة نوم…) — تظهر فقط إن سُجّل شيء
+const ESS_ITEM_MARKS = {
+  "SANCTUM-Sanctuary": { Roqyah:"🕊️", OliveOil:"🫒", Zamzam:"💧" },
+  "FLUFFY-Belle":      { Refresh:"🌿", Outfit:"👗", Everythingshower:"🛁", Lightshower:"🚿" },
+};
 function essCount(e, k = getViewingDateKey()){
-  if (e.id === "SANCTUM-Orison") {
-    const rec = plannerData.prayers[k] || {};
-    return `${PRAYERS.filter(pr => rec[pr] === "ontime").length}/5`;
+  const sub = id => (id === "SANCTUM-Rosary" ? plannerData.adhkar[k] : plannerData.sublists[k]?.[id]) || {};
+  const doneIn = id => SUBLISTS[id].items.filter(i => sub(id)[i.key]).length;
+  switch (e.id) {
+    case "SANCTUM-Orison": {
+      const n = PRAYERS.filter(pr => plannerData.prayers[k]?.[pr] === "ontime").length;
+      return n ? `💠${n}` : "";
+    }
+    case "SANCTUM-Rosary": {
+      const r = sub("SANCTUM-Rosary");
+      const parts = [r.MorningAdhkar ? "☀️" : "", r.EveningAdhkar ? "🌙" : ""];
+      const extra = ["Appeal", "Glorify", "Entreaty"].filter(x => r[x]).length;
+      return parts.join("") + (extra ? `📿${extra}` : "");
+    }
+    case "FLUFFY-Opaline": {
+      const n = doneIn("FLUFFY-Opaline");
+      return n ? `🪥${n}` : "";
+    }
+    case "VITAL-Viands": {
+      const w = waterShort(k);
+      const n = doneIn("VITAL-Nutrients");
+      return [w ? `💧${w}` : "", n ? `🍱${n}` : ""].filter(Boolean).join(" ");
+    }
+    case "VITAL-Wellbeing": {
+      const rec = plannerData.sleepLog[k];
+      const min = sleepMinutes(rec);
+      return [min ? `🌙${fmtSleep(min, true)}` : "", SLEEP_Q_EMOJI[rec?.quality] || "", sub("VITAL-Purgation").Done ? "🌸" : ""].filter(Boolean).join(" ");
+    }
   }
-  return SUBLISTS[e.id] ? sublistCount(e.id) : "";
+  const marks = ESS_ITEM_MARKS[e.id];
+  return marks ? Object.keys(marks).filter(key => sub(e.id)[key]).map(key => marks[key]).join("") : "";
 }
 // حالة مهام المتابعة (بدل مربع التأشير)
 function trackerStatus(e, k = getViewingDateKey()){
