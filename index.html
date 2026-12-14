@@ -216,16 +216,8 @@
   .focus-num{ font-size:10.5px; color:var(--ink-faint); }
   .box.focus .box-tasks{ padding-left:76px; }
 
-  .troves-key{ display:flex; align-items:center; justify-content:center; gap:12px; margin:6px auto 0; padding:13px 20px; cursor:pointer;
-    border-radius:18px; position:relative; overflow:hidden; border:1px solid var(--card-line);
-    background:linear-gradient(115deg, rgba(127,163,196,.38), rgba(156,143,201,.38) 25%, rgba(169,123,79,.30) 50%, rgba(227,167,187,.42) 75%, rgba(163,50,74,.34));
-    box-shadow:0 6px 16px rgba(0,0,0,.16); transition:transform .2s; }
-  .troves-key:active{ transform:scale(.97); }
-  .troves-key::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.28), transparent 55%); pointer-events:none; }
-  .tk-name{ font-family:'Amiri',serif; font-weight:700; font-size:21px; letter-spacing:5px; color:var(--ink); }
-  .tk-gems{ display:flex; gap:4px; }
-  .tk-gems i{ width:9px; height:9px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(255,255,255,.3); }
-  .troves-key.open{ box-shadow:0 0 0 1px var(--card-line), 0 8px 20px rgba(0,0,0,.2); }
+  .fb-troves{ display:inline-block; margin-top:10px; padding:4px 10px; font-size:10px; letter-spacing:3px; color:var(--ink-faint); cursor:pointer; }
+  .fb-troves.open{ color:var(--ink-dim); }
   .troves-boxes{ display:flex; flex-direction:column; gap:12px; }
 
   /* التقويم */
@@ -4016,25 +4008,20 @@ function buildFocusBanner(f){
     <div class="fb-kicker">${f.day} · ${f.rest ? (f.day === "FRIDAY" ? "SERENITY" : f.day === "THURSDAY" ? "FREEDOM" : "REST") : "FOCUS"}</div>
     <div class="fb-name"><span class="fb-emoji">${f.emoji}</span>${f.name}</div>
     <div class="fb-line">${f.line}</div>
-    <div class="fb-switch" title="العرض الكلاسيكي">◌</div>`;
+    <div class="fb-switch" title="العرض الكلاسيكي">◌</div>
+    <div class="fb-troves${plannerData.ui.trovesOpen ? " open" : ""}">TROVES</div>`;
+  // كلمة TROVES الصغيرة: تفتح الصناديق الخمسة أسفل صندوق اليوم
+  b.querySelector(".fb-troves").addEventListener("click", (e) => {
+    e.stopPropagation();
+    plannerData.ui.trovesOpen = !plannerData.ui.trovesOpen;
+    updateTasksUI();
+  });
   b.querySelector(".fb-switch").addEventListener("click", (e) => {
     e.stopPropagation();
     plannerData.settings.weeklyFocusOn = false;
     updateTasksUI();
   });
   return b;
-}
-
-// أيقونة TROVES: الصناديق الخمسة بداخلها
-function buildTrovesKey(open){
-  const t = document.createElement("div");
-  t.className = "troves-key" + (open ? " open" : "");
-  t.innerHTML = `
-    <div class="tk-gems">${BOXES.map(b => `<i class="${b.icon}"></i>`).join("")}</div>
-    <div class="tk-name">TROVES</div>
-    <div class="tk-gems">${[...BOXES].reverse().map(b => `<i class="${b.icon}"></i>`).join("")}</div>`;
-  t.addEventListener("click", () => { plannerData.ui.trovesOpen = !open; updateTasksUI(); });
-  return t;
 }
 
 function renderWeeklyFocus(){
@@ -4059,9 +4046,7 @@ function renderWeeklyFocus(){
   const focusBox = f.box && BOXES.find(b => b.key === f.box);
   if (focusBox) wrap.appendChild(buildBoxElement(focusBox, { focus: true, progress: !f.rest }));
 
-  const open = !!plannerData.ui.trovesOpen;
-  wrap.appendChild(buildTrovesKey(open));
-  if (!open) return;
+  if (!plannerData.ui.trovesOpen) return;
   const inner = document.createElement("div");
   inner.className = "troves-boxes";
   BOXES.forEach(b => inner.appendChild(buildBoxElement(b)));
