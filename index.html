@@ -207,18 +207,6 @@
   .fb-switch{ position:absolute; top:6px; right:8px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--ink-faint); opacity:.35; cursor:pointer; }
   .wf-back{ text-align:center; font-size:9.5px; letter-spacing:2px; color:var(--ink-faint); opacity:.4; cursor:pointer; padding:2px 0; }
 
-  .essentials .ess-head{ padding:12px 16px; }
-  .ess-title{ font-family:'Amiri',serif; font-weight:700; font-size:15px; letter-spacing:1.2px; text-transform:uppercase; flex:1; color:var(--ink-dim); }
-  .ess-num{ font-size:11px; color:var(--ink-faint); }
-  .essentials .ess-tasks{ padding:0 16px 10px 16px; }
-  .ess-label{ font-size:9.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-faint); margin-top:8px; }
-  .ess-grid{ display:grid; grid-template-columns:1fr 1fr; column-gap:14px; }
-  .ess-tasks .task{ padding:7px 0; gap:8px; min-width:0; }
-  .ess-tasks .task:last-child{ border-bottom:1px dashed var(--card-line); }
-  .ess-grid .task .t{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ess-grid .task .t-icon{ font-size:14px; }
-  .ess-grid .task .hidden-del{ width:14px; }
-
   .box.focus{ border-color:var(--ink-faint); box-shadow:0 0 0 1px var(--card-line), 0 10px 26px rgba(0,0,0,.24); }
   .box.focus .box-icon{ width:48px; height:48px; }
   .box.focus .box-name{ font-size:21px; }
@@ -228,15 +216,17 @@
   .focus-num{ font-size:10.5px; color:var(--ink-faint); }
   .box.focus .box-tasks{ padding-left:76px; }
 
-  .wf-others{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
-  .box.dim{ opacity:.72; box-shadow:none; }
-  .box.dim.open{ opacity:1; }
-  .box.dim .box-head{ padding:9px 14px; gap:10px; }
-  .box.dim .box-icon{ width:30px; height:30px; border-radius:8px; font-size:14px; }
-  .box.dim .box-name{ font-size:15px; }
-  .box.dim .box-tasks{ padding-left:54px; }
-  .rest-toggle{ text-align:center; font-size:13px; color:var(--ink-faint); opacity:.35; cursor:pointer; padding:10px 0; }
-  .rest-toggle.open{ opacity:.6; }
+  .troves-key{ display:flex; align-items:center; justify-content:center; gap:12px; margin:6px auto 0; padding:13px 20px; cursor:pointer;
+    border-radius:18px; position:relative; overflow:hidden; border:1px solid var(--card-line);
+    background:linear-gradient(115deg, rgba(127,163,196,.38), rgba(156,143,201,.38) 25%, rgba(169,123,79,.30) 50%, rgba(227,167,187,.42) 75%, rgba(163,50,74,.34));
+    box-shadow:0 6px 16px rgba(0,0,0,.16); transition:transform .2s; }
+  .troves-key:active{ transform:scale(.97); }
+  .troves-key::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.28), transparent 55%); pointer-events:none; }
+  .tk-name{ font-family:'Amiri',serif; font-weight:700; font-size:21px; letter-spacing:5px; color:var(--ink); }
+  .tk-gems{ display:flex; gap:4px; }
+  .tk-gems i{ width:9px; height:9px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(255,255,255,.3); }
+  .troves-key.open{ box-shadow:0 0 0 1px var(--card-line), 0 8px 20px rgba(0,0,0,.2); }
+  .troves-boxes{ display:flex; flex-direction:column; gap:12px; }
 
   /* التقويم */
   .streak-icon{
@@ -1120,14 +1110,6 @@ const WEEK_FOCUS = [
   { day:"FRIDAY",    name:"Sanctum",      line:"Worship · stillness · rest",                   box:"SANCTUM",  rest:true,  emoji:"🗝️" },
   { day:"SATURDAY",  name:"Slow Living",  line:"Complete rest — all the time in the world",    box:null,       rest:true,  emoji:"🌨️" },
 ];
-// الأساسيات اليومية (لا تُحذف من صناديقها — تُعرض هنا فقط)
-const ESSENTIALS = [
-  { label:"Sanctum", ids:["SANCTUM-Orison", "SANCTUM-Quranic", "SANCTUM-Rosary"] },
-  { label:"Vital",   ids:["VITAL-Sleep", "VITAL-Elixir", "VITAL-Water", "VITAL-Nutrients", "VITAL-Fitness"] },
-  { label:"Fluffy",  ids:["FLUFFY-Opaline", "FLUFFY-Velvet"] },
-];
-// مستقلة عن جدول الأسبوع (في أيام التركيز فقط؛ الأربعاء Fabletale داخل Luminary كعمل عميق)
-const INDEPENDENT = ["SHELTER-Driving", "LUMINARY-Fabletale"];
 const weeklyFocusOn = () => plannerData.settings.weeklyFocusOn !== false;
 const focusFor = k => WEEK_FOCUS[parseKey(k).getDay()];
 const isRestDayKey = k => WEEK_FOCUS[parseKey(k).getDay()].rest;
@@ -3812,15 +3794,13 @@ function getVisibleTasks(box){
 
 // --- بناء صندوق واحد كامل (رأس + مهام) ---
 function buildBoxElement(box, opts = {}){
-  // opts.exclude: مهام تُعرض في الأساسيات بدل الصندوق · opts.focus: صندوق اليوم · opts.dim: صندوق جانبي
-  const ex = opts.exclude || new Set();
+  // opts.focus: صندوق اليوم (مفتوح افتراضيًا) · opts.progress: شريط تقدّم واحد
   const focusKey = "focus:" + getViewingDateKey();
   const isExpanded = opts.focus ? !plannerData.ui.expandedBoxes[focusKey] : !!plannerData.ui.expandedBoxes[box.key];
   const boxEl = document.createElement("div");
-  boxEl.className = "box" + (isExpanded ? " open" : "") + (opts.focus ? " focus" : "") + (opts.dim ? " dim" : "");
+  boxEl.className = "box" + (isExpanded ? " open" : "") + (opts.focus ? " focus" : "");
 
-  const visibleAll = getVisibleTasks(box);
-  const visible = visibleAll.filter(([title]) => !ex.has(`${box.key}-${title}`));
+  const visible = getVisibleTasks(box), visibleAll = visible;
   const allDone = visibleAll.length > 0 && visibleAll.every(([title]) => peekDayTask(`${box.key}-${title}`)?.completed);
 
   const headEl = document.createElement("div");
@@ -3856,7 +3836,6 @@ function buildBoxElement(box, opts = {}){
   // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
   const isDormancy = state.phase.key === "DORMANCY";
   const hiddenTasks = box.tasks.filter(([title, isFixed]) => {
-    if (ex.has(`${box.key}-${title}`)) return false;
     const t = peekDayTask(`${box.key}-${title}`);
     return t?.deleted || (isDormancy && !isFixed && !t?.pulled);
   });
@@ -4046,36 +4025,16 @@ function buildFocusBanner(f){
   return b;
 }
 
-function buildEssentials(ids, rest){
-  const card = document.createElement("div");
-  const open = !plannerData.ui.essentialsClosed;
-  card.className = "box essentials" + (open ? " open" : "");
-  const all = ids.flatMap(g => g.ids);
-  const done = all.filter(id => peekDayTask(id)?.completed).length;
-  const head = document.createElement("div");
-  head.className = "box-head ess-head";
-  head.innerHTML = `<div class="ess-title">Daily Essentials</div>${rest ? '' : `<div class="ess-num"><bdi dir="ltr">${done} / ${all.length}</bdi></div>`}<div class="box-caret">▼</div>`;
-  head.addEventListener("click", () => { plannerData.ui.essentialsClosed = open; updateTasksUI(); });
-  card.appendChild(head);
-  const body = document.createElement("div");
-  body.className = "box-tasks ess-tasks";
-  ids.forEach(g => {
-    const lab = document.createElement("div");
-    lab.className = "ess-label";
-    lab.textContent = g.label;
-    body.appendChild(lab);
-    const grid = document.createElement("div");
-    grid.className = "ess-grid";
-    body.appendChild(grid);
-    g.ids.forEach(id => {
-      const boxKey = id.split('-')[0], title = id.slice(boxKey.length + 1);
-      const box = BOXES.find(b => b.key === boxKey);
-      const tt = box && box.tasks.find(([t]) => t === title);
-      if (tt) grid.appendChild(buildTaskRow(box, title, tt[1]));
-    });
-  });
-  card.appendChild(body);
-  return card;
+// أيقونة TROVES: الصناديق الخمسة بداخلها
+function buildTrovesKey(open){
+  const t = document.createElement("div");
+  t.className = "troves-key" + (open ? " open" : "");
+  t.innerHTML = `
+    <div class="tk-gems">${BOXES.map(b => `<i class="${b.icon}"></i>`).join("")}</div>
+    <div class="tk-name">TROVES</div>
+    <div class="tk-gems">${[...BOXES].reverse().map(b => `<i class="${b.icon}"></i>`).join("")}</div>`;
+  t.addEventListener("click", () => { plannerData.ui.trovesOpen = !open; updateTasksUI(); });
+  return t;
 }
 
 function renderWeeklyFocus(){
@@ -4085,22 +4044,8 @@ function renderWeeklyFocus(){
   wrap.classList.add("wf");
   wrap.appendChild(buildFocusBanner(f));
 
-  // الأساسيات: ما لم يكن ضمن صندوق التركيز نفسه (حتى لا يتكرر)
-  const dayRec = plannerData.dailyTasks[k] || {};
-  const visibleId = id => !dayRec[id]?.deleted;
-  const groups = ESSENTIALS.map(g => ({ label: g.label, ids: g.ids.filter(id => visibleId(id) && !(f.box && id.startsWith(f.box + "-"))) }));
-  if (!f.rest) {
-    const ind = INDEPENDENT.filter(id => visibleId(id) && !id.startsWith(f.box + "-"));
-    if (ind.length) groups.push({ label: "Always", ids: ind });
-  }
-  const shown = groups.filter(g => g.ids.length);
-  const exclude = new Set(shown.flatMap(g => g.ids));
-  if (shown.length) wrap.appendChild(buildEssentials(shown, f.rest));
-
   const isDormancyMode = state.phase.key === "DORMANCY";
   const veiled = state.velvetOn || isDormancyMode;
-  const focusBox = f.box && BOXES.find(b => b.key === f.box);
-
   if (veiled) {
     const veil = document.createElement("div");
     veil.className = "veil" + (state.veilOpen ? " open" : "");
@@ -4110,33 +4055,17 @@ function renderWeeklyFocus(){
     if (!state.veilOpen) return;
   }
 
-  if (!f.rest) {
-    // يوم تركيز: صندوق اليوم بارز، والبقية حاضرة بهدوء
-    wrap.appendChild(buildBoxElement(focusBox, { focus: true, progress: true }));
-    const others = document.createElement("div");
-    others.className = "wf-others";
-    BOXES.filter(b => b !== focusBox).forEach(b => others.appendChild(buildBoxElement(b, { dim: true, exclude })));
-    wrap.appendChild(others);
-    return;
-  }
+  // صندوق اليوم بارز (شريط التقدّم في أيام التركيز فقط)
+  const focusBox = f.box && BOXES.find(b => b.key === f.box);
+  if (focusBox) wrap.appendChild(buildBoxElement(focusBox, { focus: true, progress: !f.rest }));
 
-  // يوم راحة: الجمعة يبقى Sanctum حاضرًا بلطف، والبقية تحت لمسة واحدة
-  if (focusBox) wrap.appendChild(buildBoxElement(focusBox, { focus: true }));
-  const restKey = "rest:" + k;
-  const restOpen = !!plannerData.ui.expandedBoxes[restKey];
-  const tog = document.createElement("div");
-  tog.className = "rest-toggle" + (restOpen ? " open" : "");
-  tog.innerHTML = `<span>✦</span>`;
-  tog.addEventListener("click", () => {
-    if (restOpen) delete plannerData.ui.expandedBoxes[restKey]; else plannerData.ui.expandedBoxes[restKey] = true;
-    updateTasksUI();
-  });
-  wrap.appendChild(tog);
-  if (!restOpen) return;
-  const others = document.createElement("div");
-  others.className = "wf-others";
-  BOXES.filter(b => b !== focusBox).forEach(b => others.appendChild(buildBoxElement(b, { dim: true, exclude })));
-  wrap.appendChild(others);
+  const open = !!plannerData.ui.trovesOpen;
+  wrap.appendChild(buildTrovesKey(open));
+  if (!open) return;
+  const inner = document.createElement("div");
+  inner.className = "troves-boxes";
+  BOXES.forEach(b => inner.appendChild(buildBoxElement(b)));
+  wrap.appendChild(inner);
 }
 
 function renderBoxes(){
