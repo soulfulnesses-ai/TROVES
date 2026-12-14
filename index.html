@@ -274,7 +274,14 @@
 
   /* المجموعات الأربع — إطار لكل صندوق بلونه واسمه في الزاوية */
   .coll-toggle{ display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; color:var(--ink-faint); padding:6px 0; }
-  .coll-toggle .ct-sym{ font-size:13px; }
+  .lay-ic{ display:inline-flex; width:15px; height:15px; flex:none; color:var(--ink-faint); vertical-align:-2px; }
+  .lay-ic svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.1; }
+  .task .lay-ic{ opacity:.75; }
+  .lay-ic[data-lay="review"]{ opacity:.5; }
+  .coll-toggle .lay-ic{ width:16px; height:16px; color:inherit; }
+  .coll-head .lay-ic, .dreams-title .lay-ic{ color:inherit; margin-inline-end:3px; }
+  .ted-pill .lay-ic{ width:12px; height:12px; color:inherit; vertical-align:-2px; }
+  .dreams-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.1; }
   .coll-toggle .ct-name{ font-family:'Amiri',serif; font-size:13px; letter-spacing:1.6px; text-transform:uppercase; }
   .coll-toggle.main .ct-name{ font-size:15px; letter-spacing:2.4px; }
   .coll-toggle.open{ color:var(--ink-dim); }
@@ -1227,6 +1234,16 @@ const LAYERS = [
   { key:"dream",     label:"Dreams",     sym:"✩" },
   { key:"review",    label:"To sort",    sym:"·" },
 ];
+// أيقونات التصنيف (بدل الكتابة): ركيزة · معيّن · كرة صوف · سهم في الهدف
+const LAYER_ICONS = {
+  essential: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10M4 4.6h8M3 13.4h10M4 12h8" stroke-linecap="round"/><path d="M5.6 4.6v7.4M8 4.6v7.4M10.4 4.6v7.4" stroke-width=".9"/><path d="M2.6 2.2Q8 .6 13.4 2.2" stroke-linecap="round"/></svg>`,
+  optional:  `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2L13 8 8 13.8 3 8z" stroke-linejoin="round"/></svg>`,
+  joy:       `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.4" cy="8.2" r="5"/><path d="M3.2 6.4Q7 4.6 10.8 4.8M2.6 8.6Q7.2 6.6 12.2 7.6M3.6 11Q7.8 9 12 10.2" stroke-width=".8"/><path d="M12.2 10.6Q14.6 12 13.4 14.2" stroke-linecap="round" stroke-width=".9"/></svg>`,
+  dream:     `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="9.2" r="5.2"/><circle cx="6.8" cy="9.2" r="2.8"/><circle cx="6.8" cy="9.2" r=".7" fill="currentColor"/><path d="M7 9L14 2" stroke-linecap="round"/><path d="M11.6 1.8L14 2l.2 2.4M12.4 1.2l1 .2M14.8 3.6l-.2-1" stroke-linecap="round" stroke-width=".9"/></svg>`,
+  review:    `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="1.2" fill="currentColor"/></svg>`,
+};
+const layerIcon = (key, cls = "") => `<span class="lay-ic ${cls}" data-lay="${key}">${LAYER_ICONS[key] || ""}</span>`;
+
 // أسماء المرحلة السابقة تُقرأ بمقابلها الجديد (لا إعادة كتابة للبيانات)
 const LEGACY_LAYER = { ritual:"essential", focus:"optional", treasure:"joy" };
 const DEFAULT_LAYER = {
@@ -3927,6 +3944,7 @@ function buildTaskRow(e, opts = {}){
     <div class="cb ${isDone ? 'done' : ''}"></div>
     <span class="t-icon">${entryIcon(e)}</span>
     <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
+    ${opts.layer ? layerIcon(opts.layer) : ""}
     <div class="hidden-del"></div>
   `;
 
@@ -3999,11 +4017,7 @@ function buildBoxElement(box, opts = {}){
   LAYERS.forEach(L => {
     const list = visible.filter(e => taskMeta(e.id).layer === L.key);
     if (!list.length) return;
-    const lab = document.createElement("div");
-    lab.className = "layer-label";
-    lab.textContent = `${L.sym} ${L.label}`;
-    tasksEl.appendChild(lab);
-    list.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: !isScheduled(e) })));
+    list.forEach(e => tasksEl.appendChild(buildTaskRow(e, { off: !isScheduled(e), layer: L.key })));
   });
 
   // مهام يمكن إرجاعها: المخفية بسبب Dormancy + المتجاهَلة في هذا اليوم
@@ -4237,7 +4251,7 @@ function renderTaskEditor(){
       <div class="ted-top"><span class="t-icon">${entryIcon(e)}</span>${nameHTML}
         <span class="ted-act" data-moveopen="${e.id}">Move</span><span class="ted-act" data-archive="${e.id}">Archive</span>${del}</div>
       <div class="ted-pills">
-        ${LAYERS.map(L => `<span class="ted-pill ${m.layer === L.key ? "on" : ""}" data-layer="${L.key}" data-id="${e.id}">${L.label}</span>`).join("")}
+        ${LAYERS.map(L => `<span class="ted-pill ${m.layer === L.key ? "on" : ""}" data-layer="${L.key}" data-id="${e.id}">${layerIcon(L.key)} ${L.label}</span>`).join("")}
       </div>
       ${m.layer !== "dream" ? `<div class="ted-days">${DAY_LETTERS.map((d, i) =>
         `<span class="ted-day ${!m.days || m.days.includes(i) ? "on" : ""}" data-day="${i}" data-id="${e.id}">${d}</span>`).join("")}</div>` : ""}
@@ -4254,7 +4268,7 @@ function renderTaskEditor(){
     }).join("")}
     <div class="ted-section">New task</div>
     <div class="ted-add"><input id="tedNewName" placeholder="…" autocomplete="off"><span class="ted-act" id="tedAddBtn">＋</span></div>
-    <div class="ted-pills">${LAYERS.filter(L => L.key !== "review").map(L => `<span class="ted-pill ${tedNewLayer === L.key ? "on" : ""}" data-newlayer="${L.key}">${L.label}</span>`).join("")}</div>
+    <div class="ted-pills">${LAYERS.filter(L => L.key !== "review").map(L => `<span class="ted-pill ${tedNewLayer === L.key ? "on" : ""}" data-newlayer="${L.key}">${layerIcon(L.key)} ${L.label}</span>`).join("")}</div>
     ${archived.length ? `<div class="ted-section">Archived</div>${archived.map(e => rowHTML(e, true)).join("")}` : ""}
   `;
 
@@ -4361,7 +4375,7 @@ function renderChest(){
         <div class="chest-name">TROVES</div>
         <div class="chest-sub">Your life collection</div>
       </div>
-      <span class="chest-side dreams-btn ${ui.dreamsOpen ? "open" : ""}" id="dreamsBtn" title="Dreams & Life Projects">✩</span>
+      <span class="chest-side dreams-btn ${ui.dreamsOpen ? "open" : ""}" id="dreamsBtn" title="Dreams & Life Projects">${LAYER_ICONS.dream}</span>
     </div>`;
   wrap.querySelector("#chestBtn").addEventListener("click", () => {
     ui.chestOpen = !ui.chestOpen;
@@ -4375,7 +4389,7 @@ function renderChest(){
   if (ui.dreamsOpen) {
     const panel = document.createElement("div");
     panel.className = "dreams-panel";
-    panel.innerHTML = `<div class="dreams-title">✩ Dreams & Life Projects</div>`;
+    panel.innerHTML = `<div class="dreams-title">${layerIcon("dream")} Dreams & Life Projects</div>`;
     const c = buildCollection("dream", { anyDay: true, plain: true });
     if (c) panel.appendChild(c);
     else panel.insertAdjacentHTML("beforeend", `<div class="box-empty">—</div>`);
@@ -4478,7 +4492,7 @@ function collToggle(key, layer, label){
   const open = !!plannerData.ui.collOpen?.[key];
   const t = document.createElement("div");
   t.className = "coll-toggle" + (open ? " open" : "");
-  t.innerHTML = `<span class="ct-sym">${layer.sym}</span><span class="ct-name">${label}</span>`;
+  t.innerHTML = `${layerIcon(layer.key, "ct-sym")}<span class="ct-name">${label}</span>`;
   t.addEventListener("click", () => {
     plannerData.ui.collOpen ??= {};
     plannerData.ui.collOpen[key] = !open;
@@ -4529,7 +4543,7 @@ function renderWeeklyFocus(){
         const lay = L(key);
         const head = document.createElement("div");
         head.className = "coll-head";
-        head.textContent = `${lay.sym} ${lay.label}`;
+        head.innerHTML = `${layerIcon(lay.key)} ${lay.label}`;
         wrap.appendChild(head);
         const c = buildCollection(key);
         if (c) wrap.appendChild(c);
