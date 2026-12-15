@@ -882,6 +882,25 @@
   .surah-ar{ font-family:'Amiri',serif; font-size:16px; color:var(--ink); direction:rtl; }
   .surah-en{ flex:1; font-size:11px; color:var(--ink-faint); text-align:right; }
   .surah-item.done .surah-ar{ color:var(--ink-dim); text-decoration:line-through; }
+  .ess-adder{ display:flex; flex-direction:column; align-items:flex-end; margin-top:-2px; }
+  .ess-add-glyph{ width:34px; height:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .ess-add-glyph::after{ content:"ྀི"; font-size:9px; color:var(--ink-faint); opacity:.3; transition:.25s; }
+  .ess-add-glyph.open::after{ opacity:.8; }
+  .ess-picker{ align-self:stretch; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 4px 4px; }
+  .ep-chip{ display:inline-flex; align-items:center; gap:5px; padding:4px 10px 4px 8px; border-radius:14px; cursor:pointer;
+    font-family:'Amiri',serif; font-size:13px; color:var(--ink-dim);
+    background:color-mix(in srgb, var(--bx) 7%, transparent); border:1px solid color-mix(in srgb, var(--bx) 25%, transparent);
+    animation:epIn .3s ease-out both; transition:transform .2s, opacity .2s; }
+  .ep-chip .ep-ic{ font-size:12px; }
+  .ep-chip .lay-ic{ width:11px; height:11px; opacity:.6; margin-inline-start:2px; }
+  .ep-chip:active{ transform:scale(.95); }
+  .ep-chip.lifted{ transform:translateY(-10px) scale(.9); opacity:0; }
+  .ep-empty{ color:var(--ink-faint); opacity:.5; }
+  @keyframes epIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+  .task.guest .t-icon{ opacity:.9; }
+  .task.guest .lay-ic{ width:11px; height:11px; opacity:.45; }
+  .task.guest{ animation:epIn .35s ease-out; }
+  .task.leaving{ opacity:0; transform:translateX(12px); transition:.22s; }
   .heart-row{ display:flex; align-items:center; gap:8px; padding:12px 0 6px; font-family:'Amiri',serif; color:var(--ink-dim); }
   .heart-row .hr-ic{ font-size:15px; }
   .heart-row .hr-name{ flex:1; font-size:15px; }
@@ -4094,9 +4113,11 @@ function buildTaskRow(e, opts = {}){
   taskRow.querySelector(".t").addEventListener("click", () => openTaskPage(e));
   taskRow.querySelector(".hidden-del").addEventListener("click", (ev) => {
     ev.stopPropagation();
+    if (opts.onDel) { opts.onDel(taskRow); return; }
     confirmingDelete.add(id);
     renderBoxes();
   });
+  if (opts.guest) taskRow.classList.add("guest");
 
   return taskRow;
 }
@@ -4697,11 +4718,61 @@ function buildTrackerRow(e){
 }
 
 // تبني مجموعة: إطار لكل صندوق فيه مهام من هذا التصنيف لهذا اليوم
+// ============================================================
+// إدراج يدوي في Essentials لهذا اليوم فقط — مخفي خلف ྀི صغيرة في أسفل الأساسيات
+// المهمة تحتفظ بتصنيفها، وتظهر بأيقونته الباهتة كضيفة في الأساسيات
+// ============================================================
+let essPicking = false;
+function removeEssGuest(e, row){
+  row.classList.add("leaving");
+  setTimeout(() => { const t = getDayTask(e.id); delete t.essAdd; updateTasksUI(); }, 220);
+}
+function buildEssAdder(f){
+  const k = getViewingDateKey();
+  const frag = document.createElement("div");
+  frag.className = "ess-adder";
+  const glyph = document.createElement("div");
+  glyph.className = "ess-add-glyph" + (essPicking ? " open" : "");
+  glyph.addEventListener("click", () => { essPicking = !essPicking; renderBoxes(); });
+  frag.appendChild(glyph);
+  if (!essPicking) return frag;
+
+  const cands = allTaskEntries().filter(e => {
+    const m = taskMeta(e.id), t = peekDayTask(e.id, k);
+    if (m.archived || t?.deleted || t?.essAdd) return false;
+    if (f.box && entryBox(e) === f.box) return false;          // صندوق اليوم يبقى خلف لافتته
+    return !(m.layer === "essential" && isScheduled(e, k));    // ما هو ظاهر في الأساسيات أصلًا
+  });
+  const panel = document.createElement("div");
+  panel.className = "ess-picker";
+  if (!cands.length) panel.innerHTML = `<span class="ep-empty">—</span>`;
+  BOXES.forEach(box => {
+    cands.filter(e => entryBox(e) === box.key).forEach((e, i) => {
+      const chip = document.createElement("span");
+      chip.className = "ep-chip";
+      chip.style.setProperty("--bx", BOX_COLORS[box.key]);
+      chip.style.animationDelay = `${Math.min(i, 8) * 25}ms`;
+      chip.innerHTML = `<span class="ep-ic">${entryIcon(e)}</span>${escapeHTML(e.title)}${layerIcon(taskMeta(e.id).layer)}`;
+      chip.addEventListener("click", () => {
+        chip.classList.add("lifted");
+        setTimeout(() => { getDayTask(e.id).essAdd = true; updateTasksUI(); }, 200);
+      });
+      panel.appendChild(chip);
+    });
+  });
+  frag.appendChild(panel);
+  return frag;
+}
+
 function buildCollection(layerKey, opts = {}){
   const k = getViewingDateKey();
   const list = allTaskEntries().filter(e => {
     const m = taskMeta(e.id);
-    return m.layer === layerKey && !m.archived && !peekDayTask(e.id, k)?.deleted && (opts.anyDay || isScheduled(e, k));
+    const t = peekDayTask(e.id, k);
+    if (m.archived || t?.deleted) return false;
+    // مهمة أُدرجت يدويًا في Essentials لهذا اليوم: تظهر هناك وتغيب عن تصنيفها الأصلي
+    if (!opts.anyDay && t?.essAdd) return layerKey === "essential";
+    return m.layer === layerKey && (opts.anyDay || isScheduled(e, k));
   });
   const wrap = document.createElement("div");
   wrap.className = "coll-groups";
@@ -4714,8 +4785,9 @@ function buildCollection(layerKey, opts = {}){
     g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
     items.forEach(e => g.appendChild(
       opts.plain ? buildPlainRow(e)
-      : layerKey === "essential" ? buildTaskRow(e, { status: essCount(e) })
-      : buildTaskRow(e, { status: essCount(e) })));
+      : peekDayTask(e.id, k)?.essAdd && layerKey === "essential"
+        ? buildTaskRow(e, { status: essCount(e), guest: true, layer: taskMeta(e.id).layer, onDel: row => removeEssGuest(e, row) })
+        : buildTaskRow(e, { status: essCount(e) })));
     wrap.appendChild(g);
   });
   return wrap.childElementCount ? wrap : null;
@@ -4789,6 +4861,7 @@ function renderWeeklyFocus(){
     const notDayBox = f.box ? (e => entryBox(e) === f.box) : null;
     const c = buildCollection("essential", { except: notDayBox });
     if (c) wrap.appendChild(c);
+    wrap.appendChild(buildEssAdder(f));
 
     // الأحد–الأربعاء: ◇ و ♡ أيقونتان صغيرتان في نهاية الأساسيات
     if (!f.rest) {
