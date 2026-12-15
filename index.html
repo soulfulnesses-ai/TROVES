@@ -506,7 +506,14 @@
   .sleep-time.empty input{ color:transparent; }
   .sleep-time.empty:focus-within .ph{ display:none; }
   .sleep-time.empty input:focus{ color:var(--ink); }
-  .sleep-duration{ text-align:center; margin:16px 0 2px; }
+  .sleep-duration{ text-align:center; margin:4px 0 6px; }
+  .sleep-session + .sleep-session{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--card-line); }
+  .sleep-sess-head{ display:flex; align-items:center; justify-content:space-between; margin:0 2px 6px; font-size:10px; letter-spacing:1px; color:var(--ink-faint); text-transform:uppercase; }
+  .sleep-sess-head .sess-min{ margin-inline-start:auto; margin-inline-end:6px; font-family:'Amiri',serif; font-size:15px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--ink-dim); }
+  .sleep-sess-del{ cursor:pointer; padding:2px 6px; opacity:.5; font-size:11px; }
+  .sleep-add{ text-align:center; margin:10px auto 0; width:max-content; padding:5px 14px; border-radius:14px; cursor:pointer;
+    font-size:11px; letter-spacing:.8px; color:var(--ink-faint); border:1px dashed var(--card-line); }
+  .sleep-add:active{ transform:scale(.96); }
   .sleep-duration .num{ font-family:'Amiri',serif; font-weight:700; font-size:36px; line-height:1.15; }
   .sleep-duration .num.none{ color:var(--ink-faint); }
   .sleep-duration .lbl{ font-size:10px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; }
@@ -1136,12 +1143,11 @@
         <span class="sleep-nav-btn" id="sleepNextDay">›</span>
       </div>
 
-      <div class="prayer-section-label">Sleep Schedule</div>
-      <div class="sleep-times">
-        <label class="sleep-time" id="sleepBedWrap">Bedtime<input type="time" id="sleepBed"><span class="ph">— : —</span></label>
-        <label class="sleep-time" id="sleepWakeWrap">Wake-up<input type="time" id="sleepWake"><span class="ph">— : —</span></label>
-      </div>
       <div class="sleep-duration" id="sleepDuration"></div>
+
+      <div class="prayer-section-label">Sleep Schedule</div>
+      <div id="sleepSessions"></div>
+      <div class="sleep-add" id="sleepAdd">＋ Another sleep</div>
 
       <div class="prayer-section-label">Sleep Quality</div>
       <div class="sleep-row" id="sleepQuality"></div>
@@ -2609,10 +2615,36 @@ let sleepOpen = false, sleepDate = null, sleepWeek = null;
 const isSleepTime = v => typeof v === "string" && /^\d{1,2}:\d{2}/.test(v);
 const sleepTimeMin = v => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
 // المدة بالدقائق بين وقت النوم والاستيقاظ — عبر منتصف الليل إن كان الاستيقاظ "أصغر" من النوم
-function sleepMinutes(rec){
-  if (!rec || !isSleepTime(rec.bed) || !isSleepTime(rec.wake)) return null;
-  const diff = (sleepTimeMin(rec.wake) - sleepTimeMin(rec.bed) + 1440) % 1440;
+function sessionMinutes(s){
+  if (!s || !isSleepTime(s.bed) || !isSleepTime(s.wake)) return null;
+  const diff = (sleepTimeMin(s.wake) - sleepTimeMin(s.bed) + 1440) % 1440;
   return diff > 0 ? diff : null;
+}
+// أوقات النوم في اليوم: الأول في bed/wake (كما كان)، والإضافية في extra[]
+const sleepSessions = rec => [{ bed: rec?.bed, wake: rec?.wake }, ...(Array.isArray(rec?.extra) ? rec.extra : [])];
+// المجموع لكل الأوقات — كل وقت يُحسب منفردًا
+function sleepMinutes(rec){
+  if (!rec) return null;
+  const ms = sleepSessions(rec).map(sessionMinutes).filter(m => m !== null);
+  return ms.length ? ms.reduce((a, b) => a + b, 0) : null;
+}
+function setSleepSession(k, i, field, val){
+  if (i === 0) return setSleepField(k, field, val);
+  const rec = { ...(plannerData.sleepLog[k] || {}) };
+  const extra = (rec.extra || []).map(x => ({ ...x }));
+  if (!extra[i - 1]) extra[i - 1] = {};
+  if (val) extra[i - 1][field] = val; else delete extra[i - 1][field];
+  rec.extra = extra;
+  plannerData.sleepLog[k] = rec;
+  scheduleSave();
+}
+// الأوقات الإضافية الفارغة تماماً لا تُحفظ
+function tidySleep(k){
+  const rec = plannerData.sleepLog[k];
+  if (!rec || !rec.extra) return;
+  rec.extra = rec.extra.filter(x => x && (x.bed || x.wake));
+  if (!rec.extra.length) delete rec.extra;
+  if (!Object.keys(rec).length) delete plannerData.sleepLog[k];
 }
 function fmtSleep(min, compact){
   const h = Math.floor(min / 60), m = min % 60;
@@ -2634,6 +2666,7 @@ function openSleep(){
 }
 function closeSleep(){
   sleepOpen = false;
+  if (sleepDate) tidySleep(sleepDate);
   document.getElementById("sleepOverlay").classList.remove("open");
   flushSave();
   renderBoxes();
@@ -2642,6 +2675,7 @@ function closeSleep(){
 }
 function setSleepDate(k){
   const today = todayDateKey();
+  if (sleepDate) tidySleep(sleepDate);
   sleepDate = k > today ? today : k;
   sleepWeek = getWeekStart(parseKey(sleepDate));
   renderSleep();
@@ -2655,20 +2689,70 @@ function renderSleep(){
   document.getElementById("sleepDayLabel").textContent = `Woke up · ${sleepDate === today ? "Today, " : ""}${label}`;
   document.getElementById("sleepNextDay").classList.toggle("disabled", sleepDate >= today);
 
-  [["sleepBed", "bed"], ["sleepWake", "wake"]].forEach(([id, field]) => {
-    const inp = document.getElementById(id);
-    inp.value = isSleepTime(rec[field]) ? rec[field] : "";
-    inp.parentElement.classList.toggle("empty", !inp.value);
-  });
+  renderSleepSessions();
   renderSleepDuration();
   renderSleepQuality();
   renderSleepHistory();
 }
 
+function renderSleepSessions(){
+  const wrap = document.getElementById("sleepSessions");
+  const sess = sleepSessions(plannerData.sleepLog[sleepDate]);
+  const multi = sess.length > 1;
+  const val = v => isSleepTime(v) ? v : "";
+  wrap.innerHTML = sess.map((s, i) => `
+    <div class="sleep-session" data-i="${i}">
+      ${multi ? `<div class="sleep-sess-head"><span>Sleep ${i + 1}</span><span class="sess-min"></span>${i ? `<span class="sleep-sess-del" data-del="${i}">✕</span>` : `<span class="sleep-sess-del" style="visibility:hidden">✕</span>`}</div>` : ""}
+      <div class="sleep-times">
+        <label class="sleep-time ${val(s.bed) ? "" : "empty"}">Bedtime<input type="time" data-f="bed" value="${val(s.bed)}"><span class="ph">— : —</span></label>
+        <label class="sleep-time ${val(s.wake) ? "" : "empty"}">Wake-up<input type="time" data-f="wake" value="${val(s.wake)}"><span class="ph">— : —</span></label>
+      </div>
+    </div>`).join("");
+  updateSessionMins();
+  wrap.querySelectorAll(".sleep-session").forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll("input").forEach(inp => {
+      const onTime = () => {
+        setSleepSession(sleepDate, i, inp.dataset.f, inp.value || null);
+        inp.parentElement.classList.toggle("empty", !inp.value);
+        updateSessionMins();
+        renderSleepDuration();
+        renderSleepHistory();
+      };
+      inp.addEventListener("input", onTime);
+      inp.addEventListener("change", onTime);
+    });
+  });
+  wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    const rec = plannerData.sleepLog[sleepDate];
+    rec.extra.splice(+b.dataset.del - 1, 1);
+    tidySleep(sleepDate);
+    scheduleSave();
+    renderSleepSessions(); renderSleepDuration(); renderSleepHistory();
+  }));
+}
+function updateSessionMins(){
+  const sess = sleepSessions(plannerData.sleepLog[sleepDate]);
+  document.querySelectorAll("#sleepSessions .sleep-session").forEach((row, i) => {
+    const el = row.querySelector(".sess-min");
+    const m = sessionMinutes(sess[i]);
+    if (el) el.textContent = m !== null ? fmtSleep(m) : "—";
+  });
+}
+document.getElementById("sleepAdd").addEventListener("click", () => {
+  if (!sleepDate) return;
+  const rec = { ...(plannerData.sleepLog[sleepDate] || {}) };
+  rec.extra = [...(rec.extra || []), {}];
+  plannerData.sleepLog[sleepDate] = rec;
+  renderSleepSessions();
+  const last = [...document.querySelectorAll("#sleepSessions .sleep-session")].pop();
+  last?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+
 function renderSleepDuration(){
   const min = sleepMinutes(plannerData.sleepLog[sleepDate]);
   document.getElementById("sleepDuration").innerHTML = min !== null
-    ? `<div class="num">${fmtSleep(min)}</div><div class="lbl">Total Sleep</div>`
+    ? `<div class="num">${fmtSleep(min)}</div><div class="lbl">Total Sleep${(n => n > 1 ? ` · ${n} times` : "")(sleepSessions(plannerData.sleepLog[sleepDate]).filter(x => sessionMinutes(x) !== null).length)}</div>`
     : `<div class="num none">—</div><div class="lbl">Total Sleep</div>`;
 }
 
@@ -2734,18 +2818,6 @@ function renderSleepHistory(){
   wrap.querySelectorAll(".sleep-bar-col").forEach(c => c.addEventListener("click", () => setSleepDate(c.dataset.date)));
 }
 
-[["sleepBed", "bed"], ["sleepWake", "wake"]].forEach(([id, field]) => {
-  const inp = document.getElementById(id);
-  const onTime = () => {
-    if (!sleepDate) return;
-    setSleepField(sleepDate, field, inp.value || null);
-    inp.parentElement.classList.toggle("empty", !inp.value);
-    renderSleepDuration();
-    renderSleepHistory();
-  };
-  inp.addEventListener("input", onTime);
-  inp.addEventListener("change", onTime);
-});
 document.getElementById("sleepPrevDay").addEventListener("click", () => setSleepDate(shiftKey(sleepDate, -1)));
 document.getElementById("sleepNextDay").addEventListener("click", () => setSleepDate(shiftKey(sleepDate, 1)));
 document.getElementById("sleepClose").addEventListener("click", closeSleep);
