@@ -190,6 +190,7 @@
     color:var(--ink); font-family:'Amiri',serif; font-size:16px; outline:none; }
   .sub-add .pick-row{ padding-top:8px; }
   .sub-add .pick-chip.mine{ background:transparent; }
+  .sub-add .pick-chip .sdel{ opacity:.55; padding-inline-start:4px; }
   .sub-add .pick-chip.arm{ color:#c0506a; border-color:#c0506a; }
   .hidden-add{ height:20px; margin-top:2px; cursor:default; display:flex; align-items:center; justify-content:flex-end; }
   .hidden-add::after{ content:"ྀི"; width:26px; text-align:center; font-size:8px; color:var(--ink-faint); opacity:.3; }
@@ -2897,7 +2898,7 @@ function sublistCount(listId){
   const key = getViewingDateKey();
   const rec = (listId === "SANCTUM-Rosary" ? plannerData.adhkar[key] : plannerData.sublists[key]?.[listId]) || {};
   const dow = parseKey(key).getDay();
-  const shown = SUBLISTS[listId].items.filter(i => !rec.hidden?.[i.key] && (!i.days || i.days.includes(dow)));
+  const shown = SUBLISTS[listId].items.filter(i => !rec.hidden?.[i.key] && (!i.days || i.days.includes(dow)) && (!i.custom || rec.extraOn?.[i.key]));
   return `${shown.filter(i => rec[i.key]).length}/${shown.length}`;
 }
 
@@ -2934,12 +2935,14 @@ function addSubItem(listId, label){
   label = label.trim().replace(/\s+/g, " ");
   if (!label) return;
   const def = SUBLISTS[listId];
-  if (def.items.some(i => i.label.toLowerCase() === label.toLowerCase())) return;
+  const same = def.items.find(i => i.label.toLowerCase() === label.toLowerCase());
+  if (same) return same.custom ? same.key : null;
   let key = "c" + label.replace(/[^\p{L}\p{N}]/gu, ""), n = 2;
   while (def.items.some(i => i.key === key)) key = key.replace(/\d*$/, "") + n++;
   (plannerData.subItems[listId] ??= []).push({ key, label });
   applySubItems();
   scheduleSave();
+  return key;
 }
 function removeSubItem(listId, key){
   plannerData.subItems[listId] = (plannerData.subItems[listId] || []).filter(x => x.key !== key);
@@ -2978,7 +2981,8 @@ function renderAdhkarList(){
   const restricted = isRestrictedMode() && def.items.some(i => i.fixed); // التقييد فقط للقوائم التي فيها عناصر ثابتة
   const vvFilter = plannerData.settings.velvetVioletOn ? VV_SUBLIST_FILTER[activeSublist] : null;
   const dow = parseKey(getViewingDateKey()).getDay();
-  const dayItems = def.items.filter(item => !item.days || item.days.includes(dow)); // عناصر خاصة بأيام معيّنة
+  // عناصر خاصة بأيام معيّنة، والعناصر المضافة (Dye hair…) لا تظهر إلا في اليوم الذي أُدرجت فيه
+  const dayItems = def.items.filter(item => (!item.days || item.days.includes(dow)) && (!item.custom || rec.extraOn?.[item.key]));
   const allowed = vvFilter
     ? dayItems.filter(item => vvFilter.includes(item.key))   // Velvet Violet: عناصر محددة فقط
     : dayItems.filter(item => !restricted || item.fixed);
@@ -3015,12 +3019,14 @@ function renderAdhkarList(){
   if (removed.length) {
     html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
   }
-  if (subEditable(activeSublist) && !vvFilter) {
+  // مخزون مهام غير روتينية (Dye hair…) — يوم الثلاثاء فقط، تُدرج لليوم متى شاءت
+  if (subEditable(activeSublist) && !vvFilter && dow === 2) {
     html += `<div class="sub-add-glyph ${subAdding ? "open" : ""}" id="subAddGlyph"></div>`;
     if (subAdding) {
-      const mine = plannerData.subItems[activeSublist] || [];
-      html += `<div class="sub-add"><input id="subAddInput" type="text" placeholder="New ${escapeHTML(def.title.toLowerCase())} task…" enterkeyhint="done" autocomplete="off">
-        ${mine.length ? `<div class="pick-row">${mine.map(x => `<span class="pick-chip mine ${subArm === x.key ? "arm" : ""}" data-sdel="${x.key}">${escapeHTML(x.label)} ${subArm === x.key ? "✕?" : "✕"}</span>`).join("")}</div>` : ""}</div>`;
+      const pool = (plannerData.subItems[activeSublist] || []).filter(x => !rec.extraOn?.[x.key]);
+      html += `<div class="sub-add">
+        ${pool.length ? `<div class="pick-row" style="padding:0 0 8px">${pool.map(x => `<span class="pick-chip mine ${subArm === x.key ? "arm" : ""}" data-sadd="${x.key}">+ ${escapeHTML(x.label)}<span class="sdel" data-sdel="${x.key}">${subArm === x.key ? " ✕?" : " ✕"}</span></span>`).join("")}</div>` : ""}
+        <input id="subAddInput" type="text" placeholder="New ${escapeHTML(def.title.toLowerCase())} task…" enterkeyhint="done" autocomplete="off"></div>`;
     }
   }
   list.innerHTML = html;
@@ -3033,11 +3039,18 @@ function renderAdhkarList(){
   subInp?.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault();
-    addSubItem(activeSublist, subInp.value);
+    const key = addSubItem(activeSublist, subInp.value);
+    if (key) { const r = getSublistRecord(); (r.extraOn ??= {})[key] = true; scheduleSave(); }
     renderAdhkarList();
     document.getElementById("subAddInput")?.focus();
   });
-  list.querySelectorAll("[data-sdel]").forEach(chip => chip.addEventListener("click", () => {
+  list.querySelectorAll("[data-sadd]").forEach(chip => chip.addEventListener("click", () => {
+    const r = getSublistRecord();
+    (r.extraOn ??= {})[chip.dataset.sadd] = true;
+    subArm = null; scheduleSave(); renderAdhkarList();
+  }));
+  list.querySelectorAll("[data-sdel]").forEach(chip => chip.addEventListener("click", (ev) => {
+    ev.stopPropagation();
     // ضغطتان: الأولى تنبيه، والثانية حذف (السجلات السابقة تبقى محفوظة)
     if (subArm === chip.dataset.sdel) { removeSubItem(activeSublist, chip.dataset.sdel); subArm = null; }
     else subArm = chip.dataset.sdel;
@@ -3097,6 +3110,12 @@ function renderAdhkarList(){
   list.querySelectorAll("[data-del]").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const r = getSublistRecord();
+      if (r.extraOn?.[btn.dataset.del]) {   // مهمة مُدرجة لليوم: تعود إلى المخزون
+        delete r.extraOn[btn.dataset.del]; delete r[btn.dataset.del];
+        if (!Object.keys(r.extraOn).length) delete r.extraOn;
+        scheduleSave(); renderAdhkarList(); return;
+      }
       confirmingAdhkarDelete.add(btn.dataset.del);
       renderAdhkarList();
     });
