@@ -4785,7 +4785,9 @@ function renderWeeklyFocus(){
   ess.el.classList.add("main");
   wrap.appendChild(ess.el);
   if (ess.open) {
-    const c = buildCollection("essential");
+    // مهام صندوق اليوم (مثل Fluffy يوم الثلاثاء) تظهر فقط خلف لافتة اليوم، لا في التصنيفات
+    const notDayBox = f.box ? (e => entryBox(e) === f.box) : null;
+    const c = buildCollection("essential", { except: notDayBox });
     if (c) wrap.appendChild(c);
 
     // الأحد–الأربعاء: ◇ و ♡ أيقونتان صغيرتان في نهاية الأساسيات
@@ -4803,24 +4805,9 @@ function renderWeeklyFocus(){
         head.className = "coll-head";
         head.innerHTML = layerIcon(lay.key);
         wrap.appendChild(head);
-        const c = buildCollection(key);
+        const c = buildCollection(key, { except: notDayBox });
         if (c) wrap.appendChild(c);
       });
-    }
-  }
-
-  // الجمعة: مساحة Sanctum كاملة بهدوء (ما عدا ما في الأساسيات)
-  if (f.day === "FRIDAY") {
-    const sanctum = allTaskEntries().filter(e => entryBox(e) === "SANCTUM" && !taskMeta(e.id).archived
-      && taskMeta(e.id).layer !== "essential" && !peekDayTask(e.id, k)?.deleted);
-    if (sanctum.length) {
-      const g = document.createElement("div");
-      g.className = "coll-group friday";
-      g.style.setProperty("--bx", BOX_COLORS.SANCTUM);
-      g.innerHTML = `<span class="coll-corner">Sanctum · Friday</span>`;
-      sanctum.forEach(e => g.appendChild(buildTaskRow(e)));
-      const w = document.createElement("div"); w.className = "coll-groups"; w.appendChild(g);
-      wrap.appendChild(w);
     }
   }
 }
