@@ -182,6 +182,15 @@
   .pick-row{ display:flex; flex-wrap:wrap; gap:6px; padding-top:8px; }
   .pick-chip{ font-size:12.5px; padding:6px 12px; border-radius:16px; cursor:pointer; background:#2a2a2a; color:var(--ink-dim); border:1px solid var(--card-line); }
   .pick-chip:active{ color:var(--gold); border-color:var(--gold); }
+  .sub-add-glyph{ height:22px; display:flex; justify-content:flex-end; cursor:pointer; margin-top:4px; }
+  .sub-add-glyph::after{ content:"ྀི"; width:30px; text-align:center; font-size:9px; color:var(--ink-faint); opacity:.3; transition:.25s; }
+  .sub-add-glyph.open::after{ opacity:.8; }
+  .sub-add{ padding:4px 2px 2px; animation:epIn .3s ease-out both; }
+  .sub-add input{ width:100%; box-sizing:border-box; padding:9px 12px; border-radius:12px; border:1px dashed var(--card-line); background:transparent;
+    color:var(--ink); font-family:'Amiri',serif; font-size:16px; outline:none; }
+  .sub-add .pick-row{ padding-top:8px; }
+  .sub-add .pick-chip.mine{ background:transparent; }
+  .sub-add .pick-chip.arm{ color:#c0506a; border-color:#c0506a; }
   .hidden-add{ height:20px; margin-top:2px; cursor:default; display:flex; align-items:center; justify-content:flex-end; }
   .hidden-add::after{ content:"ྀི"; width:26px; text-align:center; font-size:8px; color:var(--ink-faint); opacity:.3; }
   .box-empty{ font-size:12.5px; color:var(--ink-faint); font-style:italic; padding:4px 0 4px; }
@@ -1404,6 +1413,7 @@ let plannerData = {
     { id: "r-isha",      kind: "rawatib", name: "Isha Sunnah",    rakahs: 2, place: "after-isha",    timing: "", note: "" },
   ] },
   taskMeta: {},    // الطبقات الثلاث: { taskId: { layer:"ritual"|"focus"|"treasure"|"review", days:[0..6]|null, archived, box } }
+  subItems: {},    // عناصر أضافتها داخل القوائم الفرعية (Velvet: Face/Body/Hair care): { listId: [ {key,label} ] }
   customTasks: [], // مهام أضافتها هي: [ { id, box, title } ]
   sunnahLog: {},   // { "YYYY-MM-DD": { cardId: عدد الركعات المنجزة } }
   heart: {},       // نبضات القلب: { "YYYY-MM-DD": { high: 142, low: 58 } } — تُسجَّل من Fitness وتظهر في Wellbeing
@@ -1615,6 +1625,7 @@ async function loadPlanner() {
   migrateVVAdditions();
 
   migrateLegacyTasks();
+  applySubItems();
   ensureWitrCard();
 
   state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
@@ -1684,6 +1695,7 @@ function mergeIntoPlanner(savedData){
       sunnahLog: { ...savedData.sunnahLog },
       taskMeta: { ...savedData.taskMeta },
       customTasks: Array.isArray(savedData.customTasks) ? savedData.customTasks.map(t => ({ ...t })) : [],
+      subItems: Object.fromEntries(Object.entries(savedData.subItems || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => ({ ...x })) : []])),
       palace: { ...savedData.palace },
       weights: { ...savedData.weights },
       heart: { ...savedData.heart },
@@ -2904,10 +2916,43 @@ function isRestrictedMode(){
   return state.velvetOn || state.phase.key === "DORMANCY";
 }
 
+// ============================================================
+// إضافة عناصر جديدة دائمة داخل قوائم Velvet (مثل Dye hair تحت Hair care)
+// كل عنصر مضاف يفتح صفحته الخاصة مثل بقية العناصر، والحذف لا يمسح سجلاته
+// ============================================================
+const subEditable = id => !!id && id.startsWith("FLUFFY-Velvet:");
+let subAdding = false, subArm = null;
+function applySubItems(){
+  Object.keys(SUBLISTS).filter(subEditable).forEach(id => {
+    const def = SUBLISTS[id];
+    def.items = def.items.filter(i => !i.custom);
+    (plannerData.subItems?.[id] || []).forEach(x =>
+      def.items.push({ key: x.key, label: x.label, fixed: false, custom: true, opens: `todo:${id}:${x.key}` }));
+  });
+}
+function addSubItem(listId, label){
+  label = label.trim().replace(/\s+/g, " ");
+  if (!label) return;
+  const def = SUBLISTS[listId];
+  if (def.items.some(i => i.label.toLowerCase() === label.toLowerCase())) return;
+  let key = "c" + label.replace(/[^\p{L}\p{N}]/gu, ""), n = 2;
+  while (def.items.some(i => i.key === key)) key = key.replace(/\d*$/, "") + n++;
+  (plannerData.subItems[listId] ??= []).push({ key, label });
+  applySubItems();
+  scheduleSave();
+}
+function removeSubItem(listId, key){
+  plannerData.subItems[listId] = (plannerData.subItems[listId] || []).filter(x => x.key !== key);
+  if (!plannerData.subItems[listId].length) delete plannerData.subItems[listId];
+  applySubItems();
+  scheduleSave();
+}
+
 function openSublist(listId, nested = false){
   if (nested && activeSublist) sublistStack.push(activeSublist);
   else if (!nested) sublistStack = [];
   activeSublist = listId;
+  subAdding = false; subArm = null;
   document.getElementById("adhkarBack").style.display = sublistStack.length ? "" : "none";
   state.adhkarOverlayOpen = true;
   confirmingAdhkarDelete.clear();
@@ -2970,7 +3015,34 @@ function renderAdhkarList(){
   if (removed.length) {
     html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
   }
+  if (subEditable(activeSublist) && !vvFilter) {
+    html += `<div class="sub-add-glyph ${subAdding ? "open" : ""}" id="subAddGlyph"></div>`;
+    if (subAdding) {
+      const mine = plannerData.subItems[activeSublist] || [];
+      html += `<div class="sub-add"><input id="subAddInput" type="text" placeholder="New ${escapeHTML(def.title.toLowerCase())} task…" enterkeyhint="done" autocomplete="off">
+        ${mine.length ? `<div class="pick-row">${mine.map(x => `<span class="pick-chip mine ${subArm === x.key ? "arm" : ""}" data-sdel="${x.key}">${escapeHTML(x.label)} ${subArm === x.key ? "✕?" : "✕"}</span>`).join("")}</div>` : ""}</div>`;
+    }
+  }
   list.innerHTML = html;
+
+  document.getElementById("subAddGlyph")?.addEventListener("click", () => {
+    subAdding = !subAdding; subArm = null; renderAdhkarList();
+    if (subAdding) document.getElementById("subAddInput")?.focus();
+  });
+  const subInp = document.getElementById("subAddInput");
+  subInp?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    addSubItem(activeSublist, subInp.value);
+    renderAdhkarList();
+    document.getElementById("subAddInput")?.focus();
+  });
+  list.querySelectorAll("[data-sdel]").forEach(chip => chip.addEventListener("click", () => {
+    // ضغطتان: الأولى تنبيه، والثانية حذف (السجلات السابقة تبقى محفوظة)
+    if (subArm === chip.dataset.sdel) { removeSubItem(activeSublist, chip.dataset.sdel); subArm = null; }
+    else subArm = chip.dataset.sdel;
+    renderAdhkarList();
+  }));
 
   list.querySelectorAll("[data-opens]").forEach(lbl => {
     lbl.addEventListener("click", (e) => {
@@ -3877,6 +3949,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   if (!confirm("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟")) return;
   mergeIntoPlanner(data);
   migrateLegacyTasks();
+  applySubItems();
   ensureWitrCard();
   state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
   state.capacity = plannerData.settings.capacityLevel || "Minimal";
