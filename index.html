@@ -2859,11 +2859,11 @@ const SUBLISTS = {
   "LUMINARY-Tranquil":   { title: "Tranquil",    items: simpleItems(["Affirmational", "Amaranthine", "Beyondquiet", "Breathease", "Bookhaven", "Floralorelle", "Listenwise", "Tintcalm"]) },
   // الاستحمام تحت Refresh: Everything shower يوم الثلاثاء فقط، و Light shower يوم الجمعة فقط
   "FLUFFY-Belle":        { title: "Belle",       items: [
+    { key: "Titivate", label: "Titivate", fixed: false, opens: "FLUFFY-Belle:Titivate" },
     ...simpleItems(["Refresh"]),
     { key: "Everythingshower", label: "Everything shower", fixed: false, days: [2], child: true },
     { key: "Lightshower",      label: "Light shower",      fixed: false, days: [5], child: true },
     ...simpleItems(["Outfit"]),
-    { key: "Titivate", label: "Titivate", fixed: false, opens: "FLUFFY-Belle:Titivate" },
   ] },
   // Titivate: أقسام تبدأ فارغة، ومهامها تُضاف يدويًا من المخزن السفلي متى شاءت (أي يوم)
   "FLUFFY-Belle:Titivate": { title: "Titivate", items: simpleItems(["Hair", "Lips", "Face", "Body"]).map(i => ({ ...i, opens: `FLUFFY-Titivate:${i.key}` })) },
@@ -4813,7 +4813,7 @@ function waterShort(k){
 // شارة صغيرة في Essentials: رمز المهمة مع قيمتها (كم لتر، كم ساعة نوم…) — تظهر فقط إن سُجّل شيء
 const ESS_ITEM_MARKS = {
   "SANCTUM-Sanctuary": { Roqyah:"🪾", OliveOil:"⚱️", Zamzam:"🍶" },
-  "FLUFFY-Belle":      { Refresh:"🫧", Outfit:"🩰", Everythingshower:"🛁", Lightshower:"🚿" },
+  "FLUFFY-Belle":      { Titivate:"🎀", Refresh:"🫧", Outfit:"🩰", Everythingshower:"🛁", Lightshower:"🚿" },
 };
 function essCount(e, k = getViewingDateKey()){
   const sub = id => (id === "SANCTUM-Rosary" ? plannerData.adhkar[k] : plannerData.sublists[k]?.[id]) || {};
