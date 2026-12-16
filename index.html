@@ -2863,7 +2863,11 @@ const SUBLISTS = {
     { key: "Everythingshower", label: "Everything shower", fixed: false, days: [2], child: true },
     { key: "Lightshower",      label: "Light shower",      fixed: false, days: [5], child: true },
     ...simpleItems(["Outfit"]),
+    { key: "Titivate", label: "Titivate", fixed: false, opens: "FLUFFY-Belle:Titivate" },
   ] },
+  // Titivate: أقسام تبدأ فارغة، ومهامها تُضاف يدويًا من المخزن السفلي متى شاءت (أي يوم)
+  "FLUFFY-Belle:Titivate": { title: "Titivate", items: simpleItems(["Hair", "Lips", "Face", "Body"]).map(i => ({ ...i, opens: `FLUFFY-Titivate:${i.key}` })) },
+  ...Object.fromEntries(["Hair", "Lips", "Face", "Body"].map(t => [`FLUFFY-Titivate:${t}`, { title: t, items: [] }])),
   "FLUFFY-Velvet":       { title: "Velvet",      items: simpleItems(["Face care", "Body care", "Hair care"]).map(i => ({ ...i, opens: `FLUFFY-Velvet:${i.key}` })) },
   "FLUFFY-Velvet:Facecare": { title: "Face care", items: withTodo("FLUFFY-Velvet:Facecare", simpleItems(["Face wash", "Face spray", "Face Moisturiser"])) },
   "FLUFFY-Velvet:Bodycare": { title: "Body care", items: withTodo("FLUFFY-Velvet:Bodycare", simpleItems(["Body oiling", "Dry Brushing", "Body Moisturiser"])) },
@@ -2899,6 +2903,7 @@ function sublistCount(listId){
   const rec = (listId === "SANCTUM-Rosary" ? plannerData.adhkar[key] : plannerData.sublists[key]?.[listId]) || {};
   const dow = parseKey(key).getDay();
   const shown = SUBLISTS[listId].items.filter(i => !rec.hidden?.[i.key] && (!i.days || i.days.includes(dow)) && (!i.custom || rec.extraOn?.[i.key]));
+  if (!shown.length) return ""; // قسم فارغ (مثل أقسام Titivate قبل الإضافة): بلا 0/0
   return `${shown.filter(i => rec[i.key]).length}/${shown.length}`;
 }
 
@@ -2921,14 +2926,15 @@ function isRestrictedMode(){
 // إضافة عناصر جديدة دائمة داخل قوائم Velvet (مثل Dye hair تحت Hair care)
 // كل عنصر مضاف يفتح صفحته الخاصة مثل بقية العناصر، والحذف لا يمسح سجلاته
 // ============================================================
-const subEditable = id => !!id && id.startsWith("FLUFFY-Velvet:");
+const subEditable = id => !!id && (id.startsWith("FLUFFY-Velvet:") || id.startsWith("FLUFFY-Titivate:"));
+const subPoolToday = (id, dow) => id.startsWith("FLUFFY-Titivate:") || dow === 2; // Velvet: الثلاثاء فقط، Titivate: كل يوم
 let subAdding = false, subArm = null;
 function applySubItems(){
   Object.keys(SUBLISTS).filter(subEditable).forEach(id => {
     const def = SUBLISTS[id];
     def.items = def.items.filter(i => !i.custom);
     (plannerData.subItems?.[id] || []).forEach(x =>
-      def.items.push({ key: x.key, label: x.label, fixed: false, custom: true, opens: `todo:${id}:${x.key}` }));
+      def.items.push({ key: x.key, label: x.label, fixed: false, custom: true, ...(id.startsWith("FLUFFY-Velvet:") ? { opens: `todo:${id}:${x.key}` } : {}) }));
   });
 }
 function addSubItem(listId, label){
@@ -2955,7 +2961,9 @@ function openSublist(listId, nested = false){
   if (nested && activeSublist) sublistStack.push(activeSublist);
   else if (!nested) sublistStack = [];
   activeSublist = listId;
-  subAdding = false; subArm = null;
+  subArm = null;
+  // قسم Titivate فارغ اليوم: المخزن يظهر مفتوحًا مباشرة
+  subAdding = listId.startsWith("FLUFFY-Titivate:") && !Object.keys(plannerData.sublists[getViewingDateKey()]?.[listId]?.extraOn || {}).length;
   document.getElementById("adhkarBack").style.display = sublistStack.length ? "" : "none";
   state.adhkarOverlayOpen = true;
   confirmingAdhkarDelete.clear();
@@ -3020,7 +3028,7 @@ function renderAdhkarList(){
     html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
   }
   // مخزون مهام غير روتينية (Dye hair…) — يوم الثلاثاء فقط، تُدرج لليوم متى شاءت
-  if (subEditable(activeSublist) && !vvFilter && dow === 2) {
+  if (subEditable(activeSublist) && !vvFilter && subPoolToday(activeSublist, dow)) {
     html += `<div class="sub-add-glyph ${subAdding ? "open" : ""}" id="subAddGlyph"></div>`;
     if (subAdding) {
       const pool = (plannerData.subItems[activeSublist] || []).filter(x => !rec.extraOn?.[x.key]);
