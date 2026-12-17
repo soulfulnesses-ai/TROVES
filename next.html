@@ -1157,6 +1157,40 @@
   .set-sw.on::after{ transform:translateX(16px); }
   .set-about{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:26px; line-height:1.9; }
   .app-stash{ display:none !important; }
+  /* INSIGHTS */
+  #insightsBody{ display:flex; flex-direction:column; gap:12px; }
+  .in-card{ background:var(--card); border:1px solid var(--card-line); border-radius:20px; padding:14px 16px 12px; }
+  .in-card.tap{ cursor:pointer; transition:transform .15s; }
+  .in-card.tap:active{ transform:scale(.985); }
+  .in-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .in-h b{ font-size:9.5px; letter-spacing:2px; font-weight:600; color:var(--ink); }
+  .in-h em{ font-style:normal; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
+  .in-cols{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .in-col{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .in-top{ font-size:9px; color:var(--ink-dim); min-height:11px; white-space:nowrap; }
+  .in-track{ width:12px; height:64px; border-radius:6px; background:color-mix(in srgb, var(--ink) 6%, transparent); display:flex; align-items:flex-end; overflow:hidden; }
+  .in-track i{ display:block; width:100%; border-radius:6px; background:var(--ink-faint); transition:height .5s ease; }
+  .in-col.now .in-track i{ background:var(--ink-dim); }
+  .in-day{ font-size:9px; color:var(--ink-faint); text-align:center; line-height:1.4; }
+  .in-col.now .in-day{ color:var(--ink); font-weight:700; }
+  .in-dots{ display:flex; flex-direction:column-reverse; gap:3px; min-height:47px; justify-content:flex-start; }
+  .in-dots i{ width:7px; height:7px; border-radius:50%; border:1px solid var(--ink-faint); opacity:.6; }
+  .in-dots i.on{ background:var(--ink-dim); border-color:var(--ink-dim); opacity:1; }
+  .in-note{ font-size:11px; color:var(--ink-faint); margin-top:10px; text-align:center; line-height:1.6; }
+  .in-stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; }
+  .in-stat{ display:flex; flex-direction:column; align-items:center; padding:8px 4px; border-radius:14px; background:color-mix(in srgb, var(--ink) 4%, transparent); }
+  .in-stat .v{ font-family:'Amiri',serif; font-weight:700; font-size:24px; color:var(--ink); }
+  .in-stat .v small{ font-size:13px; font-weight:400; color:var(--ink-dim); }
+  .in-stat .l{ font-size:9px; letter-spacing:1.4px; color:var(--ink-faint); }
+  .in-water{ display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; margin-top:12px; }
+  .in-water span{ display:flex; flex-direction:column; gap:2px; font-size:9px; color:var(--ink-faint); }
+  .in-water b{ font-weight:500; font-size:11px; color:var(--ink-dim); }
+  .in-water span.now{ color:var(--ink); font-weight:700; }
+  .in-imm{ font-family:'Amiri',serif; font-size:20px; color:var(--ink); text-align:center; }
+  .in-last{ font-family:'Amiri',serif; font-style:italic; font-size:14px; color:var(--ink-dim); text-align:center; margin-top:6px; }
+  .in-empty{ text-align:center; font-family:'Amiri',serif; font-style:italic; font-size:16px; color:var(--ink-faint); line-height:1.8; padding:30px 10px; }
+  #view-insights #statsLine{ display:none; }
+  #view-insights #streakIcon{ display:none; }
   /* TODAY — رأس اليوم */
   .today-head{ text-align:center; margin:18px 0 16px; }
   .today-head .td-date{ font-size:10px; letter-spacing:2.6px; color:var(--ink-faint); }
@@ -5733,7 +5767,7 @@ function buildAppShell(){
   appMove("view-troves", ["chestWrap"]);
   tv.insertAdjacentHTML("beforeend", `<div id="trovesBoxes" class="boxes"></div>`);
   // INSIGHTS
-  document.getElementById("view-insights").innerHTML = `<div class="view-title"><b>INSIGHTS</b><i>A calm look back</i></div>`;
+  document.getElementById("view-insights").innerHTML = `<div class="view-title"><b>INSIGHTS</b><i>A calm look back</i></div><div id="insightsBody"></div>`;
   appMove("view-insights", ["statsLine", "streakIcon", "calToggle", "calendarWrap"]);
   // SETTINGS
   const sv = document.getElementById("view-settings");
@@ -5760,6 +5794,7 @@ function showTab(key){
   else { yr.open = false; document.documentElement.removeAttribute("data-solstice"); }
   if (key === "troves") { if (changed) app.box = null; renderTrovesBoxes(); }
   if (key === "settings") renderSettings();
+  if (key === "insights") renderInsights();
   if (changed) window.scrollTo({ top: 0 });
 }
 // صفحة TROVES: بطاقة لكل صندوق بهويته ويومه وتقدّمه، ولمسها يفتح صفحة الصندوق بكل مهامه
@@ -5801,7 +5836,7 @@ function renderTrovesBoxes(){
   });
 }
 const _renderBoxes = renderBoxes;
-renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); };
+renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); if (app.tab === "insights") renderInsights(); };
 
 // رأس TODAY: اليوم والتاريخ وتحية هادئة، وهدف الشهر فقط إن فعّلتِه من الإعدادات
 function renderTodayHead(){
@@ -5879,6 +5914,77 @@ function renderSettings(){
   b.querySelector('[data-act="imm"]').onclick = () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); };
   b.querySelector('[data-act="travel"]').onclick = () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); };
 }
+
+
+// ============================================================
+// INSIGHTS — نظرة هادئة على الأسبوع من البيانات الموجودة فقط (لا بطاقة بلا بيانات)
+// ============================================================
+function renderInsights(){
+  const b = document.getElementById("insightsBody");
+  if (!b) return;
+  const today = todayDateKey();
+  const days = Array.from({ length: 7 }, (_, i) => shiftKey(today, i - 6));
+  const letter = k => "SMTWTFS"[parseKey(k).getDay()];
+  const cards = [];
+  const col = (k, h, top, bottom) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-top">${top}</span><div class="in-track"><i style="height:${h}%"></i></div><span class="in-day">${bottom ?? letter(k)}</span></div>`;
+
+  // ١. الأسبوع: ما أُنجز كل يوم
+  const counts = days.map(k => plannerData.calendar[k]?.completedCount || 0);
+  if (counts.some(n => n)) {
+    const max = Math.max(...counts), streak = computeStreak(), sum = computeWeeklySummary();
+    cards.push(`<div class="in-card"><div class="in-h"><b>YOUR WEEK</b>${streak ? `<em>⋆ ${streak} ${streak === 1 ? "day" : "days"} in a row</em>` : ""}</div>
+      <div class="in-cols">${days.map((k, i) => col(k, counts[i] ? Math.max(8, counts[i] / max * 100) : 0, counts[i] || "")).join("")}</div>
+      ${sum ? `<div class="in-note" dir="rtl">${escapeHTML(el.statsLine.textContent)}</div>` : ""}</div>`);
+  }
+  // ٢. النوم
+  const sl = days.map(k => sleepMinutes(plannerData.sleepLog[k]));
+  if (sl.some(m => m !== null)) {
+    const rec = sl.filter(m => m !== null), avg = Math.round(rec.reduce((a, c) => a + c, 0) / rec.length);
+    const last = sl[6] ?? sl[5];
+    cards.push(`<div class="in-card tap" data-open="sleep"><div class="in-h"><b>🛌 SLEEP</b><em>${fmtSleep(avg)} average</em></div>
+      <div class="in-cols">${days.map((k, i) => col(k, sl[i] !== null ? Math.max(6, Math.min(100, sl[i] / 600 * 100)) : 0, sl[i] !== null ? fmtSleep(sl[i], true) : "", `${SLEEP_Q_EMOJI[plannerData.sleepLog[k]?.quality] || ""}<br>${letter(k)}`)).join("")}</div>
+      ${last != null ? `<div class="in-note">Last night · ${fmtSleep(last)}</div>` : ""}</div>`);
+  }
+  // ٣. الصلاة في وقتها
+  const pr = days.map(k => plannerData.prayers[k] ? PRAYERS.filter(p => plannerData.prayers[k][p] === "ontime").length : null);
+  if (pr.some(n => n !== null)) {
+    const total = pr.reduce((a, n) => a + (n || 0), 0);
+    cards.push(`<div class="in-card tap" data-open="prayer"><div class="in-h"><b>💠 ON TIME</b><em>${total} this week</em></div>
+      <div class="in-cols">${days.map((k, i) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-dots">${pr[i] === null ? "" : Array.from({ length: 5 }, (_, j) => `<i class="${j < pr[i] ? "on" : ""}"></i>`).join("")}</span><span class="in-day">${letter(k)}</span></div>`).join("")}</div></div>`);
+  }
+  // ٤. الجسد: الوزن ونبض القلب والماء
+  const wk = Object.keys(plannerData.weights || {}).sort();
+  const hk = Object.keys(plannerData.heart || {}).sort();
+  const water = days.map(k => waterShort(k));
+  if (wk.length || hk.length || water.some(Boolean)) {
+    const w = wk.length ? plannerData.weights[wk.at(-1)] : null, wp = wk.length > 1 ? plannerData.weights[wk.at(-2)] : null;
+    const h = hk.length ? plannerData.heart[hk.at(-1)] : null;
+    cards.push(`<div class="in-card"><div class="in-h"><b>BODY</b></div><div class="in-stats">
+      ${w != null ? `<div class="in-stat tap" data-open="weight"><span class="v">${w}<small> kg</small></span><span class="l">⏳ WEIGHT${wp != null && wp !== w ? ` · ${w > wp ? "+" : ""}${(Math.round((w - wp) * 10) / 10)}` : ""}</span></div>` : ""}
+      ${h ? `<div class="in-stat"><span class="v">${h.low || "—"}<small>–</small>${h.high || "—"}</span><span class="l">🫀 HEART · ${parseKey(hk.at(-1)).toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase()}</span></div>` : ""}
+      </div>
+      ${water.some(Boolean) ? `<div class="in-water">${days.map((k, i) => `<span class="${k === today ? "now" : ""}"><b>${water[i] || "·"}</b>${letter(k)}</span>`).join("")}</div><div class="in-note">🧊 Water this week</div>` : ""}</div>`);
+  }
+  // ٥. هدف الشهر الحالي (لا شيء في SOLSTICE)
+  const d = parseKey(today), m = d.getMonth() + 1, md = plannerData.year?.[d.getFullYear()]?.months?.[m];
+  if (IMMERSION_NO[m] && md?.title) {
+    const steps = md.steps || [], wins = md.wins || [], dom = DOMAINS.find(x => x.key === md.domain);
+    cards.push(`<div class="in-card tap" data-open="month"><div class="in-h"><b>${MONTH_NAMES[m - 1].toUpperCase()} · IMMERSION</b><em>${STATUSES.find(x => x.key === (md.status || ""))?.name || ""}</em></div>
+      <div class="in-imm">${dom ? dom.emoji + " " : ""}${escapeHTML(md.title)}</div>
+      <div class="in-note">${steps.length ? `${steps.filter(t => t.done).length} of ${steps.length} stages` : ""}${steps.length && wins.length ? " · " : ""}${wins.length ? `${wins.length} ${wins.length === 1 ? "moment" : "moments"} of progress` : ""}${!steps.length && !wins.length ? "Your focus this month" : ""}</div>
+      ${wins.length ? `<div class="in-last">“${escapeHTML(wins.at(-1).t)}”</div>` : ""}</div>`);
+  }
+  b.innerHTML = cards.length ? cards.join("") : `<div class="in-empty">Nothing to look back on yet —<br>your days will gather here, gently.</div>`;
+  b.querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", ev => {
+    const o = c.dataset.open;
+    if (o === "weight") { ev.stopPropagation(); openWeight(); }
+    else if (o === "sleep") { handleDatePickedQuiet(today); openSleep(); }
+    else if (o === "prayer") { handleDatePickedQuiet(today); openPrayerTracker(); }
+    else if (o === "month") { yr.year = d.getFullYear(); yr.view = "month"; yr.month = m; showTab("year"); }
+  }));
+}
+// يفتح متتبع اليوم دون مغادرة INSIGHTS
+function handleDatePickedQuiet(k){ if (getViewingDateKey() !== k) _handleDatePicked(k); }
 
 // اختيار يوم من التقويم (INSIGHTS) يفتحه في TODAY
 const _handleDatePicked = handleDatePicked;
