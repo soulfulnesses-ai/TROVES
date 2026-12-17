@@ -333,7 +333,7 @@
   /* Thursday — Wander: ليل أزرق غامق، بحر، وثلج يتساقط */
   .day-thursday{ padding:28px 18px 46px !important; border-color:rgba(160,190,230,.18) !important;
     background:linear-gradient(180deg,#0b1630 0%,#122347 55%,#163058 100%) !important; box-shadow:0 8px 22px rgba(8,16,40,.35) !important; }
-  .day-thursday::before{ background:radial-gradient(circle at 78% 18%,rgba(190,215,255,.35),transparent 28%),radial-gradient(circle at 20% 110%,rgba(80,130,200,.45),transparent 60%) !important; opacity:1 !important; }
+  .day-thursday::before{ background:radial-gradient(circle at 20% 110%,rgba(80,130,200,.45),transparent 60%) !important; opacity:1 !important; }
   .day-thursday .fb-kicker{ color:rgba(200,220,250,.55); }
   .day-thursday .fb-name{ color:#eef4ff; text-shadow:0 1px 12px rgba(150,190,255,.25); }
   .day-thursday .fb-line{ color:rgba(215,228,250,.72); }
@@ -1314,7 +1314,7 @@ const WEEK_FOCUS = [
   { day:"MONDAY",    name:"Vital",        line:"Health & strength",                            box:"VITAL",    rest:false, emoji:"🥢" },
   { day:"TUESDAY",   name:"Fluffy",       line:"Femininity & intensive self-care",             box:"FLUFFY",   rest:false, emoji:"🌸" },
   { day:"WEDNESDAY", name:"Luminary",     line:"Mind · healing · creativity · deep work",      box:"LUMINARY", rest:false, emoji:"🪽" },
-  { day:"THURSDAY",  name:"Wander Day",   line:"Going out · cafés · exploring · little adventures", box:null,  rest:true,  emoji:"🎀" },
+  { day:"THURSDAY",  name:"Wander Day",   line:"Going out · cafés · exploring · little adventures", box:null,  rest:true,  emoji:"🌑" },
   { day:"FRIDAY",    name:"Sanctum",      line:"Worship · stillness · rest",                   box:"SANCTUM",  rest:true,  emoji:"🗝️" },
   { day:"SATURDAY",  name:"Velvet Day",   line:"Complete rest · sleep · reading · cozy home",  box:null,       rest:true,  emoji:"🌨️" },
 ];
@@ -4732,8 +4732,7 @@ const WANDER_LIGHTS = (() => {
     const sz = (1.2 + rnd() * 2.6).toFixed(1);
     return `<i style="left:${(rnd() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(.35 + rnd() * .55).toFixed(2)};--dx:${(rnd() * 16 - 8).toFixed(0)}px;animation-duration:${(7 + rnd() * 9).toFixed(1)}s;animation-delay:-${(rnd() * 16).toFixed(1)}s;filter:blur(${sz > 3 ? .6 : 0}px)"></i>`;
   }).join("");
-  return `<div class="wd-moon"></div>
-  <svg class="wd-sea" viewBox="0 0 340 44" preserveAspectRatio="none" aria-hidden="true">
+  return `<svg class="wd-sea" viewBox="0 0 340 44" preserveAspectRatio="none" aria-hidden="true">
     <path class="wd-wave w2" d="M-20 16 Q20 8 60 16 T140 16 T220 16 T300 16 T380 16 V44 H-20Z" fill="#1d3a6b" opacity=".75"/>
     <path class="wd-wave" d="M-20 24 Q25 16 70 24 T160 24 T250 24 T340 24 T400 24 V44 H-20Z" fill="#14294f"/>
     <path class="wd-wave" d="M-20 24 Q25 16 70 24 T160 24 T250 24 T340 24 T400 24" fill="none" stroke="rgba(200,220,255,.35)" stroke-width=".8"/>
