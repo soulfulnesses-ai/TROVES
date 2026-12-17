@@ -1208,6 +1208,9 @@
   .today-head .td-date{ font-size:10px; letter-spacing:2.6px; color:var(--ink-faint); }
   .today-head .td-greet{ font-family:'Amiri',serif; font-size:19px; color:var(--ink); margin-top:2px; }
   .today-head .td-greet i{ color:var(--ink-dim); }
+  .today-backup{ display:table; margin:12px auto 0; padding:6px 14px; border-radius:999px; font-size:12px; letter-spacing:.04em; color:var(--ink-dim); border:1px dashed color-mix(in srgb, var(--ink-dim) 45%, transparent); cursor:pointer; }
+  .today-backup span{ margin-inline-end:6px; opacity:.7; }
+  .today-backup b{ font-weight:600; color:var(--ink); }
   .today-imm{ display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 0; width:max-content; max-width:100%; box-sizing:border-box;
     padding:6px 14px; border-radius:16px; border:1px dashed var(--card-line); cursor:pointer; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
   .today-imm b{ font-family:'Tajawal',sans-serif; font-weight:500; font-size:8.5px; letter-spacing:1.8px; color:var(--ink-faint); }
@@ -5851,6 +5854,15 @@ const _renderBoxes = renderBoxes;
 renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); applyTextSize(); if (app.tab === "insights") renderInsights(); };
 
 // رأس TODAY: اليوم والتاريخ وتحية هادئة، وهدف الشهر فقط إن فعّلتِه من الإعدادات
+// تذكير هادئ بالنسخة الاحتياطية: يظهر في TODAY فقط إذا مرّ أسبوعان بلا نسخة، ويختفي بعد الحفظ
+function backupNudgeHTML(isToday){
+  if (!isToday) return "";
+  const last = plannerData.settings.lastBackupAt;
+  const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
+  if (days !== null && days < 14) return "";
+  const msg = days === null ? "No backup yet" : `${days} days since your last backup`;
+  return `<div class="today-backup" id="todayBackup"><span>☁︎</span>${msg} · <b>Back up</b></div>`;
+}
 function renderTodayHead(){
   const h = document.getElementById("todayHead");
   if (!h) return;
@@ -5869,7 +5881,8 @@ function renderTodayHead(){
     }
   }
   h.innerHTML = `<div class="td-date">${d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()} · ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase()}</div>
-    <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}`;
+    <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}${backupNudgeHTML(isToday)}`;
+  h.querySelector("#todayBackup")?.addEventListener("click", () => document.getElementById("exportLink").click());
   h.querySelector("#todayImm")?.addEventListener("click", () => {
     yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
   });
@@ -5960,7 +5973,7 @@ function renderSettings(){
 // تسجيل وقت آخر نسخة احتياطية (نسخ أو حفظ ملف)
 ["exportCopyBtn", "exportFileBtn"].forEach(id => document.getElementById(id)?.addEventListener("click", () => {
   plannerData.settings.lastBackupAt = Date.now(); scheduleSave();
-  if (app.tab === "settings") setTimeout(renderSettings, 300);
+  if (app.tab === "settings") setTimeout(renderSettings, 300); renderTodayHead();
 }));
 // ============================================================
 // INSIGHTS — نظرة هادئة على الأسبوع من البيانات الموجودة فقط (لا بطاقة بلا بيانات)
