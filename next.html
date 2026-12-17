@@ -1187,6 +1187,9 @@
   .in-track i{ display:block; width:100%; border-radius:6px; background:var(--ink-faint); transition:height .5s ease; }
   .in-col.now .in-track i{ background:var(--ink-dim); }
   .in-day{ font-size:9px; color:var(--ink-faint); text-align:center; line-height:1.4; }
+  .in-col.future{ opacity:.35; }
+  .in-col[data-k]{ cursor:pointer; }
+  .in-hint{ opacity:.6; font-size:11px; letter-spacing:.04em; }
   .in-col.now .in-day{ color:var(--ink); font-weight:700; }
   .in-dots{ display:flex; flex-direction:column-reverse; gap:3px; min-height:47px; justify-content:flex-start; }
   .in-dots i{ width:7px; height:7px; border-radius:50%; border:1px solid var(--ink-faint); opacity:.6; }
@@ -5999,24 +6002,29 @@ function renderInsights(){
   const b = document.getElementById("insightsBody");
   if (!b) return;
   const today = todayDateKey();
-  const days = Array.from({ length: 7 }, (_, i) => shiftKey(today, i - 6));
+  // الأسبوع من الأحد إلى السبت
+  const sunday = shiftKey(today, -parseKey(today).getDay());
+  const days = Array.from({ length: 7 }, (_, i) => shiftKey(sunday, i));
   const letter = k => "SMTWTFS"[parseKey(k).getDay()];
   const cards = [];
-  const col = (k, h, top, bottom) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-top">${top}</span><div class="in-track"><i style="height:${h}%"></i></div><span class="in-day">${bottom ?? letter(k)}</span></div>`;
+  // كل عمود يوم قابل للضغط لتسجيل ذلك اليوم نفسه (لا يُحسب على اليوم الحالي)
+  const dk = k => k > today ? `class="in-col future"` : `class="in-col ${k === today ? "now" : ""}" data-k="${k}"`;
+  const col = (k, h, top, bottom) => `<div ${dk(k)}><span class="in-top">${top}</span><div class="in-track"><i style="height:${h}%"></i></div><span class="in-day">${bottom ?? letter(k)}</span></div>`;
 
   // ١. الأسبوع: ما أُنجز كل يوم
+  days.forEach(k => { if (k <= today) updateCalendarFor(k); }); // الأرقام محدّثة فورًا حتى لو لم يُحفظ بعد
   const counts = days.map(k => plannerData.calendar[k]?.completedCount || 0);
-  if (counts.some(n => n)) {
-    const max = Math.max(...counts), streak = computeStreak(), sum = computeWeeklySummary();
-    cards.push(`<div class="in-card"><div class="in-h"><b>YOUR WEEK</b>${streak ? `<em>⋆ ${streak} ${streak === 1 ? "day" : "days"} in a row</em>` : ""}</div>
+  {
+    const max = Math.max(1, ...counts), streak = computeStreak(), sum = computeWeeklySummary();
+    cards.push(`<div class="in-card tap" data-open="day"><div class="in-h"><b>YOUR WEEK</b>${streak ? `<em>⋆ ${streak} ${streak === 1 ? "day" : "days"} in a row</em>` : ""}</div>
       <div class="in-cols">${days.map((k, i) => col(k, counts[i] ? Math.max(8, counts[i] / max * 100) : 0, counts[i] || "")).join("")}</div>
-      ${sum ? `<div class="in-note" dir="rtl">${escapeHTML(el.statsLine.textContent)}</div>` : ""}</div>`);
+      ${sum ? `<div class="in-note" dir="rtl">${escapeHTML(el.statsLine.textContent)}</div>` : ""}<div class="in-note in-hint">Tap a day to fill in what you did</div></div>`);
   }
   // ٢. النوم
   const sl = days.map(k => sleepMinutes(plannerData.sleepLog[k]));
   if (sl.some(m => m !== null)) {
     const rec = sl.filter(m => m !== null), avg = Math.round(rec.reduce((a, c) => a + c, 0) / rec.length);
-    const last = sl[6] ?? sl[5];
+    const last = sl[days.indexOf(today)] ?? sleepMinutes(plannerData.sleepLog[shiftKey(today, -1)]);
     cards.push(`<div class="in-card tap" data-open="sleep"><div class="in-h"><b>🛌 SLEEP</b><em>${fmtSleep(avg)} average</em></div>
       <div class="in-cols">${days.map((k, i) => col(k, sl[i] !== null ? Math.max(6, Math.min(100, sl[i] / 600 * 100)) : 0, sl[i] !== null ? fmtSleep(sl[i], true) : "", `${SLEEP_Q_EMOJI[plannerData.sleepLog[k]?.quality] || ""}<br>${letter(k)}`)).join("")}</div>
       ${last != null ? `<div class="in-note">Last night · ${fmtSleep(last)}</div>` : ""}</div>`);
@@ -6026,7 +6034,7 @@ function renderInsights(){
   if (pr.some(n => n !== null)) {
     const total = pr.reduce((a, n) => a + (n || 0), 0);
     cards.push(`<div class="in-card tap" data-open="prayer"><div class="in-h"><b>💠 ON TIME</b><em>${total} this week</em></div>
-      <div class="in-cols">${days.map((k, i) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-dots">${pr[i] === null ? "" : Array.from({ length: 5 }, (_, j) => `<i class="${j < pr[i] ? "on" : ""}"></i>`).join("")}</span><span class="in-day">${letter(k)}</span></div>`).join("")}</div></div>`);
+      <div class="in-cols">${days.map((k, i) => `<div ${dk(k)}><span class="in-dots">${pr[i] === null ? "" : Array.from({ length: 5 }, (_, j) => `<i class="${j < pr[i] ? "on" : ""}"></i>`).join("")}</span><span class="in-day">${letter(k)}</span></div>`).join("")}</div></div>`);
   }
   // ٤. الجسد: الوزن ونبض القلب والماء
   const wk = Object.keys(plannerData.weights || {}).sort();
@@ -6052,10 +6060,11 @@ function renderInsights(){
   }
   b.innerHTML = cards.length ? cards.join("") : `<div class="in-empty">Nothing to look back on yet —<br>your days will gather here, gently.</div>`;
   b.querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", ev => {
-    const o = c.dataset.open;
+    const o = c.dataset.open, k = ev.target.closest("[data-k]")?.dataset.k || today;
     if (o === "weight") { ev.stopPropagation(); openWeight(); }
-    else if (o === "sleep") { handleDatePickedQuiet(today); openSleep(); }
-    else if (o === "prayer") { handleDatePickedQuiet(today); openPrayerTracker(); }
+    else if (o === "day") { if (ev.target.closest("[data-k]")) handleDatePicked(k); }
+    else if (o === "sleep") { handleDatePickedQuiet(k); openSleep(); }
+    else if (o === "prayer") { handleDatePickedQuiet(k); openPrayerTracker(); }
     else if (o === "month") { yr.year = d.getFullYear(); yr.view = "month"; yr.month = m; showTab("year"); }
   }));
 }
