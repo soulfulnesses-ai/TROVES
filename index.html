@@ -1077,6 +1077,142 @@
     font-family:'Amiri',serif; font-size:16px; line-height:2; color:var(--ink); outline:none;
     background-image:repeating-linear-gradient(transparent, transparent 31px, var(--card-line) 32px);
   }
+
+  /* ===================== TROVES APP SHELL — التنقل السفلي ===================== */
+  html[data-app] body{ padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+  .app-view{ display:none; }
+  .app-view.on{ display:block; animation:viewIn .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes viewIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  .app-nav{ position:fixed; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:45;
+    width:min(calc(100% - 24px), 480px); height:62px; display:grid; grid-template-columns:repeat(5, 1fr); align-items:center;
+    border-radius:24px; border:1px solid var(--card-line); padding:0 8px; box-sizing:border-box;
+    background:color-mix(in srgb, var(--card) 82%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.35); }
+  .app-nav .pill{ position:absolute; top:7px; height:48px; width:calc((100% - 16px) / 5); left:8px; border-radius:18px;
+    background:color-mix(in srgb, var(--ink) 7%, transparent); transition:transform .38s cubic-bezier(.3,1.25,.4,1); }
+  .app-nav button{ position:relative; z-index:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    background:none; border:none; padding:0; margin:0; color:var(--ink-faint); cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent; transition:color .25s; }
+  .app-nav svg{ width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; transition:transform .3s cubic-bezier(.3,1.4,.4,1); }
+  .app-nav span{ font-size:8.5px; letter-spacing:1.3px; font-weight:500; }
+  .app-nav button.on{ color:var(--ink); }
+  .app-nav button.on svg{ transform:translateY(-1px) scale(1.08); }
+  .app-nav button:active svg{ transform:scale(.88); }
+  .app-nav button:focus-visible{ outline:1px solid var(--ink-faint); outline-offset:-6px; border-radius:16px; }
+  .view-title{ text-align:center; margin:4px 0 18px; }
+  .view-title b{ display:block; font-family:'Amiri',serif; font-weight:700; font-size:26px; letter-spacing:3px; color:var(--ink); }
+  .view-title i{ font-style:normal; font-size:9.5px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; }
+  html[data-app] .year-btn{ visibility:hidden; }
+  html[data-app] #yearView [data-close]{ visibility:hidden; }
+  html[data-app] #yearView .yr-page{ padding:0 0 20px; }
+  html[data-app] #yearView .yl-page .yr-page{ padding:6px 16px 26px; }
+  html[data-app] #yearView .yl-page{ background:none; }
+  html[data-solstice]{ background:linear-gradient(180deg,#fbeedd 0%,#f7ddd0 45%,#dbe7f3 100%) fixed; }
+  html[data-solstice] .app-nav{ background:rgba(255,248,240,.72); border-color:rgba(160,120,100,.18); color:#8c6a5a; --ink:#5b4034; --ink-faint:#a88a7c; }
+  html[data-app] #yearView .yr-head .yr-x[data-back]{ width:auto; font-size:10.5px; letter-spacing:2px; }
+  html[data-app] #yearView .yr-head{ display:grid; grid-template-columns:1fr auto 1fr; }
+  html[data-app] #yearView .yr-head > :first-child{ justify-self:start; }
+  html[data-app] #yearView .yr-head > :last-child{ justify-self:end; }
+  .yr-glance{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:12px; }
+  #yearView > .yv-in{ animation:viewIn .3s cubic-bezier(.2,.7,.2,1) both; }
+  @media (prefers-reduced-motion: reduce){ #yearView > .yv-in{ animation:none; } }
+  #trovesBoxes{ margin-top:18px; }
+  .tb-card{ display:flex; align-items:center; gap:14px; padding:14px 16px; margin-bottom:10px; border-radius:20px; cursor:pointer;
+    background:linear-gradient(120deg, color-mix(in srgb, var(--bx) 12%, var(--card)), var(--card) 70%); border:1px solid color-mix(in srgb, var(--bx) 22%, var(--card-line));
+    transition:transform .15s; -webkit-tap-highlight-color:transparent; }
+  .tb-card:active{ transform:scale(.985); }
+  .tb-card.today{ box-shadow:0 0 0 1px color-mix(in srgb, var(--bx) 55%, transparent), 0 8px 22px -12px var(--bx); }
+  .tb-card .box-icon{ flex:none; }
+  .tb-main{ flex:1; min-width:0; }
+  .tb-name{ font-family:'Amiri',serif; font-weight:700; font-size:19px; letter-spacing:1.6px; text-transform:uppercase; color:var(--ink); }
+  .tb-day{ font-size:9px; letter-spacing:1.8px; color:var(--ink-faint); margin-top:1px; }
+  .tb-bar{ height:3px; border-radius:2px; background:color-mix(in srgb, var(--bx) 14%, transparent); margin-top:8px; overflow:hidden; }
+  .tb-bar i{ display:block; height:100%; border-radius:2px; background:color-mix(in srgb, var(--bx) 70%, var(--ink)); transition:width .5s ease; }
+  .tb-count{ font-family:'Amiri',serif; font-size:20px; color:var(--ink); flex:none; }
+  .tb-count small{ font-size:13px; color:var(--ink-faint); }
+  .tb-go{ color:var(--ink-faint); font-size:18px; flex:none; }
+  .tb-back{ font-size:10.5px; letter-spacing:2px; color:var(--ink-faint); cursor:pointer; padding:6px 2px; width:max-content; }
+  .tb-hero{ text-align:center; padding:22px 18px 20px; margin:8px 0 14px; border-radius:22px;
+    background:radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--bx) 30%, transparent), transparent 60%), radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--bx) 22%, transparent), transparent 65%), var(--card);
+    border:1px solid color-mix(in srgb, var(--bx) 25%, var(--card-line)); }
+  .tb-hero .box-icon{ margin:0 auto 8px; }
+  .tb-hero-name{ font-family:'Amiri',serif; font-weight:700; font-size:28px; letter-spacing:3px; text-transform:uppercase; color:var(--ink); }
+  .tb-hero-day{ font-size:9.5px; letter-spacing:2.2px; color:var(--ink-faint); margin-top:2px; }
+  .tb-hero-line{ font-family:'Amiri',serif; font-style:italic; font-size:14.5px; color:var(--ink-dim); margin-top:4px; }
+  #trovesBoxes > .box .box-head{ display:none; }
+  #trovesBoxes > .box .box-tasks{ padding:8px 16px 12px; }
+  /* الإعدادات */
+  .set-group{ margin-top:22px; }
+  .set-h{ font-size:9.5px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; margin:0 6px 8px; }
+  .set-card{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; overflow:hidden; }
+  .set-row{ display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; color:var(--ink); font-size:14px; -webkit-tap-highlight-color:transparent; transition:background .15s; }
+  .set-row + .set-row{ border-top:1px solid var(--card-line); }
+  .set-row:active{ background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  .set-row .ic{ width:22px; text-align:center; flex:none; font-size:15px; opacity:.85; }
+  .set-row .lb{ flex:1; }
+  .set-row .lb small{ display:block; font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .set-row .go{ color:var(--ink-faint); font-size:15px; }
+  .set-sw{ width:40px; height:24px; border-radius:12px; flex:none; position:relative; background:var(--card-line); transition:background .25s; }
+  .set-sw::after{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .25s cubic-bezier(.3,1.3,.4,1); }
+  .set-sw.on{ background:var(--ink-dim); }
+  .set-sw.on::after{ transform:translateX(16px); }
+  .set-row.nohover{ cursor:default; }
+  .set-row.nohover:active{ background:none; }
+  .set-themes{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; padding:14px 10px 12px; border-bottom:1px solid var(--card-line); }
+  .set-theme{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:14px; cursor:pointer; transition:background .2s; }
+  .set-theme .sw{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), 0 3px 10px -4px rgba(0,0,0,.4); transition:transform .25s cubic-bezier(.3,1.4,.4,1); }
+  .set-theme .nm{ font-size:11px; color:var(--ink); }
+  .set-theme .tn{ font-size:8.5px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; }
+  .set-theme.on{ background:color-mix(in srgb, var(--ink) 7%, transparent); }
+  .set-theme.on .sw{ transform:scale(1.08); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--ink-dim); }
+  .set-seg{ display:flex; gap:2px; padding:2px; border-radius:12px; background:color-mix(in srgb, var(--ink) 6%, transparent); flex:none; }
+  .set-seg span{ font-size:11px; padding:5px 9px; border-radius:10px; color:var(--ink-faint); cursor:pointer; }
+  .set-seg span.on{ background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .set-about{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:26px; line-height:1.9; }
+  .app-stash{ display:none !important; }
+  /* INSIGHTS */
+  #insightsBody{ display:flex; flex-direction:column; gap:12px; }
+  .in-card{ background:var(--card); border:1px solid var(--card-line); border-radius:20px; padding:14px 16px 12px; }
+  .in-card.tap{ cursor:pointer; transition:transform .15s; }
+  .in-card.tap:active{ transform:scale(.985); }
+  .in-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .in-h b{ font-size:9.5px; letter-spacing:2px; font-weight:600; color:var(--ink); }
+  .in-h em{ font-style:normal; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
+  .in-cols{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+  .in-col{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .in-top{ font-size:9px; color:var(--ink-dim); min-height:11px; white-space:nowrap; }
+  .in-track{ width:12px; height:64px; border-radius:6px; background:color-mix(in srgb, var(--ink) 6%, transparent); display:flex; align-items:flex-end; overflow:hidden; }
+  .in-track i{ display:block; width:100%; border-radius:6px; background:var(--ink-faint); transition:height .5s ease; }
+  .in-col.now .in-track i{ background:var(--ink-dim); }
+  .in-day{ font-size:9px; color:var(--ink-faint); text-align:center; line-height:1.4; }
+  .in-col.now .in-day{ color:var(--ink); font-weight:700; }
+  .in-dots{ display:flex; flex-direction:column-reverse; gap:3px; min-height:47px; justify-content:flex-start; }
+  .in-dots i{ width:7px; height:7px; border-radius:50%; border:1px solid var(--ink-faint); opacity:.6; }
+  .in-dots i.on{ background:var(--ink-dim); border-color:var(--ink-dim); opacity:1; }
+  .in-note{ font-size:11px; color:var(--ink-faint); margin-top:10px; text-align:center; line-height:1.6; }
+  .in-stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; }
+  .in-stat{ display:flex; flex-direction:column; align-items:center; padding:8px 4px; border-radius:14px; background:color-mix(in srgb, var(--ink) 4%, transparent); }
+  .in-stat .v{ font-family:'Amiri',serif; font-weight:700; font-size:24px; color:var(--ink); }
+  .in-stat .v small{ font-size:13px; font-weight:400; color:var(--ink-dim); }
+  .in-stat .l{ font-size:9px; letter-spacing:1.4px; color:var(--ink-faint); }
+  .in-water{ display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; margin-top:12px; }
+  .in-water span{ display:flex; flex-direction:column; gap:2px; font-size:9px; color:var(--ink-faint); }
+  .in-water b{ font-weight:500; font-size:11px; color:var(--ink-dim); }
+  .in-water span.now{ color:var(--ink); font-weight:700; }
+  .in-imm{ font-family:'Amiri',serif; font-size:20px; color:var(--ink); text-align:center; }
+  .in-last{ font-family:'Amiri',serif; font-style:italic; font-size:14px; color:var(--ink-dim); text-align:center; margin-top:6px; }
+  .in-empty{ text-align:center; font-family:'Amiri',serif; font-style:italic; font-size:16px; color:var(--ink-faint); line-height:1.8; padding:30px 10px; }
+  #view-insights #statsLine{ display:none; }
+  #view-insights #streakIcon{ display:none; }
+  /* TODAY — رأس اليوم */
+  .today-head{ text-align:center; margin:18px 0 16px; }
+  .today-head .td-date{ font-size:10px; letter-spacing:2.6px; color:var(--ink-faint); }
+  .today-head .td-greet{ font-family:'Amiri',serif; font-size:19px; color:var(--ink); margin-top:2px; }
+  .today-head .td-greet i{ color:var(--ink-dim); }
+  .today-imm{ display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 0; width:max-content; max-width:100%; box-sizing:border-box;
+    padding:6px 14px; border-radius:16px; border:1px dashed var(--card-line); cursor:pointer; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
+  .today-imm b{ font-family:'Tajawal',sans-serif; font-weight:500; font-size:8.5px; letter-spacing:1.8px; color:var(--ink-faint); }
+  .today-imm span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (prefers-reduced-motion: reduce){ .app-view.on{ animation:none; } .app-nav .pill, .app-nav svg{ transition:none; } }
 </style>
 </head>
 <body>
@@ -4871,7 +5007,7 @@ function renderYear(){
   // لمسة على يوم في التقويم تفتح صفحته اليومية
   ov.querySelectorAll("[data-day]").forEach(c => c.onclick = () => { closeYear(); handleDatePicked(c.dataset.day); window.scrollTo({ top: 0 }); });
   ov.querySelectorAll("[data-mhead]").forEach(h => h.onclick = () => +h.dataset.mhead === 6 || +h.dataset.mhead === 7 ? yrGo("solstice") : yrGo("month", +h.dataset.mhead));
-  ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); renderYear(); };
+  ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); updateTasksUI(); renderYear(); };
 }
 
 // تقويم السنة كاملة: ١٢ شهرًا ملوّنة بموسمها، اليوم مضيء، ونقطة صغيرة للأيام التي فيها إنجاز أو ذكرى
@@ -5605,6 +5741,303 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   setInterval(onDayMaybeChanged, 60000); // يلتقط منتصف الليل لو كانت الصفحة مفتوحة
 });
+
+// ============================================================
+// TROVES APP SHELL — خمس وجهات وشريط سفلي ثابت
+// لا يغيّر أي وظيفة: ينقل العناصر الموجودة (بنفس معرّفاتها) إلى صفحاتها فقط
+// ============================================================
+const APP_TABS = [
+  { key:"today",    label:"TODAY",    icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>` },
+  { key:"year",     label:"MY YEAR",  icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, r2 = i % 3 ? 9.2 : 10.2; return `<path d="M${(12 + Math.sin(a) * 7.6).toFixed(2)} ${(12 - Math.cos(a) * 7.6).toFixed(2)}L${(12 + Math.sin(a) * r2).toFixed(2)} ${(12 - Math.cos(a) * r2).toFixed(2)}"/>`; }).join("")}<path d="M12 12V7.6M12 12l3 1.8"/></svg>` },
+  { key:"troves",   label:"TROVES",   icon:`<svg viewBox="0 0 24 24"><path d="M4 10.5Q12 4 20 10.5V19H4z"/><path d="M4 12.5h16"/><path d="M10.3 14.6c0-.8.7-1.3 1.7-.4 1-.9 1.7-.4 1.7.4 0 1-1.7 2.1-1.7 2.1s-1.7-1.1-1.7-2.1z"/></svg>` },
+  { key:"insights", label:"INSIGHTS", icon:`<svg viewBox="0 0 24 24"><path d="M3.5 17.5l4.6-5.2 3.6 3 5.2-7.3 3.6 3.6"/><circle cx="8.1" cy="12.3" r=".9"/><circle cx="11.7" cy="15.3" r=".9"/><circle cx="16.9" cy="8" r=".9"/><path d="M3.5 20.5h17"/></svg>` },
+  { key:"settings", label:"SETTINGS", icon:`<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h4M12 12h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>` },
+];
+const app = { tab: "today" };
+const IS_APP = true;
+
+function appMove(viewId, ids){
+  const v = document.getElementById(viewId);
+  ids.forEach(sel => { const n = typeof sel === "string" ? (document.getElementById(sel) || document.querySelector(sel)) : sel; if (n) v.appendChild(n); });
+}
+function buildAppShell(){
+  document.documentElement.setAttribute("data-app", "");
+  const first = document.body.firstElementChild;
+  APP_TABS.forEach(t => {
+    const v = document.createElement("main");
+    v.className = "app-view"; v.id = "view-" + t.key;
+    document.body.insertBefore(v, first);
+  });
+  // TODAY: الآية، صورة الموسم، شارات اليوم، لافتة اليوم ومهامه
+  const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
+  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
+  // MY YEAR: صفحة كاملة بدل النافذة
+  document.getElementById("view-year").innerHTML = `<div id="yearView"></div>`;
+  // TROVES: الصندوق والجواهر والأحلام، ثم الصناديق الخمسة كاملة
+  const tv = document.getElementById("view-troves");
+  tv.innerHTML = `<div class="view-title"><i>The five treasures</i></div>`;
+  appMove("view-troves", ["chestWrap"]);
+  tv.insertAdjacentHTML("beforeend", `<div id="trovesBoxes" class="boxes"></div>`);
+  // INSIGHTS
+  document.getElementById("view-insights").innerHTML = `<div class="view-title"><b>INSIGHTS</b><i>A calm look back</i></div><div id="insightsBody"></div>`;
+  appMove("view-insights", ["statsLine", "streakIcon", "calToggle", "calendarWrap"]);
+  // SETTINGS
+  const sv = document.getElementById("view-settings");
+  sv.innerHTML = `<div class="view-title"><b>SETTINGS</b><i>Your TROVES, your way</i></div><div id="settingsBody"></div>`;
+  const stash = document.createElement("div"); stash.className = "app-stash";
+  sv.appendChild(stash);
+  [".foot-links", "iconLink"].forEach(sel => { const n = document.getElementById(sel) || document.querySelector(sel); if (n) stash.appendChild(n); });
+
+  const nav = document.createElement("nav");
+  nav.className = "app-nav"; nav.setAttribute("aria-label", "TROVES");
+  nav.innerHTML = `<span class="pill"></span>` + APP_TABS.map(t => `<button type="button" data-tab="${t.key}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join("");
+  document.body.appendChild(nav);
+  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+}
+function showTab(key){
+  const changed = app.tab !== key;
+  app.tab = key;
+  document.querySelectorAll(".app-view").forEach(v => v.classList.toggle("on", v.id === "view-" + key));
+  const idx = APP_TABS.findIndex(t => t.key === key);
+  document.querySelectorAll(".app-nav button").forEach((b, i) => { b.classList.toggle("on", i === idx); b.setAttribute("aria-current", i === idx ? "page" : "false"); });
+  const pill = document.querySelector(".app-nav .pill");
+  if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
+  if (key === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); }
+  else { yr.open = false; document.documentElement.removeAttribute("data-solstice"); }
+  if (key === "troves") { if (changed) app.box = null; renderTrovesBoxes(); }
+  if (key === "settings") renderSettings();
+  if (key === "insights") renderInsights();
+  if (changed) window.scrollTo({ top: 0 });
+}
+// صفحة TROVES: بطاقة لكل صندوق بهويته ويومه وتقدّمه، ولمسها يفتح صفحة الصندوق بكل مهامه
+// (نفس الدوال ونفس البيانات — buildBoxElement كما هو)
+function renderTrovesBoxes(){
+  const c = document.getElementById("trovesBoxes");
+  if (!c || app.tab !== "troves") return;
+  const chest = document.getElementById("chestWrap"), title = document.querySelector("#view-troves .view-title");
+  c.innerHTML = "";
+  const k = getViewingDateKey(), todayBox = focusFor(k).box;
+  if (app.box) {
+    const box = BOXES.find(b => b.key === app.box);
+    const wf = WEEK_FOCUS.find(f => f.box === box.key);
+    chest.style.display = "none"; if (title) title.style.display = "none";
+    c.innerHTML = `<div class="tb-back" id="tbBack">‹ TROVES</div>
+      <div class="tb-hero" style="--bx:${BOX_COLORS[box.key]}">
+        <div class="box-icon ${box.icon}">${box.emoji}</div>
+        <div class="tb-hero-name">${box.name}</div>
+        ${wf ? `<div class="tb-hero-day">${wf.day}${todayBox === box.key ? " · TODAY" : ""}</div><div class="tb-hero-line">${wf.line}</div>` : ""}
+      </div>`;
+    c.appendChild(buildBoxElement(box, { onHead: () => {} }));
+    c.querySelector("#tbBack").onclick = () => { app.box = null; renderTrovesBoxes(); window.scrollTo({ top: 0 }); };
+    return;
+  }
+  chest.style.display = ""; if (title) title.style.display = "";
+  BOXES.forEach(box => {
+    const visible = boxEntries(box.key).filter(isEntryVisible);
+    const done = visible.filter(e => peekDayTask(e.id)?.completed).length;
+    const wf = WEEK_FOCUS.find(f => f.box === box.key);
+    const card = document.createElement("div");
+    card.className = "tb-card" + (todayBox === box.key ? " today" : "");
+    card.style.setProperty("--bx", BOX_COLORS[box.key]);
+    card.innerHTML = `<div class="box-icon ${box.icon}">${box.emoji}</div>
+      <div class="tb-main"><div class="tb-name">${box.name}</div><div class="tb-day">${wf ? wf.day : ""}${todayBox === box.key ? " · TODAY" : ""}</div>
+        <div class="tb-bar"><i style="width:${visible.length ? Math.round(done / visible.length * 100) : 0}%"></i></div></div>
+      <div class="tb-count">${done}<small>/${visible.length}</small></div><span class="tb-go">›</span>`;
+    card.onclick = () => { app.box = box.key; renderTrovesBoxes(); window.scrollTo({ top: 0 }); };
+    c.appendChild(card);
+  });
+}
+const _renderBoxes = renderBoxes;
+renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); applyTextSize(); if (app.tab === "insights") renderInsights(); };
+
+// رأس TODAY: اليوم والتاريخ وتحية هادئة، وهدف الشهر فقط إن فعّلتِه من الإعدادات
+function renderTodayHead(){
+  const h = document.getElementById("todayHead");
+  if (!h) return;
+  const k = getViewingDateKey(), d = parseKey(k), isToday = k === todayDateKey();
+  const hr = new Date().getHours();
+  const greet = !isToday ? `A look at <i>${d.toLocaleDateString("en-US", { weekday: "long" })}</i>`
+    : hr < 5 ? "A quiet night" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const f = focusFor(k);
+  const mood = f.rest ? (f.day === "FRIDAY" ? "a peaceful day" : f.day === "THURSDAY" ? "a day to wander" : "a slow, soft day") : `a ${f.name} day`;
+  let imm = "";
+  if (plannerData.settings.immersionOnToday) {
+    const m = d.getMonth() + 1, md = plannerData.year?.[d.getFullYear()]?.months?.[m];
+    if (IMMERSION_NO[m] && md?.title) {
+      const dom = DOMAINS.find(x => x.key === md.domain);
+      imm = `<div class="today-imm" id="todayImm"><b>${MONTH_NAMES[m - 1].toUpperCase()}</b>${dom ? dom.emoji : ""}<span>${escapeHTML(md.title)}</span></div>`;
+    }
+  }
+  h.innerHTML = `<div class="td-date">${d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()} · ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase()}</div>
+    <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}`;
+  h.querySelector("#todayImm")?.addEventListener("click", () => {
+    yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
+  });
+}
+
+// MY YEAR داخل صفحته
+yrOverlay = function(){ return document.getElementById("yearView"); };
+let yvLast = null;
+const _renderYear = renderYear;
+renderYear = function(){
+  _renderYear();
+  const v = document.getElementById("yearView");
+  if (!v) return;
+  // ‹ MY YEAR بدل السهم وحده
+  v.querySelectorAll(".yr-x[data-back]").forEach(x => x.textContent = "‹ MY YEAR");
+  // نظرة هادئة على السنة: عدد ما اخترتِه وما اكتمل — بلا نسب ولا ضغط
+  if (yr.view === "year" && yr.tab === "seasons") {
+    const ms = Object.entries(yearData(yr.year).months).filter(([m, d]) => IMMERSION_NO[m] && d.title);
+    const done = ms.filter(([, d]) => d.status === "done").length;
+    if (ms.length) v.querySelector(".yr-tabs")?.insertAdjacentHTML("afterend",
+      `<div class="yr-glance">${ms.length} OF 10 IMMERSIONS CHOSEN${done ? ` · ${done} COMPLETE` : ""}</div>`);
+  }
+  // انتقال ناعم فقط عند تغيّر الصفحة، لا عند كل لمسة
+  const key = yr.view + ":" + yr.month + ":" + yr.tab + ":" + yr.year;
+  if (key !== yvLast) { v.firstElementChild?.classList.add("yv-in"); yvLast = key; }
+  document.documentElement.toggleAttribute("data-solstice", app.tab === "year" && yr.view === "solstice");
+};
+openYear = function(){ yr.view = "year"; showTab("year"); };
+closeYear = function(){ flushSave(); showTab("today"); updateTasksUI(); };
+const _yrGo = yrGo;
+yrGo = function(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); window.scrollTo({ top: 0 }); };
+
+// ============================================================
+// SETTINGS — كل مفتاح هنا يتحكم بوظيفة موجودة فعلًا (لا أزرار للزينة)
+// ============================================================
+const SEASON_LOOK = {
+  PEONY_SPRING:    { bg:"#f6d6e3", ink:"#5c2a40", tone:"Light" },
+  PELAGIC_SUMMER:  { bg:"#0d1b26", ink:"#eaf2f6", tone:"Dark" },
+  MAROON_AUTUMN:   { bg:"#2b1a12", ink:"#f1e1d1", tone:"Dark" },
+  BURGUNDY_WINTER: { bg:"#33101c", ink:"#f6e7eb", tone:"Dark" },
+};
+const TEXT_SIZES = [ { key:"small", name:"Small", z:.93 }, { key:"default", name:"Default", z:1 }, { key:"large", name:"Large", z:1.08 } ];
+function applyTextSize(){
+  const z = (TEXT_SIZES.find(t => t.key === plannerData.settings.textSize) || TEXT_SIZES[1]).z;
+  document.querySelectorAll(".app-view").forEach(v => v.style.zoom = z === 1 ? "" : z);
+}
+function renderSettings(){
+  const b = document.getElementById("settingsBody");
+  if (!b) return;
+  const S = plannerData.settings;
+  const sw = on => `<span class="set-sw ${on ? "on" : ""}"></span>`;
+  const fmtWhen = t => { const d = new Date(t); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
+  b.innerHTML = `
+    <div class="set-group"><div class="set-h">Appearance</div><div class="set-card">
+      <div class="set-themes">${SEASONS.map(x => { const L = SEASON_LOOK[x.key] || {}; return `<div class="set-theme ${state.season.key === x.key ? "on" : ""}" data-season="${x.key}">
+        <span class="sw" style="background:${L.bg};color:${L.ink}">${x.emoji}</span><span class="nm">${x.name.split(" ")[0]}</span><span class="tn">${L.tone || ""}</span></div>`; }).join("")}</div>
+      <div class="set-row" data-act="sync"><span class="ic">🪽</span><span class="lb">Follow the week<small>The theme changes with each week of the month</small></span>${sw(!!S.autoSeasonSync)}</div>
+      <div class="set-row nohover"><span class="ic">Aa</span><span class="lb">Text size</span>
+        <span class="set-seg">${TEXT_SIZES.map(t => `<span class="${(S.textSize || "default") === t.key ? "on" : ""}" data-ts="${t.key}">${t.name}</span>`).join("")}</span></div>
+      <div class="set-row" data-act="icon"><span class="ic">◌</span><span class="lb">App icon<small>Colour and symbol for the home screen</small></span><span class="go">›</span></div>
+    </div></div>
+    <div class="set-group"><div class="set-h">Daily</div><div class="set-card">
+      <div class="set-row" data-act="weekly"><span class="ic">✦</span><span class="lb">One day · One focus<small>Off shows the classic five-box view on Today</small></span>${sw(weeklyFocusOn())}</div>
+      <div class="set-row" data-act="imm"><span class="ic">◎</span><span class="lb">Monthly focus on Today<small>A small line with this month's immersion</small></span>${sw(!!S.immersionOnToday)}</div>
+      <div class="set-row" data-act="travel"><span class="ic">✈︎</span><span class="lb">Travel mode<small>Lighter days, same identities</small></span>${sw(!!S.travelMode)}</div>
+    </div></div>
+    <div class="set-group"><div class="set-h">Data</div><div class="set-card">
+      <div class="set-row" data-act="backup"><span class="ic">◛</span><span class="lb">Backup & restore<small>${S.lastBackupAt ? `Last backup · ${fmtWhen(S.lastBackupAt)}` : "No backup yet — save a copy now and then"}</small></span><span class="go">›</span></div>
+      <div class="set-row nohover"><span class="ic">⌂</span><span class="lb">Stored on this device<small id="setStorage">Your data never leaves your phone</small></span></div>
+    </div></div>
+    <div class="set-about">TROVES · YOUR LIFE COLLECTION<br>A simple daily space · A complete life system<br><span style="opacity:.7">Version 2.0</span></div>`;
+  const on = (sel, fn) => b.querySelector(sel)?.addEventListener("click", fn);
+  b.querySelectorAll("[data-season]").forEach(t => t.onclick = () => {
+    state.season = SEASONS.find(x => x.key === t.dataset.season); S.autoSeasonSync = false; updateUI(); renderSettings();
+  });
+  on('[data-act="sync"]', () => { S.autoSeasonSync = !S.autoSeasonSync; updateUI(); renderSettings(); });
+  b.querySelectorAll("[data-ts]").forEach(t => t.onclick = () => { S.textSize = t.dataset.ts; if (S.textSize === "default") delete S.textSize; scheduleSave(); applyTextSize(); renderSettings(); });
+  on('[data-act="icon"]', () => document.getElementById("iconLink").click());
+  on('[data-act="weekly"]', () => { S.weeklyFocusOn = !weeklyFocusOn(); updateTasksUI(); renderSettings(); });
+  on('[data-act="imm"]', () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); });
+  on('[data-act="travel"]', () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); });
+  on('[data-act="backup"]', () => document.getElementById("exportLink").click());
+  navigator.storage?.estimate?.().then(e => {
+    const el2 = document.getElementById("setStorage");
+    if (el2 && e?.usage != null) el2.textContent = `Your data never leaves your phone · ${e.usage < 1048576 ? Math.max(1, Math.round(e.usage / 1024)) + " KB" : (e.usage / 1048576).toFixed(1) + " MB"}`;
+  }).catch(() => {});
+}
+// تسجيل وقت آخر نسخة احتياطية (نسخ أو حفظ ملف)
+["exportCopyBtn", "exportFileBtn"].forEach(id => document.getElementById(id)?.addEventListener("click", () => {
+  plannerData.settings.lastBackupAt = Date.now(); scheduleSave();
+  if (app.tab === "settings") setTimeout(renderSettings, 300);
+}));
+// ============================================================
+// INSIGHTS — نظرة هادئة على الأسبوع من البيانات الموجودة فقط (لا بطاقة بلا بيانات)
+// ============================================================
+function renderInsights(){
+  const b = document.getElementById("insightsBody");
+  if (!b) return;
+  const today = todayDateKey();
+  const days = Array.from({ length: 7 }, (_, i) => shiftKey(today, i - 6));
+  const letter = k => "SMTWTFS"[parseKey(k).getDay()];
+  const cards = [];
+  const col = (k, h, top, bottom) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-top">${top}</span><div class="in-track"><i style="height:${h}%"></i></div><span class="in-day">${bottom ?? letter(k)}</span></div>`;
+
+  // ١. الأسبوع: ما أُنجز كل يوم
+  const counts = days.map(k => plannerData.calendar[k]?.completedCount || 0);
+  if (counts.some(n => n)) {
+    const max = Math.max(...counts), streak = computeStreak(), sum = computeWeeklySummary();
+    cards.push(`<div class="in-card"><div class="in-h"><b>YOUR WEEK</b>${streak ? `<em>⋆ ${streak} ${streak === 1 ? "day" : "days"} in a row</em>` : ""}</div>
+      <div class="in-cols">${days.map((k, i) => col(k, counts[i] ? Math.max(8, counts[i] / max * 100) : 0, counts[i] || "")).join("")}</div>
+      ${sum ? `<div class="in-note" dir="rtl">${escapeHTML(el.statsLine.textContent)}</div>` : ""}</div>`);
+  }
+  // ٢. النوم
+  const sl = days.map(k => sleepMinutes(plannerData.sleepLog[k]));
+  if (sl.some(m => m !== null)) {
+    const rec = sl.filter(m => m !== null), avg = Math.round(rec.reduce((a, c) => a + c, 0) / rec.length);
+    const last = sl[6] ?? sl[5];
+    cards.push(`<div class="in-card tap" data-open="sleep"><div class="in-h"><b>🛌 SLEEP</b><em>${fmtSleep(avg)} average</em></div>
+      <div class="in-cols">${days.map((k, i) => col(k, sl[i] !== null ? Math.max(6, Math.min(100, sl[i] / 600 * 100)) : 0, sl[i] !== null ? fmtSleep(sl[i], true) : "", `${SLEEP_Q_EMOJI[plannerData.sleepLog[k]?.quality] || ""}<br>${letter(k)}`)).join("")}</div>
+      ${last != null ? `<div class="in-note">Last night · ${fmtSleep(last)}</div>` : ""}</div>`);
+  }
+  // ٣. الصلاة في وقتها
+  const pr = days.map(k => plannerData.prayers[k] ? PRAYERS.filter(p => plannerData.prayers[k][p] === "ontime").length : null);
+  if (pr.some(n => n !== null)) {
+    const total = pr.reduce((a, n) => a + (n || 0), 0);
+    cards.push(`<div class="in-card tap" data-open="prayer"><div class="in-h"><b>💠 ON TIME</b><em>${total} this week</em></div>
+      <div class="in-cols">${days.map((k, i) => `<div class="in-col ${k === today ? "now" : ""}"><span class="in-dots">${pr[i] === null ? "" : Array.from({ length: 5 }, (_, j) => `<i class="${j < pr[i] ? "on" : ""}"></i>`).join("")}</span><span class="in-day">${letter(k)}</span></div>`).join("")}</div></div>`);
+  }
+  // ٤. الجسد: الوزن ونبض القلب والماء
+  const wk = Object.keys(plannerData.weights || {}).sort();
+  const hk = Object.keys(plannerData.heart || {}).sort();
+  const water = days.map(k => waterShort(k));
+  if (wk.length || hk.length || water.some(Boolean)) {
+    const w = wk.length ? plannerData.weights[wk.at(-1)] : null, wp = wk.length > 1 ? plannerData.weights[wk.at(-2)] : null;
+    const h = hk.length ? plannerData.heart[hk.at(-1)] : null;
+    cards.push(`<div class="in-card"><div class="in-h"><b>BODY</b></div><div class="in-stats">
+      ${w != null ? `<div class="in-stat tap" data-open="weight"><span class="v">${w}<small> kg</small></span><span class="l">⏳ WEIGHT${wp != null && wp !== w ? ` · ${w > wp ? "+" : ""}${(Math.round((w - wp) * 10) / 10)}` : ""}</span></div>` : ""}
+      ${h ? `<div class="in-stat"><span class="v">${h.low || "—"}<small>–</small>${h.high || "—"}</span><span class="l">🫀 HEART · ${parseKey(hk.at(-1)).toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase()}</span></div>` : ""}
+      </div>
+      ${water.some(Boolean) ? `<div class="in-water">${days.map((k, i) => `<span class="${k === today ? "now" : ""}"><b>${water[i] || "·"}</b>${letter(k)}</span>`).join("")}</div><div class="in-note">🧊 Water this week</div>` : ""}</div>`);
+  }
+  // ٥. هدف الشهر الحالي (لا شيء في SOLSTICE)
+  const d = parseKey(today), m = d.getMonth() + 1, md = plannerData.year?.[d.getFullYear()]?.months?.[m];
+  if (IMMERSION_NO[m] && md?.title) {
+    const steps = md.steps || [], wins = md.wins || [], dom = DOMAINS.find(x => x.key === md.domain);
+    cards.push(`<div class="in-card tap" data-open="month"><div class="in-h"><b>${MONTH_NAMES[m - 1].toUpperCase()} · IMMERSION</b><em>${STATUSES.find(x => x.key === (md.status || ""))?.name || ""}</em></div>
+      <div class="in-imm">${dom ? dom.emoji + " " : ""}${escapeHTML(md.title)}</div>
+      <div class="in-note">${steps.length ? `${steps.filter(t => t.done).length} of ${steps.length} stages` : ""}${steps.length && wins.length ? " · " : ""}${wins.length ? `${wins.length} ${wins.length === 1 ? "moment" : "moments"} of progress` : ""}${!steps.length && !wins.length ? "Your focus this month" : ""}</div>
+      ${wins.length ? `<div class="in-last">“${escapeHTML(wins.at(-1).t)}”</div>` : ""}</div>`);
+  }
+  b.innerHTML = cards.length ? cards.join("") : `<div class="in-empty">Nothing to look back on yet —<br>your days will gather here, gently.</div>`;
+  b.querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", ev => {
+    const o = c.dataset.open;
+    if (o === "weight") { ev.stopPropagation(); openWeight(); }
+    else if (o === "sleep") { handleDatePickedQuiet(today); openSleep(); }
+    else if (o === "prayer") { handleDatePickedQuiet(today); openPrayerTracker(); }
+    else if (o === "month") { yr.year = d.getFullYear(); yr.view = "month"; yr.month = m; showTab("year"); }
+  }));
+}
+// يفتح متتبع اليوم دون مغادرة INSIGHTS
+function handleDatePickedQuiet(k){ if (getViewingDateKey() !== k) _handleDatePicked(k); }
+
+// اختيار يوم من التقويم (INSIGHTS) يفتحه في TODAY
+const _handleDatePicked = handleDatePicked;
+handleDatePicked = function(k){ _handleDatePicked(k); if (app.tab === "insights") showTab("today"); };
+
+buildAppShell();
+showTab("today"); // TROVES تُفتح دائمًا على يومك
 </script>
 </body>
 </html>

@@ -5007,7 +5007,7 @@ function renderYear(){
   // لمسة على يوم في التقويم تفتح صفحته اليومية
   ov.querySelectorAll("[data-day]").forEach(c => c.onclick = () => { closeYear(); handleDatePicked(c.dataset.day); window.scrollTo({ top: 0 }); });
   ov.querySelectorAll("[data-mhead]").forEach(h => h.onclick = () => +h.dataset.mhead === 6 || +h.dataset.mhead === 7 ? yrGo("solstice") : yrGo("month", +h.dataset.mhead));
-  ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); renderYear(); };
+  ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); updateTasksUI(); renderYear(); };
 }
 
 // تقويم السنة كاملة: ١٢ شهرًا ملوّنة بموسمها، اليوم مضيء، ونقطة صغيرة للأيام التي فيها إنجاز أو ذكرى
