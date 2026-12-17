@@ -1211,6 +1211,7 @@
   .today-backup{ display:table; margin:12px auto 0; padding:6px 14px; border-radius:999px; font-size:12px; letter-spacing:.04em; color:var(--ink-dim); border:1px dashed color-mix(in srgb, var(--ink-dim) 45%, transparent); cursor:pointer; }
   .today-backup span{ margin-inline-end:6px; opacity:.7; }
   .today-backup b{ font-weight:600; color:var(--ink); }
+  .today-backup .tb-later{ all:unset; margin-inline-start:10px; padding-inline-start:10px; border-inline-start:1px solid color-mix(in srgb, var(--ink-dim) 40%, transparent); opacity:.75; cursor:pointer; }
   .today-imm{ display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 0; width:max-content; max-width:100%; box-sizing:border-box;
     padding:6px 14px; border-radius:16px; border:1px dashed var(--card-line); cursor:pointer; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
   .today-imm b{ font-family:'Tajawal',sans-serif; font-weight:500; font-size:8.5px; letter-spacing:1.8px; color:var(--ink-faint); }
@@ -5860,8 +5861,9 @@ function backupNudgeHTML(isToday){
   const last = plannerData.settings.lastBackupAt;
   const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
   if (days !== null && days < 14) return "";
+  if ((plannerData.settings.backupSnoozeUntil || 0) > Date.now()) return "";
   const msg = days === null ? "No backup yet" : `${days} days since your last backup`;
-  return `<div class="today-backup" id="todayBackup"><span>☁︎</span>${msg} · <b>Back up</b></div>`;
+  return `<div class="today-backup" id="todayBackup"><span>☁︎</span>${msg} · <b>Back up</b><button class="tb-later" id="todayBackupLater" aria-label="Remind me later">Later</button></div>`;
 }
 function renderTodayHead(){
   const h = document.getElementById("todayHead");
@@ -5883,6 +5885,10 @@ function renderTodayHead(){
   h.innerHTML = `<div class="td-date">${d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()} · ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase()}</div>
     <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}${backupNudgeHTML(isToday)}`;
   h.querySelector("#todayBackup")?.addEventListener("click", () => document.getElementById("exportLink").click());
+  h.querySelector("#todayBackupLater")?.addEventListener("click", e => {
+    e.stopPropagation(); // تأجيل ٣ أيام دون فتح النسخ الاحتياطي
+    plannerData.settings.backupSnoozeUntil = Date.now() + 3 * 86400000; scheduleSave(); renderTodayHead();
+  });
   h.querySelector("#todayImm")?.addEventListener("click", () => {
     yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
   });
