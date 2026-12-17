@@ -5864,7 +5864,6 @@ function backupNudgeHTML(isToday){
   const last = plannerData.settings.lastBackupAt;
   const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
   if (days !== null && days < 14) return "";
-  if ((plannerData.settings.backupSnoozeUntil || 0) > Date.now()) return "";
   const msg = days === null ? "No backup yet" : `${days} days since your last backup`;
   // غيمة صغيرة فقط؛ الضغط عليها يكشف التذكير (Back up / Later)
   return `<div class="tb-wrap"><button class="tb-cloud" id="todayBackupCloud" aria-label="Backup reminder">☁︎</button>
@@ -5892,8 +5891,8 @@ function renderTodayHead(){
   h.querySelector("#todayBackupCloud")?.addEventListener("click", () => { const t = h.querySelector("#todayBackup"); t.hidden = !t.hidden; });
   h.querySelector("#todayBackup")?.addEventListener("click", () => document.getElementById("exportLink").click());
   h.querySelector("#todayBackupLater")?.addEventListener("click", e => {
-    e.stopPropagation(); // تأجيل ٣ أيام دون فتح النسخ الاحتياطي
-    plannerData.settings.backupSnoozeUntil = Date.now() + 3 * 86400000; scheduleSave(); renderTodayHead();
+    e.stopPropagation(); // يطوي التذكير فقط؛ الغيمة تبقى حتى تُحفظ نسخة
+    h.querySelector("#todayBackup").hidden = true;
   });
   h.querySelector("#todayImm")?.addEventListener("click", () => {
     yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
