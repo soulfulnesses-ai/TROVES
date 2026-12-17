@@ -182,6 +182,101 @@
   .pick-row{ display:flex; flex-wrap:wrap; gap:6px; padding-top:8px; }
   .pick-chip{ font-size:12.5px; padding:6px 12px; border-radius:16px; cursor:pointer; background:#2a2a2a; color:var(--ink-dim); border:1px solid var(--card-line); }
   .pick-chip:active{ color:var(--gold); border-color:var(--gold); }
+  /* ===== MY YEAR — طبقة السنة ===== */
+  .year-btn{ display:flex; align-items:center; justify-content:center; color:var(--ink-faint); opacity:.5; cursor:pointer; border-radius:50%; transition:.2s; }
+  .year-btn svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.1; }
+  .travel-line{ text-align:center; font-family:'Amiri',serif; font-style:italic; font-size:13.5px; color:var(--ink-dim); opacity:.8; margin:8px 6px 0; }
+  .travel-line span{ font-style:normal; opacity:.6; margin-inline-end:4px; }
+  .yr-overlay{ position:fixed; inset:0; z-index:60; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; display:none; }
+  .yr-overlay.open{ display:block; animation:epIn .3s ease-out; }
+  .yr-page{ max-width:560px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 18px 60px; }
+  .yr-head{ display:flex; align-items:center; justify-content:space-between; min-height:40px; }
+  .yr-head .yr-x{ width:36px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--ink-dim); cursor:pointer; font-size:17px; }
+  .yr-yearnav{ display:flex; align-items:center; gap:14px; font-size:10px; letter-spacing:2px; color:var(--ink-faint); }
+  .yr-yearnav span{ cursor:pointer; padding:6px; font-size:15px; }
+  .yr-title{ text-align:center; font-family:'Amiri',serif; font-weight:700; font-size:30px; letter-spacing:3px; color:var(--ink); margin-top:6px; }
+  .yr-motto{ text-align:center; font-size:9.5px; letter-spacing:1.8px; color:var(--ink-faint); text-transform:uppercase; line-height:1.8; margin:4px 10px 0; }
+  .yr-now{ text-align:center; font-family:'Amiri',serif; font-style:italic; font-size:14px; color:var(--ink-dim); margin:12px 0 4px; }
+  .yr-season{ margin-top:26px; }
+  .yr-season-h{ display:flex; align-items:baseline; gap:10px; margin:0 4px 10px; }
+  .yr-season-h b{ font-size:11px; letter-spacing:2.6px; color:var(--ink); font-weight:600; }
+  .yr-season-h i{ font-family:'Amiri',serif; font-size:13px; color:var(--ink-faint); }
+  .yr-season-h em{ margin-inline-start:auto; font-style:normal; font-size:9.5px; letter-spacing:1.4px; color:var(--ink-faint); }
+  .yr-month{ display:flex; align-items:center; gap:12px; padding:13px 14px; margin-bottom:8px; border-radius:16px; cursor:pointer;
+    background:var(--card); border:1px solid var(--card-line); transition:transform .15s; }
+  .yr-month:active{ transform:scale(.985); }
+  .yr-month.now{ box-shadow:0 0 0 1px var(--ink-faint), 0 0 18px -6px var(--ink-faint); }
+  .yr-mnum{ font-family:'Amiri',serif; font-size:12px; color:var(--ink-faint); width:20px; flex:none; }
+  .yr-mmain{ flex:1; min-width:0; }
+  .yr-mname{ font-size:9.5px; letter-spacing:1.8px; color:var(--ink-faint); text-transform:uppercase; }
+  .yr-mgoal{ font-family:'Amiri',serif; font-size:17px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .yr-mgoal.empty{ color:var(--ink-faint); font-style:italic; font-size:15px; }
+  .yr-mdom{ font-size:15px; flex:none; opacity:.85; }
+  .yr-dot{ width:7px; height:7px; border-radius:50%; flex:none; border:1px solid var(--ink-faint); }
+  .yr-dot.active{ background:linear-gradient(90deg, var(--ink-dim) 50%, transparent 50%); border-color:var(--ink-dim); }
+  .yr-dot.done{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .yr-dot.revised{ border-style:dashed; border-color:var(--ink-dim); }
+  /* SOLSTICE — ضوء صيفي حرّ، بلا أرقام */
+  .yr-sol{ position:relative; overflow:hidden; border-radius:22px; padding:26px 20px 22px; cursor:pointer; text-align:center; color:#5b4034;
+    background:linear-gradient(160deg,#fbe9cf 0%,#f6d3c2 45%,#cfe0f1 100%); box-shadow:0 10px 26px -14px rgba(120,80,60,.5); }
+  .yr-sol.now{ box-shadow:0 0 0 1px rgba(255,255,255,.7), 0 12px 30px -12px rgba(230,150,110,.7); }
+  .yr-sol .sun{ position:absolute; top:-40px; right:-30px; width:140px; height:140px; border-radius:50%; background:radial-gradient(circle,#fff6da 0%,rgba(255,236,190,.6) 40%,transparent 70%); }
+  .yr-sol .breeze{ position:absolute; left:0; right:0; bottom:0; width:100%; height:40px; opacity:.55; }
+  .yr-sol > div{ position:relative; }
+  .yr-sol .s-months{ font-size:10px; letter-spacing:3px; opacity:.7; }
+  .yr-sol .s-name{ font-family:'Amiri',serif; font-weight:700; font-size:28px; letter-spacing:4px; margin:4px 0 2px; }
+  .yr-sol .s-line{ font-family:'Amiri',serif; font-style:italic; font-size:15px; opacity:.85; }
+  .yr-sol .s-open{ font-size:9.5px; letter-spacing:2px; margin-top:14px; opacity:.6; }
+  .yr-travel{ display:flex; align-items:center; justify-content:center; gap:10px; margin:34px auto 0; width:max-content; padding:8px 16px; border-radius:20px;
+    border:1px dashed var(--card-line); color:var(--ink-dim); font-size:11px; letter-spacing:1.4px; cursor:pointer; }
+  .yr-travel.on{ border-style:solid; border-color:var(--ink-faint); color:var(--ink); }
+  .yr-travel-note{ text-align:center; font-family:'Amiri',serif; font-size:13px; color:var(--ink-faint); margin-top:8px; }
+  /* صفحة الشهر */
+  .ym-kicker{ text-align:center; font-size:10px; letter-spacing:2.4px; color:var(--ink-faint); margin-top:4px; }
+  .ym-title{ width:100%; text-align:center; font-family:'Amiri',serif; font-weight:700; font-size:26px; color:var(--ink); background:transparent; border:none; outline:none; margin:6px 0 2px; }
+  .ym-title::placeholder{ color:var(--ink-faint); font-weight:400; font-style:italic; font-size:20px; }
+  .ym-pills{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:10px 0 0; }
+  .ym-pill{ font-size:12px; padding:5px 11px; border-radius:14px; border:1px solid var(--card-line); color:var(--ink-dim); cursor:pointer; }
+  .ym-pill.on{ background:var(--card); color:var(--ink); border-color:var(--ink-faint); }
+  .ym-sec{ margin-top:22px; }
+  .ym-lbl{ font-size:9.5px; letter-spacing:1.8px; color:var(--ink-faint); text-transform:uppercase; margin:0 4px 6px; }
+  .ym-area{ width:100%; box-sizing:border-box; min-height:48px; resize:none; overflow:hidden; padding:10px 13px; border-radius:14px; border:1px solid var(--card-line);
+    background:var(--card); color:var(--ink); font-family:'Amiri',serif; font-size:16px; line-height:1.7; outline:none; }
+  .ym-area::placeholder{ color:var(--ink-faint); font-style:italic; }
+  .ym-list{ background:var(--card); border:1px solid var(--card-line); border-radius:14px; padding:4px 12px; }
+  .ym-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--card-line); font-family:'Amiri',serif; font-size:16px; color:var(--ink); }
+  .ym-row .cbx{ width:16px; height:16px; border-radius:5px; border:1px solid var(--ink-faint); flex:none; cursor:pointer; }
+  .ym-row .cbx.on{ background:var(--ink-dim); border-color:var(--ink-dim); }
+  .ym-row .txt{ flex:1; min-width:0; }
+  .ym-row .txt.done{ text-decoration:line-through; color:var(--ink-faint); }
+  .ym-row .date{ font-family:inherit; font-size:11px; color:var(--ink-faint); flex:none; min-width:42px; }
+  .ym-row .x{ font-size:11px; color:var(--ink-faint); opacity:.6; cursor:pointer; padding:2px 4px; }
+  .ym-row .x.arm{ color:#c0506a; opacity:1; }
+  .ym-add{ width:100%; box-sizing:border-box; border:none; background:transparent; outline:none; padding:10px 0; font-family:'Amiri',serif; font-size:15px; color:var(--ink); }
+  .ym-add::placeholder{ color:var(--ink-faint); font-style:italic; }
+  /* LIFE LATELY */
+  .yl-page{ min-height:100%; background:linear-gradient(180deg,#fbeedd 0%,#f7ddd0 40%,#dbe7f3 100%); color:#5b4034; }
+  .yl-page .yr-x, .yl-page .yr-yearnav{ color:#8c6a5a; }
+  .yl-head{ text-align:center; margin-top:6px; }
+  .yl-head .k{ font-size:10px; letter-spacing:3px; opacity:.65; }
+  .yl-head .t{ font-family:'Amiri',serif; font-weight:700; font-size:30px; letter-spacing:4px; }
+  .yl-head .l{ font-family:'Amiri',serif; font-style:italic; font-size:15px; opacity:.8; line-height:1.7; margin:2px 14px 0; }
+  .yl-lately{ text-align:center; font-size:10.5px; letter-spacing:3px; margin:30px 0 12px; opacity:.75; }
+  .yl-form{ background:rgba(255,255,255,.45); border-radius:18px; padding:12px 14px; }
+  .yl-form textarea, .yl-form input{ width:100%; box-sizing:border-box; border:none; background:transparent; outline:none; color:#5b4034; font-family:'Amiri',serif; }
+  .yl-form textarea{ font-size:16px; line-height:1.7; min-height:52px; resize:none; overflow:hidden; }
+  .yl-form textarea::placeholder, .yl-form input::placeholder{ color:#b39383; font-style:italic; }
+  .yl-form .row{ display:flex; gap:10px; align-items:center; border-top:1px dashed rgba(140,100,80,.25); padding-top:8px; margin-top:4px; }
+  .yl-form .row input{ font-size:14px; }
+  .yl-form .row input[type=date]{ width:auto; flex:none; font-size:12px; color:#8c6a5a; }
+  .yl-form .keep{ flex:none; font-size:11px; letter-spacing:1.6px; padding:6px 12px; border-radius:14px; background:rgba(255,255,255,.6); cursor:pointer; }
+  .yl-entry{ position:relative; margin-top:14px; padding:14px 16px 12px; border-radius:18px; background:rgba(255,255,255,.38); animation:epIn .3s ease-out both; }
+  .yl-entry .d{ font-size:10px; letter-spacing:1.6px; opacity:.6; }
+  .yl-entry .p{ font-size:10px; letter-spacing:1.2px; opacity:.6; margin-inline-start:6px; }
+  .yl-entry .tx{ font-family:'Amiri',serif; font-size:16.5px; line-height:1.75; margin-top:4px; white-space:pre-wrap; }
+  .yl-entry .x{ position:absolute; top:10px; right:12px; font-size:11px; opacity:.4; cursor:pointer; padding:2px 4px; }
+  .yl-entry .x.arm{ color:#c0506a; opacity:1; }
+  .yl-empty{ text-align:center; font-family:'Amiri',serif; font-style:italic; opacity:.55; margin-top:18px; }
   [data-ic], [data-dayic]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .emo-overlay{ position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; background:rgba(20,10,20,.28); animation:epIn .2s ease-out; }
   .emo-card{ width:210px; padding:18px 16px 14px; border-radius:20px; background:var(--card); border:1px solid var(--card-line); box-shadow:0 14px 40px rgba(0,0,0,.25); text-align:center; }
@@ -1438,6 +1533,7 @@ let plannerData = {
     { id: "r-isha",      kind: "rawatib", name: "Isha Sunnah",    rakahs: 2, place: "after-isha",    timing: "", note: "" },
   ] },
   taskMeta: {},    // الطبقات الثلاث: { taskId: { layer:"ritual"|"focus"|"treasure"|"review", days:[0..6]|null, archived, box } }
+  year: {},        // MY YEAR — طبقة السنة: { "2027": { months: { "1": {...} }, lately: [ ... ] } }
   emojis: { task: {}, day: {} }, // رموز غيّرتها يدويًا (ضغطة مطوّلة على الرمز)
   subItems: {},    // عناصر أضافتها داخل القوائم الفرعية (Velvet: Face/Body/Hair care): { listId: [ {key,label} ] }
   customTasks: [], // مهام أضافتها هي: [ { id, box, title } ]
@@ -4628,6 +4724,228 @@ function openEmojiEditor(kind, key){
   document.addEventListener("contextmenu", e => { if (e.target.closest?.("[data-ic], [data-dayic]")) e.preventDefault(); });
 })();
 
+// ============================================================
+// MY YEAR — الطبقة العليا: المواسم، الانغماس الشهري، SOLSTICE، وضع السفر
+// لا تمسّ الأيام السبعة ولا الصناديق ولا التصنيفات؛ تُفتح عند التخطيط فقط
+// ============================================================
+const YEAR_ICON = `<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.4"/>${Array.from({ length: 12 }, (_, i) => {
+  const a = i / 12 * Math.PI * 2, r1 = 6.4, r2 = i % 3 ? 7.6 : 8.4;
+  return `<path d="M${(9 + Math.sin(a) * r1).toFixed(2)} ${(9 - Math.cos(a) * r1).toFixed(2)}L${(9 + Math.sin(a) * r2).toFixed(2)} ${(9 - Math.cos(a) * r2).toFixed(2)}" stroke-linecap="round" stroke-width=".9"/>`;
+}).join("")}<circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const YEAR_SEASONS = [
+  { key:"pursuit",  name:"PURSUIT",  months:[1,2,3,4,5],    line:"Five months of deep immersion" },
+  { key:"solstice", name:"SOLSTICE", months:[6,7],          line:"A season of freedom" },
+  { key:"flourish", name:"FLOURISH", months:[8,9,10,11,12], line:"Return, renewed" },
+];
+const IMMERSION_NO = { 1:1, 2:2, 3:3, 4:4, 5:5, 8:6, 9:7, 10:8, 11:9, 12:10 };
+const DOMAINS = [
+  { key:"creative",  emoji:"✒️", name:"Creative" },
+  { key:"knowledge", emoji:"📜", name:"Knowledge" },
+  { key:"health",    emoji:"🌿", name:"Health" },
+  { key:"life",      emoji:"🗝️", name:"Life" },
+  { key:"spiritual", emoji:"🕊️", name:"Spiritual" },
+  { key:"beauty",    emoji:"🫧", name:"Beauty" },
+  { key:"art",       emoji:"🎨", name:"Art" },
+  { key:"other",     emoji:"✧",  name:"Other" },
+];
+const STATUSES = [
+  { key:"",        name:"Not started" },
+  { key:"active",  name:"In progress" },
+  { key:"done",    name:"Complete" },
+  { key:"revised", name:"Revised" },
+];
+// وضع السفر: الحد الأدنى المتنقل لهوية كل يوم — اقتراح لا مهمة
+const TRAVEL_LINES = {
+  SUNDAY:    "Tidy your bag · clear a few photos · a few minutes on TROVES",
+  MONDAY:    "A walk · water · a little gentle movement",
+  TUESDAY:   "A fresh shower · moisturise · the soft basics",
+  WEDNESDAY: "An hour to write, or a few quiet minutes to breathe and sketch",
+  THURSDAY:  "Enjoy the journey — nothing else is asked of you",
+  FRIDAY:    "Your prayers and adhkar, as the road allows",
+  SATURDAY:  "Rest, slowly and fully",
+};
+
+const yr = { open:false, year:null, view:"year", month:null, arm:null };
+const yearData = y => {
+  plannerData.year ??= {};
+  const d = plannerData.year[y] ??= {};
+  d.months ??= {};
+  d.lately ??= [];
+  return d;
+};
+const monthData = (y, m) => (yearData(y).months[m] ??= {});
+const ymKey = () => { const d = parseKey(todayDateKey()); return { y: d.getFullYear(), m: d.getMonth() + 1 }; };
+const seasonOf = m => YEAR_SEASONS.find(s => s.months.includes(m));
+
+function yrOverlay(){
+  let ov = document.getElementById("yearOverlay");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.className = "yr-overlay";
+    ov.id = "yearOverlay";
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+function openYear(){
+  const { y } = ymKey();
+  yr.year = Math.max(2027, y);
+  yr.view = "year"; yr.open = true; yr.arm = null;
+  yrOverlay().classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderYear();
+}
+function closeYear(){
+  yr.open = false;
+  yrOverlay().classList.remove("open");
+  document.body.style.overflow = "";
+  flushSave();
+  updateTasksUI();
+}
+function yrGo(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); yrOverlay().scrollTop = 0; }
+const autoGrow = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+
+function renderYear(){
+  const ov = yrOverlay();
+  if (yr.view === "month") return renderYearMonth(ov);
+  if (yr.view === "solstice") return renderLately(ov);
+  const y = yr.year, now = ymKey(), d = yearData(y);
+  const isNowYear = now.y === y;
+  const nowSeason = isNowYear ? seasonOf(now.m) : null;
+  const monthRow = m => {
+    const md = d.months[m] || {}, dom = DOMAINS.find(x => x.key === md.domain);
+    return `<div class="yr-month ${isNowYear && now.m === m ? "now" : ""}" data-m="${m}">
+      <span class="yr-mnum">${String(IMMERSION_NO[m]).padStart(2, "0")}</span>
+      <div class="yr-mmain"><div class="yr-mname">${MONTH_NAMES[m - 1]}</div>
+        <div class="yr-mgoal ${md.title ? "" : "empty"}">${md.title ? escapeHTML(md.title) : "Choose your monthly focus"}</div></div>
+      ${dom ? `<span class="yr-mdom">${dom.emoji}</span>` : ""}
+      <span class="yr-dot ${md.status || ""}"></span>
+    </div>`;
+  };
+  ov.innerHTML = `<div class="yr-page">
+    <div class="yr-head"><span class="yr-x" data-close>✕</span>
+      <div class="yr-yearnav"><span data-yr="-1">‹</span>${y}<span data-yr="1">›</span></div><span style="width:36px"></span></div>
+    <div class="yr-title">MY YEAR</div>
+    <div class="yr-motto">Seven rhythms · Ten immersions<br>Two months of freedom · One life</div>
+    ${nowSeason ? `<div class="yr-now">You are in ${nowSeason.name[0] + nowSeason.name.slice(1).toLowerCase()} · ${MONTH_NAMES[now.m - 1]}</div>` : ""}
+    ${YEAR_SEASONS.map(S => S.key === "solstice"
+      ? `<div class="yr-season"><div class="yr-sol ${nowSeason?.key === "solstice" ? "now" : ""}" data-sol>
+          <span class="sun"></span>
+          <svg class="breeze" viewBox="0 0 340 40" preserveAspectRatio="none"><path d="M0 22 Q40 12 85 22 T170 22 T255 22 T340 22" fill="none" stroke="#fff" stroke-width="1"/><path d="M0 30 Q50 22 100 30 T200 30 T300 30 T400 30" fill="none" stroke="#fff" stroke-width=".8"/></svg>
+          <div class="s-months">JUNE · JULY</div>
+          <div class="s-name">SOLSTICE</div>
+          <div class="s-line">Not a productivity season — a freedom season</div>
+          <div class="s-open">LIFE LATELY ›</div>
+        </div></div>`
+      : `<div class="yr-season"><div class="yr-season-h"><b>${S.name}</b><i>${S.line}</i><em>${MONTH_NAMES[S.months[0] - 1].slice(0, 3).toUpperCase()} – ${MONTH_NAMES[S.months.at(-1) - 1].slice(0, 3).toUpperCase()}</em></div>
+          ${S.months.map(monthRow).join("")}</div>`).join("")}
+    <div class="yr-travel ${plannerData.settings.travelMode ? "on" : ""}" data-travel>✈︎ TRAVEL MODE · ${plannerData.settings.travelMode ? "ON" : "OFF"}</div>
+    <div class="yr-travel-note">${plannerData.settings.travelMode ? "Your seven days stay the same — only lighter, wherever you are." : "Days keep their identity on the road — only the intensity changes."}</div>
+  </div>`;
+  ov.querySelector("[data-close]").onclick = closeYear;
+  ov.querySelectorAll("[data-yr]").forEach(b => b.onclick = () => { yr.year = Math.max(2027, yr.year + +b.dataset.yr); renderYear(); });
+  ov.querySelectorAll("[data-m]").forEach(c => c.onclick = () => yrGo("month", +c.dataset.m));
+  ov.querySelector("[data-sol]").onclick = () => yrGo("solstice");
+  ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); renderYear(); };
+}
+
+function renderYearMonth(ov){
+  const y = yr.year, m = yr.month, md = monthData(y, m), S = seasonOf(m);
+  const area = (field, label, ph) => `<div class="ym-sec"><div class="ym-lbl">${label}</div><textarea class="ym-area" data-f="${field}" rows="1" placeholder="${ph}">${escapeHTML(md[field] || "")}</textarea></div>`;
+  const steps = md.steps || [], wins = md.wins || [];
+  const fmt = k => parseKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  ov.innerHTML = `<div class="yr-page">
+    <div class="yr-head"><span class="yr-x" data-back>‹</span><div class="yr-yearnav">${y}</div><span class="yr-x" data-close>✕</span></div>
+    <div class="ym-kicker">${MONTH_NAMES[m - 1].toUpperCase()} · ${S.name} · IMMERSION ${String(IMMERSION_NO[m]).padStart(2, "0")}</div>
+    <input class="ym-title" data-f="title" placeholder="Choose your monthly focus" value="${escapeHTML(md.title || "")}" autocomplete="off">
+    <div class="ym-pills">${DOMAINS.map(D => `<span class="ym-pill ${md.domain === D.key ? "on" : ""}" data-dom="${D.key}">${D.emoji} ${D.name}</span>`).join("")}</div>
+    <div class="ym-pills" style="margin-top:8px">${STATUSES.map(st => `<span class="ym-pill ${(md.status || "") === st.key ? "on" : ""}" data-st="${st.key}"><span class="yr-dot ${st.key}" style="display:inline-block;vertical-align:0;margin-inline-end:5px"></span>${st.name}</span>`).join("")}</div>
+    ${area("desc", "In a few words", "What is this month about…")}
+    ${area("why", "Why this focus", "Why did you choose it…")}
+    ${area("outcome", "By the end of the month", "What you'd love to reach…")}
+    <div class="ym-sec"><div class="ym-lbl">Stages · optional</div><div class="ym-list">
+      ${steps.map((t, i) => `<div class="ym-row"><span class="cbx ${t.done ? "on" : ""}" data-step="${i}"></span><span class="txt ${t.done ? "done" : ""}">${escapeHTML(t.t)}</span><span class="x ${yr.arm === "s" + i ? "arm" : ""}" data-sdel="${i}">${yr.arm === "s" + i ? "✕?" : "✕"}</span></div>`).join("")}
+      <input class="ym-add" data-addstep placeholder="+ a stage" enterkeyhint="done" autocomplete="off"></div></div>
+    <div class="ym-sec"><div class="ym-lbl">Progress & achievements</div><div class="ym-list">
+      ${wins.map((w, i) => `<div class="ym-row"><span class="date">${fmt(w.d)}</span><span class="txt">${escapeHTML(w.t)}</span><span class="x ${yr.arm === "w" + i ? "arm" : ""}" data-wdel="${i}">${yr.arm === "w" + i ? "✕?" : "✕"}</span></div>`).join("")}
+      <input class="ym-add" data-addwin placeholder="+ something you did" enterkeyhint="done" autocomplete="off"></div></div>
+    ${area("notes", "Notes", "Anything…")}
+    ${area("review", "End-of-month review", "How did it go? What did you learn…")}
+  </div>`;
+  ov.querySelector("[data-back]").onclick = () => yrGo("year");
+  ov.querySelector("[data-close]").onclick = closeYear;
+  ov.querySelectorAll("[data-f]").forEach(inp => {
+    if (inp.tagName === "TEXTAREA") autoGrow(inp);
+    inp.addEventListener("input", () => {
+      const v = inp.value;
+      if (v.trim()) md[inp.dataset.f] = v; else delete md[inp.dataset.f];
+      if (inp.tagName === "TEXTAREA") autoGrow(inp);
+      scheduleSave();
+    });
+  });
+  ov.querySelectorAll("[data-dom]").forEach(b => b.onclick = () => { md.domain = md.domain === b.dataset.dom ? undefined : b.dataset.dom; if (!md.domain) delete md.domain; scheduleSave(); renderYear(); });
+  ov.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { if (b.dataset.st) md.status = b.dataset.st; else delete md.status; scheduleSave(); renderYear(); });
+  ov.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { steps[+b.dataset.step].done = !steps[+b.dataset.step].done; scheduleSave(); renderYear(); });
+  const armDel = (attr, prefix, arr, key) => ov.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => {
+    const i = +b.getAttribute(attr);
+    if (yr.arm === prefix + i) { arr.splice(i, 1); if (!arr.length) delete md[key]; yr.arm = null; scheduleSave(); }
+    else yr.arm = prefix + i;
+    renderYear();
+  });
+  armDel("data-sdel", "s", steps, "steps");
+  armDel("data-wdel", "w", wins, "wins");
+  const adder = (sel, push) => {
+    const inp = ov.querySelector(sel);
+    inp.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      const v = inp.value.trim(); if (!v) return;
+      push(v); scheduleSave(); renderYear();
+      ov.querySelector(sel)?.focus();
+    });
+  };
+  adder("[data-addstep]", v => (md.steps ??= []).push({ t: v }));
+  adder("[data-addwin]", v => (md.wins ??= []).push({ d: todayDateKey(), t: v }));
+}
+
+// SOLSTICE — LIFE LATELY: ذكريات اختيارية بالكامل، بلا أهداف ولا عدّادات
+function renderLately(ov){
+  const y = yr.year, d = yearData(y);
+  const list = [...d.lately].sort((a, b) => (b.d || "").localeCompare(a.d || ""));
+  const today = todayDateKey();
+  const defDate = today.startsWith(String(y)) ? today : `${y}-06-01`;
+  const fmt = k => parseKey(k).toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase();
+  ov.innerHTML = `<div class="yl-page"><div class="yr-page">
+    <div class="yr-head"><span class="yr-x" data-back>‹</span><div class="yr-yearnav">${y}</div><span class="yr-x" data-close>✕</span></div>
+    <div class="yl-head"><div class="k">JUNE · JULY</div><div class="t">SOLSTICE</div>
+      <div class="l">Travel, wander, rest, try something new.<br>Nothing here needs to be achieved.</div></div>
+    <div class="yl-lately">LIFE LATELY</div>
+    <div class="yl-form">
+      <textarea rows="2" data-lt placeholder="A moment, a place, a new taste…"></textarea>
+      <div class="row"><input type="date" data-ld value="${defDate}"><input data-lp placeholder="where · optional" autocomplete="off"><span class="keep" data-keep>KEEP</span></div>
+    </div>
+    ${list.length ? list.map(e => `<div class="yl-entry"><span class="x ${yr.arm === e.id ? "arm" : ""}" data-ldel="${e.id}">${yr.arm === e.id ? "✕?" : "✕"}</span>
+        <span class="d">${e.d ? fmt(e.d) : ""}</span>${e.place ? `<span class="p">· ${escapeHTML(e.place)}</span>` : ""}
+        <div class="tx">${escapeHTML(e.text)}</div></div>`).join("")
+      : `<div class="yl-empty">Whenever you like.</div>`}
+  </div></div>`;
+  ov.querySelector("[data-back]").onclick = () => yrGo("year");
+  ov.querySelector("[data-close]").onclick = closeYear;
+  const ta = ov.querySelector("[data-lt]");
+  ta.addEventListener("input", () => autoGrow(ta));
+  ov.querySelector("[data-keep]").onclick = () => {
+    const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+    d.lately.push({ id: "l" + Date.now().toString(36), d: ov.querySelector("[data-ld]").value || today, text, ...(ov.querySelector("[data-lp]").value.trim() ? { place: ov.querySelector("[data-lp]").value.trim() } : {}) });
+    yr.arm = null; scheduleSave(); renderYear();
+  };
+  ov.querySelectorAll("[data-ldel]").forEach(b => b.onclick = () => {
+    if (yr.arm === b.dataset.ldel) { d.lately = d.lately.filter(e => e.id !== b.dataset.ldel); yr.arm = null; scheduleSave(); }
+    else yr.arm = b.dataset.ldel;
+    renderYear();
+  });
+}
+
 function buildFocusBanner(f){
   const b = document.createElement("div");
   b.className = "focus-banner" + (f.rest ? " rest" : "") + (f.box ? ` fb-${f.box.toLowerCase()}` : " fb-free") + ` day-${f.day.toLowerCase()}`;
@@ -4864,7 +5182,7 @@ function renderChest(){
   const glowKey = weeklyFocusOn() ? f.box : null;
   wrap.innerHTML = `
     <div class="chest-row">
-      <span class="chest-side"></span>
+      <span class="chest-side year-btn" id="yearBtn" title="My Year">${YEAR_ICON}</span>
       <div class="chest ${ui.chestOpen ? "open" : ""}" id="chestBtn" role="button" aria-label="TROVES">
         ${chestSVG(!!ui.chestOpen)}
         <div class="chest-name">TROVES</div>
@@ -4877,6 +5195,7 @@ function renderChest(){
     if (!ui.chestOpen) ui.chestSel = null;
     scheduleSave(); renderChest();
   });
+  wrap.querySelector("#yearBtn").addEventListener("click", () => openYear());
   wrap.querySelector("#dreamsBtn").addEventListener("click", () => {
     ui.dreamsOpen = !ui.dreamsOpen; scheduleSave(); renderChest();
   });
@@ -5107,6 +5426,12 @@ function renderWeeklyFocus(){
   const wrap = el.boxesWrap;
   wrap.classList.add("wf");
   wrap.appendChild(buildFocusBanner(f));
+  if (plannerData.settings.travelMode) {
+    const tl = document.createElement("div");
+    tl.className = "travel-line";
+    tl.innerHTML = `<span>✈︎</span> ${TRAVEL_LINES[f.day] || ""}`;
+    wrap.appendChild(tl);
+  }
   if (f.box && plannerData.ui.dayBoxOpen) {
     const box = BOXES.find(x => x.key === f.box);
     const g = document.createElement("div");
