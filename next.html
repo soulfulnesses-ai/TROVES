@@ -1124,6 +1124,15 @@
   .set-sw.on::after{ transform:translateX(16px); }
   .set-about{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:26px; line-height:1.9; }
   .app-stash{ display:none !important; }
+  /* TODAY — رأس اليوم */
+  .today-head{ text-align:center; margin:18px 0 16px; }
+  .today-head .td-date{ font-size:10px; letter-spacing:2.6px; color:var(--ink-faint); }
+  .today-head .td-greet{ font-family:'Amiri',serif; font-size:19px; color:var(--ink); margin-top:2px; }
+  .today-head .td-greet i{ color:var(--ink-dim); }
+  .today-imm{ display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 0; width:max-content; max-width:100%; box-sizing:border-box;
+    padding:6px 14px; border-radius:16px; border:1px dashed var(--card-line); cursor:pointer; font-family:'Amiri',serif; font-size:14px; color:var(--ink-dim); }
+  .today-imm b{ font-family:'Tajawal',sans-serif; font-weight:500; font-size:8.5px; letter-spacing:1.8px; color:var(--ink-faint); }
+  .today-imm span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media (prefers-reduced-motion: reduce){ .app-view.on{ animation:none; } .app-nav .pill, .app-nav svg{ transition:none; } }
 </style>
 </head>
@@ -5681,7 +5690,8 @@ function buildAppShell(){
     document.body.insertBefore(v, first);
   });
   // TODAY: الآية، صورة الموسم، شارات اليوم، لافتة اليوم ومهامه
-  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
+  const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
+  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
   document.getElementById("view-year").innerHTML = `<div id="yearView"></div>`;
   // TROVES: الصندوق والجواهر والأحلام، ثم الصناديق الخمسة كاملة
@@ -5713,7 +5723,7 @@ function showTab(key){
   document.querySelectorAll(".app-nav button").forEach((b, i) => { b.classList.toggle("on", i === idx); b.setAttribute("aria-current", i === idx ? "page" : "false"); });
   const pill = document.querySelector(".app-nav .pill");
   if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
-  if (key === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); if (changed) yr.view = yr.view || "year"; yr.open = true; renderYear(); }
+  if (key === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); }
   else yr.open = false;
   if (key === "troves") renderTrovesBoxes();
   if (key === "settings") renderSettings();
@@ -5727,7 +5737,32 @@ function renderTrovesBoxes(){
   BOXES.forEach(box => c.appendChild(buildBoxElement(box)));
 }
 const _renderBoxes = renderBoxes;
-renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); };
+renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); };
+
+// رأس TODAY: اليوم والتاريخ وتحية هادئة، وهدف الشهر فقط إن فعّلتِه من الإعدادات
+function renderTodayHead(){
+  const h = document.getElementById("todayHead");
+  if (!h) return;
+  const k = getViewingDateKey(), d = parseKey(k), isToday = k === todayDateKey();
+  const hr = new Date().getHours();
+  const greet = !isToday ? `A look at <i>${d.toLocaleDateString("en-US", { weekday: "long" })}</i>`
+    : hr < 5 ? "A quiet night" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const f = focusFor(k);
+  const mood = f.rest ? (f.day === "FRIDAY" ? "a peaceful day" : f.day === "THURSDAY" ? "a day to wander" : "a slow, soft day") : `a ${f.name} day`;
+  let imm = "";
+  if (plannerData.settings.immersionOnToday) {
+    const m = d.getMonth() + 1, md = plannerData.year?.[d.getFullYear()]?.months?.[m];
+    if (IMMERSION_NO[m] && md?.title) {
+      const dom = DOMAINS.find(x => x.key === md.domain);
+      imm = `<div class="today-imm" id="todayImm"><b>${MONTH_NAMES[m - 1].toUpperCase()}</b>${dom ? dom.emoji : ""}<span>${escapeHTML(md.title)}</span></div>`;
+    }
+  }
+  h.innerHTML = `<div class="td-date">${d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()} · ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase()}</div>
+    <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}`;
+  h.querySelector("#todayImm")?.addEventListener("click", () => {
+    yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
+  });
+}
 
 // MY YEAR داخل صفحته
 yrOverlay = function(){ return document.getElementById("yearView"); };
@@ -5750,12 +5785,14 @@ function renderSettings(){
     </div></div>
     <div class="set-group"><div class="set-h">Daily</div><div class="set-card">
       <div class="set-row" data-act="weekly"><span class="ic">✦</span><span class="lb">One day · One focus<small>Off shows the classic five-box view on Today</small></span>${sw(weeklyFocusOn())}</div>
+      <div class="set-row" data-act="imm"><span class="ic">◎</span><span class="lb">Monthly focus on Today<small>A small line with this month's immersion</small></span>${sw(!!S.immersionOnToday)}</div>
       <div class="set-row" data-act="travel"><span class="ic">✈︎</span><span class="lb">Travel mode<small>Lighter days, same identities</small></span>${sw(!!S.travelMode)}</div>
     </div></div>
     <div class="set-about">TROVES · YOUR LIFE COLLECTION<br>A simple daily space · A complete life system</div>`;
   b.querySelector('[data-act="backup"]').onclick = () => document.getElementById("exportLink").click();
   b.querySelector('[data-act="icon"]').onclick = () => document.getElementById("iconLink").click();
   b.querySelector('[data-act="weekly"]').onclick = () => { S.weeklyFocusOn = !weeklyFocusOn(); updateTasksUI(); renderSettings(); };
+  b.querySelector('[data-act="imm"]').onclick = () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); };
   b.querySelector('[data-act="travel"]').onclick = () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); };
 }
 
