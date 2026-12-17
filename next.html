@@ -124,6 +124,9 @@
   .season{ font-family:'Amiri',serif; font-weight:700; font-size:22px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:18px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .season .arrow{ font-size:11px; color:var(--ink); text-transform:none; font-family:'Tajawal'; font-weight:700; background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:5px 12px; margin-inline-start:8px; cursor:pointer; }
   .sync-toggle{ font-size:13px; opacity:.4; cursor:pointer; transition:.25s; margin-inline-start:auto; }
+  .bk-cloud{ font-size:10px; line-height:1; padding:6px 4px; color:var(--ink-dim); opacity:.35; cursor:pointer; margin-inline-start:auto; font-family:system-ui; font-weight:400; }
+  .bk-cloud[hidden]{ display:none; }
+  .bk-cloud:not([hidden]) + .sync-toggle{ margin-inline-start:0; }
   .sync-toggle.on{ opacity:1; filter:drop-shadow(0 0 4px var(--gold)); }
 
   .picker{ display:none; gap:6px; margin:-10px 0 16px; flex-wrap:wrap; }
@@ -1208,8 +1211,6 @@
   .today-head .td-date{ font-size:10px; letter-spacing:2.6px; color:var(--ink-faint); }
   .today-head .td-greet{ font-family:'Amiri',serif; font-size:19px; color:var(--ink); margin-top:2px; }
   .today-head .td-greet i{ color:var(--ink-dim); }
-  .tb-wrap{ text-align:center; margin-top:8px; }
-  .tb-cloud{ all:unset; cursor:pointer; font-size:20px; line-height:1; padding:4px 10px; color:var(--ink-dim); opacity:.7; }
   .today-backup[hidden]{ display:none; }
   .today-backup{ display:table; margin:6px auto 0; padding:6px 14px; border-radius:999px; font-size:12px; letter-spacing:.04em; color:var(--ink-dim); border:1px dashed color-mix(in srgb, var(--ink-dim) 45%, transparent); cursor:pointer; }
   .today-backup span{ margin-inline-end:6px; opacity:.7; }
@@ -1239,6 +1240,7 @@
   <div class="season" id="seasonRow">
     <span id="seasonEmoji"></span>
     <span id="seasonName"></span>
+    <span class="bk-cloud" id="todayBackupCloud" hidden aria-label="Backup reminder">☁︎</span>
     <span class="sync-toggle" id="syncToggle">🪽</span>
     <span class="arrow">🪩</span>
   </div>
@@ -4017,6 +4019,10 @@ el.coverInput.addEventListener("change", (e) => {
 });
 
 el.seasonRow.addEventListener("click", (e) => {
+  if (e.target.id === "todayBackupCloud") {
+    const t = document.getElementById("todayBackup"); if (t) t.hidden = !t.hidden;
+    return;
+  }
   if (e.target.id === "syncToggle") {
     plannerData.settings.autoSeasonSync = !plannerData.settings.autoSeasonSync;
     updateUI();
@@ -5865,9 +5871,8 @@ function backupNudgeHTML(isToday){
   const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
   if (days !== null && days < 14) return "";
   const msg = days === null ? "No backup yet" : `${days} days since your last backup`;
-  // غيمة صغيرة فقط؛ الضغط عليها يكشف التذكير (Back up / Later)
-  return `<div class="tb-wrap"><button class="tb-cloud" id="todayBackupCloud" aria-label="Backup reminder">☁︎</button>
-    <div class="today-backup" id="todayBackup" hidden>${msg} · <b>Back up</b><button class="tb-later" id="todayBackupLater" aria-label="Remind me later">Later</button></div></div>`;
+  // الغيمة الصغيرة بجانب 🪽 تكشف هذا السطر (Back up / Later)
+  return `<div class="today-backup" id="todayBackup" hidden>${msg} · <b>Back up</b><button class="tb-later" id="todayBackupLater" aria-label="Remind me later">Later</button></div>`;
 }
 function renderTodayHead(){
   const h = document.getElementById("todayHead");
@@ -5888,7 +5893,8 @@ function renderTodayHead(){
   }
   h.innerHTML = `<div class="td-date">${d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()} · ${d.toLocaleDateString("en-US", { month: "long", day: "numeric" }).toUpperCase()}</div>
     <div class="td-greet">${greet}${isToday ? ` — <i>${mood}</i>` : ""}</div>${imm}${backupNudgeHTML(isToday)}`;
-  h.querySelector("#todayBackupCloud")?.addEventListener("click", () => { const t = h.querySelector("#todayBackup"); t.hidden = !t.hidden; });
+  const cloud = document.getElementById("todayBackupCloud");
+  if (cloud) cloud.hidden = !h.querySelector("#todayBackup");
   h.querySelector("#todayBackup")?.addEventListener("click", () => document.getElementById("exportLink").click());
   h.querySelector("#todayBackupLater")?.addEventListener("click", e => {
     e.stopPropagation(); // يطوي التذكير فقط؛ الغيمة تبقى حتى تُحفظ نسخة
