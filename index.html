@@ -231,6 +231,25 @@
     border:1px dashed var(--card-line); color:var(--ink-dim); font-size:11px; letter-spacing:1.4px; cursor:pointer; }
   .yr-travel.on{ border-style:solid; border-color:var(--ink-faint); color:var(--ink); }
   .yr-travel-note{ text-align:center; font-family:'Amiri',serif; font-size:13px; color:var(--ink-faint); margin-top:8px; }
+  .yr-tabs{ display:flex; justify-content:center; gap:4px; margin:18px auto 0; width:max-content; padding:3px; border-radius:16px; border:1px solid var(--card-line); }
+  .yr-tabs span{ font-size:9.5px; letter-spacing:1.8px; padding:6px 14px; border-radius:13px; color:var(--ink-faint); cursor:pointer; }
+  .yr-tabs span.on{ background:var(--card); color:var(--ink); }
+  .yc-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-top:22px; }
+  @media (min-width:700px){ .yc-grid{ grid-template-columns:repeat(3, 1fr); } }
+  .yc-m{ background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:10px 8px 8px; }
+  .yc-m.yc-solstice{ background:linear-gradient(160deg,#fbe9cf,#f6d3c2 55%,#d6e4f2); border-color:transparent; color:#5b4034; }
+  .yc-h{ display:flex; align-items:baseline; gap:6px; margin:0 3px 6px; cursor:pointer; min-width:0; }
+  .yc-h b{ font-size:9px; letter-spacing:1.6px; font-weight:600; color:var(--ink); flex:none; }
+  .yc-h i{ font-family:'Amiri',serif; font-size:11px; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .yc-solstice .yc-h b, .yc-solstice .yc-h i{ color:#6b4a3c; }
+  .yc-w, .yc-days{ display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; }
+  .yc-w span{ font-size:7.5px; color:var(--ink-faint); opacity:.7; padding-bottom:2px; }
+  .yc-solstice .yc-w span{ color:#8c6a5a; }
+  .yc-d{ position:relative; font-size:10px; line-height:19px; color:var(--ink-dim); border-radius:50%; cursor:pointer; }
+  .yc-d.past{ opacity:.5; }
+  .yc-solstice .yc-d{ color:#5b4034; }
+  .yc-d.today{ background:var(--ink-dim); color:var(--card); opacity:1; font-weight:700; }
+  .yc-d.mk::after{ content:""; position:absolute; left:50%; bottom:0; width:3px; height:3px; margin-left:-1.5px; border-radius:50%; background:currentColor; opacity:.7; }
   /* صفحة الشهر */
   .ym-kicker{ text-align:center; font-size:10px; letter-spacing:2.4px; color:var(--ink-faint); margin-top:4px; }
   .ym-title{ width:100%; text-align:center; font-family:'Amiri',serif; font-weight:700; font-size:26px; color:var(--ink); background:transparent; border:none; outline:none; margin:6px 0 2px; }
@@ -4766,7 +4785,7 @@ const TRAVEL_LINES = {
   SATURDAY:  "Rest, slowly and fully",
 };
 
-const yr = { open:false, year:null, view:"year", month:null, arm:null };
+const yr = { open:false, year:null, view:"year", month:null, arm:null, tab:"seasons" };
 const yearData = y => {
   plannerData.year ??= {};
   const d = plannerData.year[y] ??= {};
@@ -4829,7 +4848,8 @@ function renderYear(){
     <div class="yr-title">MY YEAR</div>
     <div class="yr-motto">Seven rhythms · Ten immersions<br>Two months of freedom · One life</div>
     ${nowSeason ? `<div class="yr-now">You are in ${nowSeason.name[0] + nowSeason.name.slice(1).toLowerCase()} · ${MONTH_NAMES[now.m - 1]}</div>` : ""}
-    ${YEAR_SEASONS.map(S => S.key === "solstice"
+    <div class="yr-tabs"><span class="${yr.tab === "seasons" ? "on" : ""}" data-tab="seasons">SEASONS</span><span class="${yr.tab === "cal" ? "on" : ""}" data-tab="cal">CALENDAR</span></div>
+    ${yr.tab === "cal" ? yearCalendarHTML(y) : YEAR_SEASONS.map(S => S.key === "solstice"
       ? `<div class="yr-season"><div class="yr-sol ${nowSeason?.key === "solstice" ? "now" : ""}" data-sol>
           <span class="sun"></span>
           <svg class="breeze" viewBox="0 0 340 40" preserveAspectRatio="none"><path d="M0 22 Q40 12 85 22 T170 22 T255 22 T340 22" fill="none" stroke="#fff" stroke-width="1"/><path d="M0 30 Q50 22 100 30 T200 30 T300 30 T400 30" fill="none" stroke="#fff" stroke-width=".8"/></svg>
@@ -4846,8 +4866,31 @@ function renderYear(){
   ov.querySelector("[data-close]").onclick = closeYear;
   ov.querySelectorAll("[data-yr]").forEach(b => b.onclick = () => { yr.year = Math.max(2027, yr.year + +b.dataset.yr); renderYear(); });
   ov.querySelectorAll("[data-m]").forEach(c => c.onclick = () => yrGo("month", +c.dataset.m));
-  ov.querySelector("[data-sol]").onclick = () => yrGo("solstice");
+  ov.querySelector("[data-sol]")?.addEventListener("click", () => yrGo("solstice"));
+  ov.querySelectorAll("[data-tab]").forEach(t => t.onclick = () => { yr.tab = t.dataset.tab; renderYear(); });
+  // لمسة على يوم في التقويم تفتح صفحته اليومية
+  ov.querySelectorAll("[data-day]").forEach(c => c.onclick = () => { closeYear(); handleDatePicked(c.dataset.day); window.scrollTo({ top: 0 }); });
+  ov.querySelectorAll("[data-mhead]").forEach(h => h.onclick = () => +h.dataset.mhead === 6 || +h.dataset.mhead === 7 ? yrGo("solstice") : yrGo("month", +h.dataset.mhead));
   ov.querySelector("[data-travel]").onclick = () => { plannerData.settings.travelMode = !plannerData.settings.travelMode; scheduleSave(); renderYear(); };
+}
+
+// تقويم السنة كاملة: ١٢ شهرًا ملوّنة بموسمها، اليوم مضيء، ونقطة صغيرة للأيام التي فيها إنجاز أو ذكرى
+function yearCalendarHTML(y){
+  const d = yearData(y), today = todayDateKey();
+  const marked = new Set([...Object.values(d.months).flatMap(m => (m.wins || []).map(w => w.d)), ...d.lately.map(e => e.d)]);
+  const pad = n => String(n).padStart(2, "0");
+  return `<div class="yc-grid">${MONTH_NAMES.map((name, i) => {
+    const m = i + 1, S = seasonOf(m), md = d.months[m] || {};
+    const first = new Date(y, i, 1).getDay(), days = new Date(y, m, 0).getDate();
+    const cells = Array.from({ length: first }, () => `<span></span>`).concat(Array.from({ length: days }, (_, j) => {
+      const k = `${y}-${pad(m)}-${pad(j + 1)}`;
+      return `<span class="yc-d ${k === today ? "today" : ""} ${k < today ? "past" : ""} ${marked.has(k) ? "mk" : ""}" data-day="${k}">${j + 1}</span>`;
+    }));
+    return `<div class="yc-m yc-${S.key}">
+      <div class="yc-h" data-mhead="${m}"><b>${name.toUpperCase()}</b><i>${S.key === "solstice" ? "☀︎ free" : md.title ? escapeHTML(md.title) : ""}</i></div>
+      <div class="yc-w">${"SMTWTFS".split("").map(c => `<span>${c}</span>`).join("")}</div>
+      <div class="yc-days">${cells.join("")}</div></div>`;
+  }).join("")}</div>`;
 }
 
 function renderYearMonth(ov){
