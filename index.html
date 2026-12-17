@@ -330,8 +330,24 @@
 
   /* أجواء الأيام الخاصة */
   .fb-lights{ position:absolute; left:0; right:0; top:0; width:100%; height:34px; color:var(--ink-faint); }
-  .day-thursday{ padding-top:30px !important; }
-  .day-thursday::before{ background:radial-gradient(circle at 10% 10%,#f6c36b,transparent 45%),radial-gradient(circle at 90% 20%,#f39ac0,transparent 50%),radial-gradient(circle at 50% 120%,#b9a6ec,transparent 60%) !important; opacity:.4 !important; }
+  /* Thursday — Wander: ليل أزرق غامق، بحر، وثلج يتساقط */
+  .day-thursday{ padding:28px 18px 46px !important; border-color:rgba(160,190,230,.18) !important;
+    background:linear-gradient(180deg,#0b1630 0%,#122347 55%,#163058 100%) !important; box-shadow:0 8px 22px rgba(8,16,40,.35) !important; }
+  .day-thursday::before{ background:radial-gradient(circle at 78% 18%,rgba(190,215,255,.35),transparent 28%),radial-gradient(circle at 20% 110%,rgba(80,130,200,.45),transparent 60%) !important; opacity:1 !important; }
+  .day-thursday .fb-kicker{ color:rgba(200,220,250,.55); }
+  .day-thursday .fb-name{ color:#eef4ff; text-shadow:0 1px 12px rgba(150,190,255,.25); }
+  .day-thursday .fb-line{ color:rgba(215,228,250,.72); }
+  .day-thursday .fb-switch{ color:rgba(220,232,255,.6); }
+  .wd-moon{ position:absolute; top:12px; right:38px; width:16px; height:16px; border-radius:50%; background:#e9f0ff; box-shadow:0 0 14px 4px rgba(200,220,255,.35); opacity:.85; }
+  .wd-moon::after{ content:""; position:absolute; inset:-1px -1px -1px 4px; border-radius:50%; background:#0f1d3d; transform:translateX(3px); }
+  .wd-sea{ position:absolute !important; left:0; right:0; bottom:0; width:100%; height:44px; pointer-events:none; }
+  .wd-wave{ animation:wdWave 9s ease-in-out infinite alternate; }
+  .wd-wave.w2{ animation-duration:13s; animation-direction:alternate-reverse; }
+  @keyframes wdWave{ from{ transform:translateX(-14px); } to{ transform:translateX(14px); } }
+  .wd-snow{ position:absolute !important; inset:0; pointer-events:none; overflow:hidden; }
+  .wd-snow i{ position:absolute; top:-8px; border-radius:50%; background:#f4f8ff; animation:wdFall linear infinite; }
+  @keyframes wdFall{ 0%{ transform:translate(0,-10px); } 50%{ transform:translate(var(--dx),110px); } 100%{ transform:translate(0,230px); } }
+  @media (prefers-reduced-motion: reduce){ .wd-snow i, .wd-wave{ animation:none; } }
   .day-friday::before{ background:radial-gradient(circle at 20% 0%,#a9c6e0,transparent 60%),radial-gradient(circle at 100% 100%,#c9d8ea,transparent 60%) !important; }
   .day-saturday::before{ background:radial-gradient(circle at 15% 0%,#cabdf0,transparent 60%),radial-gradient(circle at 100% 100%,#7c6aab,transparent 65%) !important; opacity:.42 !important; }
   .fb-moon{ position:absolute; left:14px; top:8px; font-size:22px; color:var(--ink-faint); opacity:.45; }
@@ -4709,11 +4725,22 @@ document.getElementById("taskEdOverlay").addEventListener("click", (e) => { if (
 // ============================================================
 // THE TREASURE CHEST — صندوق الكنز ومفتاحه يفتح كنوز الحياة الخمسة
 // ============================================================
-const WANDER_LIGHTS = `<svg class="fb-lights" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 6 Q80 34 160 14 T320 8" fill="none" stroke="currentColor" stroke-width=".8" opacity=".35"/>
-  ${[[22,15],[58,24],[96,28],[134,22],[172,13],[212,10],[252,13],[292,10]].map(([x,y],i) =>
-    `<circle cx="${x}" cy="${y + 4}" r="3.2" fill="${["#f6c36b","#f39ac0","#b9a6ec","#9fd3e8"][i % 4]}" opacity=".85"/>`).join("")}
-</svg>`;
+// Wander Day: بحر ليلي وثلج يتساقط (الثلج موزّع بشكل ثابت ليبقى هادئًا)
+const WANDER_LIGHTS = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const flakes = Array.from({ length: 72 }, () => {
+    const sz = (1.2 + rnd() * 2.6).toFixed(1);
+    return `<i style="left:${(rnd() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(.35 + rnd() * .55).toFixed(2)};--dx:${(rnd() * 16 - 8).toFixed(0)}px;animation-duration:${(7 + rnd() * 9).toFixed(1)}s;animation-delay:-${(rnd() * 16).toFixed(1)}s;filter:blur(${sz > 3 ? .6 : 0}px)"></i>`;
+  }).join("");
+  return `<div class="wd-moon"></div>
+  <svg class="wd-sea" viewBox="0 0 340 44" preserveAspectRatio="none" aria-hidden="true">
+    <path class="wd-wave w2" d="M-20 16 Q20 8 60 16 T140 16 T220 16 T300 16 T380 16 V44 H-20Z" fill="#1d3a6b" opacity=".75"/>
+    <path class="wd-wave" d="M-20 24 Q25 16 70 24 T160 24 T250 24 T340 24 T400 24 V44 H-20Z" fill="#14294f"/>
+    <path class="wd-wave" d="M-20 24 Q25 16 70 24 T160 24 T250 24 T340 24 T400 24" fill="none" stroke="rgba(200,220,255,.35)" stroke-width=".8"/>
+    <path d="M150 30 h40 M175 35 h22 M160 39 h14" stroke="rgba(230,240,255,.35)" stroke-width="1" stroke-linecap="round"/>
+  </svg>
+  <div class="wd-snow">${flakes}</div>`;
+})();
 
 function chestSVG(open){
   const heart = (x, y, sc) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M0 2.2C0 .6 1.3-.4 2.6.3 3.2.6 3.5 1.1 3.5 1.1S3.8.6 4.4.3C5.7-.4 7 .6 7 2.2 7 4.3 3.5 6.6 3.5 6.6S0 4.3 0 2.2z"/>`;
