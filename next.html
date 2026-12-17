@@ -1155,6 +1155,18 @@
   .set-sw::after{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .25s cubic-bezier(.3,1.3,.4,1); }
   .set-sw.on{ background:var(--ink-dim); }
   .set-sw.on::after{ transform:translateX(16px); }
+  .set-row.nohover{ cursor:default; }
+  .set-row.nohover:active{ background:none; }
+  .set-themes{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; padding:14px 10px 12px; border-bottom:1px solid var(--card-line); }
+  .set-theme{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:14px; cursor:pointer; transition:background .2s; }
+  .set-theme .sw{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), 0 3px 10px -4px rgba(0,0,0,.4); transition:transform .25s cubic-bezier(.3,1.4,.4,1); }
+  .set-theme .nm{ font-size:11px; color:var(--ink); }
+  .set-theme .tn{ font-size:8.5px; letter-spacing:1.2px; color:var(--ink-faint); text-transform:uppercase; }
+  .set-theme.on{ background:color-mix(in srgb, var(--ink) 7%, transparent); }
+  .set-theme.on .sw{ transform:scale(1.08); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--ink-dim); }
+  .set-seg{ display:flex; gap:2px; padding:2px; border-radius:12px; background:color-mix(in srgb, var(--ink) 6%, transparent); flex:none; }
+  .set-seg span{ font-size:11px; padding:5px 9px; border-radius:10px; color:var(--ink-faint); cursor:pointer; }
+  .set-seg span.on{ background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .set-about{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:26px; line-height:1.9; }
   .app-stash{ display:none !important; }
   /* INSIGHTS */
@@ -5836,7 +5848,7 @@ function renderTrovesBoxes(){
   });
 }
 const _renderBoxes = renderBoxes;
-renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); if (app.tab === "insights") renderInsights(); };
+renderBoxes = function(){ _renderBoxes(); renderTrovesBoxes(); renderTodayHead(); applyTextSize(); if (app.tab === "insights") renderInsights(); };
 
 // رأس TODAY: اليوم والتاريخ وتحية هادئة، وهدف الشهر فقط إن فعّلتِه من الإعدادات
 function renderTodayHead(){
@@ -5890,32 +5902,66 @@ closeYear = function(){ flushSave(); showTab("today"); updateTasksUI(); };
 const _yrGo = yrGo;
 yrGo = function(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); window.scrollTo({ top: 0 }); };
 
+// ============================================================
+// SETTINGS — كل مفتاح هنا يتحكم بوظيفة موجودة فعلًا (لا أزرار للزينة)
+// ============================================================
+const SEASON_LOOK = {
+  PEONY_SPRING:    { bg:"#f6d6e3", ink:"#5c2a40", tone:"Light" },
+  PELAGIC_SUMMER:  { bg:"#0d1b26", ink:"#eaf2f6", tone:"Dark" },
+  MAROON_AUTUMN:   { bg:"#2b1a12", ink:"#f1e1d1", tone:"Dark" },
+  BURGUNDY_WINTER: { bg:"#33101c", ink:"#f6e7eb", tone:"Dark" },
+};
+const TEXT_SIZES = [ { key:"small", name:"Small", z:.93 }, { key:"default", name:"Default", z:1 }, { key:"large", name:"Large", z:1.08 } ];
+function applyTextSize(){
+  const z = (TEXT_SIZES.find(t => t.key === plannerData.settings.textSize) || TEXT_SIZES[1]).z;
+  document.querySelectorAll(".app-view").forEach(v => v.style.zoom = z === 1 ? "" : z);
+}
 function renderSettings(){
   const b = document.getElementById("settingsBody");
   if (!b) return;
   const S = plannerData.settings;
   const sw = on => `<span class="set-sw ${on ? "on" : ""}"></span>`;
+  const fmtWhen = t => { const d = new Date(t); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
   b.innerHTML = `
-    <div class="set-group"><div class="set-h">Data</div><div class="set-card">
-      <div class="set-row" data-act="backup"><span class="ic">◛</span><span class="lb">Backup & restore<small>Save a copy, export a file, or restore</small></span><span class="go">›</span></div>
-    </div></div>
     <div class="set-group"><div class="set-h">Appearance</div><div class="set-card">
-      <div class="set-row" data-act="icon"><span class="ic">◌</span><span class="lb">App icon</span><span class="go">›</span></div>
+      <div class="set-themes">${SEASONS.map(x => { const L = SEASON_LOOK[x.key] || {}; return `<div class="set-theme ${state.season.key === x.key ? "on" : ""}" data-season="${x.key}">
+        <span class="sw" style="background:${L.bg};color:${L.ink}">${x.emoji}</span><span class="nm">${x.name.split(" ")[0]}</span><span class="tn">${L.tone || ""}</span></div>`; }).join("")}</div>
+      <div class="set-row" data-act="sync"><span class="ic">🪽</span><span class="lb">Follow the week<small>The theme changes with each week of the month</small></span>${sw(!!S.autoSeasonSync)}</div>
+      <div class="set-row nohover"><span class="ic">Aa</span><span class="lb">Text size</span>
+        <span class="set-seg">${TEXT_SIZES.map(t => `<span class="${(S.textSize || "default") === t.key ? "on" : ""}" data-ts="${t.key}">${t.name}</span>`).join("")}</span></div>
+      <div class="set-row" data-act="icon"><span class="ic">◌</span><span class="lb">App icon<small>Colour and symbol for the home screen</small></span><span class="go">›</span></div>
     </div></div>
     <div class="set-group"><div class="set-h">Daily</div><div class="set-card">
       <div class="set-row" data-act="weekly"><span class="ic">✦</span><span class="lb">One day · One focus<small>Off shows the classic five-box view on Today</small></span>${sw(weeklyFocusOn())}</div>
       <div class="set-row" data-act="imm"><span class="ic">◎</span><span class="lb">Monthly focus on Today<small>A small line with this month's immersion</small></span>${sw(!!S.immersionOnToday)}</div>
       <div class="set-row" data-act="travel"><span class="ic">✈︎</span><span class="lb">Travel mode<small>Lighter days, same identities</small></span>${sw(!!S.travelMode)}</div>
     </div></div>
-    <div class="set-about">TROVES · YOUR LIFE COLLECTION<br>A simple daily space · A complete life system</div>`;
-  b.querySelector('[data-act="backup"]').onclick = () => document.getElementById("exportLink").click();
-  b.querySelector('[data-act="icon"]').onclick = () => document.getElementById("iconLink").click();
-  b.querySelector('[data-act="weekly"]').onclick = () => { S.weeklyFocusOn = !weeklyFocusOn(); updateTasksUI(); renderSettings(); };
-  b.querySelector('[data-act="imm"]').onclick = () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); };
-  b.querySelector('[data-act="travel"]').onclick = () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); };
+    <div class="set-group"><div class="set-h">Data</div><div class="set-card">
+      <div class="set-row" data-act="backup"><span class="ic">◛</span><span class="lb">Backup & restore<small>${S.lastBackupAt ? `Last backup · ${fmtWhen(S.lastBackupAt)}` : "No backup yet — save a copy now and then"}</small></span><span class="go">›</span></div>
+      <div class="set-row nohover"><span class="ic">⌂</span><span class="lb">Stored on this device<small id="setStorage">Your data never leaves your phone</small></span></div>
+    </div></div>
+    <div class="set-about">TROVES · YOUR LIFE COLLECTION<br>A simple daily space · A complete life system<br><span style="opacity:.7">Version 2.0</span></div>`;
+  const on = (sel, fn) => b.querySelector(sel)?.addEventListener("click", fn);
+  b.querySelectorAll("[data-season]").forEach(t => t.onclick = () => {
+    state.season = SEASONS.find(x => x.key === t.dataset.season); S.autoSeasonSync = false; updateUI(); renderSettings();
+  });
+  on('[data-act="sync"]', () => { S.autoSeasonSync = !S.autoSeasonSync; updateUI(); renderSettings(); });
+  b.querySelectorAll("[data-ts]").forEach(t => t.onclick = () => { S.textSize = t.dataset.ts; if (S.textSize === "default") delete S.textSize; scheduleSave(); applyTextSize(); renderSettings(); });
+  on('[data-act="icon"]', () => document.getElementById("iconLink").click());
+  on('[data-act="weekly"]', () => { S.weeklyFocusOn = !weeklyFocusOn(); updateTasksUI(); renderSettings(); });
+  on('[data-act="imm"]', () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); });
+  on('[data-act="travel"]', () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); });
+  on('[data-act="backup"]', () => document.getElementById("exportLink").click());
+  navigator.storage?.estimate?.().then(e => {
+    const el2 = document.getElementById("setStorage");
+    if (el2 && e?.usage != null) el2.textContent = `Your data never leaves your phone · ${e.usage < 1048576 ? Math.max(1, Math.round(e.usage / 1024)) + " KB" : (e.usage / 1048576).toFixed(1) + " MB"}`;
+  }).catch(() => {});
 }
-
-
+// تسجيل وقت آخر نسخة احتياطية (نسخ أو حفظ ملف)
+["exportCopyBtn", "exportFileBtn"].forEach(id => document.getElementById(id)?.addEventListener("click", () => {
+  plannerData.settings.lastBackupAt = Date.now(); scheduleSave();
+  if (app.tab === "settings") setTimeout(renderSettings, 300);
+}));
 // ============================================================
 // INSIGHTS — نظرة هادئة على الأسبوع من البيانات الموجودة فقط (لا بطاقة بلا بيانات)
 // ============================================================
