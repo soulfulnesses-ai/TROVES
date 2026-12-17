@@ -1105,7 +1105,15 @@
   html[data-app] #yearView [data-close]{ visibility:hidden; }
   html[data-app] #yearView .yr-page{ padding:0 0 20px; }
   html[data-app] #yearView .yl-page .yr-page{ padding:6px 16px 26px; }
-  html[data-app] #yearView .yl-page{ margin:0 -16px; border-radius:22px; }
+  html[data-app] #yearView .yl-page{ background:none; }
+  html[data-solstice]{ background:linear-gradient(180deg,#fbeedd 0%,#f7ddd0 45%,#dbe7f3 100%) fixed; }
+  html[data-solstice] .app-nav{ background:rgba(255,248,240,.72); border-color:rgba(160,120,100,.18); color:#8c6a5a; --ink:#5b4034; --ink-faint:#a88a7c; }
+  html[data-app] #yearView .yr-head .yr-x[data-back]{ width:auto; font-size:10.5px; letter-spacing:2px; }
+  html[data-app] #yearView .yr-head{ display:grid; grid-template-columns:1fr auto 1fr; }
+  html[data-app] #yearView .yr-head > :last-child{ justify-self:end; }
+  .yr-glance{ text-align:center; font-size:10px; letter-spacing:1.6px; color:var(--ink-faint); margin-top:12px; }
+  #yearView > .yv-in{ animation:viewIn .3s cubic-bezier(.2,.7,.2,1) both; }
+  @media (prefers-reduced-motion: reduce){ #yearView > .yv-in{ animation:none; } }
   #trovesBoxes{ margin-top:18px; }
   .tb-card{ display:flex; align-items:center; gap:14px; padding:14px 16px; margin-bottom:10px; border-radius:20px; cursor:pointer;
     background:linear-gradient(120deg, color-mix(in srgb, var(--bx) 12%, var(--card)), var(--card) 70%); border:1px solid color-mix(in srgb, var(--bx) 22%, var(--card-line));
@@ -5748,7 +5756,7 @@ function showTab(key){
   const pill = document.querySelector(".app-nav .pill");
   if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
   if (key === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); }
-  else yr.open = false;
+  else { yr.open = false; document.documentElement.removeAttribute("data-solstice"); }
   if (key === "troves") { if (changed) app.box = null; renderTrovesBoxes(); }
   if (key === "settings") renderSettings();
   if (changed) window.scrollTo({ top: 0 });
@@ -5821,6 +5829,26 @@ function renderTodayHead(){
 
 // MY YEAR داخل صفحته
 yrOverlay = function(){ return document.getElementById("yearView"); };
+let yvLast = null;
+const _renderYear = renderYear;
+renderYear = function(){
+  _renderYear();
+  const v = document.getElementById("yearView");
+  if (!v) return;
+  // ‹ MY YEAR بدل السهم وحده
+  v.querySelectorAll(".yr-x[data-back]").forEach(x => x.textContent = "‹ MY YEAR");
+  // نظرة هادئة على السنة: عدد ما اخترتِه وما اكتمل — بلا نسب ولا ضغط
+  if (yr.view === "year" && yr.tab === "seasons") {
+    const ms = Object.entries(yearData(yr.year).months).filter(([m, d]) => IMMERSION_NO[m] && d.title);
+    const done = ms.filter(([, d]) => d.status === "done").length;
+    if (ms.length) v.querySelector(".yr-tabs")?.insertAdjacentHTML("afterend",
+      `<div class="yr-glance">${ms.length} OF 10 IMMERSIONS CHOSEN${done ? ` · ${done} COMPLETE` : ""}</div>`);
+  }
+  // انتقال ناعم فقط عند تغيّر الصفحة، لا عند كل لمسة
+  const key = yr.view + ":" + yr.month + ":" + yr.tab + ":" + yr.year;
+  if (key !== yvLast) { v.firstElementChild?.classList.add("yv-in"); yvLast = key; }
+  document.documentElement.toggleAttribute("data-solstice", app.tab === "year" && yr.view === "solstice");
+};
 openYear = function(){ yr.view = "year"; showTab("year"); };
 closeYear = function(){ flushSave(); showTab("today"); updateTasksUI(); };
 const _yrGo = yrGo;
