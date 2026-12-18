@@ -392,6 +392,7 @@
   .dreams-btn.open{ opacity:1; color:var(--ink-dim); box-shadow:inset 0 0 0 1px var(--card-line); }
   .chest{ display:flex; flex-direction:column; align-items:center; cursor:pointer; color:var(--ink-dim); -webkit-tap-highlight-color:transparent; transition:transform .25s; }
   .chest:active{ transform:scale(.95); }
+  .app-emblem .chest{ cursor:default; pointer-events:none; }
   .chest-svg{ width:70px; height:56px; display:block; overflow:visible; }
   .chest-svg .c-fill{ fill:var(--card); stroke:currentColor; stroke-width:1.1; stroke-linejoin:round; }
   .chest-svg .c-inner{ fill:var(--card-line); stroke:currentColor; stroke-width:1.1; stroke-linejoin:round; }
@@ -6110,6 +6111,14 @@ window.addEventListener("load", () => setTimeout(checkForUpdate, 1500));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 
 buildAppShell();
+// شعار الكنز أعلى TODAY: رمز للتطبيق فقط (بلا صناديق ولا ضغط)
+(function(){
+  const v = document.getElementById("view-today"); if (!v) return;
+  const em = document.createElement("div");
+  em.className = "chest-wrap app-emblem"; em.id = "appEmblem";
+  em.innerHTML = `<div class="chest-row"><div class="chest">${chestSVG(false)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>`;
+  v.prepend(em);
+})();
 showTab("today"); // TROVES تُفتح دائمًا على يومك
 </script>
 </body>
