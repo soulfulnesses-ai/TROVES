@@ -392,6 +392,15 @@
   .dreams-btn.open{ opacity:1; color:var(--ink-dim); box-shadow:inset 0 0 0 1px var(--card-line); }
   .chest{ display:flex; flex-direction:column; align-items:center; cursor:pointer; color:var(--ink-dim); -webkit-tap-highlight-color:transparent; transition:transform .25s; }
   .chest:active{ transform:scale(.95); }
+  .vision{ margin:14px 0 4px; animation:visionIn .45s ease; }
+  @keyframes visionIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
+  .vision-img{ display:block; width:100%; border-radius:18px; border:1px solid var(--card-line); box-shadow:0 10px 28px rgba(0,0,0,.18); cursor:zoom-in; }
+  .vision-acts{ display:flex; justify-content:center; gap:22px; margin-top:8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .vision-acts span{ cursor:pointer; padding:4px 2px; }
+  .vision-empty{ height:180px; border:1px dashed var(--card-line); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-faint); font-size:13px; cursor:pointer; background:var(--card); }
+  .vision-empty .plus{ font-size:22px; }
+  .vision-full{ position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out; animation:visionIn .3s ease; }
+  .vision-full img{ max-width:100%; max-height:100%; border-radius:12px; }
 
   .chest-svg{ width:70px; height:56px; display:block; overflow:visible; }
   .chest-svg .c-fill{ fill:var(--card); stroke:currentColor; stroke-width:1.1; stroke-linejoin:round; }
@@ -1674,7 +1683,7 @@ let plannerData = {
     cycle: { start: null, durations: { ...DEFAULT_CYCLE_DURATIONS } }, // دورة الفراولة
     appIcon: { color: "velvet", custom: "#7c6aab", symbol: "🪩" } // أيقونة الشاشة الرئيسية
   },
-  covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null },
+  covers: { PEONY_SPRING: null, PELAGIC_SUMMER: null, MAROON_AUTUMN: null, BURGUNDY_WINTER: null, VISION_BOARD: null },
   ui: { expandedBoxes: {}, prayerSummaryOpen: false, prayerHistoryOpen: false, gardenOpen: false, witrOpen: false, snowOpen: false },
   tasks: {},       // { taskId: { note: "", noteDate: "" } } — الملاحظات فقط (دائمة عبر الأيام)
   dailyTasks: {},  // { "YYYY-MM-DD": { taskId: { completed, deleted, pulled } } } — صفحة مستقلة لكل يوم
@@ -6111,19 +6120,67 @@ window.addEventListener("load", () => setTimeout(checkForUpdate, 1500));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 
 buildAppShell();
-// شعار الكنز أعلى TODAY: رمز للتطبيق؛ يُفتح ويُغلق بالضغط (بلا صناديق)
+// شعار الكنز أعلى TODAY: مغلق دائمًا، ويُفتح بالضغط فتظهر لوحة الرؤية (Vision Board) تحته
+// الصورة تُستورد من الهاتف وتُصغَّر مثل صور المواسم، وتُحفظ مع الأغلفة (plannerData.covers.VISION_BOARD)
 (function(){
   const v = document.getElementById("view-today"); if (!v) return;
   const em = document.createElement("div");
   em.className = "chest-wrap app-emblem"; em.id = "appEmblem";
+  // حقل الاستيراد خارج ما يُعاد رسمه، حتى لا يضيع اختيار الصورة لو أُغلق الكنز أثناءه
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = "image/*"; input.style.display = "none"; input.id = "visionInput";
+  document.body.appendChild(input);
   let open = false;
-  const draw = () => { em.innerHTML = `<div class="chest-row"><div class="chest ${open ? "open" : ""}" role="button" aria-label="TROVES">${chestSVG(open)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>`; };
+  const vb = () => plannerData.covers?.VISION_BOARD || null;
+  const draw = () => {
+    const img = vb();
+    em.innerHTML = `<div class="chest-row"><div class="chest ${open ? "open" : ""}" role="button" aria-label="TROVES">${chestSVG(open)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>
+      ${open ? `<div class="vision">
+        ${img ? `<img class="vision-img" src="${img}" alt="Vision board">
+          <div class="vision-acts"><span data-vb="change">Change</span><span data-vb="remove">Remove</span></div>`
+        : `<div class="vision-empty" data-vb="change"><span class="plus">+</span><span>Vision Board</span></div>`}
+      </div>` : ""}`;
+    em.querySelector(".chest").addEventListener("click", () => { open = !open; draw(); });
+    em.querySelectorAll('[data-vb="change"]').forEach(b => b.addEventListener("click", () => input.click()));
+    em.querySelector('[data-vb="remove"]')?.addEventListener("click", () => {
+      if (!confirm("Remove your vision board picture?")) return;
+      plannerData.covers.VISION_BOARD = null; scheduleSave(); draw();
+    });
+    em.querySelector(".vision-img")?.addEventListener("click", () => openVisionFull(img));
+  };
+  input.addEventListener("change", () => {
+    const file = input.files[0]; input.value = "";
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const im = new Image();
+      im.onload = () => {
+        const MAX = 1400, k = Math.min(1, MAX / Math.max(im.width, im.height)); // تصغير الأطول إلى 1400px
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        plannerData.covers.VISION_BOARD = c.toDataURL("image/jpeg", 0.78);
+        scheduleSave(); open = true; draw();
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+  // عرض اللوحة بملء الشاشة، والضغط يغلقها
+  function openVisionFull(src){
+    const o = document.createElement("div");
+    o.className = "vision-full"; o.innerHTML = `<img src="${src}" alt="Vision board">`;
+    o.addEventListener("click", () => o.remove());
+    document.body.appendChild(o);
+  }
   draw();
-  em.addEventListener("click", () => { open = !open; draw(); });
-  // يعود مغلقًا دائمًا: عند مغادرة TODAY أو الخروج من التطبيق
+  // يعود مغلقًا دائمًا: عند مغادرة TODAY أو الخروج من التطبيق (إلا أثناء اختيار صورة)
   const shut = () => { if (open) { open = false; draw(); } };
   document.querySelector(".app-nav")?.addEventListener("click", e => { if (e.target.closest("[data-tab]")?.dataset.tab !== "today") shut(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") shut(); });
+  let picking = false;
+  input.addEventListener("click", () => { picking = true; setTimeout(() => picking = false, 60000); });
+  input.addEventListener("change", () => { picking = false; });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !picking) shut(); });
   v.prepend(em);
 })();
 showTab("today"); // TROVES تُفتح دائمًا على يومك
