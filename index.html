@@ -394,9 +394,12 @@
   .chest:active{ transform:scale(.95); }
   .vision{ margin:14px 0 4px; animation:visionIn .45s ease; }
   @keyframes visionIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
-  .vision-img{ display:block; width:100%; border-radius:18px; border:1px solid var(--card-line); box-shadow:0 10px 28px rgba(0,0,0,.18); cursor:zoom-in; }
-  .vision-acts{ display:flex; justify-content:center; gap:22px; margin-top:8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); }
-  .vision-acts span{ cursor:pointer; padding:4px 2px; }
+  .vision-frame{ position:relative; cursor:pointer; }
+  .vision-img{ display:block; width:100%; border-radius:18px; border:1px solid var(--card-line); box-shadow:0 10px 28px rgba(0,0,0,.18); transition:filter .25s; }
+  .vision-menu{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .vision-frame.menu .vision-img{ filter:brightness(.55) blur(1px); }
+  .vision-frame.menu .vision-menu{ opacity:1; pointer-events:auto; }
+  .vision-menu span{ padding:9px 16px; border-radius:999px; background:rgba(255,255,255,.9); color:#3a2430; font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; cursor:pointer; }
   .vision-empty{ height:180px; border:1px dashed var(--card-line); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-faint); font-size:13px; cursor:pointer; background:var(--card); }
   .vision-empty .plus{ font-size:22px; }
   .vision-full{ position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out; animation:visionIn .3s ease; }
@@ -6136,17 +6139,19 @@ buildAppShell();
     const img = vb();
     em.innerHTML = `<div class="chest-row"><div class="chest ${open ? "open" : ""}" role="button" aria-label="TROVES">${chestSVG(open)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>
       ${open ? `<div class="vision">
-        ${img ? `<img class="vision-img" src="${img}" alt="Vision board">
-          <div class="vision-acts"><span data-vb="change">Change</span><span data-vb="remove">Remove</span></div>`
+        ${img ? `<div class="vision-frame"><img class="vision-img" src="${img}" alt="Vision board">
+          <div class="vision-menu"><span data-vb="change">Change</span><span data-vb="remove">Remove</span><span data-vb="view">View</span></div></div>`
         : `<div class="vision-empty" data-vb="change"><span class="plus">+</span><span>Vision Board</span></div>`}
       </div>` : ""}`;
     em.querySelector(".chest").addEventListener("click", () => { open = !open; draw(); });
     em.querySelectorAll('[data-vb="change"]').forEach(b => b.addEventListener("click", () => input.click()));
+    // الضغط على الصورة يُظهر: تغيير / حذف / عرض — والحذف فوري
+    const frame = em.querySelector(".vision-frame");
+    frame?.addEventListener("click", e => { if (!e.target.closest("[data-vb]")) frame.classList.toggle("menu"); });
     em.querySelector('[data-vb="remove"]')?.addEventListener("click", () => {
-      if (!confirm("Remove your vision board picture?")) return;
       plannerData.covers.VISION_BOARD = null; scheduleSave(); draw();
     });
-    em.querySelector(".vision-img")?.addEventListener("click", () => openVisionFull(img));
+    em.querySelector('[data-vb="view"]')?.addEventListener("click", () => { frame.classList.remove("menu"); openVisionFull(img); });
   };
   input.addEventListener("change", () => {
     const file = input.files[0]; input.value = "";
