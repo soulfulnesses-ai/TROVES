@@ -5481,7 +5481,7 @@ function essCount(e, k = getViewingDateKey()){
   switch (e.id) {
     case "SANCTUM-Orison": {
       const n = PRAYERS.filter(pr => plannerData.prayers[k]?.[pr] === "ontime").length;
-      return n ? `💠${n}` : "";
+      return [n ? `💠${n}` : "", houseMark(k)].filter(Boolean).join(" ");
     }
     case "SANCTUM-Rosary": {
       const r = sub("SANCTUM-Rosary");
@@ -5517,13 +5517,18 @@ function essCount(e, k = getViewingDateKey()){
   const marks = ESS_ITEM_MARKS[e.id];
   return marks ? Object.keys(marks).filter(key => sub(e.id)[key]).map(key => marks[key]).join("") : "";
 }
+// تقدّم بناء البيت بالسنن الرواتب: 🧱 ركعات اليوم من الهدف، و 🏡 حين يكتمل البيت
+function houseMark(k){
+  const st = palaceState(k);
+  if (!st.target || !st.done) return "";
+  return st.complete ? "🏡" : `🧱${Math.min(st.done, st.target)}/${st.target}`;
+}
 // حالة مهام المتابعة (بدل مربع التأشير)
 function trackerStatus(e, k = getViewingDateKey()){
   if (e.id === "SANCTUM-Orison") {
     const rec = plannerData.prayers[k] || {};
     const logged = PRAYERS.filter(pr => rec[pr]).length;
-    if (!logged) return "";
-    return `${PRAYERS.filter(pr => rec[pr] === "ontime").length}/5 💠`;
+    return [logged ? `${PRAYERS.filter(pr => rec[pr] === "ontime").length}/5 💠` : "", houseMark(k)].filter(Boolean).join(" · ");
   }
   if (e.id === "VITAL-Wellbeing") {
     // Wellbeing = Sleep + Purgation: مدة النوم وجودته، و 🌸 إن سُجّلت Purgation
