@@ -6075,6 +6075,37 @@ function handleDatePickedQuiet(k){ if (getViewingDateKey() !== k) _handleDatePic
 const _handleDatePicked = handleDatePicked;
 handleDatePicked = function(k){ _handleDatePicked(k); if (app.tab === "insights") showTab("today"); };
 
+// ============================================================
+// تحديث تلقائي: عند فتح التطبيق أو الرجوع إليه، يقارن نفسه بالنسخة المنشورة
+// وإن وُجد جديد يحفظ البيانات أولًا ثم يعيد التحميل بالنسخة الجديدة (البيانات لا تُمس)
+// ============================================================
+let updateChecking = false, lastUpdateCheck = 0;
+async function checkForUpdate(){
+  if (location.protocol === "file:" || updateChecking || !navigator.onLine) return;
+  if (Date.now() - lastUpdateCheck < 60000) return;
+  updateChecking = true; lastUpdateCheck = Date.now();
+  try {
+    const url = location.href.split("#")[0];
+    const res = await fetch(url, { cache: "reload" }); // يجلب من الإنترنت ويحدّث نسخة الهاتف المحفوظة
+    if (!res.ok) return;
+    const remote = await res.text();
+    if (!remote.includes("</html>")) return; // صفحة ناقصة: تجاهل
+    const mine = [...document.querySelectorAll("style, script:not([src])")].map(e => e.textContent);
+    if (mine.every(t => remote.includes(t))) return; // نفس النسخة
+    // حماية من التكرار: لا نعيد التحميل مرتين لنفس النسخة الجديدة
+    const sig = remote.length + ":" + remote.slice(-200);
+    let tried = null; try { tried = sessionStorage.getItem("troves_update_tried"); } catch (e) {}
+    if (tried === sig) return;
+    try { sessionStorage.setItem("troves_update_tried", sig); } catch (e) {}
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    await savePlanner();
+    location.reload();
+  } catch (e) { /* بلا إنترنت أو خطأ: نكمل بالنسخة الحالية */ }
+  finally { updateChecking = false; }
+}
+window.addEventListener("load", () => setTimeout(checkForUpdate, 1500));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
+
 buildAppShell();
 showTab("today"); // TROVES تُفتح دائمًا على يومك
 </script>
