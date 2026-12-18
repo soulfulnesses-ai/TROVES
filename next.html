@@ -5517,11 +5517,11 @@ function essCount(e, k = getViewingDateKey()){
   const marks = ESS_ITEM_MARKS[e.id];
   return marks ? Object.keys(marks).filter(key => sub(e.id)[key]).map(key => marks[key]).join("") : "";
 }
-// تقدّم بناء البيت بالسنن الرواتب: 🧱 ركعات اليوم من الهدف، و 🏡 حين يكتمل البيت
+// تقدّم بناء البيت بالسنن الرواتب: ⛄️ ركعات اليوم من الهدف أثناء البناء، و ☃️ حين يكتمل البيت
 function houseMark(k){
   const st = palaceState(k);
   if (!st.target || !st.done) return "";
-  return st.complete ? "🏡" : `🧱${Math.min(st.done, st.target)}/${st.target}`;
+  return st.complete ? "☃️" : `⛄️${Math.min(st.done, st.target)}/${st.target}`;
 }
 // حالة مهام المتابعة (بدل مربع التأشير)
 function trackerStatus(e, k = getViewingDateKey()){
