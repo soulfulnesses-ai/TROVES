@@ -48,6 +48,9 @@
   .cover.filled img{ display:block; }
   .cover .overlay{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.75), transparent 55%); display:none; }
   .cover.filled .overlay{ display:block; }
+  .cover .cover-menu{ z-index:3; }
+  .cover.filled.menu img{ filter:brightness(.55) blur(1px); }
+  .cover.filled.menu .cover-menu{ opacity:1; pointer-events:auto; }
   .cover .cover-title{ position:absolute; bottom:12px; right:14px; left:14px; display:none; font-family:'Amiri',serif; font-weight:700; font-size:20px; color:#fff; text-transform:uppercase; letter-spacing:.5px; }
   .cover.filled .cover-title{ display:block; }
 
@@ -1251,6 +1254,7 @@
     <img id="coverImg" alt="">
     <div class="overlay"></div>
     <div class="cover-title" id="coverTitle"></div>
+    <div class="vision-menu cover-menu"><span data-cv="change">Change</span><span data-cv="remove">Remove</span><span data-cv="view">View</span></div>
   </div>
   <input type="file" id="coverInput" accept="image/*" style="display:none;">
 
@@ -4030,7 +4034,22 @@ function closeNote(){
 document.getElementById("noteClose").addEventListener("click", closeNote);
 el.noteOverlay.addEventListener("click", (e) => { if (e.target === el.noteOverlay) closeNote(); });
 
-el.coverBox.addEventListener("click", () => el.coverInput.click());
+// الغلاف: فارغ ← اختيار صورة؛ فيه صورة ← الضغط يُظهر تغيير / حذف / عرض (الحذف فوري)
+el.coverBox.addEventListener("click", (e) => {
+  const act = e.target.closest("[data-cv]")?.dataset.cv;
+  const has = !!plannerData.covers[state.season.key];
+  if (!has) { el.coverInput.click(); return; }
+  if (!act) { el.coverBox.classList.toggle("menu"); return; }
+  el.coverBox.classList.remove("menu");
+  if (act === "change") el.coverInput.click();
+  else if (act === "remove") { plannerData.covers[state.season.key] = null; updateUI(); }
+  else if (act === "view") {
+    const o = document.createElement("div");
+    o.className = "vision-full"; o.innerHTML = `<img src="${plannerData.covers[state.season.key]}" alt="Season cover">`;
+    o.addEventListener("click", () => o.remove());
+    document.body.appendChild(o);
+  }
+});
 el.coverInput.addEventListener("change", (e) => {
   if (e.target.files[0]) compressAndSaveCover(e.target.files[0]);
 });
