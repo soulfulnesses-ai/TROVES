@@ -6120,6 +6120,10 @@ buildAppShell();
   const draw = () => { em.innerHTML = `<div class="chest-row"><div class="chest ${open ? "open" : ""}" role="button" aria-label="TROVES">${chestSVG(open)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>`; };
   draw();
   em.addEventListener("click", () => { open = !open; draw(); });
+  // يعود مغلقًا دائمًا: عند مغادرة TODAY أو الخروج من التطبيق
+  const shut = () => { if (open) { open = false; draw(); } };
+  document.querySelector(".app-nav")?.addEventListener("click", e => { if (e.target.closest("[data-tab]")?.dataset.tab !== "today") shut(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") shut(); });
   v.prepend(em);
 })();
 showTab("today"); // TROVES تُفتح دائمًا على يومك
