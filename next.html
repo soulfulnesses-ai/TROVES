@@ -33,6 +33,10 @@
   html.season-violet_velvet{ --bg:#241d38; --card:#2f2647; --card-line:#3c3159; --ink:#ece8f7; --ink-dim:#b3a6d9; --ink-faint:#8677ad; }
   html.violet-violet-on{ background:linear-gradient(160deg, var(--bg), rgba(124,106,171,.42)); }
   html.velvet-on{ background:radial-gradient(circle at 30% 0%, #2e2447, #181818 60%) !important; }
+  /* الوضع المخملي: لوحة ألوان بنفسجية داكنة متكاملة فوق أي موسم — حتى لا يظهر نص داكن على خلفية داكنة */
+  html.velvet-on{ --bg:#1d1828; --card:#2a2238; --card-line:#3b3050; --ink:#efe6f7; --ink-dim:#b9a8d3; --ink-faint:#8a7aa6; --gold:#cdb8ef; }
+  /* Peony فاتح: مربعات التأشير أوضح */
+  html.season-peony_spring:not(.velvet-on){ --gold:#c98aa6; }
 
   /* غلاف الموسم */
   .cover{
@@ -41,6 +45,7 @@
     display:flex; align-items:center; justify-content:center; cursor:pointer;
   }
   .cover.filled{ border-style:solid; border-color:transparent; }
+  .cover:not(.filled){ background:color-mix(in srgb, var(--card) 75%, transparent); } /* الغلاف الفارغ بلون الثيم بدل الأسود */
   .cover .placeholder-msg{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ink-faint); font-size:13px; }
   .cover .placeholder-msg .plus{ font-size:22px; }
   .cover.filled .placeholder-msg{ display:none; }
@@ -125,6 +130,7 @@
   .quote-line{ font-family:'Amiri',serif; font-size:22px; color:var(--ink-dim); text-align:center; margin:10px 0 18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   .season{ font-family:'Amiri',serif; font-weight:700; font-size:22px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:18px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  #seasonName{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; font-size:clamp(15px, 4.7vw, 22px); letter-spacing:.2px; }
   .season .arrow{ font-size:11px; color:var(--ink); text-transform:none; font-family:'Tajawal'; font-weight:700; background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:5px 12px; margin-inline-start:8px; cursor:pointer; }
   .sync-toggle{ font-size:13px; opacity:.4; cursor:pointer; transition:.25s; margin-inline-start:auto; }
   .bk-cloud{ font-size:10px; line-height:1; padding:6px 4px; color:var(--ink-dim); opacity:.35; cursor:pointer; margin-inline-start:auto; font-family:system-ui; font-weight:400; }
@@ -395,6 +401,10 @@
   .dreams-btn.open{ opacity:1; color:var(--ink-dim); box-shadow:inset 0 0 0 1px var(--card-line); }
   .chest{ display:flex; flex-direction:column; align-items:center; cursor:pointer; color:var(--ink-dim); -webkit-tap-highlight-color:transparent; transition:transform .25s; }
   .chest:active{ transform:scale(.95); }
+  .app-emblem{ margin-bottom:14px; }
+  /* إحساس اللمس: انضغاط خفيف للبطاقات القابلة للضغط */
+  .tb-card, .set-row, .in-card.tap, .cz-row.link, .set-theme, .focus-banner.tappable, .yr-month{ transition:transform .18s ease, background .15s; }
+  .tb-card:active, .set-row:active, .in-card.tap:active, .cz-row.link:active, .set-theme:active, .focus-banner.tappable:active, .yr-month:active{ transform:scale(.985); }
   .vision{ margin:14px 0 4px; animation:visionIn .45s ease; }
   @keyframes visionIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
   .vision-frame{ position:relative; cursor:pointer; }
@@ -453,6 +463,36 @@
   .coll-toggle.open{ color:var(--ink-dim); opacity:1; }
   .coll-sub{ display:flex; justify-content:center; gap:18px; margin-top:2px; }
   .coll-groups{ display:flex; flex-direction:column; gap:5px; }
+  /* Settings — Customize pages */
+  .cz-back{ font-size:11px; letter-spacing:.18em; color:var(--ink-faint); cursor:pointer; padding:6px 2px 10px; }
+  .cz-title{ font-family:'Amiri',serif; font-size:24px; font-weight:700; letter-spacing:.06em; color:var(--ink); }
+  .cz-sub{ font-size:12px; color:var(--ink-faint); margin:4px 0 16px; line-height:1.5; }
+  .cz-card{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:6px 14px; margin-bottom:14px; }
+  .cz-card[style*="--bx"]{ border-top:3px solid color-mix(in srgb, var(--bx) 70%, transparent); }
+  .cz-boxhead{ display:flex; align-items:center; gap:10px; padding:10px 0 8px; border-bottom:1px solid var(--card-line); }
+  .cz-row{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid color-mix(in srgb, var(--card-line) 55%, transparent); }
+  .cz-row:last-child{ border-bottom:none; }
+  .cz-row.link{ cursor:pointer; padding:12px 0; }
+  .cz-lname{ flex:1; font-size:14px; color:var(--ink); }
+  .cz-count{ font-size:11px; color:var(--ink-faint); }
+  .cz-row .go{ color:var(--ink-faint); }
+  .cz-emo{ width:38px; height:34px; flex:none; text-align:center; font-size:18px; border-radius:10px; border:1px solid var(--card-line); background:transparent; color:var(--ink); padding:0; }
+  .cz-name{ flex:1; min-width:0; font:inherit; font-size:16px; /* 16px: آيفون لا يكبّر الصفحة عند الكتابة */ color:var(--ink); background:transparent; border:none; border-bottom:1px solid transparent; padding:6px 2px; outline:none; }
+  .cz-name:focus{ border-bottom-color:var(--ink-faint); }
+  .cz-name.big{ font-family:'Amiri',serif; font-size:18px; font-weight:700; letter-spacing:.04em; }
+  .cz-name.line{ font-style:italic; font-size:16px; color:var(--ink-dim); }
+  .cz-name::placeholder{ color:var(--ink-faint); opacity:.7; }
+  .cz-btn{ width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:50%; font-size:12px; color:var(--ink-dim); border:1px solid var(--card-line); cursor:pointer; }
+  .cz-btn.dim{ opacity:.25; pointer-events:none; }
+  .cz-btn.x{ color:var(--ink-faint); }
+  .cz-reset{ font-size:14px; color:var(--ink-faint); cursor:pointer; padding:0 4px; }
+  .cz-plus{ width:38px; text-align:center; color:var(--ink-faint); font-size:18px; }
+  .cz-hidden{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 10px; }
+  .cz-hidden span{ font-size:11.5px; padding:5px 10px; border-radius:999px; border:1px dashed var(--card-line); color:var(--ink-faint); cursor:pointer; }
+  .cz-more{ font-size:11px; letter-spacing:.06em; color:var(--ink-faint); padding:10px 0 8px; cursor:pointer; text-align:right; }
+  .cz-dayk{ display:flex; justify-content:space-between; font-size:10px; letter-spacing:.24em; color:var(--ink-faint); padding:10px 0 2px; }
+  .cz-card.day .cz-row{ border-bottom:none; padding:3px 0; }
+  .cz-resetall{ text-align:center; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); padding:8px 0 24px; cursor:pointer; }
   .coll-group{ position:relative; border-radius:16px; padding:13px 12px 1px;
     background:color-mix(in srgb, var(--bx) 6%, transparent); border:1px solid color-mix(in srgb, var(--bx) 18%, transparent); }
   .coll-corner{ position:absolute; top:5px; right:12px; font-size:8px; letter-spacing:1.6px; text-transform:uppercase;
@@ -1663,8 +1703,12 @@ function allTaskEntries(){
   const list = [];
   BOXES.forEach(b => b.tasks.forEach(([title, fixed]) => list.push({ id:`${b.key}-${title}`, title, home:b.key, fixed, custom:false })));
   (plannerData.customTasks || []).forEach(t => list.push({ id:t.id, title:t.title, home:t.box, fixed:false, custom:true }));
-  // ترتيب المهام حسب طول الاسم: من الأقصر إلى الأطول (ترتيب ثابت عند التساوي)
-  return list.sort((a, b) => [...a.title].length - [...b.title].length);
+  // الاسم المعروض: تعديل يدوي من Customize إن وُجد (المعرّف والسجلات لا تتغير)
+  const names = plannerData.custom?.names || {}, ord = plannerData.custom?.order || {};
+  list.forEach(e => e.label = names[e.id] || e.title);
+  // ترتيب يدوي إن وُجد، وإلا حسب طول الاسم: من الأقصر إلى الأطول (ترتيب ثابت عند التساوي)
+  const rank = e => ord[e.id] != null ? ord[e.id] : 1000 + [...e.label].length;
+  return list.sort((a, b) => rank(a) - rank(b));
 }
 const entryBox = e => taskMeta(e.id).box || e.home;
 function boxEntries(boxKey, archived = false){
@@ -1932,6 +1976,7 @@ async function loadPlanner() {
   migrateVVAdditions();
 
   migrateLegacyTasks();
+  applyCustom();
   applySubItems();
   applyEmojis();
   ensureWitrCard();
@@ -3245,6 +3290,30 @@ function applySubItems(){
       def.items.push({ key: x.key, label: x.label, fixed: false, custom: true, ...(id.startsWith("FLUFFY-Velvet:") ? { opens: `todo:${id}:${x.key}` } : {}) }));
   });
 }
+// ============================================================
+// CUSTOMIZE — تعديلات يدوية فوق الأصل (plannerData.custom) دون المساس بالمعرّفات أو السجلات
+// names: أسماء المهام · order: ترتيبها · boxes: اسم/رمز الصندوق · days: اسم/سطر اليوم
+// subNames / subHidden / subAdd: عناصر القوائم الداخلية (الإخفاء لا يمسح ما سُجّل)
+// ============================================================
+const BOX_BASE = BOXES.map(b => ({ name: b.name, emoji: b.emoji }));
+const DAY_BASE = WEEK_FOCUS.map(f => ({ name: f.name, line: f.line }));
+const SUB_BASE = Object.fromEntries(Object.entries(SUBLISTS).map(([k, v]) => [k, { title: v.title, items: v.items.slice() }]));
+const CZ = () => (plannerData.custom ??= {});
+function applyCustom(){
+  const c = plannerData.custom || {};
+  BOXES.forEach((b, i) => { const o = c.boxes?.[b.key] || {}; b.name = o.name || BOX_BASE[i].name; b.emoji = o.emoji || BOX_BASE[i].emoji; });
+  WEEK_FOCUS.forEach((f, i) => { const o = c.days?.[f.day] || {}; f.name = o.name || DAY_BASE[i].name; f.line = o.line != null ? o.line : DAY_BASE[i].line; });
+  Object.entries(SUB_BASE).forEach(([id, base]) => {
+    const def = SUBLISTS[id];
+    const hidden = new Set(c.subHidden?.[id] || []), names = c.subNames?.[id] || {};
+    def.title = c.names?.[id] || base.title;
+    def.items = [
+      ...base.items.filter(i => !hidden.has(i.key)).map(i => names[i.key] ? { ...i, label: names[i.key] } : i),
+      ...(c.subAdd?.[id] || []).filter(x => !hidden.has(x.key)).map(x => ({ key: x.key, label: names[x.key] || x.label, fixed: false, added: true })),
+    ];
+  });
+  applySubItems(); // يعيد عناصر المخزن (Velvet / Titivate) فوق القائمة
+}
 function addSubItem(listId, label){
   label = label.trim().replace(/\s+/g, " ");
   if (!label) return;
@@ -4303,6 +4372,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   if (!confirm("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟")) return;
   mergeIntoPlanner(data);
   migrateLegacyTasks();
+  applyCustom();
   applySubItems();
   applyEmojis();
   ensureWitrCard();
@@ -4599,7 +4669,7 @@ function buildTaskRow(e, opts = {}){
   taskRow.innerHTML = `
     <div class="cb ${isDone ? 'done' : ''}"></div>
     <span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span>
-    <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
+    <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.label || e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
     ${opts.layer ? layerIcon(opts.layer) : ""}
     ${opts.status ? `<span class="ess-badge">${opts.status}</span>` : ""}
     <div class="hidden-del"></div>
@@ -4627,8 +4697,8 @@ function openTaskPage(e){
   if (id === "SANCTUM-Orison") openPrayerTracker();
   else if (id === "VITAL-Sleep") openSleep();
   else if (SUBLISTS[id]) openSublist(id);
-  else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, e.title);
-  else openNote(id, e.title);
+  else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, e.label || e.title);
+  else openNote(id, e.label || e.title);
 }
 
 // --- بناء صندوق واحد كامل (رأس + الطبقات الثلاث) ---
@@ -4684,7 +4754,7 @@ function buildBoxElement(box, opts = {}){
     hiddenTasks.forEach(e => {
       const chip = document.createElement("span");
       chip.className = "pick-chip";
-      chip.textContent = `+ ${e.title}`;
+      chip.textContent = `+ ${e.label || e.title}`;
       chip.addEventListener("click", () => {
         const t = getDayTask(e.id);
         if (t.deleted) t.deleted = false;
@@ -5272,8 +5342,8 @@ function renderTaskEditor(){
   const rowHTML = (e, archived) => {
     const m = taskMeta(e.id);
     const nameHTML = e.custom
-      ? `<input class="ted-name" data-rename="${e.id}" value="${escapeHTML(e.title)}">`
-      : `<span class="ted-name">${escapeHTML(e.title)}</span>`;
+      ? `<input class="ted-name" data-rename="${e.id}" value="${escapeHTML(e.label || e.title)}">`
+      : `<span class="ted-name">${escapeHTML(e.label || e.title)}</span>`;
     if (archived) return `<div class="ted-row"><div class="ted-top"><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span>${nameHTML}
       <span class="ted-act" data-restore="${e.id}">Restore</span></div></div>`;
     const del = e.custom
@@ -5334,9 +5404,8 @@ function renderTaskEditor(){
     tedConfirm = null; tedChanged();
   }));
   body.querySelectorAll("[data-rename]").forEach(inp => inp.addEventListener("change", () => {
-    const t = plannerData.customTasks.find(t => t.id === inp.dataset.rename);
     const v = inp.value.trim();
-    if (t && v) { t.title = v; scheduleSave(); }
+    if (v) { (CZ().names ??= {})[inp.dataset.rename] = v; applyCustom(); scheduleSave(); }
   }));
   body.querySelectorAll("[data-newlayer]").forEach(p => p.addEventListener("click", () => {
     tedNewLayer = p.dataset.newlayer; renderTaskEditor();
@@ -5549,7 +5618,7 @@ function buildTrackerRow(e){
   const row = document.createElement("div");
   row.className = "task tracker";
   const st = trackerStatus(e);
-  row.innerHTML = `<span class="tr-pad"></span><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.title)}</span><span class="tr-status ${st ? "" : "empty"}">${st || "·"}</span>`;
+  row.innerHTML = `<span class="tr-pad"></span><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.label || e.title)}</span><span class="tr-status ${st ? "" : "empty"}">${st || "·"}</span>`;
   row.addEventListener("click", () => openTaskPage(e));
   return row;
 }
@@ -5589,7 +5658,7 @@ function buildEssAdder(f){
       chip.className = "ep-chip";
       chip.style.setProperty("--bx", BOX_COLORS[box.key]);
       chip.style.animationDelay = `${Math.min(i, 8) * 25}ms`;
-      chip.innerHTML = `<span class="ep-ic">${entryIcon(e)}</span>${escapeHTML(e.title)}${layerIcon(taskMeta(e.id).layer)}`;
+      chip.innerHTML = `<span class="ep-ic">${entryIcon(e)}</span>${escapeHTML(e.label || e.title)}${layerIcon(taskMeta(e.id).layer)}`;
       chip.addEventListener("click", () => {
         chip.classList.add("lifted");
         setTimeout(() => { getDayTask(e.id).essAdd = true; updateTasksUI(); }, 200);
@@ -5634,7 +5703,7 @@ function buildCollection(layerKey, opts = {}){
 function buildPlainRow(e){
   const row = document.createElement("div");
   row.className = "task plain";
-  row.innerHTML = `<span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.title)}</span>`;
+  row.innerHTML = `<span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.label || e.title)}</span>`;
   row.addEventListener("click", () => openTaskPage(e));
   return row;
 }
@@ -5923,7 +5992,7 @@ function renderTodayHead(){
   const greet = !isToday ? `A look at <i>${d.toLocaleDateString("en-US", { weekday: "long" })}</i>`
     : hr < 5 ? "A quiet night" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   const f = focusFor(k);
-  const mood = f.rest ? (f.day === "FRIDAY" ? "a peaceful day" : f.day === "THURSDAY" ? "a day to wander" : "a slow, soft day") : `a ${f.name} day`;
+  const mood = f.rest ? (f.day === "FRIDAY" ? "a peaceful day" : f.day === "THURSDAY" ? "a day to wander" : "a slow, soft day") : /day$/i.test(f.name) ? `a ${f.name}` : `a ${f.name} day`;
   let imm = "";
   if (plannerData.settings.immersionOnToday) {
     const m = d.getMonth() + 1, md = plannerData.year?.[d.getFullYear()]?.months?.[m];
@@ -5987,9 +6056,128 @@ function applyTextSize(){
   const z = (TEXT_SIZES.find(t => t.key === plannerData.settings.textSize) || TEXT_SIZES[1]).z;
   document.querySelectorAll(".app-view").forEach(v => v.style.zoom = z === 1 ? "" : z);
 }
+// ---------- صفحات Customize داخل الإعدادات ----------
+let czPage = null;
+const CZ_NO_ADD = new Set(["VITAL-Water", "VITAL-Purgation", "VITAL-Viands", "VITAL-Wellbeing"]); // قوائم بمنطق خاص: تعديل الأسماء فقط
+const czEditableLists = () => Object.keys(SUB_BASE).filter(id => !id.startsWith("FLUFFY-Titivate:"));
+function czSaved(){ applyCustom(); applyEmojis(); scheduleSave(); updateTasksUI(); renderSettings(); }
+function renderCustomize(b){
+  const P = czPage, c = CZ();
+  const back = (label, to) => `<div class="cz-back" data-czto='${JSON.stringify(to)}'>‹ ${label}</div>`;
+  const emoIn = (val, attrs) => `<input class="cz-emo" value="${escapeHTML(val)}" ${attrs} autocomplete="off" enterkeyhint="done">`;
+  let html = "";
+  if (P.page === "tasks") {
+    html = back("SETTINGS", null) + `<div class="cz-title">Tasks & boxes</div><div class="cz-sub">Tap a name or emoji to change it · ↑↓ to reorder · ✕ hides a task (its history stays)</div>`;
+    BOXES.forEach(box => {
+      const active = boxEntries(box.key), hidden = boxEntries(box.key, true);
+      html += `<div class="cz-card" style="--bx:${BOX_COLORS[box.key]}">
+        <div class="cz-boxhead">${emoIn(box.emoji, `data-boxemo="${box.key}"`)}<input class="cz-name big" value="${escapeHTML(box.name)}" data-boxname="${box.key}">
+          ${c.boxes?.[box.key] ? `<span class="cz-reset" data-boxreset="${box.key}" title="Original">↺</span>` : ""}</div>
+        ${active.map((e, i) => `<div class="cz-row">
+          ${emoIn(TASK_ICONS[e.title] || "✦", `data-taskemo="${escapeHTML(e.title)}"`)}
+          <input class="cz-name" value="${escapeHTML(e.label)}" data-taskname="${e.id}">
+          ${c.names?.[e.id] || plannerData.emojis?.task?.[e.title] ? `<span class="cz-reset" data-taskreset="${e.id}" title="Original">↺</span>` : ""}
+          <span class="cz-btn ${i ? "" : "dim"}" data-up="${e.id}">↑</span><span class="cz-btn ${i < active.length - 1 ? "" : "dim"}" data-down="${e.id}">↓</span>
+          <span class="cz-btn x" data-hide="${e.id}">✕</span></div>`).join("")}
+        <div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New task in ${escapeHTML(box.name)}…" data-newtask="${box.key}" enterkeyhint="done"></div>
+        ${hidden.length ? `<div class="cz-hidden">${hidden.map(e => `<span data-restore="${e.id}">+ ${escapeHTML(e.label)}</span>`).join("")}</div>` : ""}
+        <div class="cz-more" data-ted="${box.key}">Category, days & moving between boxes ›</div>
+      </div>`;
+    });
+    html += `<div class="cz-resetall" data-resetall="tasks">Reset names, emojis & order</div>`;
+  } else if (P.page === "lists") {
+    html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Choose a list to rename, add or hide its items</div><div class="cz-card">`;
+    html += czEditableLists().map(id => `<div class="cz-row link" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`).join("");
+    html += `</div>`;
+  } else if (P.page === "list") {
+    const id = P.list, def = SUBLISTS[id], hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
+    const allItems = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || []).map(x => ({ ...x, added: true }))];
+    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(def.title)}</div><div class="cz-sub">✕ hides an item from now on — what you logged before stays</div><div class="cz-card">`;
+    html += allItems.filter(i => !hid.includes(i.key)).map(i => `<div class="cz-row">
+      <input class="cz-name" value="${escapeHTML(names[i.key] || i.label)}" data-iname="${escapeHTML(i.key)}">
+      ${names[i.key] ? `<span class="cz-reset" data-ireset="${escapeHTML(i.key)}">↺</span>` : ""}
+      <span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
+    if (!CZ_NO_ADD.has(id)) html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New item…" data-newitem="1" enterkeyhint="done"></div>`;
+    const hiddenItems = allItems.filter(i => hid.includes(i.key));
+    if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
+    html += `</div>`;
+  } else if (P.page === "days") {
+    html = back("SETTINGS", null) + `<div class="cz-title">Days of the week</div><div class="cz-sub">Each day keeps its box and its rhythm — only the words change</div>`;
+    WEEK_FOCUS.forEach(f => {
+      html += `<div class="cz-card day"><div class="cz-dayk">${f.day}${c.days?.[f.day] || plannerData.emojis?.day?.[f.day] ? `<span class="cz-reset" data-dayreset="${f.day}">↺</span>` : ""}</div>
+        <div class="cz-row">${emoIn(f.emoji, `data-dayemo="${f.day}"`)}<input class="cz-name big" value="${escapeHTML(f.name)}" data-dayname="${f.day}"></div>
+        <div class="cz-row"><input class="cz-name line" value="${escapeHTML(f.line)}" data-dayline="${f.day}" placeholder="A short line for the day"></div></div>`;
+    });
+  }
+  b.innerHTML = html;
+
+  const q = (sel, fn, ev = "click") => b.querySelectorAll(sel).forEach(x => x.addEventListener(ev, () => fn(x)));
+  q("[data-czto]", x => { czPage = JSON.parse(x.dataset.czto); renderSettings(); window.scrollTo(0, 0); });
+  // أسماء
+  q("[data-boxname]", x => { const v = x.value.trim(); ((c.boxes ??= {})[x.dataset.boxname] ??= {}).name = v || undefined; czSaved(); }, "change");
+  q("[data-taskname]", x => { const v = x.value.trim(); c.names ??= {}; if (v) c.names[x.dataset.taskname] = v; else delete c.names[x.dataset.taskname]; czSaved(); }, "change");
+  q("[data-dayname]", x => { ((c.days ??= {})[x.dataset.dayname] ??= {}).name = x.value.trim() || undefined; czSaved(); }, "change");
+  q("[data-dayline]", x => { ((c.days ??= {})[x.dataset.dayline] ??= {}).line = x.value.trim(); czSaved(); }, "change");
+  // رموز (أول رمز فقط)
+  const emo = x => firstGrapheme(x.value);
+  q("[data-boxemo]", x => { const v = emo(x); if (v) { ((c.boxes ??= {})[x.dataset.boxemo] ??= {}).emoji = v; czSaved(); } }, "change");
+  q("[data-taskemo]", x => { const v = emo(x); if (v) { plannerData.emojis ??= { task: {}, day: {} }; (plannerData.emojis.task ??= {})[x.dataset.taskemo] = v; czSaved(); } }, "change");
+  q("[data-dayemo]", x => { const v = emo(x); if (v) { plannerData.emojis ??= { task: {}, day: {} }; (plannerData.emojis.day ??= {})[x.dataset.dayemo] = v; czSaved(); } }, "change");
+  // إرجاع للأصل
+  q("[data-boxreset]", x => { delete c.boxes[x.dataset.boxreset]; czSaved(); });
+  q("[data-taskreset]", x => { const id = x.dataset.taskreset, e = allTaskEntries().find(t => t.id === id); delete c.names?.[id]; if (e) delete plannerData.emojis?.task?.[e.title]; czSaved(); });
+  q("[data-dayreset]", x => { delete c.days?.[x.dataset.dayreset]; delete plannerData.emojis?.day?.[x.dataset.dayreset]; czSaved(); });
+  // ترتيب
+  const move = (id, dir) => {
+    const e = allTaskEntries().find(t => t.id === id), ids = boxEntries(entryBox(e)).map(t => t.id), i = ids.indexOf(id), j = i + dir;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    c.order ??= {}; ids.forEach((t, n) => c.order[t] = n);
+    czSaved();
+  };
+  q("[data-up]", x => move(x.dataset.up, -1));
+  q("[data-down]", x => move(x.dataset.down, 1));
+  // إخفاء / إرجاع / إضافة مهمة
+  q("[data-hide]", x => { setTaskMeta(x.dataset.hide, { archived: true }); czSaved(); });
+  q("[data-restore]", x => { setTaskMeta(x.dataset.restore, { archived: false }); czSaved(); });
+  q("[data-newtask]", x => {
+    const v = x.value.trim(); if (!v) return;
+    const id = `${x.dataset.newtask}-c${Date.now().toString(36)}`;
+    plannerData.customTasks.push({ id, box: x.dataset.newtask, title: v });
+    setTaskMeta(id, { layer: "essential" });
+    czSaved();
+  }, "change");
+  q("[data-ted]", x => openTaskEditor(x.dataset.ted));
+  q("[data-resetall]", () => {
+    if (!confirm("Return all task names, emojis, box names and order to the original?")) return;
+    delete c.names; delete c.order; delete c.boxes; if (plannerData.emojis) plannerData.emojis.task = {};
+    czSaved();
+  });
+  // القوائم الداخلية
+  q("[data-list]", x => { czPage = { page: "list", list: x.dataset.list }; renderSettings(); window.scrollTo(0, 0); });
+  if (P.page === "list") {
+    const id = P.list;
+    q("[data-iname]", x => { const v = x.value.trim(); ((c.subNames ??= {})[id] ??= {}); if (v) c.subNames[id][x.dataset.iname] = v; else delete c.subNames[id][x.dataset.iname]; czSaved(); }, "change");
+    q("[data-ireset]", x => { delete c.subNames?.[id]?.[x.dataset.ireset]; czSaved(); });
+    q("[data-ihide]", x => { const h = ((c.subHidden ??= {})[id] ??= []); if (!h.includes(x.dataset.ihide)) h.push(x.dataset.ihide); czSaved(); });
+    q("[data-irestore]", x => { c.subHidden[id] = (c.subHidden[id] || []).filter(k => k !== x.dataset.irestore); czSaved(); });
+    q("[data-newitem]", x => {
+      const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
+      const all = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || [])];
+      if (all.some(i => i.label.toLowerCase() === v.toLowerCase())) { x.value = ""; return; }
+      let key = "a" + v.replace(/[^\p{L}\p{N}]/gu, ""), n = 2;
+      while (all.some(i => i.key === key)) key = key.replace(/\d*$/, "") + n++;
+      ((c.subAdd ??= {})[id] ??= []).push({ key, label: v });
+      czSaved();
+    }, "change");
+  }
+}
+// مغادرة الإعدادات تعيدها لصفحتها الرئيسية
+document.addEventListener("click", e => { const t = e.target.closest?.(".app-nav [data-tab]"); if (t && t.dataset.tab !== "settings") czPage = null; }, true);
 function renderSettings(){
   const b = document.getElementById("settingsBody");
   if (!b) return;
+  if (czPage) { renderCustomize(b); return; }
   const S = plannerData.settings;
   const sw = on => `<span class="set-sw ${on ? "on" : ""}"></span>`;
   const fmtWhen = t => { const d = new Date(t); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
@@ -6008,6 +6196,11 @@ function renderSettings(){
       <div class="set-row" data-act="travel"><span class="ic">✈︎</span><span class="lb">Travel mode<small>Lighter days, same identities</small></span>${sw(!!S.travelMode)}</div>
       <div class="set-row" data-act="velvet"><span class="ic">🪩</span><span class="lb">Velvet mode<small>Turn the whole day velvet — soft and veiled</small></span>${sw(!!state.velvetOn)}</div>
     </div></div>
+    <div class="set-group"><div class="set-h">Customize</div><div class="set-card">
+      <div class="set-row" data-cz="tasks"><span class="ic">✎</span><span class="lb">Tasks & boxes<small>Rename, reorder, add, hide · emojis</small></span><span class="go">›</span></div>
+      <div class="set-row" data-cz="lists"><span class="ic">☰</span><span class="lb">Lists inside tasks<small>The items inside Rosary, Opaline, Fitness…</small></span><span class="go">›</span></div>
+      <div class="set-row" data-cz="days"><span class="ic">◷</span><span class="lb">Days of the week<small>Each day's name, emoji and line</small></span><span class="go">›</span></div>
+    </div></div>
     <div class="set-group"><div class="set-h">Data</div><div class="set-card">
       <div class="set-row" data-act="backup"><span class="ic">◛</span><span class="lb">Backup & restore<small>${S.lastBackupAt ? `Last backup · ${fmtWhen(S.lastBackupAt)}` : "No backup yet — save a copy now and then"}</small></span><span class="go">›</span></div>
       <div class="set-row nohover"><span class="ic">⌂</span><span class="lb">Stored on this device<small id="setStorage">Your data never leaves your phone</small></span></div>
@@ -6025,6 +6218,7 @@ function renderSettings(){
   on('[data-act="velvet"]', () => { state.velvetOn = !state.velvetOn; state.veilOpen = false; updateUI(); renderSettings(); });
   on('[data-act="travel"]', () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); });
   on('[data-act="backup"]', () => document.getElementById("exportLink").click());
+  b.querySelectorAll("[data-cz]").forEach(r => r.onclick = () => { czPage = { page: r.dataset.cz }; renderSettings(); window.scrollTo(0, 0); });
   navigator.storage?.estimate?.().then(e => {
     const el2 = document.getElementById("setStorage");
     if (el2 && e?.usage != null) el2.textContent = `Your data never leaves your phone · ${e.usage < 1048576 ? Math.max(1, Math.round(e.usage / 1024)) + " KB" : (e.usage / 1048576).toFixed(1) + " MB"}`;

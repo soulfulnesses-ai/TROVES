@@ -403,8 +403,8 @@
   .chest:active{ transform:scale(.95); }
   .app-emblem{ margin-bottom:14px; }
   /* إحساس اللمس: انضغاط خفيف للبطاقات القابلة للضغط */
-  .tb-card, .set-row, .in-card.tap, .cz-row.link, .set-layout, .set-theme, .focus-banner.tappable, .yr-month{ transition:transform .18s ease, background .15s; }
-  .tb-card:active, .set-row:active, .in-card.tap:active, .cz-row.link:active, .set-layout:active, .set-theme:active, .focus-banner.tappable:active, .yr-month:active{ transform:scale(.985); }
+  .tb-card, .set-row, .in-card.tap, .cz-row.link, .set-theme, .focus-banner.tappable, .yr-month{ transition:transform .18s ease, background .15s; }
+  .tb-card:active, .set-row:active, .in-card.tap:active, .cz-row.link:active, .set-theme:active, .focus-banner.tappable:active, .yr-month:active{ transform:scale(.985); }
   .vision{ margin:14px 0 4px; animation:visionIn .45s ease; }
   @keyframes visionIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
   .vision-frame{ position:relative; cursor:pointer; }
@@ -463,29 +463,6 @@
   .coll-toggle.open{ color:var(--ink-dim); opacity:1; }
   .coll-sub{ display:flex; justify-content:center; gap:18px; margin-top:2px; }
   .coll-groups{ display:flex; flex-direction:column; gap:5px; }
-  /* Day layout — Timeline & Minimal */
-  .pl-sec{ display:flex; align-items:center; gap:8px; margin:20px 2px 8px; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-faint); }
-  .pl-sec .sym{ font-size:13px; letter-spacing:0; }
-  .pl-sec::after{ content:""; flex:1; height:1px; background:var(--card-line); }
-  .pl-sec.now{ color:var(--ink); }
-  .pl-sec em{ font-style:normal; font-size:9px; letter-spacing:.16em; padding:2px 8px; border-radius:999px; border:1px solid currentColor; opacity:.8; }
-  .pl-list{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:2px 14px 2px 18px; }
-  .pl-row{ position:relative; }
-  .pl-row::before{ content:""; position:absolute; left:-11px; top:32%; bottom:32%; width:3px; border-radius:2px; background:var(--bx); opacity:.75; }
-  .pl-list .task:last-child{ border-bottom:none; }
-  .pl-arrange{ text-align:center; margin:16px 0 4px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); cursor:pointer; }
-  .pl-arr{ display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid color-mix(in srgb, var(--card-line) 55%, transparent); }
-  .pl-arr:last-child{ border-bottom:none; }
-  .pl-arr .t{ flex:1; font-size:14px; }
-  .pl-chips{ display:flex; gap:4px; }
-  .pl-chips i{ font-style:normal; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; font-size:12px; color:var(--ink-faint); border:1px solid var(--card-line); cursor:pointer; }
-  .pl-chips i.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
-  .pl-minimal .pl-list{ background:none; border:none; border-radius:0; padding:0 4px 0 10px; }
-  .pl-minimal .pl-row::before{ left:-9px; width:2px; opacity:.5; }
-  .pl-minimal .task .cb:not(.done){ border-color:color-mix(in srgb, var(--ink-faint) 80%, transparent); opacity:1; }
-  .pl-min-head{ display:flex; align-items:center; gap:12px; margin:6px 4px 10px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
-  .pl-min-head i{ flex:1; height:3px; border-radius:2px; background:var(--card-line); overflow:hidden; }
-  .pl-min-head b{ display:block; height:100%; background:var(--ink-dim); border-radius:2px; transition:width .4s; }
   /* Settings — Customize pages */
   .cz-back{ font-size:11px; letter-spacing:.18em; color:var(--ink-faint); cursor:pointer; padding:6px 2px 10px; }
   .cz-title{ font-family:'Amiri',serif; font-size:24px; font-weight:700; letter-spacing:.06em; color:var(--ink); }
@@ -516,18 +493,6 @@
   .cz-dayk{ display:flex; justify-content:space-between; font-size:10px; letter-spacing:.24em; color:var(--ink-faint); padding:10px 0 2px; }
   .cz-card.day .cz-row{ border-bottom:none; padding:3px 0; }
   .cz-resetall{ text-align:center; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); padding:8px 0 24px; cursor:pointer; }
-  /* Settings — Day layout picker */
-  .set-row.set-lay-h{ border-bottom:none; padding-bottom:4px; }
-  .set-layouts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 14px 14px; border-bottom:1px solid var(--card-line); }
-  .set-layout{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 8px 10px; border-radius:16px; border:1px solid var(--card-line); cursor:pointer; transition:.2s; text-align:center; }
-  .set-layout svg{ width:60px; height:44px; margin-bottom:4px; }
-  .set-layout svg .f{ fill:var(--ink-faint); opacity:.55; }
-  .set-layout svg .o{ fill:none; stroke:var(--ink-faint); stroke-width:1.2; }
-  .set-layout svg .l{ fill:none; stroke:var(--ink-faint); stroke-width:1.6; stroke-linecap:round; }
-  .set-layout .nm{ font-size:13px; color:var(--ink); }
-  .set-layout .tn{ font-size:10px; color:var(--ink-faint); letter-spacing:.02em; }
-  .set-layout.on{ border-color:var(--ink-dim); background:color-mix(in srgb, var(--ink) 7%, transparent); }
-  .set-layout.on svg .f{ fill:var(--ink); opacity:.8; } .set-layout.on svg .o, .set-layout.on svg .l{ stroke:var(--ink-dim); }
   .coll-group{ position:relative; border-radius:16px; padding:13px 12px 1px;
     background:color-mix(in srgb, var(--bx) 6%, transparent); border:1px solid color-mix(in srgb, var(--bx) 18%, transparent); }
   .coll-corner{ position:absolute; top:5px; right:12px; font-size:8px; letter-spacing:1.6px; text-transform:uppercase;
@@ -5832,173 +5797,12 @@ function renderWeeklyFocus(){
   }
 }
 
-// ============================================================
-// شكل خطة اليوم (Day layout): One focus · Classic · Timeline · Minimal
-// One focus و Classic هما العرضان الأصليان كما هما (weeklyFocusOn)
-// Timeline و Minimal يعرضان نفس مهام اليوم بالضبط (الأساسيات + صندوق اليوم) بترتيب مختلف
-// ============================================================
-// رسومات صغيرة لكل شكل في الإعدادات
-const LAYOUT_SKETCH = {
-  focus: `<svg viewBox="0 0 60 44" aria-hidden="true"><rect x="6" y="4" width="48" height="13" rx="4" class="f"/><rect x="6" y="21" width="48" height="19" rx="4" class="o"/><path d="M11 26h20M11 31h26M11 36h16" class="l"/></svg>`,
-  classic: `<svg viewBox="0 0 60 44" aria-hidden="true"><rect x="6" y="4" width="48" height="6" rx="2.5" class="o"/><rect x="6" y="12.5" width="48" height="6" rx="2.5" class="o"/><rect x="6" y="21" width="48" height="6" rx="2.5" class="o"/><rect x="6" y="29.5" width="48" height="6" rx="2.5" class="o"/><rect x="6" y="38" width="48" height="4" rx="2" class="o"/></svg>`,
-  timeline: `<svg viewBox="0 0 60 44" aria-hidden="true"><circle cx="10" cy="8" r="2.4" class="f"/><circle cx="10" cy="22" r="2.4" class="f"/><circle cx="10" cy="36" r="2.4" class="f"/><path d="M10 10.5v9M10 24.5v9" class="l"/><path d="M17 8h30M17 22h24M17 36h28" class="l"/></svg>`,
-  minimal: `<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M8 8h44M8 16h36M8 24h40M8 32h30M8 40h38" class="l"/></svg>`,
-};
-const DAY_LAYOUTS = [
-  { key:"focus",    name:"One focus", sub:"The day's card and its essentials" },
-  { key:"classic",  name:"Classic",   sub:"All five boxes" },
-  { key:"timeline", name:"Timeline",  sub:"Morning to night" },
-  { key:"minimal",  name:"Minimal",   sub:"One clean list" },
-];
-function dayLayout(){
-  const L = plannerData.settings.dayLayout;
-  if (L === "timeline" || L === "minimal") return L;
-  return weeklyFocusOn() ? "focus" : "classic";
-}
-function setDayLayout(key){
-  const S = plannerData.settings;
-  if (key === "timeline" || key === "minimal") { S.dayLayout = key; S.weeklyFocusOn = true; }
-  else { delete S.dayLayout; S.weeklyFocusOn = key === "focus"; }
-  updateTasksUI();
-}
-const PLAN_SLOTS = [
-  { key:"anytime", name:"Through the day", sym:"✦" },
-  { key:"morning", name:"Morning",   sym:"☀︎", from:5,  to:12 },
-  { key:"midday",  name:"Afternoon", sym:"◐",  from:12, to:17 },
-  { key:"evening", name:"Evening",   sym:"☾",  from:17, to:21 },
-  { key:"night",   name:"Night",     sym:"✧",  from:21, to:29 },
-];
-// وقت افتراضي لكل مهمة — يمكن تغييره من Arrange times (يُحفظ في settings.taskSlots)
-const DEFAULT_SLOT = {
-  "SANCTUM-Orison":"anytime", "SANCTUM-Rosary":"anytime", "VITAL-Viands":"anytime", "VITAL-Elixir":"anytime",
-  "SANCTUM-Quranic":"morning", "FLUFFY-Belle":"morning", "VITAL-Fitness":"morning", "SHELTER-Home":"morning", "SHELTER-Declutter":"morning", "SHELTER-Trove":"morning",
-  "SANCTUM-Sanctuary":"midday", "SANCTUM-Magnificent":"midday", "LUMINARY-Tranquil":"midday", "LUMINARY-Fabletale":"midday", "SHELTER-Clever":"midday", "SHELTER-Driving":"midday", "FLUFFY-Velvet":"midday", "FLUFFY-Delicate":"midday",
-  "LUMINARY-Slow living":"evening", "VITAL-Health":"evening",
-  "FLUFFY-Opaline":"night", "VITAL-Wellbeing":"night",
-};
-const taskSlot = id => plannerData.settings.taskSlots?.[id] || DEFAULT_SLOT[id] || "anytime";
-let planArrange = false;
-
-// مهام اليوم: كل الأساسيات المجدولة + المُدرجة يدويًا + مهام صندوق اليوم (نفس قواعد One focus)
-function dayPlanEntries(k, f){
-  return allTaskEntries().filter(e => {
-    const m = taskMeta(e.id), t = peekDayTask(e.id, k);
-    if (m.archived || t?.deleted || !isEntryVisible(e)) return false;
-    if (f.box && entryBox(e) === f.box) return isScheduled(e, k);
-    if (t?.essAdd) return true;
-    return m.layer === "essential" && isScheduled(e, k);
-  });
-}
-function planRow(e, k){
-  const guest = !!peekDayTask(e.id, k)?.essAdd;
-  const row = buildTaskRow(e, guest ? { status: essCount(e), guest: true, onDel: r => removeEssGuest(e, r) } : { status: essCount(e) });
-  row.classList.add("pl-row");
-  row.style.setProperty("--bx", BOX_COLORS[entryBox(e)] || "var(--ink-faint)");
-  return row;
-}
-function renderPlanLayout(lay){
-  const k = getViewingDateKey(), f = focusFor(k), wrap = el.boxesWrap;
-  wrap.classList.add("wf", "pl-" + lay);
-  if (lay === "timeline") {
-    // لافتة اليوم للهوية فقط (بلا فتح صندوق وبلا زر العرض الكلاسيكي)
-    const ban = buildFocusBanner(f).cloneNode(true);
-    ban.classList.remove("tappable");
-    ban.querySelectorAll(".fb-caret, .fb-switch").forEach(x => x.remove());
-    wrap.appendChild(ban);
-  }
-  if (plannerData.settings.travelMode) {
-    const tl = document.createElement("div");
-    tl.className = "travel-line";
-    tl.innerHTML = `<span>✈︎</span> ${TRAVEL_LINES[f.day] || ""}`;
-    wrap.appendChild(tl);
-  }
-  const veiled = state.velvetOn || state.phase.key === "DORMANCY";
-  if (veiled) {
-    const veil = document.createElement("div");
-    veil.className = "veil" + (state.veilOpen ? " open" : "");
-    veil.textContent = state.velvetOn ? "🌂" : "❄️";
-    veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
-    wrap.appendChild(veil);
-    if (!state.veilOpen) return;
-  }
-  const list = dayPlanEntries(k, f);
-
-  if (lay === "minimal") {
-    const done = list.filter(e => peekDayTask(e.id, k)?.completed).length;
-    const head = document.createElement("div");
-    head.className = "pl-min-head";
-    head.innerHTML = `<span>${done} of ${list.length}</span><i><b style="width:${list.length ? done / list.length * 100 : 0}%"></b></i>`;
-    wrap.appendChild(head);
-    const g = document.createElement("div");
-    g.className = "pl-list";
-    // صندوق اليوم أولًا ثم الأساسيات
-    [...list.filter(e => f.box && entryBox(e) === f.box), ...list.filter(e => !(f.box && entryBox(e) === f.box))].forEach(e => g.appendChild(planRow(e, k)));
-    wrap.appendChild(g);
-  } else {
-    const isToday = k === todayDateKey(), h = new Date().getHours(), hh = h < 5 ? h + 24 : h;
-    PLAN_SLOTS.forEach(sl => {
-      const items = list.filter(e => taskSlot(e.id) === sl.key);
-      if (!items.length && !planArrange) return;
-      const now = isToday && sl.from !== undefined && hh >= sl.from && hh < sl.to;
-      const sec = document.createElement("div");
-      sec.className = "pl-sec" + (now ? " now" : "");
-      sec.innerHTML = `<span class="sym">${sl.sym}</span>${sl.name}${now ? `<em>now</em>` : ""}`;
-      wrap.appendChild(sec);
-      const g = document.createElement("div");
-      g.className = "pl-list";
-      items.forEach(e => {
-        if (!planArrange) { g.appendChild(planRow(e, k)); return; }
-        const r = document.createElement("div");
-        r.className = "pl-arr";
-        r.innerHTML = `<span class="t-icon">${entryIcon(e)}</span><span class="t">${escapeHTML(e.label || e.title)}</span>
-          <span class="pl-chips">${PLAN_SLOTS.map(x => `<i class="${x.key === sl.key ? "on" : ""}" data-slot="${x.key}" title="${x.name}">${x.sym}</i>`).join("")}</span>`;
-        r.querySelectorAll("[data-slot]").forEach(c => c.addEventListener("click", () => {
-          plannerData.settings.taskSlots ??= {};
-          plannerData.settings.taskSlots[e.id] = c.dataset.slot;
-          scheduleSave(); renderBoxes();
-        }));
-        g.appendChild(r);
-      });
-      wrap.appendChild(g);
-    });
-    const arr = document.createElement("div");
-    arr.className = "pl-arrange";
-    arr.textContent = planArrange ? "Done" : "Arrange times";
-    arr.addEventListener("click", () => { planArrange = !planArrange; renderBoxes(); });
-    wrap.appendChild(arr);
-  }
-  if (planArrange && lay === "timeline") return;
-  wrap.appendChild(buildEssAdder(f));
-  // ◇ و ♡ كما في One focus: أيقونتان صغيرتان تفتحان الاختياري والمبهج
-  if (!f.rest) {
-    const L = key => LAYERS.find(x => x.key === key);
-    const notDayBox = f.box ? (e => entryBox(e) === f.box) : null;
-    const row = document.createElement("div");
-    row.className = "coll-sub";
-    const opt = collToggle("optional", L("optional"), "Optional");
-    const joy = collToggle("joy", L("joy"), "Joy");
-    row.append(opt.el, joy.el);
-    wrap.appendChild(row);
-    [[opt, "optional"], [joy, "joy"]].forEach(([t, key]) => {
-      if (!t.open) return;
-      const head = document.createElement("div");
-      head.className = "coll-head";
-      head.innerHTML = layerIcon(key);
-      wrap.appendChild(head);
-      const c = buildCollection(key, { except: notDayBox });
-      if (c) wrap.appendChild(c);
-    });
-  }
-}
-
 function renderBoxes(){ renderBoxesInner(); renderChest(); }
 function renderBoxesInner(){
   el.boxesWrap.innerHTML = "";
-  el.boxesWrap.classList.remove("wf", "pl-timeline", "pl-minimal");
+  el.boxesWrap.classList.remove("wf");
   if (plannerData.settings.velvetVioletOn) { renderVV(); return; }
   document.getElementById("vvWrap").innerHTML = "";
-  const lay = dayLayout();
-  if (lay === "timeline" || lay === "minimal") { renderPlanLayout(lay); return; }
   if (weeklyFocusOn()) { renderWeeklyFocus(); return; }
 
   // العرض الكلاسيكي — مع خيط صغير للعودة إلى Weekly Focus
@@ -6387,8 +6191,7 @@ function renderSettings(){
       <div class="set-row" data-act="icon"><span class="ic">◌</span><span class="lb">App icon<small>Colour and symbol for the home screen</small></span><span class="go">›</span></div>
     </div></div>
     <div class="set-group"><div class="set-h">Daily</div><div class="set-card">
-      <div class="set-row nohover set-lay-h"><span class="ic">✦</span><span class="lb">Day layout<small>How your plan looks on Today</small></span></div>
-      <div class="set-layouts">${DAY_LAYOUTS.map(L => `<div class="set-layout ${dayLayout() === L.key ? "on" : ""}" data-layout="${L.key}">${LAYOUT_SKETCH[L.key]}<span class="nm">${L.name}</span><span class="tn">${L.sub}</span></div>`).join("")}</div>
+      <div class="set-row" data-act="weekly"><span class="ic">✦</span><span class="lb">One day · One focus<small>Off shows the classic five-box view on Today</small></span>${sw(weeklyFocusOn())}</div>
       <div class="set-row" data-act="imm"><span class="ic">◎</span><span class="lb">Monthly focus on Today<small>A small line with this month's immersion</small></span>${sw(!!S.immersionOnToday)}</div>
       <div class="set-row" data-act="travel"><span class="ic">✈︎</span><span class="lb">Travel mode<small>Lighter days, same identities</small></span>${sw(!!S.travelMode)}</div>
       <div class="set-row" data-act="velvet"><span class="ic">🪩</span><span class="lb">Velvet mode<small>Turn the whole day velvet — soft and veiled</small></span>${sw(!!state.velvetOn)}</div>
@@ -6410,7 +6213,7 @@ function renderSettings(){
   on('[data-act="sync"]', () => { S.autoSeasonSync = !S.autoSeasonSync; updateUI(); renderSettings(); });
   b.querySelectorAll("[data-ts]").forEach(t => t.onclick = () => { S.textSize = t.dataset.ts; if (S.textSize === "default") delete S.textSize; scheduleSave(); applyTextSize(); renderSettings(); });
   on('[data-act="icon"]', () => document.getElementById("iconLink").click());
-  b.querySelectorAll("[data-layout]").forEach(t => t.onclick = () => { setDayLayout(t.dataset.layout); renderSettings(); });
+  on('[data-act="weekly"]', () => { S.weeklyFocusOn = !weeklyFocusOn(); updateTasksUI(); renderSettings(); });
   on('[data-act="imm"]', () => { S.immersionOnToday = !S.immersionOnToday; scheduleSave(); renderTodayHead(); renderSettings(); });
   on('[data-act="velvet"]', () => { state.velvetOn = !state.velvetOn; state.veilOpen = false; updateUI(); renderSettings(); });
   on('[data-act="travel"]', () => { S.travelMode = !S.travelMode; updateTasksUI(); renderSettings(); });
