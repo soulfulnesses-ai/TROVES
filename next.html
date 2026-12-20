@@ -477,6 +477,7 @@
   .cz-row.child .cz-lname{ font-size:13px; color:var(--ink-dim); }
   .cz-row.child::before{ content:"↳"; position:absolute; margin-left:-18px; color:var(--ink-faint); font-size:12px; }
   .cz-row.none{ opacity:.5; padding:12px 0; }
+  .cz-btn.nest{ width:auto; min-width:30px; padding:0 9px; border-radius:14px; font-size:13px; }
   .note-link{ margin-top:14px; font-size:13px; letter-spacing:.06em; color:var(--gold); opacity:.8; cursor:pointer; text-align:center; padding:8px; }
   .cz-tic{ width:26px; text-align:center; font-size:16px; flex:none; }
   .cz-lname{ flex:1; font-size:14px; color:var(--ink); }
@@ -3310,8 +3311,11 @@ function applyCustom(){
   BOXES.forEach((b, i) => { const o = c.boxes?.[b.key] || {}; b.name = o.name || BOX_BASE[i].name; b.emoji = o.emoji || BOX_BASE[i].emoji; });
   WEEK_FOCUS.forEach((f, i) => { const o = c.days?.[f.day] || {}; f.name = o.name || DAY_BASE[i].name; f.line = o.line != null ? o.line : DAY_BASE[i].line; });
   // مهام صفحات الملاحظات التي أُضيفت لها قائمة من Customize (قائمة تبدأ فارغة)
+  // وقوائم داخل العناصر (مثل Home › Cleaning › Living room) ومعرّفها "الأب>مفتاح العنصر"
   (c.noteLists || []).forEach(id => {
     if (SUB_BASE[id]) return;
+    const cut = id.lastIndexOf(">");
+    if (cut > 0) { if (SUB_BASE[id.slice(0, cut)]) SUB_BASE[id] = { title: "", items: [], dynamic: true, parent: id.slice(0, cut), pkey: id.slice(cut + 1) }; return; }
     const e = allTaskEntries().find(t => t.id === id);
     if (e) SUB_BASE[id] = { title: e.title, items: [], dynamic: true };
   });
@@ -3319,14 +3323,21 @@ function applyCustom(){
     if (base.dynamic && !SUBLISTS[id]) SUBLISTS[id] = { title: base.title, items: [] };
     const def = SUBLISTS[id];
     const hidden = new Set(c.subHidden?.[id] || []), names = c.subNames?.[id] || {};
-    def.title = c.names?.[id] || base.title;
+    def.title = c.names?.[id] || (base.parent ? (SUBLISTS[base.parent]?.items.find(i => i.key === base.pkey)?.label || base.title) : base.title);
+    if (base.parent) base.title = def.title;
     def.items = [
       ...base.items.filter(i => !hidden.has(i.key)).map(i => names[i.key] ? { ...i, label: names[i.key] } : i),
       ...(c.subAdd?.[id] || []).filter(x => !hidden.has(x.key)).map(x => ({ key: x.key, label: names[x.key] || x.label, fixed: false, added: true })),
     ];
   });
   // قائمة ملاحظات بلا عناصر ظاهرة: تعود المهمة لصفحة الملاحظات كما كانت
-  Object.entries(SUB_BASE).forEach(([id, base]) => { if (base.dynamic && !SUBLISTS[id]?.items.length) delete SUBLISTS[id]; });
+  Object.entries(SUB_BASE).reverse().forEach(([id, base]) => {
+    if (!base.dynamic) return;
+    if (!SUBLISTS[id]?.items.length) { delete SUBLISTS[id]; return; }
+    // عنصر له قائمة داخلية: يفتحها (مع عدّاد) مثل Velvet › Face care
+    const arr = base.parent && SUBLISTS[base.parent]?.items, j = arr ? arr.findIndex(i => i.key === base.pkey) : -1;
+    if (j >= 0 && !arr[j].opens) arr[j] = { ...arr[j], opens: id }; // نسخة: لا نغيّر الأصل
+  });
   applySubItems(); // يعيد عناصر المخزن (Velvet / Titivate) فوق القائمة
 }
 function addSubItem(listId, label){
@@ -3375,13 +3386,15 @@ function closeAdhkarTracker(){
 
 // قائمة أُضيفت لمهمة ملاحظات: رابط صغير لصفحة الملاحظات القديمة داخل القائمة
 function noteLinkFor(listId){
-  if (!SUB_BASE[listId]?.dynamic) return;
+  const base = SUB_BASE[listId];
+  if (!base?.dynamic || base.parent) return;
   const list = document.getElementById("adhkarList");
   if (!list || list.querySelector(".note-link")) return;
+  const e = allTaskEntries().find(t => t.id === listId), todo = TASK_TODOS.has(listId);
   const a = document.createElement("div");
-  a.className = "note-link";
-  a.textContent = "✎ Notes";
-  a.addEventListener("click", () => { const e = allTaskEntries().find(t => t.id === listId); openNote(listId, e?.title || listId); });
+  a.className = "note-link" + (todo ? " todo" : "");
+  a.textContent = todo ? `To-do ${todoCount("todo:" + listId)}›` : "✎ Notes";
+  a.addEventListener("click", () => todo ? openTodo("todo:" + listId, e?.label || e?.title) : openNote(listId, e?.label || e?.title || listId));
   list.appendChild(a);
 }
 function renderAdhkarList(){
@@ -6116,7 +6129,7 @@ function renderCustomize(b){
     // كل المهام بترتيبها في التطبيق (صندوقًا صندوقًا، بدءًا من Orison)، وتحت كل مهمة قوائمها الداخلية
     html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Every task in its order — choose one to rename, add or hide the items inside it</div>`;
     const editable = new Set(czEditableLists().filter(id => !SUB_BASE[id].dynamic));
-    const childLists = id => (SUB_BASE[id]?.items || []).map(i => i.opens).filter(o => o && editable.has(o));
+    const childLists = id => (SUBLISTS[id]?.items || []).filter(i => !i.custom).map(i => i.opens).filter(o => o && SUB_BASE[o] && !o.startsWith("FLUFFY-Titivate:"));
     const listRow = (id, depth) => `<div class="cz-row link ${depth ? "child" : ""}" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`
       + childLists(id).map(ch => listRow(ch, depth + 1)).join("");
     BOXES.forEach(box => {
@@ -6127,12 +6140,15 @@ function renderCustomize(b){
           html += `<div class="cz-row link" data-list="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${SUBLISTS[e.id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`;
           html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         } else if (TASK_TODOS.has(e.id)) {
-          html += `<div class="cz-row link" data-lib="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${getLibrary("todo:" + e.id).length} ready</span><span class="go">›</span></div>`;
+          const n = SUBLISTS[e.id]?.items.filter(i => !i.custom).length || 0;
+          html += `<div class="cz-row link" data-notelist="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n + " fixed · " : ""}${getLibrary("todo:" + e.id).length} ready</span><span class="go">›</span></div>`;
+          html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         } else if (e.id === "SANCTUM-Orison") {
           html += `<div class="cz-row link" data-prayer="1">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">prayers & sunnah</span><span class="go">›</span></div>`;
         } else {
           const n = SUBLISTS[e.id]?.items.filter(i => !i.custom).length || 0;
           html += `<div class="cz-row link" data-notelist="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n : "notes · add a list"}</span><span class="go">›</span></div>`;
+          html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         }
       });
       html += `</div>`;
@@ -6140,21 +6156,35 @@ function renderCustomize(b){
   } else if (P.page === "lib") {
     // العناصر الجاهزة لصفحات To-do (Home · Clever · Driving · Declutter)
     const id = P.lib, lib = getLibrary("todo:" + id), e = allTaskEntries().find(t => t.id === id);
-    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(e?.label || id)}</div><div class="cz-sub">Ready items you add to the day with one tap — each day keeps what you wrote</div><div class="cz-card">`;
+    html = back((e?.label || "LISTS").toUpperCase(), { page: "list", list: id }) + `<div class="cz-title">${escapeHTML(e?.label || id)}</div><div class="cz-sub">Ready items you add to the day with one tap — each day keeps what you wrote</div><div class="cz-card">`;
     html += lib.map((x, i) => `<div class="cz-row"><input class="cz-name" value="${escapeHTML(x)}" data-libname="${i}"><span class="cz-btn x" data-libdel="${i}">✕</span></div>`).join("");
     html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New ready item…" data-libnew="1" enterkeyhint="done"></div></div>`;
   } else if (P.page === "list") {
-    const id = P.list, def = SUBLISTS[id] || { title: c.names?.[id] || SUB_BASE[id].title }, hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
+    const id = P.list, base = SUB_BASE[id], def = SUBLISTS[id] || { title: c.names?.[id] || base.title }, hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
     const allItems = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || []).map(x => ({ ...x, added: true }))];
-    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(def.title)}</div><div class="cz-sub">${SUB_BASE[id].dynamic ? "Add items to turn this notes page into a daily checklist — your notes stay inside it. Hide every item to return to notes only." : "✕ hides an item from now on — what you logged before stays"}</div><div class="cz-card">`;
+    const isTodo = TASK_TODOS.has(id);
+    const sub = base.parent ? "Items inside this one — tick them on the day; ✕ hides from now on"
+      : isTodo ? "Fixed tasks shown every day — tap › on one to put tasks inside it (Cleaning › Living room). Your to-do page stays one tap away."
+      : base.dynamic ? "Add items to turn this notes page into a daily checklist — your notes stay inside it. Tap › to put tasks inside an item. Hide every item to return to notes only."
+      : "✕ hides an item from now on — what you logged before stays · › puts tasks inside an item";
+    html = (base.parent ? back(SUB_BASE[base.parent]?.title?.toUpperCase() || "BACK", { page: "list", list: base.parent }) : back("LISTS", { page: "lists" }))
+      + `<div class="cz-title">${escapeHTML(def.title)}</div><div class="cz-sub">${sub}</div><div class="cz-card">`;
+    const live = Object.fromEntries((SUBLISTS[id]?.items || []).map(i => [i.key, i]));
+    const nest = i => { // › قائمة داخلية لعنصر (إلا العناصر التي تفتح صفحة خاصة أصلًا)
+      const op = live[i.key]?.opens, mine = id + ">" + i.key;
+      if (CZ_NO_ADD.has(id) || (op && op !== mine && !SUB_BASE[op])) return "";
+      const target = op || mine, n = SUBLISTS[target]?.items.filter(x => !x.custom).length || 0;
+      return `<span class="cz-btn nest" data-nest="${escapeHTML(target)}">${n ? n + " " : ""}›</span>`;
+    };
     html += allItems.filter(i => !hid.includes(i.key)).map(i => `<div class="cz-row">
       <input class="cz-name" value="${escapeHTML(names[i.key] || i.label)}" data-iname="${escapeHTML(i.key)}">
       ${names[i.key] ? `<span class="cz-reset" data-ireset="${escapeHTML(i.key)}">↺</span>` : ""}
-      <span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
+      ${nest(i)}<span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
     if (!CZ_NO_ADD.has(id)) html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New item…" data-newitem="1" enterkeyhint="done"></div>`;
     const hiddenItems = allItems.filter(i => hid.includes(i.key));
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
     html += `</div>`;
+    if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${id}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
   } else if (P.page === "days") {
     html = back("SETTINGS", null) + `<div class="cz-title">Days of the week</div><div class="cz-sub">Each day keeps its box and its rhythm — only the words change</div>`;
     WEEK_FOCUS.forEach(f => {
@@ -6213,6 +6243,11 @@ function renderCustomize(b){
     const id = x.dataset.notelist;
     c.noteLists ??= []; if (!c.noteLists.includes(id)) c.noteLists.push(id);
     applyCustom();
+    czPage = { page: "list", list: id }; renderSettings(); window.scrollTo(0, 0);
+  });
+  q("[data-nest]", x => {
+    const id = x.dataset.nest;
+    if (!SUB_BASE[id]) { c.noteLists ??= []; if (!c.noteLists.includes(id)) c.noteLists.push(id); applyCustom(); }
     czPage = { page: "list", list: id }; renderSettings(); window.scrollTo(0, 0);
   });
   q("[data-lib]", x => { czPage = { page: "lib", lib: x.dataset.lib }; renderSettings(); window.scrollTo(0, 0); });
