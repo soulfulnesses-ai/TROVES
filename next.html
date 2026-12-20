@@ -477,6 +477,7 @@
   .cz-row.child .cz-lname{ font-size:13px; color:var(--ink-dim); }
   .cz-row.child::before{ content:"↳"; position:absolute; margin-left:-18px; color:var(--ink-faint); font-size:12px; }
   .cz-row.none{ opacity:.5; padding:12px 0; }
+  .note-link{ margin-top:14px; font-size:13px; letter-spacing:.06em; color:var(--gold); opacity:.8; cursor:pointer; text-align:center; padding:8px; }
   .cz-tic{ width:26px; text-align:center; font-size:16px; flex:none; }
   .cz-lname{ flex:1; font-size:14px; color:var(--ink); }
   .cz-count{ font-size:11px; color:var(--ink-faint); }
@@ -3308,7 +3309,14 @@ function applyCustom(){
   const c = plannerData.custom || {};
   BOXES.forEach((b, i) => { const o = c.boxes?.[b.key] || {}; b.name = o.name || BOX_BASE[i].name; b.emoji = o.emoji || BOX_BASE[i].emoji; });
   WEEK_FOCUS.forEach((f, i) => { const o = c.days?.[f.day] || {}; f.name = o.name || DAY_BASE[i].name; f.line = o.line != null ? o.line : DAY_BASE[i].line; });
+  // مهام صفحات الملاحظات التي أُضيفت لها قائمة من Customize (قائمة تبدأ فارغة)
+  (c.noteLists || []).forEach(id => {
+    if (SUB_BASE[id]) return;
+    const e = allTaskEntries().find(t => t.id === id);
+    if (e) SUB_BASE[id] = { title: e.title, items: [], dynamic: true };
+  });
   Object.entries(SUB_BASE).forEach(([id, base]) => {
+    if (base.dynamic && !SUBLISTS[id]) SUBLISTS[id] = { title: base.title, items: [] };
     const def = SUBLISTS[id];
     const hidden = new Set(c.subHidden?.[id] || []), names = c.subNames?.[id] || {};
     def.title = c.names?.[id] || base.title;
@@ -3317,6 +3325,8 @@ function applyCustom(){
       ...(c.subAdd?.[id] || []).filter(x => !hidden.has(x.key)).map(x => ({ key: x.key, label: names[x.key] || x.label, fixed: false, added: true })),
     ];
   });
+  // قائمة ملاحظات بلا عناصر ظاهرة: تعود المهمة لصفحة الملاحظات كما كانت
+  Object.entries(SUB_BASE).forEach(([id, base]) => { if (base.dynamic && !SUBLISTS[id]?.items.length) delete SUBLISTS[id]; });
   applySubItems(); // يعيد عناصر المخزن (Velvet / Titivate) فوق القائمة
 }
 function addSubItem(listId, label){
@@ -3363,6 +3373,17 @@ function closeAdhkarTracker(){
   renderBoxes();
 }
 
+// قائمة أُضيفت لمهمة ملاحظات: رابط صغير لصفحة الملاحظات القديمة داخل القائمة
+function noteLinkFor(listId){
+  if (!SUB_BASE[listId]?.dynamic) return;
+  const list = document.getElementById("adhkarList");
+  if (!list || list.querySelector(".note-link")) return;
+  const a = document.createElement("div");
+  a.className = "note-link";
+  a.textContent = "✎ Notes";
+  a.addEventListener("click", () => { const e = allTaskEntries().find(t => t.id === listId); openNote(listId, e?.title || listId); });
+  list.appendChild(a);
+}
 function renderAdhkarList(){
   if (!activeSublist) return;
   const def = SUBLISTS[activeSublist];
@@ -3420,6 +3441,7 @@ function renderAdhkarList(){
     }
   }
   list.innerHTML = html;
+  noteLinkFor(activeSublist);
 
   document.getElementById("subAddGlyph")?.addEventListener("click", () => {
     subAdding = !subAdding; subArm = null; renderAdhkarList();
@@ -6093,7 +6115,7 @@ function renderCustomize(b){
   } else if (P.page === "lists") {
     // كل المهام بترتيبها في التطبيق (صندوقًا صندوقًا، بدءًا من Orison)، وتحت كل مهمة قوائمها الداخلية
     html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Every task in its order — choose one to rename, add or hide the items inside it</div>`;
-    const editable = new Set(czEditableLists());
+    const editable = new Set(czEditableLists().filter(id => !SUB_BASE[id].dynamic));
     const childLists = id => (SUB_BASE[id]?.items || []).map(i => i.opens).filter(o => o && editable.has(o));
     const listRow = (id, depth) => `<div class="cz-row link ${depth ? "child" : ""}" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`
       + childLists(id).map(ch => listRow(ch, depth + 1)).join("");
@@ -6109,7 +6131,8 @@ function renderCustomize(b){
         } else if (e.id === "SANCTUM-Orison") {
           html += `<div class="cz-row link" data-prayer="1">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">prayers & sunnah</span><span class="go">›</span></div>`;
         } else {
-          html += `<div class="cz-row none">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">notes page</span></div>`;
+          const n = SUBLISTS[e.id]?.items.filter(i => !i.custom).length || 0;
+          html += `<div class="cz-row link" data-notelist="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n : "notes · add a list"}</span><span class="go">›</span></div>`;
         }
       });
       html += `</div>`;
@@ -6121,9 +6144,9 @@ function renderCustomize(b){
     html += lib.map((x, i) => `<div class="cz-row"><input class="cz-name" value="${escapeHTML(x)}" data-libname="${i}"><span class="cz-btn x" data-libdel="${i}">✕</span></div>`).join("");
     html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New ready item…" data-libnew="1" enterkeyhint="done"></div></div>`;
   } else if (P.page === "list") {
-    const id = P.list, def = SUBLISTS[id], hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
+    const id = P.list, def = SUBLISTS[id] || { title: c.names?.[id] || SUB_BASE[id].title }, hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
     const allItems = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || []).map(x => ({ ...x, added: true }))];
-    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(def.title)}</div><div class="cz-sub">✕ hides an item from now on — what you logged before stays</div><div class="cz-card">`;
+    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(def.title)}</div><div class="cz-sub">${SUB_BASE[id].dynamic ? "Add items to turn this notes page into a daily checklist — your notes stay inside it. Hide every item to return to notes only." : "✕ hides an item from now on — what you logged before stays"}</div><div class="cz-card">`;
     html += allItems.filter(i => !hid.includes(i.key)).map(i => `<div class="cz-row">
       <input class="cz-name" value="${escapeHTML(names[i.key] || i.label)}" data-iname="${escapeHTML(i.key)}">
       ${names[i.key] ? `<span class="cz-reset" data-ireset="${escapeHTML(i.key)}">↺</span>` : ""}
@@ -6186,6 +6209,12 @@ function renderCustomize(b){
   });
   // القوائم الداخلية
   q("[data-list]", x => { czPage = { page: "list", list: x.dataset.list }; renderSettings(); window.scrollTo(0, 0); });
+  q("[data-notelist]", x => {
+    const id = x.dataset.notelist;
+    c.noteLists ??= []; if (!c.noteLists.includes(id)) c.noteLists.push(id);
+    applyCustom();
+    czPage = { page: "list", list: id }; renderSettings(); window.scrollTo(0, 0);
+  });
   q("[data-lib]", x => { czPage = { page: "lib", lib: x.dataset.lib }; renderSettings(); window.scrollTo(0, 0); });
   q("[data-prayer]", () => openPrayerTracker());
   if (P.page === "lib") {
