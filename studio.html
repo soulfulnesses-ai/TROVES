@@ -473,6 +473,11 @@
   .cz-row{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid color-mix(in srgb, var(--card-line) 55%, transparent); }
   .cz-row:last-child{ border-bottom:none; }
   .cz-row.link{ cursor:pointer; padding:12px 0; }
+  .cz-row.child{ padding-left:44px; }
+  .cz-row.child .cz-lname{ font-size:13px; color:var(--ink-dim); }
+  .cz-row.child::before{ content:"↳"; position:absolute; margin-left:-18px; color:var(--ink-faint); font-size:12px; }
+  .cz-row.none{ opacity:.5; padding:12px 0; }
+  .cz-tic{ width:26px; text-align:center; font-size:16px; flex:none; }
   .cz-lname{ flex:1; font-size:14px; color:var(--ink); }
   .cz-count{ font-size:11px; color:var(--ink-faint); }
   .cz-row .go{ color:var(--ink-faint); }
@@ -6086,9 +6091,35 @@ function renderCustomize(b){
     });
     html += `<div class="cz-resetall" data-resetall="tasks">Reset names, emojis & order</div>`;
   } else if (P.page === "lists") {
-    html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Choose a list to rename, add or hide its items</div><div class="cz-card">`;
-    html += czEditableLists().map(id => `<div class="cz-row link" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`).join("");
-    html += `</div>`;
+    // كل المهام بترتيبها في التطبيق (صندوقًا صندوقًا، بدءًا من Orison)، وتحت كل مهمة قوائمها الداخلية
+    html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Every task in its order — choose one to rename, add or hide the items inside it</div>`;
+    const editable = new Set(czEditableLists());
+    const childLists = id => (SUB_BASE[id]?.items || []).map(i => i.opens).filter(o => o && editable.has(o));
+    const listRow = (id, depth) => `<div class="cz-row link ${depth ? "child" : ""}" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`
+      + childLists(id).map(ch => listRow(ch, depth + 1)).join("");
+    BOXES.forEach(box => {
+      html += `<div class="cz-card" style="--bx:${BOX_COLORS[box.key]}"><div class="cz-dayk">${escapeHTML(box.name.toUpperCase())}</div>`;
+      boxEntries(box.key).forEach(e => {
+        const ic = `<span class="cz-tic">${entryIcon(e)}</span>`;
+        if (editable.has(e.id)) {
+          html += `<div class="cz-row link" data-list="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${SUBLISTS[e.id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`;
+          html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
+        } else if (TASK_TODOS.has(e.id)) {
+          html += `<div class="cz-row link" data-lib="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${getLibrary("todo:" + e.id).length} ready</span><span class="go">›</span></div>`;
+        } else if (e.id === "SANCTUM-Orison") {
+          html += `<div class="cz-row link" data-prayer="1">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">prayers & sunnah</span><span class="go">›</span></div>`;
+        } else {
+          html += `<div class="cz-row none">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">notes page</span></div>`;
+        }
+      });
+      html += `</div>`;
+    });
+  } else if (P.page === "lib") {
+    // العناصر الجاهزة لصفحات To-do (Home · Clever · Driving · Declutter)
+    const id = P.lib, lib = getLibrary("todo:" + id), e = allTaskEntries().find(t => t.id === id);
+    html = back("LISTS", { page: "lists" }) + `<div class="cz-title">${escapeHTML(e?.label || id)}</div><div class="cz-sub">Ready items you add to the day with one tap — each day keeps what you wrote</div><div class="cz-card">`;
+    html += lib.map((x, i) => `<div class="cz-row"><input class="cz-name" value="${escapeHTML(x)}" data-libname="${i}"><span class="cz-btn x" data-libdel="${i}">✕</span></div>`).join("");
+    html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New ready item…" data-libnew="1" enterkeyhint="done"></div></div>`;
   } else if (P.page === "list") {
     const id = P.list, def = SUBLISTS[id], hid = c.subHidden?.[id] || [], names = c.subNames?.[id] || {};
     const allItems = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || []).map(x => ({ ...x, added: true }))];
@@ -6155,6 +6186,14 @@ function renderCustomize(b){
   });
   // القوائم الداخلية
   q("[data-list]", x => { czPage = { page: "list", list: x.dataset.list }; renderSettings(); window.scrollTo(0, 0); });
+  q("[data-lib]", x => { czPage = { page: "lib", lib: x.dataset.lib }; renderSettings(); window.scrollTo(0, 0); });
+  q("[data-prayer]", () => openPrayerTracker());
+  if (P.page === "lib") {
+    const lib = getLibrary("todo:" + P.lib);
+    q("[data-libname]", x => { const v = x.value.trim(); if (v) lib[+x.dataset.libname] = v; else lib.splice(+x.dataset.libname, 1); czSaved(); }, "change");
+    q("[data-libdel]", x => { lib.splice(+x.dataset.libdel, 1); czSaved(); });
+    q("[data-libnew]", x => { const v = x.value.trim(); if (v && !lib.some(t => t.toLowerCase() === v.toLowerCase())) lib.push(v); czSaved(); }, "change");
+  }
   if (P.page === "list") {
     const id = P.list;
     q("[data-iname]", x => { const v = x.value.trim(); ((c.subNames ??= {})[id] ??= {}); if (v) c.subNames[id][x.dataset.iname] = v; else delete c.subNames[id][x.dataset.iname]; czSaved(); }, "change");
