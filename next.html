@@ -138,7 +138,7 @@
   .bk-cloud[hidden]{ display:none; }
   .bk-cloud:not([hidden]) + .sync-toggle{ margin-inline-start:0; }
   .status-row-inline .sync-toggle{ font-size:15px; padding:4px 2px 4px 6px; }
-  .sync-toggle.on{ opacity:1; }
+  .sync-toggle.on{ opacity:.95; }
   .sync-toggle{ color:var(--ink-dim); display:inline-flex; align-items:center; }
 
   .picker{ display:none; gap:6px; margin:-10px 0 16px; flex-wrap:wrap; }
@@ -1602,7 +1602,7 @@
     <div class="checkin-btn" id="checkinBtn"><span id="cbPhase"></span></div>
     <div class="velvet-violet-badge" id="velvetVioletBadge">𐙚</div>
     <span class="bk-cloud" id="todayBackupCloud" hidden aria-label="Backup reminder">☁︎</span>
-    <span class="sync-toggle" id="syncToggle" aria-label="Auto season">🪽</span>
+    <span class="sync-toggle" id="syncToggle" aria-label="Auto season"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5C5.5 10.5 11.5 5.5 20.5 4.5c-.4 2.4-1.4 4-3 5 .8.2 1.5.2 2.2.1-1.1 2.3-2.9 3.6-5.1 4 .7.4 1.4.5 2 .4-2.2 2.6-6.8 3.9-13.1 3.5z"/><path d="M7 15.8c2.6-3 6-5.4 10.5-6.3"/><path d="M9.5 17c1.6-1.3 3.4-2.6 5.6-3.4"/></svg></span>
   </div>
 
   <div class="checkin" id="checkinCard">
