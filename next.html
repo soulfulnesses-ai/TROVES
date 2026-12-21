@@ -59,6 +59,17 @@
   .cover.filled.menu .cover-menu{ opacity:1; pointer-events:auto; }
   .cover .cover-title{ position:absolute; bottom:12px; right:14px; left:14px; display:none; font-family:'Amiri',serif; font-weight:700; font-size:20px; color:#fff; text-transform:uppercase; letter-spacing:.5px; }
   .cover.filled .cover-title{ display:block; }
+  /* غلاف مربع صغير في المنتصف: الصورة كاملة بلا قصّ، وحولها نسخة مموّهة منها */
+  .cover{ width:172px; height:172px; aspect-ratio:auto; margin:0 auto 16px; border-radius:16px; }
+  .cover::before{ content:""; position:absolute; inset:-12%; background:var(--cov) center/cover no-repeat; filter:blur(14px) saturate(1.1); opacity:.9; display:none; }
+  .cover.filled::before{ display:block; }
+  .cover.filled{ background:var(--card); }
+  .cover img{ object-fit:contain; }
+  .cover .overlay{ background:linear-gradient(to top, rgba(0,0,0,.55), transparent 42%); }
+  .cover .cover-title{ bottom:9px; left:10px; right:10px; font-size:13px; letter-spacing:.8px; text-align:center; }
+  .cover .placeholder-msg .ph-name{ font-size:15px; text-align:center; padding:0 10px; }
+  .cover .cover-menu{ flex-direction:column; gap:6px; }
+  .cover .cover-menu span{ font-size:9.5px; padding:6px 14px; min-width:74px; text-align:center; }
 
   /* أدوات الفحص والمواسم */
   .checkin{ background:transparent; border:none; padding:0; margin-bottom:16px; }
@@ -4932,9 +4943,11 @@ function renderCover(){
   if (currentCover) {
     el.coverBox.classList.add("filled");
     el.coverImg.src = currentCover;
+    el.coverBox.style.setProperty("--cov", `url("${currentCover}")`);
   } else {
     el.coverBox.classList.remove("filled");
     el.coverImg.removeAttribute("src");
+    el.coverBox.style.removeProperty("--cov");
   }
   el.coverTitle.textContent = state.season.name;
   const ph = document.getElementById("coverPhName"); if (ph) ph.textContent = state.season.name; // بلا صورة: اسم الموسم بهدوء في المربع
