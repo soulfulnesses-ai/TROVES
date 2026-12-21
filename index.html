@@ -6101,6 +6101,35 @@ let czPage = null;
 const CZ_NO_ADD = new Set(["VITAL-Water", "VITAL-Purgation", "VITAL-Viands", "VITAL-Wellbeing"]); // قوائم بمنطق خاص: تعديل الأسماء فقط
 const czEditableLists = () => Object.keys(SUB_BASE).filter(id => !id.startsWith("FLUFFY-Titivate:"));
 function czSaved(){ applyCustom(); applyEmojis(); scheduleSave(); updateTasksUI(); renderSettings(); }
+// مفتاح عنصر جديد فريد داخل قائمة
+function czNewKey(listId, label){
+  const c = CZ(), all = [...(SUB_BASE[listId]?.items || []), ...(c.subAdd?.[listId] || [])];
+  let key = "a" + label.replace(/[^\p{L}\p{N}]/gu, ""), n = 2;
+  while (all.some(i => i.key === key)) key = key.replace(/\d*$/, "") + n++;
+  return key;
+}
+// نسخ عنصر بكل ما بداخله (وما بداخل ما بداخله) إلى نفس القائمة أو قائمة أخرى
+function czDupItem(fromList, item, toList = fromList, label){
+  const c = CZ();
+  if (!label) { // Cleaning → Cleaning 2 → Cleaning 3…
+    const all = [...(SUB_BASE[toList]?.items || []), ...(c.subAdd?.[toList] || [])].map(i => (c.subNames?.[toList]?.[i.key] || i.label).toLowerCase());
+    const stem = item.label.replace(/ \d+$/, ""); let n = 2;
+    while (all.includes(`${stem} ${n}`.toLowerCase())) n++;
+    label = `${stem} ${n}`;
+  }
+  const key = czNewKey(toList, label), arr = ((c.subAdd ??= {})[toList] ??= []);
+  // النسخة تأتي مباشرة بعد الأصل (وبعد نسخه السابقة) إن كان الأصل مضافًا
+  let at = toList === fromList ? arr.findIndex(x => x.key === item.key) : -1;
+  if (at >= 0) { const stem = item.label.replace(/ \d+$/, "").toLowerCase(); while (arr[at + 1] && arr[at + 1].label.replace(/ \d+$/, "").toLowerCase() === stem) at++; arr.splice(at + 1, 0, { key, label }); }
+  else arr.push({ key, label });
+  const src = item.opens && SUB_BASE[item.opens] && SUBLISTS[item.opens];
+  if (src) {
+    const child = toList + ">" + key;
+    (c.noteLists ??= []).push(child);
+    applyCustom(); // ينشئ القائمة الجديدة قبل ملئها
+    src.items.filter(i => !i.custom).forEach(i => czDupItem(item.opens, i, child, i.label));
+  }
+}
 function renderCustomize(b){
   const P = czPage, c = CZ();
   const back = (label, to) => `<div class="cz-back" data-czto='${JSON.stringify(to)}'>‹ ${label}</div>`;
@@ -6179,7 +6208,7 @@ function renderCustomize(b){
     html += allItems.filter(i => !hid.includes(i.key)).map(i => `<div class="cz-row">
       <input class="cz-name" value="${escapeHTML(names[i.key] || i.label)}" data-iname="${escapeHTML(i.key)}">
       ${names[i.key] ? `<span class="cz-reset" data-ireset="${escapeHTML(i.key)}">↺</span>` : ""}
-      ${nest(i)}<span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
+      ${CZ_NO_ADD.has(id) ? "" : `<span class="cz-btn" data-idup="${escapeHTML(i.key)}" title="Duplicate">⧉</span>`}${nest(i)}<span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
     if (!CZ_NO_ADD.has(id)) html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New item…" data-newitem="1" enterkeyhint="done"></div>`;
     const hiddenItems = allItems.filter(i => hid.includes(i.key));
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
@@ -6264,6 +6293,7 @@ function renderCustomize(b){
     q("[data-ireset]", x => { delete c.subNames?.[id]?.[x.dataset.ireset]; czSaved(); });
     q("[data-ihide]", x => { const h = ((c.subHidden ??= {})[id] ??= []); if (!h.includes(x.dataset.ihide)) h.push(x.dataset.ihide); czSaved(); });
     q("[data-irestore]", x => { c.subHidden[id] = (c.subHidden[id] || []).filter(k => k !== x.dataset.irestore); czSaved(); });
+    q("[data-idup]", x => { const it = SUBLISTS[id]?.items.find(i => i.key === x.dataset.idup); if (it) { czDupItem(id, it); czSaved(); } });
     q("[data-newitem]", x => {
       const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
       const all = [...SUB_BASE[id].items, ...(c.subAdd?.[id] || [])];
