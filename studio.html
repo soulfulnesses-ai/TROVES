@@ -1437,6 +1437,45 @@
   .ch-covermenu span + span{ border-top:1px solid var(--card-line); }
   .ch-card.soon{ cursor:default; background:transparent; border-style:dashed; opacity:.6; }
   .ch-plus{ width:34px; text-align:center; font-size:22px; color:var(--ink-faint); }
+  /* لوحات يدوية */
+  .ch-card.new{ background:transparent; border-style:dashed; opacity:.75; }
+  .ch-card.new .ch-body{ padding:14px 20px; }
+  .ch-card.new .ch-sub{ font-size:12px; letter-spacing:.18em; text-transform:uppercase; margin:0; }
+  .cb-hero-ic{ width:40px; height:40px; display:block; margin:4px auto 10px; fill:none; stroke:var(--ink-dim); stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; }
+  .cb-up{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:4px 14px; margin-bottom:14px; }
+  .cb-up > div{ display:flex; align-items:baseline; gap:10px; padding:10px 0; cursor:pointer; font-size:13.5px; }
+  .cb-up > div + div{ border-top:1px dashed var(--card-line); }
+  .cb-up span{ font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); flex:none; }
+  .cb-up b{ font-weight:500; color:var(--ink); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cb-up em{ font-style:normal; font-size:11px; color:var(--ink-faint); flex:none; }
+  .hs-cstat b.due{ font-weight:500; }
+  .cb-newcard{ background:transparent; border-style:dashed; align-items:center; justify-content:center; color:var(--ink-faint); font-size:11px; letter-spacing:.18em; text-transform:uppercase; gap:6px; }
+  .cb-newcard span{ font-size:24px; letter-spacing:0; }
+  .cb-page{ width:100%; min-height:55vh; margin-top:6px; font-size:16px; line-height:1.7; color:var(--ink); background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:14px 16px; outline:none; resize:vertical; font-family:inherit; }
+  .cb-big{ display:flex; align-items:baseline; gap:8px; justify-content:center; padding:6px 0 0; color:var(--ink); }
+  .cb-big b{ font-family:'Amiri',serif; font-size:38px; font-weight:700; }
+  .cb-big small{ font-size:13px; color:var(--ink-dim); }
+  .cb-big em{ font-style:normal; font-size:11px; color:var(--ink-faint); margin-inline-start:6px; }
+  .cb-spark{ display:block; width:100%; height:44px; margin:4px 0 14px; overflow:visible; }
+  .cb-spark polyline{ fill:none; stroke:var(--gold); stroke-width:1.4; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+  .cb-spark circle{ fill:var(--gold); }
+  .cb-row .hs-tx{ flex:1; }
+  .cb-row .hs-nm{ font-size:15px; }
+  .hs-room em b{ font-size:14px; }
+  .cb-icons{ display:flex; flex-wrap:wrap; gap:8px; }
+  .cb-icons span{ width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:14px; border:1px solid var(--card-line); color:var(--ink-dim); cursor:pointer; }
+  .cb-icons span.on{ border-color:var(--gold); background:color-mix(in srgb, var(--gold) 14%, transparent); color:var(--ink); }
+  .cb-subin{ width:100%; font-size:15px; color:var(--ink-dim); background:transparent; border:0; border-bottom:1px dashed var(--card-line); padding:10px 0 8px; outline:none; font-family:inherit; }
+  .cb-btn{ margin-top:20px; text-align:center; padding:13px; border-radius:16px; background:var(--gold); color:var(--card); font-size:12px; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; }
+  .cb-btn:active{ transform:scale(.98); }
+  .cb-soft{ color:var(--ink-dim); }
+  .cb-hint{ margin-top:8px; }
+  .cb-valrow{ display:flex; align-items:baseline; gap:10px; }
+  .cb-valrow .cb-val{ font-size:30px; }
+  .cb-valrow span{ color:var(--ink-dim); font-size:14px; flex:none; }
+  .hs-chips span.off{ opacity:.35; pointer-events:none; }
+  .cb-arch{ margin-top:8px; }
+  .cb-arch em{ cursor:pointer; color:var(--gold) !important; }
   #homeView .hs-in{ padding:0 0 30px; }
   .hs-mini{ max-height:80vh; }
   .hs-mini-title{ font-family:'Amiri',serif; font-weight:700; font-size:24px; color:var(--ink); margin:4px 0 2px; }
@@ -6164,7 +6203,7 @@ function buildAppShell(){
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
-  document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join(""); // POLARIS
+  document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join("") + `<div id="boardView" hidden></div>`; // POLARIS (+ اللوحات اليدوية)
   app.chamber = polarisLoad();
   // TROVES: الصندوق والجواهر والأحلام، ثم الصناديق الخمسة كاملة
   const tv = document.getElementById("view-troves");
@@ -6375,18 +6414,22 @@ const POLARIS_BOARDS = [
   // لوحة قادمة: تظهر بهدوء ولا تُفتح حتى تُبنى
   { key: "wealth", name: "WEALTH", sub: "Budget & more — the next board", soon: true },
 ];
-const polarisBoard = key => POLARIS_BOARDS.find(b => b.key === key && !b.soon);
+// كل اللوحات: الثابتة، ثم ما أضافته يدويًا (plannerData.boards)، ثم القادمة
+const polarisList = () => [...POLARIS_BOARDS.filter(b => !b.soon), ...cbList().filter(b => !b.archived).map(cbBoardObj), ...POLARIS_BOARDS.filter(b => b.soon)];
+const polarisBoard = key => key && polarisList().find(b => b.key === key && !b.soon);
 // حالة POLARIS محفوظة على الجهاز: آخر لوحة، ومكانك داخل كل لوحة — تعود إليه بعد إعادة فتح التطبيق
 const POLARIS_KEY = "troves_polaris";
 function polarisLoad(){
   try {
     const st = JSON.parse(localStorage.getItem(POLARIS_KEY) || "null") || { board: localStorage.getItem("troves_chamber") || null, at: {} };
     POLARIS_BOARDS.forEach(b => b.restore?.(st.at?.[b.key]));
-    return polarisBoard(st.board) ? st.board : null;
+    if (st.at?._cb?.page) cb = st.at._cb;
+    // اللوحات اليدوية تُقرأ بعد تحميل البيانات، فيُحفظ مفتاحها كما هو
+    return st.board?.startsWith("cb-") || polarisBoard(st.board) ? st.board : null;
   } catch (e) { return null; }
 }
 function polarisSave(){
-  try { localStorage.setItem(POLARIS_KEY, JSON.stringify({ board: app.chamber, at: Object.fromEntries(POLARIS_BOARDS.filter(b => b.save).map(b => [b.key, b.save()])) })); } catch (e) {}
+  try { localStorage.setItem(POLARIS_KEY, JSON.stringify({ board: app.chamber, at: { ...Object.fromEntries(POLARIS_BOARDS.filter(b => b.save).map(b => [b.key, b.save()])), _cb: cb } })); } catch (e) {}
 }
 window.addEventListener("pagehide", polarisSave);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") polarisSave(); });
@@ -6401,13 +6444,14 @@ function renderChambers(){
   const hub = document.getElementById("chambersHub");
   if (!hub) return;
   const cur = polarisBoard(app.chamber);
+  if (!cur && app.chamber) app.chamber = null; // لوحة يدوية حُذفت أو أُرشفت
   hub.hidden = !!cur;
-  POLARIS_BOARDS.forEach(b => { const v = b.view && document.getElementById(b.view); if (v) v.hidden = b !== cur; });
+  [...POLARIS_BOARDS.map(b => b.view).filter(Boolean), "boardView"].forEach(id => { const v = document.getElementById(id); if (v) v.hidden = !cur || cur.view !== id; });
   if (cur) { cur.render(); return; }
   POLARIS_BOARDS.forEach(b => b.leave?.());
   const k = getViewingDateKey();
   hub.innerHTML = `<div class="view-title"><b>POLARIS</b><i>Your guiding star</i></div>
-    <div class="ch-list">${POLARIS_BOARDS.map((ch, i) => {
+    <div class="ch-list">${polarisList().map((ch, i) => {
       if (ch.soon) return `<div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div></div></div></div>`;
       const cover = plannerData.covers?.["CH_" + ch.key];
       return `<div class="ch-card ${cover ? "has-cover" : ""}" data-chamber="${ch.key}" style="animation-delay:${i * 50}ms">
@@ -6417,11 +6461,13 @@ function renderChambers(){
         <span class="ch-coverbtn" data-chcover="${ch.key}" title="Cover">${cover ? "◐" : "◌"}</span>
         ${chArm === ch.key ? `<div class="ch-covermenu"><span data-chcv="change">${cover ? "Change cover" : "Add cover"}</span>${cover ? `<span data-chcv="remove">Remove</span>` : ""}</div>` : ""}
       </div>`; }).join("")}
-    </div>`;
+      <div class="ch-card new" data-cbnew="1"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-sub">New board</div></div></div></div>
+    </div>${cbArchivedHTML()}`;
   hub.querySelectorAll("[data-chamber]").forEach(x => x.addEventListener("click", e => {
     if (e.target.closest("[data-chcover], .ch-covermenu")) return;
     chArm = null;
     if (x.dataset.chamber === "home") { hs = { page: "dash" }; homeEdit = null; homeRec = null; } // HOME تُفتح على لوحتها الرئيسية من POLARIS
+    if (x.dataset.chamber.startsWith("cb-")) cb = { page: "board" };
     openChamber(x.dataset.chamber);
   }));
   hub.querySelectorAll("[data-chcover]").forEach(x => x.addEventListener("click", () => {
@@ -6431,6 +6477,9 @@ function renderChambers(){
   }));
   hub.querySelector('[data-chcv="change"]')?.addEventListener("click", () => chCoverInput().click());
   hub.querySelector('[data-chcv="remove"]')?.addEventListener("click", () => { delete plannerData.covers["CH_" + chArm]; chArm = null; scheduleSave(); renderChambers(); });
+  hub.querySelector("[data-cbnew]")?.addEventListener("click", () => cbOpenSheet({ type: "newboard", icon: "star" }));
+  hub.querySelector("[data-cbarch]")?.addEventListener("click", () => { cbShowArch = !cbShowArch; renderChambers(); });
+  hub.querySelectorAll("[data-cbrestore]").forEach(x => x.addEventListener("click", () => { delete cbFind(x.dataset.cbrestore).archived; scheduleSave(); renderChambers(); }));
 }
 let chArm = null, chInput = null;
 function chCoverInput(){
@@ -6451,6 +6500,270 @@ function chCoverInput(){
     r.readAsDataURL(file);
   });
   return chInput;
+}
+
+// ============================================================
+// لوحات يدوية في POLARIS — plannerData.boards = [{ id, name, sub, icon, archived, cards:[…] }]
+// كل لوحة فيها لوحات صغيرة (cards)، ولكل واحدة نوعها وسجلّها:
+//   log = سجل بتاريخ · measure = قياسات بأرقام · appt = مواعيد · note = صفحة كتابة واحدة
+// card.every = تذكير دوري بالأيام (مثل تحليل كل 3 أشهر): الموعد القادم = آخر تسجيل + المدة
+// ============================================================
+const CB_ICONS = {
+  star:   `<path d="M12 3.5l2.3 5.2 5.6.5-4.2 3.8 1.3 5.5L12 15.6l-5 2.9 1.3-5.5-4.2-3.8 5.6-.5z"/>`,
+  heart:  `<path d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10z"/>`,
+  leaf:   `<path d="M5 19c0-8 5-13.5 14-14 .3 9-5 14-12 14"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/>`,
+  book:   `<path d="M4 5.5c3-1.2 5.7-1 8 .8v13c-2.3-1.8-5-2-8-.8z"/><path d="M20 5.5c-3-1.2-5.7-1-8 .8v13c2.3-1.8 5-2 8-.8z"/>`,
+  wallet: `<rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M3.5 9.5h13.5M16 13.5h1.5"/>`,
+  plane:  `<path d="M10.5 13.5L4 11l1.5-1.5 7 .8 4-4a1.6 1.6 0 0 1 2.3 2.3l-4 4 .8 7-1.5 1.5-2.5-6.5-2.8 2.8.3 2-1.2 1.2-1.3-3-3-1.3 1.2-1.2 2 .3z"/>`,
+  palette:`<path d="M12 4a8 8 0 1 0 0 16c1.3 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5H17a3 3 0 0 0 3-3c0-4.7-3.6-8.5-8-8.5z"/><circle cx="8" cy="11" r=".9"/><circle cx="11" cy="7.8" r=".9"/><circle cx="15" cy="8.6" r=".9"/>`,
+  cup:    `<path d="M5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14.5z"/><path d="M16 11h1.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8.6 4c-.9.9.8 1.8 0 3M12.4 4c-.9.9.8 1.8 0 3"/>`,
+  moon:   `<path d="M15.5 4.5a7.8 7.8 0 1 0 4 12.3 6.3 6.3 0 0 1-4-12.3z"/>`,
+  music:  `<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>`,
+  sprout: `<path d="M12 20v-8"/><path d="M12 12c0-3.5-2.5-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5z"/><path d="M12 14c0-3.5 2.5-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z"/>`,
+  compass:`<circle cx="12" cy="12" r="8"/><path d="M14.8 9.2l-1.6 4-4 1.6 1.6-4z"/>`,
+};
+const CB_KINDS = [
+  { key: "log",     name: "Journal",      hint: "Dated entries with notes",  add: "New entry" },
+  { key: "measure", name: "Measurements", hint: "Numbers over time",         add: "Add a measurement" },
+  { key: "appt",    name: "Appointments", hint: "Upcoming & past dates",     add: "New appointment" },
+  { key: "note",    name: "Notes",        hint: "One calm page to write in" },
+];
+const CB_EVERY = [["0", "No reminder"], ["30", "Monthly"], ["91", "Every 3 months"], ["182", "Every 6 months"], ["365", "Yearly"]];
+const cbKind = k => CB_KINDS.find(x => x.key === k) || CB_KINDS[0];
+const cbList = () => (plannerData.boards ??= []);
+const cbFind = id => cbList().find(b => b.id === id);
+const cbSvg = (key, cls = "hs-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CB_ICONS[key] || CB_ICONS.star}</svg>`;
+let cb = { page: "board" }, cbSheet = null, cbShowArch = false, cbLastPage = "";
+const cbCur = () => app.chamber?.startsWith("cb-") ? cbFind(app.chamber.slice(3)) : null;
+function cbBoardObj(b){
+  return { key: "cb-" + b.id, name: b.name.toUpperCase(), sub: b.sub || "", view: "boardView", icon: CB_ICONS[b.icon] || CB_ICONS.star,
+    line: k => cbBoardLine(b, k), render: cbRender };
+}
+// آخر تسجيل حتى اليوم المعروض، والموعد القادم (موعد مسجّل، أو آخر تسجيل + المدة)
+function cbLast(c, k){ return (c.entries || []).filter(e => e.date && e.date <= k).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null; }
+function cbNext(c, k){
+  if (c.kind === "appt") {
+    const up = (c.entries || []).filter(e => e.date && e.date >= k).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    if (up) return { date: up.date, what: up.title || "Appointment" };
+  }
+  const ev = +c.every || 0; if (!ev || c.kind === "note") return null;
+  const last = cbLast(c, k); if (!last) return null;
+  const date = hAddDays(last.date, ev);
+  return { date, due: date <= k, what: c.name };
+}
+function cbUpcoming(b, k){
+  return b.cards.map(c => ({ c, n: cbNext(c, k) })).filter(x => x.n).sort((x, y) => x.n.date < y.n.date ? -1 : 1);
+}
+function cbBoardLine(b, k){
+  const n = b.cards.length, up = cbUpcoming(b, k)[0];
+  return [n ? `${n} card${n > 1 ? "s" : ""}` : "Empty — add your first card", up ? (up.n.due ? `${escapeHTML(up.c.name)} due` : `Next ${escapeHTML(up.c.name)} ${hDate(up.n.date)}`) : ""].filter(Boolean).join(" · ");
+}
+const cbFmt = v => (Math.round(v * 100) / 100).toString();
+// ما يظهر على البطاقة الصغيرة في اللوحة
+function cbCardStat(c, k){
+  const es = c.entries || [], last = cbLast(c, k), nx = cbNext(c, k);
+  if (c.kind === "note") return c.text?.trim() ? escapeHTML(c.text.trim().split("\n")[0].slice(0, 60)) : "";
+  if (nx?.due) return `<b class="due">Due · ${hDate(nx.date)}</b>`;
+  if (c.kind === "appt" && nx) return `Next · ${hDate(nx.date)}`;
+  if (c.kind === "measure" && last) return `${cbFmt(last.value)}${c.unit ? " " + escapeHTML(c.unit) : ""} · ${hDate(last.date)}`;
+  if (last) return `Last · ${hDate(last.date)}${nx ? ` · next ${hDate(nx.date)}` : ""}`;
+  return es.length ? `${es.length} entr${es.length > 1 ? "ies" : "y"}` : "Nothing yet";
+}
+function cbSpark(c){
+  const pts = (c.entries || []).filter(e => e.date && e.value != null && e.value !== "").sort((a, b) => a.date < b.date ? -1 : 1).slice(-14);
+  if (pts.length < 2) return "";
+  const vs = pts.map(p => +p.value), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || 1;
+  const xy = vs.map((v, i) => `${(i / (vs.length - 1) * 96 + 2).toFixed(1)},${(26 - (v - lo) / r * 22).toFixed(1)}`);
+  return `<svg class="cb-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${xy.join(" ")}"/><circle cx="${xy.at(-1).split(",")[0]}" cy="${xy.at(-1).split(",")[1]}" r="1.8"/></svg>`;
+}
+function cbEntryRow(c, e, k){
+  const notes = e.notes ? `<span class="hs-meta">${escapeHTML(e.notes.split("\n")[0])}</span>` : "";
+  if (c.kind === "measure") return `<div class="hs-room" data-cbentry="${e.id}"><span>${hDate(e.date)}${notes}</span><em><b>${cbFmt(e.value)}</b>${c.unit ? " " + escapeHTML(c.unit) : ""}</em></div>`;
+  const when = c.kind === "appt" && e.date >= k ? hIn(hDaysBetween(k, e.date)) : hDate(e.date);
+  return `<div class="hs-room cb-row" data-cbentry="${e.id}"><span class="hs-tx"><span class="hs-nm">${escapeHTML(e.title || (c.kind === "appt" ? "Appointment" : "Entry"))}</span>${notes}</span><em>${when}${e.time ? " · " + escapeHTML(e.time) : ""}</em></div>`;
+}
+
+function cbRender(){
+  const ov = document.getElementById("boardView");
+  if (!ov || app.tab !== "year") return;
+  const b = cbCur(); if (!b) { app.chamber = null; renderChambers(); return; }
+  const k = getViewingDateKey(), c = cb.page === "card" && b.cards.find(x => x.id === cb.card);
+  if (!c) cb = { page: "board" };
+  let html = "";
+  if (!c) {
+    html += `<span class="hs-back" data-cbhub="1">‹ POLARIS</span>
+      <div class="hs-hero">${cbSvg(b.icon, "cb-hero-ic")}<div class="hs-kicker">${escapeHTML(b.name.toUpperCase())}</div>${b.sub ? `<div class="hs-title">${escapeHTML(b.sub)}</div>` : ""}</div>`;
+    const up = cbUpcoming(b, k).slice(0, 2);
+    if (up.length) html += `<div class="cb-up">${up.map(x => `<div data-cbcard="${x.c.id}"><span>${x.n.due ? "Due" : "Coming up"}</span><b>${escapeHTML(x.c.name)}${x.c.kind === "appt" && x.n.what !== x.c.name ? " · " + escapeHTML(x.n.what) : ""}</b><em>${x.n.due ? "since " + hDate(x.n.date) : hDate(x.n.date)}</em></div>`).join("")}</div>`;
+    html += `<div class="hs-cards">${b.cards.map((x, i) => `<div class="hs-card" data-cbcard="${x.id}" style="animation-delay:${i * 40}ms">
+        <div class="hs-cardtop"><span class="hs-no">${cbKind(x.kind).name.toUpperCase()}</span></div>
+        <div class="hs-cname">${escapeHTML(x.name)}</div><div class="hs-cpur">${escapeHTML(x.desc || "")}</div>
+        <div class="hs-cstat">${cbCardStat(x, k)}</div></div>`).join("")}
+      <div class="hs-card cb-newcard" data-cbnewcard="1"><span>+</span><div>New card</div></div></div>
+      <div class="hs-links"><span data-cbboardset="1">Board settings</span></div>`;
+  } else {
+    const kd = cbKind(c.kind), nx = cbNext(c, k), last = cbLast(c, k), es = (c.entries || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
+    html += `<span class="hs-back" data-cbback="1">‹ ${escapeHTML(b.name.toUpperCase())}</span>
+      <div class="hs-ptitle solo">${escapeHTML(c.name)}</div>
+      <div class="hs-psub">${[kd.name, +c.every ? CB_EVERY.find(e => e[0] === String(c.every))?.[1] : "", nx ? (nx.due ? `due since ${hDate(nx.date)}` : `next ${hDate(nx.date)}`) : ""].filter(Boolean).map(escapeHTML).join(" · ")}${c.desc ? `<br>${escapeHTML(c.desc)}` : ""}</div>`;
+    if (c.kind === "note") html += `<textarea class="cb-page" data-cbtext="1" placeholder="Write here…">${escapeHTML(c.text || "")}</textarea>`;
+    else {
+      if (c.kind === "measure" && last) {
+        const prev = es.filter(e => e.date < last.date)[0], d = prev ? Math.round((last.value - prev.value) * 100) / 100 : null;
+        html += `<div class="cb-big"><b>${cbFmt(last.value)}</b>${c.unit ? `<small>${escapeHTML(c.unit)}</small>` : ""}<em>${hDate(last.date)}${d ? ` · ${d > 0 ? "+" : ""}${d}` : ""}</em></div>${cbSpark(c)}`;
+      }
+      html += `<div class="hs-box"><div class="hs-add" data-cbadd="1"><span>+</span><span class="hs-addtx">${kd.add}</span></div>`;
+      if (c.kind === "appt") {
+        const upc = es.filter(e => e.date >= k).reverse(), past = es.filter(e => e.date < k);
+        html += upc.map(e => cbEntryRow(c, e, k)).join("") + `</div>` + (past.length ? `<div class="hs-sec">Past · ${past.length}</div><div class="hs-box">${past.map(e => cbEntryRow(c, e, k)).join("")}</div>` : "");
+      } else html += es.map(e => cbEntryRow(c, e, k)).join("") + `</div>`;
+    }
+    html += `<div class="hs-links"><span data-cbcardset="1">Card settings</span></div>`;
+  }
+  const pageKey = b.id + ":" + cb.page + ":" + (cb.card || ""), enter = pageKey !== cbLastPage; cbLastPage = pageKey;
+  ov.innerHTML = `<div class="hs-in${enter ? " hs-enter" : ""}">${html}</div>`;
+  const q = (sel, fn, ev = "click") => ov.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
+  q("[data-cbhub]", () => { flushSave?.(); openChamber(null); });
+  q("[data-cbback]", () => cbGo({ page: "board" }));
+  q("[data-cbcard]", x => cbGo({ page: "card", card: x.dataset.cbcard }));
+  q("[data-cbnewcard]", () => cbOpenSheet({ type: "newcard", kind: "log", every: "0" }));
+  q("[data-cbboardset]", () => cbOpenSheet({ type: "board" }));
+  q("[data-cbcardset]", () => cbOpenSheet({ type: "card" }));
+  q("[data-cbadd]", () => {
+    const e = { id: hNewId("e"), date: k, title: "", notes: "" };
+    if (c.kind === "measure") e.value = "";
+    cbOpenSheet({ type: "entry", id: e.id, fresh: e });
+  });
+  q("[data-cbentry]", x => cbOpenSheet({ type: "entry", id: x.dataset.cbentry }));
+  q("[data-cbtext]", x => { c.text = x.value; scheduleSave(); }, "input");
+}
+function cbGo(next){ cb = next; cbRender(); window.scrollTo({ top: 0 }); polarisSave(); }
+
+// نوافذ التعديل (تُرسم فوق الصفحة، ومنها نافذة "لوحة جديدة" من صفحة POLARIS)
+function cbOpenSheet(s){ cbSheet = s; cbSheetRender(); }
+function cbCloseSheet(){ document.getElementById("cbSheet")?.remove(); cbSheet = null; }
+function cbSheetRender(){
+  const s = cbSheet; if (!s) return cbCloseSheet();
+  let m = document.getElementById("cbSheet");
+  const y = m?.querySelector(".hs-ed")?.scrollTop || 0;
+  if (!m) { m = document.createElement("div"); m.id = "cbSheet"; document.body.appendChild(m); }
+  const b = cbCur(), c = b && b.cards.find(x => x.id === cb.card), k = getViewingDateKey();
+  const top = (label, x = "✕") => `<div class="hs-ed-top"><span class="hs-no">${label}</span><span class="hs-x" data-cbx="1">${x}</span></div>`;
+  const icons = cur => `<div class="cb-icons">${Object.keys(CB_ICONS).map(i => `<span class="${cur === i ? "on" : ""}" data-cbicon="${i}">${cbSvg(i)}</span>`).join("")}</div>`;
+  let h = "";
+  if (s.type === "newboard") {
+    h = top("NEW BOARD") + `<input class="hs-ed-name" placeholder="Board name" data-cbf="name" value="${escapeHTML(s.name || "")}" enterkeyhint="next">
+      <input class="cb-subin" placeholder="A short line (optional)" data-cbf="sub" value="${escapeHTML(s.sub || "")}" enterkeyhint="done">
+      <div class="hs-ed-lb">ICON</div>${icons(s.icon)}
+      <div class="cb-btn" data-cbcreate="1">Create board</div>`;
+  } else if (s.type === "board" && b) {
+    const vis = cbList().filter(x => !x.archived), i = vis.indexOf(b);
+    h = top("BOARD SETTINGS") + `<input class="hs-ed-name" value="${escapeHTML(b.name)}" data-cbbf="name" enterkeyhint="done">
+      <input class="cb-subin" placeholder="A short line (optional)" data-cbbf="sub" value="${escapeHTML(b.sub || "")}" enterkeyhint="done">
+      <div class="hs-ed-lb">ICON</div>${icons(b.icon)}
+      <div class="hs-ed-lb">ORDER IN POLARIS</div><div class="hs-chips"><span data-cbmove="-1" class="${i <= 0 ? "off" : ""}">↑ Move up</span><span data-cbmove="1" class="${i >= vis.length - 1 ? "off" : ""}">↓ Move down</span></div>
+      <div class="hs-ed-info">${b.cards.length} card${b.cards.length === 1 ? "" : "s"}${b.created ? ` · created ${hDate(b.created)}` : ""}</div>
+      <div class="hs-ed-del cb-soft" data-cbarchive="1">Archive board (hidden, nothing is lost)</div>
+      <div class="hs-ed-del" data-cbdelboard="1">Delete board…</div>`;
+  } else if (s.type === "newcard" && b) {
+    h = top("NEW CARD · " + escapeHTML(b.name.toUpperCase())) + `<input class="hs-ed-name" placeholder="Card name — e.g. Teeth" data-cbf="name" value="${escapeHTML(s.name || "")}" enterkeyhint="done">
+      <div class="hs-ed-lb">KIND</div>${hChips(CB_KINDS.map(x => [x.key, x.name]), s.kind, "data-cbkind")}<div class="hs-ed-info cb-hint">${cbKind(s.kind).hint}</div>
+      ${s.kind === "measure" ? `<div class="hs-ed-lb">UNIT</div><input class="hs-ed-dur" placeholder="kg, cm, mmol/L…" data-cbf="unit" value="${escapeHTML(s.unit || "")}" enterkeyhint="done">` : ""}
+      ${s.kind !== "note" ? `<div class="hs-ed-lb">REMIND ME AFTER THE LAST ENTRY</div>${hChips(CB_EVERY, s.every, "data-cbevery")}` : ""}
+      <div class="cb-btn" data-cbcreatecard="1">Add card</div>`;
+  } else if (s.type === "card" && c) {
+    const n = (c.entries || []).length, i = b.cards.indexOf(c);
+    h = top("CARD SETTINGS · " + cbKind(c.kind).name.toUpperCase()) + `<input class="hs-ed-name" value="${escapeHTML(c.name)}" data-cbcf="name" enterkeyhint="done">
+      <textarea class="hs-ed-notes" rows="2" data-cbcf="desc" placeholder="What this card is for (optional)">${escapeHTML(c.desc || "")}</textarea>
+      ${c.kind === "measure" ? `<div class="hs-ed-lb">UNIT</div><input class="hs-ed-dur" value="${escapeHTML(c.unit || "")}" data-cbcf="unit" enterkeyhint="done">` : ""}
+      ${c.kind !== "note" ? `<div class="hs-ed-lb">REMIND ME AFTER THE LAST ENTRY</div>${hChips(CB_EVERY, String(c.every || 0), "data-cbevery")}` : ""}
+      <div class="hs-ed-lb">ORDER</div><div class="hs-chips"><span data-cbcmove="-1" class="${i <= 0 ? "off" : ""}">‹ Earlier</span><span data-cbcmove="1" class="${i >= b.cards.length - 1 ? "off" : ""}">Later ›</span></div>
+      ${c.kind !== "note" ? `<div class="hs-ed-info">${n} entr${n === 1 ? "y" : "ies"}</div>` : ""}
+      <div class="hs-ed-del" data-cbdelcard="1">Delete card…</div>`;
+  } else if (s.type === "entry" && c) {
+    const e = s.fresh || (c.entries || []).find(x => x.id === s.id); if (!e) return cbCloseSheet();
+    const kd = c.kind;
+    h = top(escapeHTML(c.name.toUpperCase()) + " · " + (kd === "measure" ? "MEASUREMENT" : kd === "appt" ? "APPOINTMENT" : "ENTRY"));
+    if (kd === "measure") h += `<div class="cb-valrow"><input class="hs-ed-name cb-val" type="text" inputmode="decimal" placeholder="—" value="${escapeHTML(String(e.value ?? ""))}" data-cbef="value" enterkeyhint="done"><span>${escapeHTML(c.unit || "")}</span></div>`;
+    else h += `<input class="hs-ed-name" placeholder="${kd === "appt" ? "With whom / where" : "Title"}" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">`;
+    h += `<div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
+      ${kd === "appt" ? `<div><div class="hs-ed-lb">TIME</div><input type="time" class="hs-date" value="${e.time || ""}" data-cbef="time"></div>` : ""}</div>
+      <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="4" data-cbef="notes" placeholder="${kd === "appt" ? "What to ask, what was done…" : "Notes…"}">${escapeHTML(e.notes || "")}</textarea>
+      ${s.fresh ? `<div class="cb-btn" data-cbsave="1">Save</div>` : `<div class="hs-ed-del" data-cbdelentry="1">Delete</div>`}`;
+  } else return cbCloseSheet();
+  m.innerHTML = `<div class="hs-ed-ov" data-cbx="1"><div class="hs-ed">${h}</div></div>`;
+  m.querySelector(".hs-ed").scrollTop = y;
+  cbBindSheet(m, b, c, k);
+}
+function cbBindSheet(m, b, c, k){
+  const s = cbSheet, q = (sel, fn, ev = "click") => m.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
+  const after = () => { scheduleSave(); cbSheetRender(); app.chamber ? cbRender() : renderChambers(); };
+  const clean = v => v.trim().replace(/\s+/g, " ");
+  // الكتابة في الحقول تُحفظ في حالة النافذة قبل أي إعادة رسم
+  q("[data-cbf]", x => { s[x.dataset.cbf] = x.value; }, "input");
+  q("[data-cbx]", (x, e) => {
+    if (e.target !== x) return;
+    if (s.type === "entry" && !s.fresh) { const en = c?.entries?.find(y => y.id === s.id); if (en && !String(en.value ?? "").trim() && !en.title?.trim() && !en.notes?.trim()) { c.entries = c.entries.filter(y => y !== en); scheduleSave(); cbRender(); } }
+    cbCloseSheet();
+  });
+  q("[data-cbicon]", x => { if (s.type === "board" && b) { b.icon = x.dataset.cbicon; after(); } else { s.icon = x.dataset.cbicon; cbSheetRender(); } });
+  q("[data-cbcreate]", () => {
+    const name = clean(s.name || ""); if (!name) { m.querySelector('[data-cbf="name"]')?.focus(); return; }
+    const nb = { id: hNewId("b"), name, sub: clean(s.sub || ""), icon: s.icon || "star", created: getViewingDateKey(), cards: [] };
+    cbList().push(nb); scheduleSave(); cbCloseSheet(); cb = { page: "board" }; openChamber("cb-" + nb.id);
+  });
+  q("[data-cbkind]", x => { s.kind = x.dataset.cbkind; cbSheetRender(); });
+  q("[data-cbevery]", x => { if (s.type === "card" && c) { c.every = +x.dataset.cbevery; after(); } else { s.every = x.dataset.cbevery; cbSheetRender(); } });
+  q("[data-cbcreatecard]", () => {
+    const name = clean(s.name || ""); if (!name) { m.querySelector('[data-cbf="name"]')?.focus(); return; }
+    const nc = { id: hNewId("c"), name, kind: s.kind, every: +s.every || 0, entries: [] };
+    if (s.kind === "measure") nc.unit = clean(s.unit || "");
+    if (s.kind === "note") { nc.text = ""; delete nc.entries; delete nc.every; }
+    b.cards.push(nc); scheduleSave(); cbCloseSheet(); cbGo({ page: "card", card: nc.id });
+  });
+  if (s.type === "board" && b) {
+    q("[data-cbbf]", x => { const v = clean(x.value); if (x.dataset.cbbf === "name" && !v) { x.value = b.name; return; } b[x.dataset.cbbf] = v; scheduleSave(); cbRender(); }, "change");
+    q("[data-cbmove]", x => {
+      const vis = cbList().filter(y => !y.archived), j = vis.indexOf(b) + +x.dataset.cbmove; if (j < 0 || j >= vis.length) return;
+      const all = cbList(), a = all.indexOf(b), o = all.indexOf(vis[j]); [all[a], all[o]] = [all[o], all[a]]; after();
+    });
+    q("[data-cbarchive]", () => { b.archived = true; scheduleSave(); cbCloseSheet(); openChamber(null); });
+    q("[data-cbdelboard]", () => {
+      const n = b.cards.reduce((t, x) => t + (x.entries?.length || 0), 0);
+      if (!confirm(`Delete the board “${b.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}? This can’t be undone.\n\nTip: Archive keeps it safely hidden instead.`)) return;
+      plannerData.boards = cbList().filter(x => x !== b); delete plannerData.covers?.["CH_cb-" + b.id];
+      scheduleSave(); cbCloseSheet(); openChamber(null);
+    });
+  }
+  if (s.type === "card" && c) {
+    q("[data-cbcf]", x => { const v = x.dataset.cbcf === "desc" ? x.value.trim() : clean(x.value); if (x.dataset.cbcf === "name" && !v) { x.value = c.name; return; } c[x.dataset.cbcf] = v; scheduleSave(); cbRender(); }, "change");
+    q("[data-cbcmove]", x => { const i = b.cards.indexOf(c), j = i + +x.dataset.cbcmove; if (j < 0 || j >= b.cards.length) return; [b.cards[i], b.cards[j]] = [b.cards[j], b.cards[i]]; after(); });
+    q("[data-cbdelcard]", () => {
+      const n = c.entries?.length || 0;
+      if (!confirm(`Delete “${c.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}? This can’t be undone.`)) return;
+      b.cards = b.cards.filter(x => x !== c); scheduleSave(); cbCloseSheet(); cbGo({ page: "board" });
+    });
+  }
+  if (s.type === "entry" && c) {
+    const e = s.fresh || c.entries.find(x => x.id === s.id); if (!e) return;
+    const read = x => { const f = x.dataset.cbef; let v = f === "notes" ? x.value.trim() : x.value.trim();
+      if (f === "value") { const n = parseFloat(v.replace(",", ".")); v = isNaN(n) ? "" : n; }
+      if (f === "date" && !v) { x.value = e.date; return; }
+      e[f] = v; };
+    q("[data-cbef]", x => { read(x); if (!s.fresh) { scheduleSave(); cbRender(); } }, "change");
+    q("[data-cbef]", x => { if (s.fresh && x.dataset.cbef !== "date") read(x); }, "input");
+    q("[data-cbsave]", () => {
+      m.querySelectorAll("[data-cbef]").forEach(read);
+      if (!String(e.value ?? "").trim() && !e.title?.trim() && !e.notes?.trim()) { m.querySelector("[data-cbef]")?.focus(); return; }
+      (c.entries ??= []).push(e); scheduleSave(); cbCloseSheet(); cbRender();
+    });
+    q("[data-cbdelentry]", () => { if (!confirm("Delete this entry?")) return; c.entries = c.entries.filter(x => x !== e); scheduleSave(); cbCloseSheet(); cbRender(); });
+  }
+}
+function cbArchivedHTML(){
+  const arch = cbList().filter(b => b.archived); if (!arch.length) return "";
+  return `<div class="hs-links"><span data-cbarch="1">Archived · ${arch.length} ${cbShowArch ? "▴" : "▾"}</span></div>` +
+    (cbShowArch ? `<div class="hs-box cb-arch">${arch.map(b => `<div class="hs-room flat"><span>${escapeHTML(b.name)}</span><em data-cbrestore="${b.id}">Restore</em></div>`).join("")}</div>` : "");
 }
 
 // ============================================================
