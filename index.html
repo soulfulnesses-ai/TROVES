@@ -475,20 +475,12 @@
   .dreams-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.1; }
   .coll-toggle.open{ color:var(--ink-dim); opacity:1; }
   .coll-toggle.main{ padding:0; opacity:1; display:block; }
-  /* لافتة اليوم ولوحة المرساة: بطاقتان متطابقتان في الحجم والشكل */
-  .boxes.wf .focus-banner{ box-sizing:border-box; height:68px; border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,.12); }
-  /* لوحة المرساة: زينة صغيرة تحت التاريخ */
-  #anchorPlaque{ box-sizing:border-box; width:min(250px, 72%); height:70px; border-radius:14px; margin:0 auto 12px; box-shadow:0 2px 10px rgba(26,44,71,.08); }
-  .boxes.wf .focus-banner{ padding:9px 34px !important; display:flex; flex-direction:column; justify-content:center; }
-  .boxes.wf .fb-kicker{ font-size:8.5px; letter-spacing:2px; }
-  .boxes.wf .fb-name{ font-size:19px; margin-top:1px; line-height:1.2; }
-  .boxes.wf .fb-emoji{ font-size:14px; margin-inline-end:7px; vertical-align:1px; }
-  .boxes.wf .fb-line{ font-size:12px; margin-top:0; line-height:1.25; }
-  .boxes.wf .fb-caret{ position:absolute; right:14px; top:50%; margin:0; transform:translateY(-50%); }
-  .boxes.wf .fb-caret.open{ transform:translateY(-50%) rotate(180deg); }
-  .boxes.wf .fb-moon{ top:50%; transform:translateY(-50%); font-size:16px; }
-  .boxes.wf .wd-sea{ height:22px; opacity:.8; }
-  .boxes.wf .wd-moon{ top:8px; width:12px; height:12px; }
+  /* لافتة اليوم: كبيرة كالسابق وأصغر قليلًا */
+  .boxes.wf .focus-banner{ padding:14px 18px 12px; margin-top:6px; }
+  .boxes.wf .fb-name{ font-size:24px; }
+  .boxes.wf .day-thursday{ padding:22px 18px 38px !important; }
+  #anchorPlaque{ display:none; }
+  .anchor-plaque.ap-ess{ box-sizing:border-box; width:min(250px, 72%); height:70px; border-radius:14px; margin:0 auto 2px; box-shadow:0 2px 10px rgba(26,44,71,.08); }
   .anchor-plaque{ position:relative; width:100%; margin:0 auto; overflow:hidden; border:1px solid var(--card-line);
     background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #c9d6e8 8%), var(--card)); transition:opacity .25s; }
   .coll-toggle.main:not(.open) .anchor-plaque{ opacity:.6; }
@@ -6189,29 +6181,35 @@ function renderWeeklyFocus(){
   const f = focusFor(k);
   const wrap = el.boxesWrap;
   wrap.classList.add("wf");
-  wrap.appendChild(buildFocusBanner(f));
-  if (plannerData.settings.travelMode) {
-    const tl = document.createElement("div");
-    tl.className = "travel-line";
-    tl.innerHTML = `<span>✈︎</span> ${TRAVEL_LINES[f.day] || ""}`;
-    wrap.appendChild(tl);
-  }
-  if (f.box && plannerData.ui.dayBoxOpen) {
-    const box = BOXES.find(x => x.key === f.box);
-    const g = document.createElement("div");
-    g.className = "coll-group day-box";
-    g.style.setProperty("--bx", BOX_COLORS[box.key]);
-    g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
-    boxEntries(box.key).filter(isEntryVisible).forEach(e => g.appendChild(
-      buildTaskRow(e, { layer: taskMeta(e.id).layer, off: !isScheduled(e), status: essCount(e) })));
-    const foot = document.createElement("div");
-    foot.className = "box-foot";
-    foot.innerHTML = `<span class="box-edit">✎</span>`;
-    foot.querySelector(".box-edit").addEventListener("click", () => openTaskEditor(box.key));
-    g.appendChild(foot);
-    wrap.appendChild(g);
-  }
+  // لوحة المرساة: عنوان ثابت للمهام الأساسية (زينة فقط)
+  const ap = document.getElementById("anchorPlaque");
+  if (ap) { const c = ap.cloneNode(true); c.removeAttribute("id"); c.classList.add("ap-ess"); wrap.appendChild(c); }
+  // اسم اليوم ومهام صندوقه: في الأسفل بعد الأساسيات
+  const dayPart = () => {
+    wrap.appendChild(buildFocusBanner(f));
+    if (plannerData.settings.travelMode) {
+      const tl = document.createElement("div");
+      tl.className = "travel-line";
+      tl.innerHTML = `<span>✈︎</span> ${TRAVEL_LINES[f.day] || ""}`;
+      wrap.appendChild(tl);
+    }
+    if (f.box && plannerData.ui.dayBoxOpen) {
+      const box = BOXES.find(x => x.key === f.box);
+      const g = document.createElement("div");
+      g.className = "coll-group day-box";
+      g.style.setProperty("--bx", BOX_COLORS[box.key]);
+      g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
+      boxEntries(box.key).filter(isEntryVisible).forEach(e => g.appendChild(
+        buildTaskRow(e, { layer: taskMeta(e.id).layer, off: !isScheduled(e), status: essCount(e) })));
+      const foot = document.createElement("div");
+      foot.className = "box-foot";
+      foot.innerHTML = `<span class="box-edit">✎</span>`;
+      foot.querySelector(".box-edit").addEventListener("click", () => openTaskEditor(box.key));
+      g.appendChild(foot);
+      wrap.appendChild(g);
+    }
 
+  };
   const isDormancyMode = state.phase.key === "DORMANCY";
   const veiled = state.velvetOn || isDormancyMode;
   if (veiled) {
@@ -6220,7 +6218,7 @@ function renderWeeklyFocus(){
     veil.textContent = state.velvetOn ? "🌂" : "❄️";
     veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
     wrap.appendChild(veil);
-    if (!state.veilOpen) return;
+    if (!state.veilOpen) { dayPart(); return; }
   }
 
   const L = key => LAYERS.find(x => x.key === key);
@@ -6256,6 +6254,7 @@ function renderWeeklyFocus(){
       });
     }
   }
+  dayPart();
 }
 
 function renderBoxes(){ renderBoxesInner(); renderChest(); renderBLT(); }
@@ -6355,7 +6354,7 @@ function buildAppShell(){
   // TODAY: الآية، صورة الموسم، شارات اليوم، لافتة اليوم ومهامه
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   const blt = document.createElement("div"); blt.id = "bltCard"; blt.className = "blt";
-  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "anchorPlaque", blt, "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
+  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", blt, "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
   document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join("") + `<div id="boardView" hidden></div>`; // POLARIS (+ اللوحات اليدوية)
   app.chamber = polarisLoad();
