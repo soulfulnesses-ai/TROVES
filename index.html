@@ -1568,6 +1568,13 @@
   .blt .blt-title{ font-size:14px; }
   .blt .blt-meta{ font-size:12px; }
   .blt .blt-chev{ font-size:14px; }
+  .blt-bell{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; color:var(--ink-faint); opacity:.45; cursor:pointer; transition:opacity .2s; }
+  .blt-bell[hidden]{ display:none; }
+  .blt-bell svg{ width:17px; height:17px; }
+  .blt-bell.has, .blt-bell.on{ opacity:.7; }
+  .blt-bell i{ position:absolute; top:5px; right:6px; width:5px; height:5px; border-radius:50%; background:var(--gold); display:none; }
+  .blt-bell.has i{ display:block; }
+  .blt-bell.late i{ background:#b04a5e; opacity:.8; }
   .blt-meta{ position:absolute; right:0; top:50%; transform:translateY(-50%); }
   .blt-meta{ display:flex; align-items:center; gap:8px; color:var(--ink-faint); }
   .blt-meta em{ font-style:normal; font-size:12px; color:var(--gold); }
@@ -1628,6 +1635,7 @@
     </div>
     <div class="checkin-btn" id="checkinBtn"><span id="cbPhase"></span></div>
     <div class="velvet-violet-badge" id="velvetVioletBadge">𐙚</div>
+    <span class="blt-bell" id="bltBell" title="Before it’s late" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8H5z"/><path d="M10.2 20.2a1.9 1.9 0 0 0 3.6 0"/><path d="M12 5.5V4"/></svg><i></i></span>
     <span class="bk-cloud" id="todayBackupCloud" hidden aria-label="Backup reminder">☁︎</span>
     <span class="sync-toggle" id="syncToggle" aria-label="Auto season"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5C5.5 10.5 11.5 5.5 20.5 4.5c-.4 2.4-1.4 4-3 5 .8.2 1.5.2 2.2.1-1.1 2.3-2.9 3.6-5.1 4 .7.4 1.4.5 2 .4-2.2 2.6-6.8 3.9-13.1 3.5z"/><path d="M7 15.8c2.6-3 6-5.4 10.5-6.3"/><path d="M9.5 17c1.6-1.3 3.4-2.6 5.6-3.4"/></svg></span>
   </div>
@@ -6347,7 +6355,7 @@ function buildAppShell(){
   // TODAY: الآية، صورة الموسم، شارات اليوم، لافتة اليوم ومهامه
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   const blt = document.createElement("div"); blt.id = "bltCard"; blt.className = "blt";
-  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "anchorPlaque", blt, "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
+  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", blt, "anchorPlaque", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
   document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join("") + `<div id="boardView" hidden></div>`; // POLARIS (+ اللوحات اليدوية)
   app.chamber = polarisLoad();
@@ -6603,14 +6611,22 @@ function bltActive(k){
 function renderBLT(){
   const el = document.getElementById("bltCard"); if (!el) return;
   const k = getViewingDateKey();
-  if (k !== todayDateKey()) { el.hidden = true; return; } // يخص اليوم فقط
-  el.hidden = false;
+  const bell = document.getElementById("bltBell");
+  if (k !== todayDateKey()) { el.hidden = true; if (bell) bell.hidden = true; return; } // يخص اليوم فقط
+  // الجرس الباهت بجانب Velvet: يفتح القائمة تحت التاريخ
+  el.hidden = !bltOpen;
   const act = bltActive(k), health = (typeof healthToday === "function" ? healthToday(k) : []);
   const rows = [...health.map(x => ({ health: x })), ...act];
   const resting = bltList().filter(x => !x.done && x.snooze && x.snooze > k), done = bltList().filter(x => x.done);
   const late = act.some(r => bltWhen(r, k).c === "late") || health.length;
   // مطوية: العبارة بخط كبير فقط، والمهام مخفية في الداخل
   el.classList.toggle("open", bltOpen);
+  if (bell) {
+    bell.hidden = false;
+    bell.classList.toggle("has", rows.length > 0);
+    bell.classList.toggle("late", !!late);
+    bell.classList.toggle("on", bltOpen);
+  }
   el.innerHTML = `<div class="blt-cover" data-bltmore="1"><span class="blt-title">Before it’s late</span>
       <span class="blt-meta">${rows.length ? `${late ? `<i class="blt-late"></i>` : ""}<em>${rows.length}</em>` : ""}<span class="blt-chev">›</span></span></div>
     ${bltOpen ? `<div class="blt-body">${rows.map(r => {
@@ -6637,11 +6653,12 @@ function renderBLT(){
 function bltFit(){
   const el = document.getElementById("bltCard"), a = document.getElementById("dateBadge");
   if (!el || el.hidden || !a) return;
-  const z = [document.getElementById("velvetVioletBadge"), document.getElementById("checkinBtn")].find(x => x && x.offsetParent);
+  const z = [document.getElementById("bltBell"), document.getElementById("velvetVioletBadge"), document.getElementById("checkinBtn")].find(x => x && x.offsetParent);
   const w = z ? z.getBoundingClientRect().right - a.getBoundingClientRect().left : 0;
   el.style.width = w > 120 ? w + "px" : "";
 }
 window.addEventListener("resize", () => bltFit());
+document.getElementById("bltBell").addEventListener("click", () => { bltOpen = !bltOpen; renderBLT(); });
 function bltOpenLink(u){ if (!u) return; window.open(/^[a-z]+:/i.test(u) ? u : "https://" + u, "_blank"); }
 function bltSheet(){
   let m = document.getElementById("bltSheet");
