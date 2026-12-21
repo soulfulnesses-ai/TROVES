@@ -6355,7 +6355,7 @@ function buildAppShell(){
   // TODAY: الآية، صورة الموسم، شارات اليوم، لافتة اليوم ومهامه
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   const blt = document.createElement("div"); blt.id = "bltCard"; blt.className = "blt";
-  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", blt, "anchorPlaque", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
+  appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "anchorPlaque", blt, "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
   document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join("") + `<div id="boardView" hidden></div>`; // POLARIS (+ اللوحات اليدوية)
   app.chamber = polarisLoad();
