@@ -504,6 +504,10 @@
   .cz-btn.x{ color:var(--ink-faint); }
   .cz-reset{ font-size:14px; color:var(--ink-faint); cursor:pointer; padding:0 4px; }
   .cz-plus{ width:38px; text-align:center; color:var(--ink-faint); font-size:18px; }
+  .cz-grp{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); padding:12px 0 2px; }
+  .cz-row.faint .cz-name{ opacity:.5; }
+  .cz-count b{ font-weight:500; color:var(--gold); cursor:pointer; }
+  .cz-delsure{ flex:none; font-size:11px; letter-spacing:.08em; padding:5px 11px; border-radius:14px; background:#b04a5e; color:#fff; cursor:pointer; animation:epIn .15s ease-out; }
   .cz-hidden{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 10px; }
   .cz-hidden span{ font-size:11.5px; padding:5px 10px; border-radius:999px; border:1px dashed var(--card-line); color:var(--ink-faint); cursor:pointer; }
   .cz-more{ font-size:11px; letter-spacing:.06em; color:var(--ink-faint); padding:10px 0 8px; cursor:pointer; text-align:right; }
@@ -1352,6 +1356,14 @@
   .hs-cname{ font-family:'Amiri',serif; font-size:17.5px; font-weight:700; color:var(--ink); margin-top:12px; line-height:1.15; }
   .hs-cpur{ font-size:11px; line-height:1.4; color:var(--ink-faint); margin-top:4px; flex:1; }
   .hs-cstat{ font-size:10px; letter-spacing:.1em; color:var(--gold); margin-top:8px; }
+  .hs-zone{ text-align:center; padding:26px 8px 12px; }
+  .hs-zone:first-of-type{ padding-top:10px; }
+  .hs-zname{ font-family:'Amiri',serif; font-weight:700; font-size:15px; letter-spacing:.32em; text-transform:uppercase; color:var(--ink); }
+  .hs-zparts{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:5px; }
+  .hs-zline{ font-size:12px; color:var(--ink-faint); margin-top:4px; }
+  .hs-quote{ font-family:'Amiri',serif; font-style:italic; font-size:16px; line-height:1.45; color:var(--ink-dim); margin:12px auto 0; max-width:300px; }
+  .hs-quote::before, .hs-quote::after{ content:"—"; opacity:.35; margin:0 .45em; font-style:normal; }
+  .hs-cards > .hs-card:last-child:nth-child(odd){ grid-column:1 / -1; min-height:0; }
   .hs-views, .hs-links{ display:flex; justify-content:center; gap:22px; margin-top:18px; font-size:11px; letter-spacing:.16em; color:var(--ink-dim); text-transform:uppercase; }
   .hs-links{ margin-top:12px; color:var(--ink-faint); }
   .hs-views span, .hs-links span{ cursor:pointer; padding:6px 2px; }
@@ -7068,6 +7080,110 @@ function applyTextSize(){
   const z = (TEXT_SIZES.find(t => t.key === plannerData.settings.textSize) || TEXT_SIZES[1]).z;
   document.querySelectorAll(".app-view").forEach(v => v.style.zoom = z === 1 ? "" : z);
 }
+
+// ============================================================
+// Settings › Home — الغرف ومهام البيت: تغيير الاسم، الإضافة، والحذف النهائي (لمستان: ✕ ثم Delete)
+// ============================================================
+let czArm = null;
+const czDel = id => czArm === id ? `<span class="cz-delsure" data-hzdel="${escapeHTML(id)}">Delete</span>` : `<span class="cz-btn x" data-hzarm="${escapeHTML(id)}">✕</span>`;
+function czHomeHTML(P, back){
+  const h = ensureHome();
+  let html = "";
+  if (P.page === "home") {
+    html = back("SETTINGS", null) + `<div class="cz-title">Home</div><div class="cz-sub">Rename anything, add where you like, and delete what doesn’t belong to your home — ✕ then Delete removes it for good</div>`;
+    html += `<div class="cz-card"><div class="cz-dayk">ROOMS</div>`;
+    HOME_ROOM_GROUPS.forEach(([g, gname]) => {
+      html += `<div class="cz-grp">${gname}</div>` + h.rooms.filter(r => r.group === g).map(r => {
+        const n = h.tasks.filter(t => t.cat === "rooms" && t.rooms?.length === 1 && t.rooms[0] === r.id).length;
+        return `<div class="cz-row ${r.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(r.name)}" data-hzroom="${r.id}"><span class="cz-count">${r.hidden ? `hidden · <b data-hzroomshow="${r.id}">show</b>` : n ? n + " tasks" : ""}</span>${czDel("room:" + r.id)}</div>`;
+      }).join("") + `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New room…" data-hzroomadd="${g}" enterkeyhint="done"></div>`;
+    });
+    html += `</div><div class="cz-card"><div class="cz-dayk">TASKS</div>`;
+    HOME_ZONES.forEach(z => (z.cats || ["reset"]).forEach(cat => {
+      const c = homeCat(cat); if (cat === "proj") return;
+      const n = h.tasks.filter(t => t.cat === cat && !t.hidden).length;
+      html += `<div class="cz-row link" data-czto='${JSON.stringify({ page: "homecat", cat })}'><span class="cz-lname">${c.name}</span><span class="cz-count">${cat === "rooms" ? "by room" : n}</span><span class="go">›</span></div>`;
+    }));
+    html += `</div>`;
+  } else if (P.page === "homecat" && P.cat === "rooms") {
+    html = back("HOME", { page: "home" }) + `<div class="cz-title">Room Care</div><div class="cz-sub">Choose a room to rename, add or delete its tasks</div><div class="cz-card">`;
+    HOME_ROOM_GROUPS.forEach(([g, gname]) => {
+      const rs = h.rooms.filter(r => r.group === g && !r.hidden); if (!rs.length) return;
+      html += `<div class="cz-grp">${gname}</div>` + rs.map(r => `<div class="cz-row link" data-czto='${JSON.stringify({ page: "homeroom", room: r.id })}'><span class="cz-lname">${escapeHTML(r.name)}</span><span class="cz-count">${h.tasks.filter(t => t.cat === "rooms" && t.rooms?.includes(r.id) && !t.hidden).length}</span><span class="go">›</span></div>`).join("");
+    });
+    html += `</div>`;
+  } else if (P.page === "homecat") {
+    const c = homeCat(P.cat), subs = homeSubs(P.cat);
+    html = back("HOME", { page: "home" }) + `<div class="cz-title">${c.name}</div><div class="cz-sub">Tap a name to change it · ✕ then Delete removes a task for good</div>`;
+    subs.forEach(sb => {
+      const ts = h.tasks.filter(t => t.cat === P.cat && t.sub === sb);
+      html += `<div class="cz-card"><div class="cz-row"><input class="cz-name big" value="${escapeHTML(sb)}" data-hzsub="${escapeHTML(sb)}"></div>` + ts.map(t => czHomeTaskRow(t)).join("")
+        + `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New task in ${escapeHTML(sb)}…" data-hzadd="${escapeHTML(sb)}" enterkeyhint="done"></div></div>`;
+    });
+    html += `<div class="cz-card"><div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New group…" data-hznewsub="1" enterkeyhint="done"></div></div>`;
+  } else if (P.page === "homeroom") {
+    const r = h.rooms.find(x => x.id === P.room);
+    if (!r) return back("ROOM CARE", { page: "homecat", cat: "rooms" });
+    html = back("ROOM CARE", { page: "homecat", cat: "rooms" }) + `<div class="cz-title">${escapeHTML(r.name)}</div><div class="cz-sub">Tap a name to change it · ✕ then Delete removes a task for good</div>`;
+    HOME_ROOM_SUBS.forEach(([sb]) => {
+      const ts = h.tasks.filter(t => t.cat === "rooms" && t.sub === sb && t.rooms?.includes(r.id));
+      html += `<div class="cz-card"><div class="cz-dayk">${sb}</div>` + ts.map(t => czHomeTaskRow(t)).join("")
+        + `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New ${sb.toLowerCase()} task…" data-hzradd="${sb}" enterkeyhint="done"></div></div>`;
+    });
+  }
+  return html;
+}
+const czHomeTaskRow = t => `<div class="cz-row ${t.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(t.name)}" data-hztask="${t.id}">${t.hidden ? `<span class="cz-count">hidden · <b data-hzshow="${t.id}">show</b></span>` : ""}${czDel("task:" + t.id)}</div>`;
+function czHomeDelete(kind, id){
+  const h = plannerData.home;
+  if (kind === "task") {
+    const t = h.tasks.find(x => x.id === id); if (!t) return;
+    // مهمة غرفة مشتركة بين عدة غرف: تُحذف من هذه الغرفة فقط
+    if (czPage.page === "homeroom" && t.rooms?.length > 1) t.rooms = t.rooms.filter(r => r !== czPage.room);
+    else h.tasks = h.tasks.filter(x => x !== t);
+  } else if (kind === "room") {
+    h.rooms = h.rooms.filter(r => r.id !== id);
+    h.tasks = h.tasks.filter(t => !(t.cat === "rooms" && t.rooms?.length === 1 && t.rooms[0] === id));
+    h.tasks.forEach(t => { if (t.rooms?.includes(id)) t.rooms = t.rooms.filter(r => r !== id); });
+    h.maint.forEach(m => { if (m.room === id) m.room = ""; });
+    h.projects.forEach(p => { if (p.room === id) p.room = ""; });
+    if (hs.room === id) hs = { page: "dash" };
+  }
+}
+function czHomeBind(b, q){
+  const h = plannerData.home, P = czPage, clean = v => v.trim().replace(/\s+/g, " ");
+  const done = () => { czArm = null; scheduleSave(); renderSettings(); };
+  q("[data-hzarm]", x => { czArm = x.dataset.hzarm; renderSettings(); });
+  q("[data-hzdel]", x => { const [kind, id] = x.dataset.hzdel.split(/:(.*)/s); czHomeDelete(kind, id); done(); });
+  q("[data-hzroom]", x => { const r = h.rooms.find(y => y.id === x.dataset.hzroom), v = clean(x.value); if (v) r.name = v; else x.value = r.name; scheduleSave(); }, "change");
+  q("[data-hzroomshow]", x => { delete h.rooms.find(y => y.id === x.dataset.hzroomshow).hidden; done(); });
+  q("[data-hzroomadd]", x => {
+    const v = clean(x.value); if (!v) return;
+    let id = "r-" + (homeSlug(v) || "room"), n = 2; while (h.rooms.some(r => r.id === id)) id = id.replace(/-\d+$/, "") + "-" + n++;
+    h.rooms.push({ id, name: v, group: x.dataset.hzroomadd }); done();
+    b.querySelector(`[data-hzroomadd="${x.dataset.hzroomadd}"]`)?.focus();
+  }, "change");
+  q("[data-hztask]", x => { const t = h.tasks.find(y => y.id === x.dataset.hztask), v = clean(x.value); if (v) t.name = v; else x.value = t.name; scheduleSave(); }, "change");
+  q("[data-hzshow]", x => { delete h.tasks.find(y => y.id === x.dataset.hzshow).hidden; done(); });
+  q("[data-hzsub]", x => { const old = x.dataset.hzsub, v = clean(x.value); if (!v) { x.value = old; return; } h.tasks.forEach(t => { if (t.cat === P.cat && t.sub === old) t.sub = v; }); done(); }, "change");
+  const newId = (base) => { let id = base, n = 2; while (h.tasks.some(t => t.id === id)) id = id.replace(/-\d+$/, "") + "-" + n++; return id; };
+  q("[data-hzadd]", x => {
+    const v = clean(x.value); if (!v) return;
+    const sb = x.dataset.hzadd, sib = h.tasks.find(t => t.cat === P.cat && t.sub === sb);
+    h.tasks.push({ id: newId(P.cat + "-" + (homeSlug(v) || "t")), cat: P.cat, sub: sb, name: v, freq: sib?.freq || "asneeded", rooms: [], notes: "", prio: "", dur: "" });
+    done(); b.querySelector(`[data-hzadd="${CSS.escape(sb)}"]`)?.focus();
+  }, "change");
+  q("[data-hznewsub]", x => {
+    const v = clean(x.value); if (!v) return;
+    h.tasks.push({ id: newId(P.cat + "-" + (homeSlug(v) || "t")), cat: P.cat, sub: v, name: "New task", freq: "asneeded", rooms: [], notes: "", prio: "", dur: "" });
+    done();
+  }, "change");
+  q("[data-hzradd]", x => {
+    const v = clean(x.value); if (!v) return;
+    h.tasks.push({ id: newId(`rooms-${P.room}-${homeSlug(v) || "t"}`), cat: "rooms", sub: x.dataset.hzradd, name: v, freq: HOME_ROOM_FREQ[x.dataset.hzradd], rooms: [P.room], notes: "", prio: "", dur: "" });
+    done(); b.querySelector(`[data-hzradd="${x.dataset.hzradd}"]`)?.focus();
+  }, "change");
+}
 // ---------- صفحات Customize داخل الإعدادات ----------
 let czPage = null;
 const CZ_NO_ADD = new Set(["VITAL-Water", "VITAL-Purgation", "VITAL-Viands", "VITAL-Wellbeing"]); // قوائم بمنطق خاص: تعديل الأسماء فقط
@@ -7186,6 +7302,8 @@ function renderCustomize(b){
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
     html += `</div>`;
     if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${id}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
+  } else if (P.page === "home" || P.page === "homecat" || P.page === "homeroom") {
+    html = czHomeHTML(P, back);
   } else if (P.page === "days") {
     html = back("SETTINGS", null) + `<div class="cz-title">Days of the week</div><div class="cz-sub">Each day keeps its box and its rhythm — only the words change</div>`;
     WEEK_FOCUS.forEach(f => {
@@ -7197,7 +7315,8 @@ function renderCustomize(b){
   b.innerHTML = html;
 
   const q = (sel, fn, ev = "click") => b.querySelectorAll(sel).forEach(x => x.addEventListener(ev, () => fn(x)));
-  q("[data-czto]", x => { czPage = JSON.parse(x.dataset.czto); renderSettings(); window.scrollTo(0, 0); });
+  if (P.page.startsWith("home")) czHomeBind(b, q);
+  q("[data-czto]", x => { czPage = JSON.parse(x.dataset.czto); czArm = null; renderSettings(); window.scrollTo(0, 0); });
   // أسماء
   q("[data-boxname]", x => { const v = x.value.trim(); ((c.boxes ??= {})[x.dataset.boxname] ??= {}).name = v || undefined; czSaved(); }, "change");
   q("[data-taskname]", x => { const v = x.value.trim(); c.names ??= {}; if (v) c.names[x.dataset.taskname] = v; else delete c.names[x.dataset.taskname]; czSaved(); }, "change");
@@ -7305,6 +7424,7 @@ function renderSettings(){
     <div class="set-group"><div class="set-h">Customize</div><div class="set-card">
       <div class="set-row" data-cz="tasks"><span class="ic">✎</span><span class="lb">Tasks & boxes<small>Rename, reorder, add, hide · emojis</small></span><span class="go">›</span></div>
       <div class="set-row" data-cz="lists"><span class="ic">☰</span><span class="lb">Lists inside tasks<small>The items inside Rosary, Opaline, Fitness…</small></span><span class="go">›</span></div>
+      <div class="set-row" data-cz="home"><span class="ic">⌂</span><span class="lb">Home<small>Rooms and home tasks · rename, add, delete for good</small></span><span class="go">›</span></div>
       <div class="set-row" data-cz="days"><span class="ic">◷</span><span class="lb">Days of the week<small>Each day's name, emoji and line</small></span><span class="go">›</span></div>
     </div></div>
     <div class="set-group"><div class="set-h">Data</div><div class="set-card">
@@ -7461,12 +7581,18 @@ const HOME_ICON = {
   proj:  `<path d="M4 20l1.2-4.4L15.6 5.2a1.9 1.9 0 0 1 2.7 2.7L7.9 18.3z"/><path d="M13.8 7l3.2 3.2M16 20h4"/>`,
 };
 const HOME_CATS = [
-  { key:"reset", no:"01", name:"Home Reset",       purpose:"Weekly cleaning & resetting — your Sunday" },
+  { key:"reset", no:"01", name:"Home Nest",        purpose:"Daily Reset · Sunday Reset — what you do, again and again" },
   { key:"rooms", no:"02", name:"Room Care",        purpose:"Room by room: tidy, clean, organize, refresh" },
   { key:"ops",   no:"03", name:"Home Operations",  purpose:"The everyday running of the household" },
   { key:"deep",  no:"04", name:"Deep Care",        purpose:"Periodic deep cleaning, in its own time" },
   { key:"maint", no:"05", name:"Home Maintenance", purpose:"Preventive care, repairs & upkeep" },
   { key:"proj",  no:"06", name:"Home Projects",    purpose:"Improvements, ideas & long-term projects" },
+];
+// الواجهة بثلاث مجموعات: ما تفعلينه باستمرار · إدارة البيت · السجلات وما لا يتكرر
+const HOME_ZONES = [
+  { key: "nest",   name: "Home Nest",       parts: "Daily Reset · Sunday Reset", line: "What you do, again and again", quote: "Little acts of love that make a house feel like home." },
+  { key: "manage", name: "Home Management", parts: "Room Care · Home Operations", line: "Running and organizing your home", cats: ["rooms", "ops"] },
+  { key: "attic",  name: "Home Attic",      parts: "Deep Care · Maintenance · Projects", line: "Records, and the work that doesn’t repeat", cats: ["deep", "maint", "proj"] },
 ];
 const HOME_FREQ = [
   { key:"daily",      name:"Daily",           days:1 },
@@ -7614,7 +7740,7 @@ const homeSlug = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g
 function ensureHome(){
   const h = (plannerData.home ??= {});
   h.tasks ??= []; h.rooms ??= []; h.log ??= {}; h.maint ??= []; h.projects ??= [];
-  if (!h.rooms.length) h.rooms = HOME_ROOMS_SEED.map(([id, name, group]) => ({ id, name, group }));
+  if (!h.roomsSeeded) { if (!h.rooms.length) h.rooms = HOME_ROOMS_SEED.map(([id, name, group]) => ({ id, name, group })); h.roomsSeeded = true; } // الغرف تُبذر مرة واحدة فقط — ما تحذفينه لا يعود
   // البذور تُضاف مرة واحدة (حسب الإصدار) ولا تمسّ ما عدّلتِه أو أضفتِه
   if ((h.seeded || 0) < 1) {
     const have = new Set(h.tasks.map(t => t.id));
@@ -7756,8 +7882,8 @@ function renderHome(){
         <path class="hh-ground" d="M4 58h72"/></svg>
         <div class="hs-kicker">SHELTER <span>/</span> HOME</div><div class="hs-title">A Home to Nurture</div></div>`;
     html += `<div class="hs-today"><div class="hs-h">${homeDayLabel(k)}</div>${homeTodayGroups(k)}</div>`;
-    // الأقسام الستة
-    html += `<div class="hs-cards">${HOME_CATS.map((c, i) => {
+    // ثلاث مجموعات: Home Nest · Home Management · Home Attic
+    const catCard = (c, i) => {
       const ts = act.filter(t => t.cat === c.key);
       let stat = "";
       if (c.key === "reset") { const w = ts.filter(t => t.freq === "weekly"); stat = `${w.filter(t => homeState(t, k).done).length}/${w.length} this week`; }
@@ -7769,9 +7895,22 @@ function renderHome(){
         stat = [w.length ? `${w.filter(t => homeState(t, k).done).length}/${w.length} this week` : "", d ? `${d} due` : ""].filter(Boolean).join(" · ") || `${ts.length} tasks`;
       }
       return `<div class="hs-card" data-hgo='${JSON.stringify({ page: "cat", cat: c.key })}' style="animation-delay:${i * 40}ms">
-        <div class="hs-cardtop"><span class="hs-no">${c.no}</span>${hIcon(c.key)}</div>
+        <div class="hs-cardtop"><span class="hs-no"></span>${hIcon(c.key)}</div>
         <div class="hs-cname">${c.name}</div><div class="hs-cpur">${c.purpose}</div><div class="hs-cstat">${stat}</div></div>`;
-    }).join("")}</div>`;
+    };
+    const nestCard = (sub, i) => {
+      const ts = act.filter(t => t.cat === "reset" && t.sub === sub), n = ts.filter(t => homeState(t, k).done).length;
+      const isDaily = sub === "Daily Reset";
+      return `<div class="hs-card" data-hgo='${JSON.stringify({ page: "cat", cat: "reset" })}' style="animation-delay:${i * 40}ms">
+        <div class="hs-cardtop"><span class="hs-no">${isDaily ? "EVERY DAY" : "SUNDAY"}</span>${hIcon("reset")}</div>
+        <div class="hs-cname">${sub}</div><div class="hs-cpur">${isDaily ? "Small gestures that keep the home calm" : "The weekly reset, room to room"}</div>
+        <div class="hs-cstat">${ts.length ? `${n}/${ts.length} ${isDaily ? "today" : "this week"}` : ""}</div></div>`;
+    };
+    let ci = 0;
+    HOME_ZONES.forEach(z => {
+      html += `<div class="hs-zone"><div class="hs-zname">${z.name}</div><div class="hs-zparts">${z.parts}</div><div class="hs-zline">${z.line}</div>${z.quote ? `<div class="hs-quote">${z.quote}</div>` : ""}</div>`;
+      html += `<div class="hs-cards">${z.cats ? z.cats.map(key => catCard(homeCat(key), ci++)).join("") : ["Daily Reset", "Sunday Reset"].map(sb => nestCard(sb, ci++)).join("")}</div>`;
+    });
     html += `<div class="hs-views"><span data-hgo='${JSON.stringify({ page: "freq" })}'>By frequency ›</span><span data-hgo='${JSON.stringify({ page: "cat", cat: "rooms" })}'>By room ›</span></div>`;
     // ما كان في Home من قبل: قائمتك الثابتة وصفحة To-do
     html += `<div class="hs-links">${SUBLISTS["SHELTER-Home"] ? `<span data-hlist="1">My lists ›</span>` : ""}<span data-htodo="1">To-do ${todoCount("todo:SHELTER-Home")}›</span></div>`;
