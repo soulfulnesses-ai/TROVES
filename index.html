@@ -316,7 +316,6 @@
   .emo-actions{ display:flex; justify-content:center; gap:22px; font-size:16px; color:var(--ink-dim); }
   .emo-actions span{ cursor:pointer; padding:4px 8px; }
   .emo-actions .emo-reset{ opacity:.55; }
-  #adhkarList .adhkar-item{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .item-menu{ width:230px; padding:16px 14px 8px; }
   .item-menu .im-name{ width:100%; height:auto; margin:10px 0 8px; font-size:17px; padding:8px 10px; border-radius:12px; border:1px solid var(--card-line); text-align:left; }
   .item-menu .im-act{ padding:12px 6px; border-top:1px solid var(--card-line); font-size:15px; color:var(--ink); cursor:pointer; text-align:left; display:flex; gap:10px; align-items:center; }
@@ -5029,7 +5028,8 @@ function openEmojiEditor(kind, key){
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
   setTimeout(() => inp.focus(), 60);
 }
-// ضغطة مطوّلة على عنصر داخل قائمة: تسمية · نسخ بما بداخله · حذف من اليوم · حذف من القائمة
+// قائمة ⋯ لعنصر داخل قائمة (من الإعدادات فقط): تسمية · نسخ بما بداخله · نقل · حذف من القائمة
+// الحذف من صفحة اليوم (✕) يبقى لذلك اليوم وحده، والعنصر ثابت يعود في الأيام التالية
 function openItemMenu(listId, key){
   const item = SUBLISTS[listId]?.items.find(i => i.key === key);
   if (!item || item.custom || !SUB_BASE[listId]) return;
@@ -5068,11 +5068,10 @@ function openItemMenu(listId, key){
     <input class="im-name" type="text" value="${escapeHTML(item.label)}" enterkeyhint="done" autocomplete="off">
     ${canAdd ? `<div class="im-act" data-im="dup"><i>⧉</i>Duplicate${item.opens && SUB_BASE[item.opens] ? `<small style="opacity:.5;margin-left:auto">+ inside</small>` : ""}</div>` : ""}
     ${destHTML ? `<div class="im-act" data-im="move"><i>↪</i>Move to…</div><div class="im-dests" hidden>${destHTML}</div>` : ""}
-    ${item.fixed ? "" : `<div class="im-act" data-im="today"><i>✕</i>Remove from today</div>`}
     <div class="im-act del" data-im="del"><i>🗑</i>Delete from list</div></div>`;
   document.body.appendChild(ov);
   const inp = ov.querySelector("input");
-  const done = () => { ov.remove(); applyCustom(); applyEmojis(); scheduleSave(); updateTasksUI(); if (activeSublist && SUBLISTS[activeSublist]) renderAdhkarList(); };
+  const done = () => { ov.remove(); applyCustom(); applyEmojis(); scheduleSave(); updateTasksUI(); renderSettings(); };
   const rename = () => {
     const v = inp.value.trim().replace(/\s+/g, " ");
     if (!v || v === item.label) return false;
@@ -5091,6 +5090,7 @@ function openItemMenu(listId, key){
       if (!SUB_BASE[to]) { (c.noteLists ??= []).push(to); applyCustom(); } // مهمة بلا قائمة بعد
       czDupItem(listId, cur, to, cur.label);
       const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key);
+      const m = ((c.subMoved ??= {})[listId] ??= []); if (!m.includes(key)) m.push(key); // نُقل: لا يظهر بين المخفيات
       done(); return;
     }
     const act = e.target.closest("[data-im]")?.dataset.im;
@@ -5100,23 +5100,8 @@ function openItemMenu(listId, key){
     if (act === "dup") czDupItem(listId, { ...item, label: SUBLISTS[listId].items.find(i => i.key === key)?.label || item.label });
     if (act === "del") { const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key); }
     done();
-    if (act === "today") document.querySelector(`#adhkarList .adhkar-item[data-key="${CSS.escape(key)}"] [data-del]`)?.click();
-    if (act === "today") document.querySelector(`#adhkarList [data-yes="${CSS.escape(key)}"]`)?.click(); // اختارتها من القائمة: بلا سؤال ثانٍ
   });
 }
-(() => {
-  let t = null, sx = 0, sy = 0, fired = false;
-  document.addEventListener("pointerdown", e => {
-    const el = e.target.closest?.("#adhkarList .adhkar-item[data-key]");
-    if (!el || e.target.closest("input, [data-del]")) return;
-    fired = false; sx = e.clientX; sy = e.clientY;
-    t = setTimeout(() => { t = null; fired = true; navigator.vibrate?.(8); openItemMenu(activeSublist, el.dataset.key); }, 550);
-  });
-  document.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { clearTimeout(t); t = null; } });
-  ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => { clearTimeout(t); t = null; }));
-  document.addEventListener("click", e => { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener("contextmenu", e => { if (e.target.closest?.("#adhkarList .adhkar-item")) e.preventDefault(); });
-})();
 (() => {
   let timer = null, sx = 0, sy = 0, fired = false;
   const cancel = () => { clearTimeout(timer); timer = null; };
@@ -6307,9 +6292,9 @@ function renderCustomize(b){
     html += allItems.filter(i => !hid.includes(i.key)).map(i => `<div class="cz-row">
       <input class="cz-name" value="${escapeHTML(names[i.key] || i.label)}" data-iname="${escapeHTML(i.key)}">
       ${names[i.key] ? `<span class="cz-reset" data-ireset="${escapeHTML(i.key)}">↺</span>` : ""}
-      ${CZ_NO_ADD.has(id) ? "" : `<span class="cz-btn" data-idup="${escapeHTML(i.key)}" title="Duplicate">⧉</span>`}${nest(i)}<span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
+      ${CZ_NO_ADD.has(id) ? "" : `<span class="cz-btn more" data-imenu="${escapeHTML(i.key)}" title="Duplicate · Move · Delete">⋯</span>`}${nest(i)}<span class="cz-btn x" data-ihide="${escapeHTML(i.key)}">✕</span></div>`).join("");
     if (!CZ_NO_ADD.has(id)) html += `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New item…" data-newitem="1" enterkeyhint="done"></div>`;
-    const hiddenItems = allItems.filter(i => hid.includes(i.key));
+    const hiddenItems = allItems.filter(i => hid.includes(i.key) && !c.subMoved?.[id]?.includes(i.key));
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
     html += `</div>`;
     if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${id}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
@@ -6392,6 +6377,7 @@ function renderCustomize(b){
     q("[data-ireset]", x => { delete c.subNames?.[id]?.[x.dataset.ireset]; czSaved(); });
     q("[data-ihide]", x => { const h = ((c.subHidden ??= {})[id] ??= []); if (!h.includes(x.dataset.ihide)) h.push(x.dataset.ihide); czSaved(); });
     q("[data-irestore]", x => { c.subHidden[id] = (c.subHidden[id] || []).filter(k => k !== x.dataset.irestore); czSaved(); });
+    q("[data-imenu]", x => openItemMenu(id, x.dataset.imenu));
     q("[data-idup]", x => { const it = SUBLISTS[id]?.items.find(i => i.key === x.dataset.idup); if (it) { czDupItem(id, it); czSaved(); } });
     q("[data-newitem]", x => {
       const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
