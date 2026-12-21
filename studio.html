@@ -474,6 +474,14 @@
   .ted-pill .lay-ic{ width:12px; height:12px; color:inherit; vertical-align:-2px; }
   .dreams-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.1; }
   .coll-toggle.open{ color:var(--ink-dim); opacity:1; }
+  .coll-toggle.main{ padding:2px 0 4px; }
+  .anchor-plaque{ position:relative; width:min(250px, 72%); height:70px; margin:0 auto; border-radius:14px; overflow:hidden; border:1px solid var(--card-line);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #c9d6e8 8%), var(--card)); box-shadow:0 2px 10px rgba(26,44,71,.08); transition:opacity .25s; }
+  .coll-toggle.main:not(.open) .anchor-plaque{ opacity:.6; }
+  .ap-waves{ position:absolute; left:0; right:0; bottom:0; width:100%; height:34px; }
+  .ap-anchor{ position:absolute; left:50%; top:7px; width:22px; height:22px; transform:translateX(-50%); color:#243a5a; }
+  html.velvet-on .ap-anchor{ color:#c9d6ea; }
+  .ap-line{ position:absolute; left:0; right:0; bottom:4px; text-align:center; font-family:'Amiri',serif; font-style:italic; font-size:10px; letter-spacing:.03em; color:#e9eef6; opacity:.9; white-space:nowrap; }
   .coll-sub{ display:flex; justify-content:center; gap:18px; margin-top:2px; }
   .coll-groups{ display:flex; flex-direction:column; gap:5px; }
   /* Settings — Customize pages */
@@ -1952,7 +1960,7 @@ const LAYERS = [
 ];
 // أيقونات التصنيف (بدل الكتابة): ركيزة · معيّن · كرة صوف · سهم في الهدف
 const LAYER_ICONS = {
-  essential: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10M4 4.6h8M3 13.4h10M4 12h8" stroke-linecap="round"/><path d="M5.6 4.6v7.4M8 4.6v7.4M10.4 4.6v7.4" stroke-width=".9"/><path d="M2.6 2.2Q8 .6 13.4 2.2" stroke-linecap="round"/></svg>`,
+  essential: `<svg viewBox="0 0 16 16" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="3" r="1.2"/><path d="M8 4.2v9.6M5.4 6.4h5.2"/><path d="M2.8 9.6q.6 4.2 5.2 4.2t5.2-4.2"/><path d="M2 10.4l.8-.8.8.8M12.4 10.4l.8-.8.8.8" stroke-width=".9"/></svg>`,
   optional:  `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2L13 8 8 13.8 3 8z" stroke-linejoin="round"/></svg>`,
   joy:       `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.4" cy="8.2" r="5"/><path d="M3.2 6.4Q7 4.6 10.8 4.8M2.6 8.6Q7.2 6.6 12.2 7.6M3.6 11Q7.8 9 12 10.2" stroke-width=".8"/><path d="M12.2 10.6Q14.6 12 13.4 14.2" stroke-linecap="round" stroke-width=".9"/></svg>`,
   dream:     `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="9.2" r="5.2"/><circle cx="6.8" cy="9.2" r="2.8"/><circle cx="6.8" cy="9.2" r=".7" fill="currentColor"/><path d="M7 9L14 2" stroke-linecap="round"/><path d="M11.6 1.8L14 2l.2 2.4M12.4 1.2l1 .2M14.8 3.6l-.2-1" stroke-linecap="round" stroke-width=".9"/></svg>`,
@@ -6185,6 +6193,16 @@ function renderWeeklyFocus(){
   if (plannerData.ui.collOpen.essential === undefined) plannerData.ui.collOpen.essential = true;
   const ess = collToggle("essential", L("essential"), "Essentials");
   ess.el.classList.add("main");
+  // لوحة المرساة الصغيرة: أمواج زرقاء داكنة، فوقها المرساة، وعبارة صغيرة — تفتح/تطوي الأساسيات
+  ess.el.innerHTML = `<div class="anchor-plaque">
+    <svg class="ap-waves" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 16 Q15 10 30 16 T60 16 T90 16 T120 16 T150 16 T180 16 T210 16 T240 16 V40 H0Z" fill="#2f4a6e" opacity=".55"/>
+      <path d="M0 22 Q20 15 40 22 T80 22 T120 22 T160 22 T200 22 T240 22 V40 H0Z" fill="#243a5a" opacity=".8"/>
+      <path d="M0 29 Q15 24 30 29 T60 29 T90 29 T120 29 T150 29 T180 29 T210 29 T240 29 V40 H0Z" fill="#1a2c47"/>
+    </svg>
+    <svg class="ap-anchor" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="3" r="1.2"/><path d="M8 4.2v9.6M5.4 6.4h5.2"/><path d="M2.8 9.6q.6 4.2 5.2 4.2t5.2-4.2"/><path d="M2 10.4l.8-.8.8.8M12.4 10.4l.8-.8.8.8" stroke-width=".9"/></svg>
+    <div class="ap-line">Rooted in purpose, moving with the tides</div>
+  </div>`;
   wrap.appendChild(ess.el);
   if (ess.open) {
     // مهام صندوق اليوم (مثل Fluffy يوم الثلاثاء) تظهر فقط خلف لافتة اليوم، لا في التصنيفات
