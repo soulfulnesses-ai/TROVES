@@ -321,6 +321,9 @@
   .item-menu .im-name{ width:100%; height:auto; margin:10px 0 8px; font-size:17px; padding:8px 10px; border-radius:12px; border:1px solid var(--card-line); text-align:left; }
   .item-menu .im-act{ padding:12px 6px; border-top:1px solid var(--card-line); font-size:15px; color:var(--ink); cursor:pointer; text-align:left; display:flex; gap:10px; align-items:center; }
   .item-menu .im-act i{ font-style:normal; width:18px; text-align:center; color:var(--ink-dim); }
+  .item-menu .im-dests{ max-height:38vh; overflow:auto; padding-bottom:4px; }
+  .item-menu .im-dest{ padding:9px 6px; font-size:14px; color:var(--ink-dim); cursor:pointer; text-align:left; border-radius:10px; }
+  .item-menu .im-dest:active{ background:var(--card-line); }
   .item-menu .im-act.del{ color:#b04a5e; }
   .item-menu .im-act.del i{ color:inherit; }
   .sub-add-glyph{ height:22px; display:flex; justify-content:flex-end; cursor:pointer; margin-top:4px; }
@@ -5031,12 +5034,25 @@ function openItemMenu(listId, key){
   if (!item || item.custom || !SUB_BASE[listId]) return;
   document.querySelector(".emo-overlay")?.remove();
   const c = CZ(), canAdd = !CZ_NO_ADD.has(listId);
+  // وجهات النقل: قوائم نفس المهمة (الأب والأبناء والإخوة)، بلا القائمة الحالية ولا ما بداخل العنصر نفسه
+  const tree = [], seen = new Set(), own = new Set();
+  const walk = (id, d, mark) => {
+    if (seen.has(id) || !SUBLISTS[id] || !SUB_BASE[id] || id.startsWith("FLUFFY-Titivate:")) return;
+    seen.add(id); if (mark) own.add(id); else tree.push([id, d]);
+    SUBLISTS[id].items.filter(i => !i.custom && i.opens).forEach(i => walk(i.opens, d + 1, mark || (id === listId && i.key === key)));
+  };
+  let root = listId; while (SUB_BASE[root]?.parent) root = SUB_BASE[root].parent;
+  const ownerOf = id => Object.keys(SUBLISTS).find(p => SUBLISTS[p].items.some(i => i.opens === id && !i.custom));
+  for (let up = ownerOf(root); up; up = ownerOf(up)) root = up; // قوائم ثابتة متداخلة (Velvet › Face care)
+  walk(root, 0, false);
+  const dests = canAdd ? tree.filter(([id]) => id !== listId && !own.has(id) && !CZ_NO_ADD.has(id)) : [];
   const ov = document.createElement("div");
   ov.className = "emo-overlay";
   ov.innerHTML = `<div class="emo-card item-menu">
     <div class="emo-name">Rename</div>
     <input class="im-name" type="text" value="${escapeHTML(item.label)}" enterkeyhint="done" autocomplete="off">
     ${canAdd ? `<div class="im-act" data-im="dup"><i>⧉</i>Duplicate${item.opens && SUB_BASE[item.opens] ? `<small style="opacity:.5;margin-left:auto">+ inside</small>` : ""}</div>` : ""}
+    ${dests.length ? `<div class="im-act" data-im="move"><i>↪</i>Move to…</div><div class="im-dests" hidden>${dests.map(([id, d]) => `<div class="im-dest" data-to="${escapeHTML(id)}" style="padding-left:${14 + d * 14}px">${d ? "↳ " : ""}${escapeHTML(SUBLISTS[id].title)}</div>`).join("")}</div>` : ""}
     ${item.fixed ? "" : `<div class="im-act" data-im="today"><i>✕</i>Remove from today</div>`}
     <div class="im-act del" data-im="del"><i>🗑</i>Delete from list</div></div>`;
   document.body.appendChild(ov);
@@ -5053,8 +5069,17 @@ function openItemMenu(listId, key){
   inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); rename(); done(); } });
   ov.addEventListener("click", e => {
     if (e.target === ov) { rename() ? done() : ov.remove(); return; }
+    const to = e.target.closest("[data-to]")?.dataset.to;
+    if (to) { // نقل = نسخة بكل ما بداخلها هناك، ويُخفى هنا (ما سُجّل سابقًا يبقى)
+      rename();
+      const cur = SUBLISTS[listId].items.find(i => i.key === key) || item;
+      czDupItem(listId, cur, to, cur.label);
+      const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key);
+      done(); return;
+    }
     const act = e.target.closest("[data-im]")?.dataset.im;
     if (!act) return;
+    if (act === "move") { const d = ov.querySelector(".im-dests"); d.hidden = !d.hidden; return; }
     rename();
     if (act === "dup") czDupItem(listId, { ...item, label: SUBLISTS[listId].items.find(i => i.key === key)?.label || item.label });
     if (act === "del") { const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key); }
