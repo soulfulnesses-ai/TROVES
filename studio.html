@@ -1504,6 +1504,11 @@
   .hs-mini{ max-height:80vh; }
   .hs-mini-title{ font-family:'Amiri',serif; font-weight:700; font-size:24px; color:var(--ink); margin:4px 0 2px; }
   .hs-mini .hs-links{ margin-top:16px; }
+  .adhkar-cb.link{ visibility:hidden; pointer-events:none; }
+  .hm-w{ display:flex; align-items:baseline; gap:8px; background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:10px 16px; }
+  .hm-w input{ width:96px; font-family:'Amiri',serif; font-size:28px; font-weight:700; color:var(--ink); background:transparent; border:0; outline:none; padding:0; }
+  .hm-w span{ color:var(--ink-dim); font-size:13px; }
+  .hm-w em{ margin-inline-start:auto; font-style:normal; font-size:11px; color:var(--ink-faint); }
 </style>
 </head>
 <body>
@@ -1907,7 +1912,7 @@ const DEFAULT_LAYER = {
   "LUMINARY-Fabletale":"dream", "SHELTER-Trove":"dream", "SHELTER-Driving":"dream",
 };
 // مهام لها أيام محددة افتراضيًا (0=الأحد … 6=السبت)
-const DEFAULT_DAYS = {};
+const DEFAULT_DAYS = { "VITAL-Health": [1] }; // Health: يوم الاثنين (يوم Vital للصحة والرياضة) — واللوحة الكاملة في POLARIS
 // مهام متابعة: تُعرض حالتها بدل مربع التأشير
 const TRACKERS = new Set(["SANCTUM-Orison", "VITAL-Wellbeing", "VITAL-Viands"]);
 const BOX_COLORS = { SANCTUM:"#7fa3c4", LUMINARY:"#9c8fc9", SHELTER:"#a97b4f", FLUFFY:"#d48aa6", VITAL:"#a3324a" };
@@ -1941,6 +1946,8 @@ function isEntryVisible(e){
   const t = peekDayTask(e.id);
   if (t?.deleted) return false;
   if (state.phase.key === "DORMANCY" && !e.fixed && !t?.pulled) return false;
+  // Health شبه معدومة في اليوم: تظهر في أيامها (الاثنين) أو حين يحين شيء في لوحة HEALTH، أو إن أضفتِها يدويًا لهذا اليوم
+  if (e.id === "VITAL-Health" && !t?.pulled && !healthShowsOn(e, getViewingDateKey())) return false;
   return true;
 }
 function isScheduled(e, k = getViewingDateKey()){
@@ -3465,6 +3472,7 @@ const SUBLISTS = {
     { key: "Purgation", label: "Purgation", fixed: true, opens: "VITAL-Purgation" },
     { key: "Sleep",     label: "Sleep",     fixed: true, opens: "sleep" },
     { key: "Kegel",     label: "Kegel",     fixed: false },
+    { key: "HealthBoard", label: "Health",  fixed: true, opens: "board:health" }, // يفتح لوحة HEALTH الكاملة في POLARIS
   ] },
   "VITAL-Purgation":     { title: "Purgation",   items: withTodo("VITAL-Purgation", simpleItems(["Done", "None"]).map(i => ({ ...i, fixed: true }))) },
 };
@@ -3478,7 +3486,7 @@ function sublistCount(listId){
   const key = getViewingDateKey();
   const rec = (listId === "SANCTUM-Rosary" ? plannerData.adhkar[key] : plannerData.sublists[key]?.[listId]) || {};
   const dow = parseKey(key).getDay();
-  const shown = SUBLISTS[listId].items.filter(i => !rec.hidden?.[i.key] && (!i.days || i.days.includes(dow)) && (!i.custom || rec.extraOn?.[i.key]));
+  const shown = SUBLISTS[listId].items.filter(i => !i.opens?.startsWith("board:") && !rec.hidden?.[i.key] && (!i.days || i.days.includes(dow)) && (!i.custom || rec.extraOn?.[i.key]));
   if (!shown.length) return ""; // قسم فارغ (مثل أقسام Titivate قبل الإضافة): بلا 0/0
   return `${shown.filter(i => rec[i.key]).length}/${shown.length}`;
 }
@@ -3642,8 +3650,8 @@ function renderAdhkarList(){
     const done = !!rec[item.key];
     return `
       <div class="adhkar-item${item.child ? " child" : ""}" data-key="${item.key}">
-        <div class="adhkar-cb ${done ? 'done' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'weight' ? `<span class="adhkar-open">${(w => w != null ? w + " kg" : "")(lastWeight())} ›</span>` : item.opens === 'VITAL-Water' ? `<span class="adhkar-open">${waterShort(getViewingDateKey())} ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
+        <div class="adhkar-cb ${done ? 'done' : ''}${item.opens?.startsWith('board:') ? ' link' : ''}"></div>
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'weight' ? `<span class="adhkar-open">${(w => w != null ? w + " kg" : "")(lastWeight())} ›</span>` : item.opens === 'VITAL-Water' ? `<span class="adhkar-open">${waterShort(getViewingDateKey())} ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') || item.opens?.startsWith('board:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
         ${activeSublist === "VITAL-Fitness" ? `<input class="min-in" data-min="${item.key}" type="text" inputmode="numeric" placeholder="min" value="${rec.minutes?.[item.key] || ""}">` : ""}
         ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
       </div>`;
@@ -3705,6 +3713,7 @@ function renderAdhkarList(){
       else if (lbl.dataset.opens === "sleep") openSleep();
       else if (lbl.dataset.opens === "weight") openWeight();
       else if (lbl.dataset.opens.startsWith("page:")) openPage(lbl.dataset.opens.slice(5));
+      else if (lbl.dataset.opens.startsWith("board:")) { closeAdhkarTracker(); openHealthBoard(); }
       else if (lbl.dataset.opens.startsWith("todo:")) openTodo(lbl.dataset.opens, lbl.closest(".adhkar-item").querySelector(".adhkar-label").firstChild.textContent);
       else openSublist(lbl.dataset.opens, true);
     });
@@ -3742,6 +3751,7 @@ function renderAdhkarList(){
   });
   list.querySelectorAll(".adhkar-item[data-key]").forEach(row => {
     row.addEventListener("click", () => {
+      const bl = row.querySelector('[data-opens^="board:"]'); if (bl) { bl.click(); return; } // رابط لوحة: يفتحها ولا يُشطب
       const r = getSublistRecord();
       r[row.dataset.key] = !r[row.dataset.key];
       scheduleSave();
@@ -4951,6 +4961,7 @@ function buildTaskRow(e, opts = {}){
 function openTaskPage(e){
   const id = e.id;
   if (id === "SANCTUM-Orison") openPrayerTracker();
+  else if (id === "VITAL-Health") openHealthMini();
   else if (id === "SHELTER-Home") openHomeMini(); // Home الصغيرة للعناية اليومية · اللوحة الكاملة في POLARIS
   else if (id === "VITAL-Sleep") openSleep();
   else if (SUBLISTS[id]) openSublist(id);
@@ -5100,6 +5111,7 @@ function buildVVTaskRow(id){
   row.querySelector(".cb").addEventListener("click", (e) => { e.stopPropagation(); getDayTask(id).completed = !isDone; updateTasksUI(); });
   row.querySelector(".t").addEventListener("click", () => {
     if (id === "SANCTUM-Orison") openPrayerTracker();
+    else if (id === "VITAL-Health") openHealthMini();
     else if (id === "SHELTER-Home") openHomeMini();
     else if (id === "VITAL-Sleep") openSleep();
     else if (SUBLISTS[id]) openSublist(id);
@@ -6409,6 +6421,56 @@ function renderHomeMini(){
   q("[data-mfull]", () => { close(); openHome(); });
   q("[data-hlist]", () => openSublist("SHELTER-Home"));
   q("[data-htodo]", () => openTodo("todo:SHELTER-Home", lbl));
+}
+
+// ============================================================
+// Health الصغيرة في واجهة اليوم: وزن الأسبوع + ما يحين اليوم فقط · كل شيء آخر في لوحة HEALTH
+// ============================================================
+function healthBoard(){ const b = cbList().find(x => x.id === "health"); return b && !b.archived ? b : null; }
+// ما يحين في لوحة HEALTH في هذا اليوم بالذات (موعد اليوم، أو تذكير موعده اليوم)
+function healthToday(k){
+  const b = healthBoard(); if (!b) return [];
+  return b.cards.map(c => ({ c, n: cbNext(c, k) })).filter(x => x.n && x.n.date === k);
+}
+function healthShowsOn(e, k){ return isScheduled(e, k) || healthToday(k).length > 0; }
+function openHealthBoard(){
+  document.getElementById("healthMini")?.remove();
+  if (!healthBoard()) { const b = cbList().find(x => x.id === "health"); if (b) delete b.archived; else { delete plannerData.boardsSeed.health; cbList(); } }
+  cb = { page: "board" }; openChamber("cb-health");
+}
+function openHealthMini(){
+  let m = document.getElementById("healthMini");
+  if (!m) { m = document.createElement("div"); m.id = "healthMini"; m.className = "hs-ed-ov hs-mini-ov"; document.body.appendChild(m); }
+  renderHealthMini();
+}
+function renderHealthMini(){
+  const m = document.getElementById("healthMini"); if (!m) return;
+  const k = getViewingDateKey(), wk = mondayOf(k), lbl = allTaskEntries().find(e => e.id === "VITAL-Health")?.label || "Health";
+  const ws = cbWeights(), cur = plannerData.weights?.[wk], prev = ws.filter(x => x.date < wk).at(-1);
+  const b = healthBoard(), today = healthToday(k), soon = b ? cbUpcoming(b, k).filter(x => x.n.date > k && hDaysBetween(k, x.n.date) <= 14).slice(0, 2) : [];
+  const row = (x, when) => `<div class="hs-room" data-hmcard="${x.c.id}"><span>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? `<span class="hs-meta">${escapeHTML(x.n.what)}</span>` : ""}</span><em>${when}</em></div>`;
+  m.innerHTML = `<div class="hs-ed hs-mini"><div class="hs-ed-top"><span class="hs-no">${k === todayDateKey() ? "TODAY" : parseKey(k).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase()}</span><span class="hs-x" data-mclose="1">✕</span></div>
+    <div class="hs-mini-title">${escapeHTML(lbl)}</div>
+    <div class="hs-sec">This week’s weight</div>
+    <div class="hm-w"><input id="hmWeight" type="text" inputmode="decimal" placeholder="—" value="${cur ?? ""}" autocomplete="off" enterkeyhint="done"><span>kg</span>
+      <em>${prev ? `last ${prev.value} kg${cur != null ? ` · ${cbDiff(cur, prev.value)}` : ""}` : ""}</em></div>
+    ${today.length ? `<div class="hs-sec">Today</div><div class="hs-box">${today.map(x => row(x, "<b class=\"due\">today</b>")).join("")}</div>` : ""}
+    ${soon.length ? `<div class="hs-sec">Coming up</div><div class="hs-box">${soon.map(x => row(x, hIn(hDaysBetween(k, x.n.date)))).join("")}</div>` : ""}
+    <div class="hs-links"><span data-mfull="1">Open HEALTH ›</span><span data-hmlist="1">My list ›</span></div></div>`;
+  const q = (sel, fn, ev = "click") => m.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
+  const close = () => { m.remove(); flushSave(); updateTasksUI(); };
+  m.addEventListener("click", e => { if (e.target === m) close(); }, { once: true });
+  q("[data-mclose]", close);
+  q("#hmWeight", x => {
+    const n = parseFloat(x.value.replace(",", "."));
+    plannerData.weights ??= {};
+    if (isNaN(n) || n <= 0) delete plannerData.weights[wk]; else plannerData.weights[wk] = Math.round(n * 10) / 10;
+    scheduleSave();
+  }, "input");
+  q("#hmWeight", () => renderHealthMini(), "change");
+  q("[data-mfull]", () => { close(); openHealthBoard(); });
+  q("[data-hmcard]", x => { close(); openHealthBoard(); cbGo({ page: "card", card: x.dataset.hmcard }); });
+  q("[data-hmlist]", () => openSublist("VITAL-Health"));
 }
 
 // ============================================================
