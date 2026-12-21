@@ -316,6 +316,13 @@
   .emo-actions{ display:flex; justify-content:center; gap:22px; font-size:16px; color:var(--ink-dim); }
   .emo-actions span{ cursor:pointer; padding:4px 8px; }
   .emo-actions .emo-reset{ opacity:.55; }
+  #adhkarList .adhkar-item{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .item-menu{ width:230px; padding:16px 14px 8px; }
+  .item-menu .im-name{ width:100%; height:auto; margin:10px 0 8px; font-size:17px; padding:8px 10px; border-radius:12px; border:1px solid var(--card-line); text-align:left; }
+  .item-menu .im-act{ padding:12px 6px; border-top:1px solid var(--card-line); font-size:15px; color:var(--ink); cursor:pointer; text-align:left; display:flex; gap:10px; align-items:center; }
+  .item-menu .im-act i{ font-style:normal; width:18px; text-align:center; color:var(--ink-dim); }
+  .item-menu .im-act.del{ color:#b04a5e; }
+  .item-menu .im-act.del i{ color:inherit; }
   .sub-add-glyph{ height:22px; display:flex; justify-content:flex-end; cursor:pointer; margin-top:4px; }
   .sub-add-glyph::after{ content:"ྀི"; width:30px; text-align:center; font-size:9px; color:var(--ink-faint); opacity:.3; transition:.25s; }
   .sub-add-glyph.open::after{ opacity:.8; }
@@ -5018,6 +5025,57 @@ function openEmojiEditor(kind, key){
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
   setTimeout(() => inp.focus(), 60);
 }
+// ضغطة مطوّلة على عنصر داخل قائمة: تسمية · نسخ بما بداخله · حذف من اليوم · حذف من القائمة
+function openItemMenu(listId, key){
+  const item = SUBLISTS[listId]?.items.find(i => i.key === key);
+  if (!item || item.custom || !SUB_BASE[listId]) return;
+  document.querySelector(".emo-overlay")?.remove();
+  const c = CZ(), canAdd = !CZ_NO_ADD.has(listId);
+  const ov = document.createElement("div");
+  ov.className = "emo-overlay";
+  ov.innerHTML = `<div class="emo-card item-menu">
+    <div class="emo-name">Rename</div>
+    <input class="im-name" type="text" value="${escapeHTML(item.label)}" enterkeyhint="done" autocomplete="off">
+    ${canAdd ? `<div class="im-act" data-im="dup"><i>⧉</i>Duplicate${item.opens && SUB_BASE[item.opens] ? `<small style="opacity:.5;margin-left:auto">+ inside</small>` : ""}</div>` : ""}
+    ${item.fixed ? "" : `<div class="im-act" data-im="today"><i>✕</i>Remove from today</div>`}
+    <div class="im-act del" data-im="del"><i>🗑</i>Delete from list</div></div>`;
+  document.body.appendChild(ov);
+  const inp = ov.querySelector("input");
+  const done = () => { ov.remove(); applyCustom(); applyEmojis(); scheduleSave(); updateTasksUI(); if (activeSublist && SUBLISTS[activeSublist]) renderAdhkarList(); };
+  const rename = () => {
+    const v = inp.value.trim().replace(/\s+/g, " ");
+    if (!v || v === item.label) return false;
+    const base = [...SUB_BASE[listId].items, ...(c.subAdd?.[listId] || [])].find(i => i.key === key);
+    ((c.subNames ??= {})[listId] ??= {});
+    if (base && v === base.label) delete c.subNames[listId][key]; else c.subNames[listId][key] = v;
+    return true;
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); rename(); done(); } });
+  ov.addEventListener("click", e => {
+    if (e.target === ov) { rename() ? done() : ov.remove(); return; }
+    const act = e.target.closest("[data-im]")?.dataset.im;
+    if (!act) return;
+    rename();
+    if (act === "dup") czDupItem(listId, { ...item, label: SUBLISTS[listId].items.find(i => i.key === key)?.label || item.label });
+    if (act === "del") { const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key); }
+    done();
+    if (act === "today") document.querySelector(`#adhkarList .adhkar-item[data-key="${CSS.escape(key)}"] [data-del]`)?.click();
+    if (act === "today") document.querySelector(`#adhkarList [data-yes="${CSS.escape(key)}"]`)?.click(); // اختارتها من القائمة: بلا سؤال ثانٍ
+  });
+}
+(() => {
+  let t = null, sx = 0, sy = 0, fired = false;
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest?.("#adhkarList .adhkar-item[data-key]");
+    if (!el || e.target.closest("input, [data-del]")) return;
+    fired = false; sx = e.clientX; sy = e.clientY;
+    t = setTimeout(() => { t = null; fired = true; navigator.vibrate?.(8); openItemMenu(activeSublist, el.dataset.key); }, 550);
+  });
+  document.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { clearTimeout(t); t = null; } });
+  ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => { clearTimeout(t); t = null; }));
+  document.addEventListener("click", e => { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest?.("#adhkarList .adhkar-item")) e.preventDefault(); });
+})();
 (() => {
   let timer = null, sx = 0, sy = 0, fired = false;
   const cancel = () => { clearTimeout(timer); timer = null; };
