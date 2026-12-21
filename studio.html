@@ -1370,6 +1370,10 @@
   .hs-room:last-child{ border-bottom:0; }
   .hs-room span{ flex:1; }
   .hs-room em{ font-style:normal; font-size:11px; color:var(--ink-faint); }
+  .hs-room em b{ font-weight:500; color:var(--gold); }
+  .hs-secd{ letter-spacing:.04em; text-transform:none; font-size:11px; opacity:.8; }
+  .hs-title-in{ display:block; width:100%; background:transparent; border:0; outline:none; padding:0; font-family:'Amiri',serif; }
+  .hs-ed-newsub{ font-size:16px; width:130px; padding:4px 10px; border-radius:14px; border:1px dashed var(--card-line); background:transparent; color:var(--ink); outline:none; }
   .hs-room i{ font-style:normal; color:var(--ink-faint); }
   .hs-room.flat{ cursor:default; }
   .hs-note{ font-size:11.5px; line-height:1.55; color:var(--ink-faint); text-align:center; padding:16px 12px 0; }
@@ -6767,6 +6771,31 @@ const HOME_SEED_V1 = [
   ["maint","Pest Control","Pest prevention","quarterly","",""],
   ["maint","Repairs","Repairs walk-through","quarterly","","Note anything that needs fixing"],
 ];
+
+// المرحلة الثانية: مهام خاصة بكل غرفة في أربعة أقسام — تكمّل Home Reset ولا تكرره (لا كنس ولا مسح عام هنا)
+const HOME_ROOM_SUBS = [["TIDY", "Returning items to their places"], ["CLEAN", "Cleaning specific to this room"], ["ORGANIZE", "Drawers, cabinets, storage & belongings"], ["REFRESH", "Appearance & atmosphere"]];
+const HOME_ROOM_FREQ = { TIDY: "asneeded", CLEAN: "monthly", ORGANIZE: "quarterly", REFRESH: "semiannual" };
+const HOME_SEED_V2 = {
+  living:   { TIDY:["Clear the coffee table","Fold throws & fluff cushions"], CLEAN:["Wipe TV & electronics","Clean remote controls"], ORGANIZE:["Organize shelves & media"], REFRESH:["Refresh decor & flowers","Rotate cushions & throws"] },
+  dining:   { TIDY:["Clear the dining table"], CLEAN:["Wipe dining chairs","Polish the table"], ORGANIZE:["Organize sideboard & tableware"], REFRESH:["Table centerpiece"] },
+  family:   { TIDY:["Put away games & books"], CLEAN:["Wipe electronics & surfaces"], ORGANIZE:["Organize games, toys & books"], REFRESH:["Cozy corner refresh"] },
+  guest:    { TIDY:["Clear surfaces"], CLEAN:["Air out & freshen bedding"], ORGANIZE:["Guest essentials drawer"], REFRESH:["Fresh towels & welcome touches"] },
+  master:   { TIDY:["Make the bed|daily","Clear nightstands"], CLEAN:["Wipe nightstands & lamps","Clean bedroom mirrors"], ORGANIZE:["Organize nightstand drawers","Organize wardrobe"], REFRESH:["Fresh flowers or scent","Seasonal bedding swap"] },
+  bed2:     { TIDY:["Make the bed"], CLEAN:["Wipe desk & surfaces"], ORGANIZE:["Organize drawers & desk"], REFRESH:["Refresh bedding & decor"] },
+  bed3:     { TIDY:["Make the bed"], CLEAN:["Wipe desk & surfaces"], ORGANIZE:["Organize drawers & desk"], REFRESH:["Refresh bedding & decor"] },
+  dressing: { TIDY:["Put clothes back"], CLEAN:["Clean mirrors & vanity"], ORGANIZE:["Organize accessories & jewelry","Organize makeup & beauty"], REFRESH:["Seasonal wardrobe rotation"] },
+  closet:   { TIDY:["Rehang & refold"], CLEAN:["Wipe closet shelves"], ORGANIZE:["Organize by category & colour","Organize shoes & bags"], REFRESH:["Sachets & scent"] },
+  kitchen:  { TIDY:["Organize everyday kitchen items","Put away dishes & utensils"], CLEAN:["Clean the sink","Clean countertops","Clean kitchen surfaces"], ORGANIZE:["Organize drawers","Organize cabinets","Arrange pantry items"], REFRESH:["Refresh kitchen decor","Arrange plants","Improve the overall appearance"] },
+  pantry:   { TIDY:["Return items to their place"], CLEAN:["Wipe pantry shelves"], ORGANIZE:["Group & label containers"], REFRESH:["Decant & label jars"] },
+  laundry:  { TIDY:["Clear surfaces & baskets"], CLEAN:["Clean washer seal & lint filter"], ORGANIZE:["Organize detergents & supplies"], REFRESH:["Fresh scent & baskets"] },
+  storage:  { TIDY:["Return stray items"], CLEAN:["Wipe storage shelves"], ORGANIZE:["Label boxes & bins"], REFRESH:["Rearrange for easy reach"] },
+  mainbath: { TIDY:["Clear counters"], CLEAN:["Descale taps & shower glass"], ORGANIZE:["Organize cabinets & drawers"], REFRESH:["Fresh towels & scent","Refresh bath decor"] },
+  guestbath:{ TIDY:["Clear counters"], CLEAN:["Polish mirror & taps"], ORGANIZE:["Guest toiletries basket"], REFRESH:["Fresh hand towels & scent"] },
+  hall:     { TIDY:["Clear walkways"], CLEAN:["Wipe skirting boards"], ORGANIZE:["Console & hooks"], REFRESH:["Art & lighting"] },
+  entrance: { TIDY:["Shoes & keys in place"], CLEAN:["Clean door mat & front door"], ORGANIZE:["Organize shoe cabinet"], REFRESH:["Welcome scent & flowers"] },
+  balcony:  { TIDY:["Put away cushions & tools"], CLEAN:["Wipe outdoor furniture"], ORGANIZE:["Pots & garden supplies"], REFRESH:["Plants & outdoor decor"] },
+  outdoor:  { TIDY:["Put away garden tools"], CLEAN:["Sweep paths & patio"], ORGANIZE:["Organize garden tools"], REFRESH:["Plant care & seasonal decor"] },
+};
 const HOME_PROJECT_AREAS = ["Decluttering Projects", "Storage Projects", "Interior Styling", "Furniture Upgrades", "Space Makeover", "Garden & Balcony", "Home Shopping Wishlist"];
 const homeSlug = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -6782,6 +6811,15 @@ function ensureHome(){
       if (!have.has(id)) h.tasks.push({ id, cat, sub, name, freq, rooms: rooms ? rooms.split(" ") : [], notes, prio: "", dur: "" });
     });
     h.seeded = 1;
+    scheduleSave();
+  }
+  if (h.seeded < 2) {
+    const have = new Set(h.tasks.map(t => t.id));
+    Object.entries(HOME_SEED_V2).forEach(([room, subs]) => Object.entries(subs).forEach(([sub, list]) => list.forEach(x => {
+      const [name, f] = x.split("|"), id = `rooms-${room}-${homeSlug(name)}`;
+      if (!have.has(id)) h.tasks.push({ id, cat: "rooms", sub, name, freq: f || HOME_ROOM_FREQ[sub], rooms: [room], notes: "", prio: "", dur: "" });
+    })));
+    h.seeded = 2;
     scheduleSave();
   }
   return h;
@@ -6827,7 +6865,9 @@ function homeStatus(t, st, k){
 }
 const homeRoomName = id => plannerData.home.rooms.find(r => r.id === id && !r.hidden)?.name;
 const homeRoomsLine = t => { const n = (t.rooms || []).map(homeRoomName).filter(Boolean); return n.length > 3 ? n.slice(0, 3).join(" · ") + ` +${n.length - 3}` : n.join(" · "); };
-const homeActive = () => plannerData.home.tasks.filter(t => !t.hidden);
+// المهام الظاهرة: بلا المخفية، وبلا مهام غرف غير موجودة في بيتك
+const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.filter(r => r.hidden).map(r => r.id));
+  return h.tasks.filter(t => !t.hidden && !(t.cat === "rooms" && t.rooms?.length && t.rooms.every(r => gone.has(r)))); };
 
 let hs = { page: "dash" }, homeEdit = null;
 const homeOpen = new Set(["daily"]);
@@ -6846,7 +6886,7 @@ function closeHome(){
 function homeGo(next){ hs = next; homeEdit = null; renderHome(); document.getElementById("homeSys").scrollTop = 0; }
 
 function homeRow(t, k, opts = {}){
-  const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms ? "" : homeRoomsLine(t);
+  const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms && (t.cat !== "rooms" || opts.inRoom) ? "" : homeRoomsLine(t);
   const tone = st.due && t.freq !== "daily" && t.freq !== "weekly" ? "due" : st.never ? "faint" : "";
   return `<div class="hs-task ${st.done ? "done" : ""}" data-htask="${t.id}">
     <span class="hs-cb ${st.done ? "on" : ""}" data-hcheck="${t.id}"></span>
@@ -6855,6 +6895,8 @@ function homeRow(t, k, opts = {}){
     ${status ? `<span class="hs-st ${tone}">${status}</span>` : ""}</div>`;
 }
 const homeCat = key => HOME_CATS.find(c => c.key === key);
+// مجموعات القسم: أقسام الغرفة الأربعة، أو ما في القسم من مجموعات (بترتيب ظهورها)
+const homeSubs = cat => cat === "rooms" ? HOME_ROOM_SUBS.map(x => x[0]) : [...new Set(plannerData.home.tasks.filter(t => t.cat === cat).map(t => t.sub))];
 const hIcon = key => `<svg class="hs-ic" viewBox="0 0 24 24" aria-hidden="true">${HOME_ICON[key]}</svg>`;
 
 function renderHome(){
@@ -6889,8 +6931,7 @@ function renderHome(){
     };
     html += grp("daily", "Daily Reset", daily, { noRooms: true });
     if (isSun) {
-      html += grp("sun-reset", "Sunday Home Reset", weekly.filter(t => t.cat === "reset"));
-      html += grp("sun-ops", "Home Operations", weekly.filter(t => t.cat !== "reset"));
+      HOME_CATS.forEach(c => html += grp("sun-" + c.key, c.key === "reset" ? "Sunday Home Reset" : c.name, weekly.filter(t => t.cat === c.key)));
     } else if (wLeft.length) html += grp("carry", "From Sunday", wLeft, { quiet: true, count: `${wLeft.length} left` });
     html += grp("due", "Due now", due, { tag: t => homeCat(t.cat).name });
     html += `</div>`;
@@ -6899,7 +6940,7 @@ function renderHome(){
       const ts = act.filter(t => t.cat === c.key);
       let stat = "";
       if (c.key === "reset") { const w = ts.filter(t => t.freq === "weekly"); stat = `${w.filter(t => homeState(t, k).done).length}/${w.length} this week`; }
-      else if (c.key === "rooms") stat = `${h.rooms.filter(r => !r.hidden).length} rooms`;
+      else if (c.key === "rooms") { const d = ts.filter(t => homeState(t, k).due && t.freq !== "daily" && h.rooms.some(r => !r.hidden && t.rooms?.includes(r.id))).length; stat = `${h.rooms.filter(r => !r.hidden).length} rooms${d ? ` · ${d} due` : ""}`; }
       else if (c.key === "proj") stat = h.projects.length ? `${h.projects.filter(p => p.status !== "done").length} active` : "Ideas & plans";
       else {
         const w = ts.filter(t => t.freq === "weekly"), d = ts.filter(t => homeState(t, k).due && !["daily", "weekly"].includes(t.freq)).length;
@@ -6922,13 +6963,14 @@ function renderHome(){
         const rs = h.rooms.filter(r => r.group === g && !r.hidden);
         if (!rs.length) return;
         html += `<div class="hs-sec">${gname}</div><div class="hs-box">` + rs.map(r => {
-          const n = act.filter(t => t.rooms?.includes(r.id)).length;
-          return `<div class="hs-room" data-hgo='${JSON.stringify({ page: "room", room: r.id })}'><span>${escapeHTML(r.name)}</span><em>${n ? n + " linked" : ""}</em><i>›</i></div>`;
-        }).join("") + `</div>`;
+          const own = act.filter(t => t.cat === "rooms" && t.rooms?.includes(r.id)), due = own.filter(t => homeState(t, k).due && t.freq !== "daily").length;
+          const linked = act.filter(t => t.cat !== "rooms" && t.rooms?.includes(r.id)).length;
+          return `<div class="hs-room" data-hgo='${JSON.stringify({ page: "room", room: r.id })}'><span>${escapeHTML(r.name)}</span><em>${[own.length ? own.length + " care" : "", linked ? linked + " linked" : "", due ? `<b>${due} due</b>` : ""].filter(Boolean).join(" · ")}</em><i>›</i></div>`;
+        }).join("") + `<div class="hs-add"><span>+</span><input placeholder="Add a room…" data-haddroom="${g}" enterkeyhint="done" autocomplete="off"></div></div>`;
       });
       const hidden = h.rooms.filter(r => r.hidden);
       if (hidden.length) html += `<div class="hs-hidden">${hidden.map(r => `<span data-hroomshow="${r.id}">+ ${escapeHTML(r.name)}</span>`).join("")}</div>`;
-      html += `<div class="hs-note">Inside each room: TIDY · CLEAN · ORGANIZE · REFRESH arrive in the next phase. For now each room shows the tasks already linked to it.</div>`;
+      html += `<div class="hs-note">Inside each room: TIDY · CLEAN · ORGANIZE · REFRESH — and the tasks from other categories that touch it.</div>`;
     } else if (c.key === "proj") {
       html += `<div class="hs-box">${HOME_PROJECT_AREAS.map(a => `<div class="hs-room flat"><span>${a}</span></div>`).join("")}</div>
         <div class="hs-note">Projects — with description, outcome, milestones, priority, status, target date and room — arrive in phase three.</div>`;
@@ -6948,9 +6990,18 @@ function renderHome(){
 
   else if (hs.page === "room") {
     const r = h.rooms.find(x => x.id === hs.room), ts = act.filter(t => t.rooms?.includes(r.id));
-    html += back("ROOM CARE", { page: "cat", cat: "rooms" }) + `<div class="hs-ptitle solo">${escapeHTML(r.name)}</div><div class="hs-psub">${escapeHTML(HOME_ROOM_GROUPS.find(g => g[0] === r.group)?.[1] || "")}</div>`;
-    if (!ts.length) html += `<div class="hs-note">No tasks are linked to this room yet.</div>`;
+    html += back("ROOM CARE", { page: "cat", cat: "rooms" }) + `<input class="hs-ptitle solo hs-title-in" value="${escapeHTML(r.name)}" data-hroomname="${r.id}" enterkeyhint="done"><div class="hs-psub">${escapeHTML(HOME_ROOM_GROUPS.find(g => g[0] === r.group)?.[1] || "")}</div>`;
+    // أقسام الغرفة الأربعة: مهامها الخاصة
+    HOME_ROOM_SUBS.forEach(([sub, desc]) => {
+      const st = ts.filter(t => t.cat === "rooms" && t.sub === sub);
+      html += `<div class="hs-sec">${sub} <span class="hs-secd">· ${desc}</span></div><div class="hs-box">${st.map(t => homeRow(t, k, { noRooms: true, inRoom: true })).join("")}
+        <div class="hs-add"><span>+</span><input placeholder="Add to ${sub.toLowerCase()}…" data-hradd="${sub}" enterkeyhint="done" autocomplete="off"></div></div>`;
+    });
+    const hiddenHere = h.tasks.filter(t => t.hidden && t.cat === "rooms" && t.rooms?.includes(r.id));
+    if (hiddenHere.length) html += `<div class="hs-hidden">${hiddenHere.map(t => `<span data-hrestore="${t.id}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
+    // ما يخص الغرفة من الأقسام الأخرى — نفس المهمة، لا نسخة منها
     HOME_CATS.forEach(c => {
+      if (c.key === "rooms") return;
       const ct = ts.filter(t => t.cat === c.key); if (!ct.length) return;
       html += `<div class="hs-sec">Also here · ${c.name}</div><div class="hs-box">${ct.map(t => homeRow(t, k, { noRooms: true, tag: homeFreq(t.freq).name.replace(" · Sunday", "") })).join("")}</div>`;
     });
@@ -6974,9 +7025,14 @@ function homeEditorHTML(){
   const k = getViewingDateKey(), st = homeState(t, k);
   const done = Object.keys(h.log).filter(d => h.log[d][t.id]).sort().reverse();
   return `<div class="hs-ed-ov" data-hedclose="1"><div class="hs-ed">
-    <div class="hs-ed-top"><span class="hs-no">${homeCat(t.cat).name.toUpperCase()} · ${escapeHTML(t.sub.toUpperCase())}</span><span class="hs-x" data-hedclose="1">✕</span></div>
+    <div class="hs-ed-top"><span class="hs-no">${homeCat(t.cat).name.toUpperCase()} · ${escapeHTML(t.sub.toUpperCase())}${t.cat === "rooms" && t.rooms?.[0] ? " · " + escapeHTML((homeRoomName(t.rooms[0]) || "").toUpperCase()) : ""}</span><span class="hs-x" data-hedclose="1">✕</span></div>
     <input class="hs-ed-name" value="${escapeHTML(t.name)}" data-hf="name" enterkeyhint="done">
     <textarea class="hs-ed-notes" data-hf="notes" placeholder="Notes…" rows="2">${escapeHTML(t.notes || "")}</textarea>
+    <div class="hs-ed-lb">CATEGORY</div>
+    <div class="hs-chips">${HOME_CATS.filter(c => c.key !== "proj").map(c => `<span class="${t.cat === c.key ? "on" : ""}" data-hcat="${c.key}">${c.name.replace("Home ", "")}</span>`).join("")}</div>
+    <div class="hs-ed-lb">${t.cat === "rooms" ? "SECTION" : "GROUP"}</div>
+    <div class="hs-chips">${homeSubs(t.cat).map(sb => `<span class="${t.sub === sb ? "on" : ""}" data-hsub="${escapeHTML(sb)}">${escapeHTML(sb)}</span>`).join("")}
+      ${t.cat === "rooms" ? "" : `<input class="hs-ed-newsub" placeholder="+ new group" data-hnewsub="1" enterkeyhint="done">`}</div>
     <div class="hs-ed-lb">FREQUENCY</div>
     <div class="hs-chips">${HOME_FREQ.map(f => `<span class="${t.freq === f.key ? "on" : ""}" data-hfreq="${f.key}">${f.name.replace(" · Sunday", "")}</span>`).join("")}</div>
     <div class="hs-ed-lb">ROOMS</div>
@@ -7006,6 +7062,18 @@ function bindHome(ov){
     scheduleSave(); renderHome();
     ov.querySelector(`[data-hadd="${CSS.escape(x.dataset.hadd)}"]`)?.focus();
   }, "change");
+  q("[data-hradd]", x => {
+    const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
+    let id = `rooms-${hs.room}-${homeSlug(v) || "t"}`, n = 2; while (h.tasks.some(t => t.id === id)) id = id.replace(/-\d+$/, "") + "-" + n++;
+    h.tasks.push({ id, cat: "rooms", sub: x.dataset.hradd, name: v, freq: HOME_ROOM_FREQ[x.dataset.hradd], rooms: [hs.room], notes: "", prio: "", dur: "" });
+    scheduleSave(); renderHome(); ov.querySelector(`[data-hradd="${x.dataset.hradd}"]`)?.focus();
+  }, "change");
+  q("[data-haddroom]", x => {
+    const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
+    let id = "r-" + (homeSlug(v) || "room"), n = 2; while (h.rooms.some(r => r.id === id)) id = id.replace(/-\d+$/, "") + "-" + n++;
+    h.rooms.push({ id, name: v, group: x.dataset.haddroom }); scheduleSave(); renderHome();
+  }, "change");
+  q("[data-hroomname]", x => { const v = x.value.trim(); const r = h.rooms.find(y => y.id === x.dataset.hroomname); if (v) r.name = v; else x.value = r.name; scheduleSave(); }, "change");
   q("[data-hrestore]", x => { delete h.tasks.find(t => t.id === x.dataset.hrestore).hidden; scheduleSave(); renderHome(); });
   q("[data-hroomhide]", x => { h.rooms.find(r => r.id === x.dataset.hroomhide).hidden = true; scheduleSave(); homeGo({ page: "cat", cat: "rooms" }); });
   q("[data-hroomshow]", x => { delete h.rooms.find(r => r.id === x.dataset.hroomshow).hidden; scheduleSave(); renderHome(); });
@@ -7016,6 +7084,14 @@ function bindHome(ov){
   q("[data-hf]", x => { const f = x.dataset.hf, v = x.value.trim(); if (f === "name" && !v) { x.value = t.name; return; } t[f] = v; scheduleSave(); }, "change");
   q("[data-hfreq]", x => { t.freq = x.dataset.hfreq; scheduleSave(); renderHome(); });
   q("[data-hroom]", x => { const r = x.dataset.hroom; t.rooms = t.rooms?.includes(r) ? t.rooms.filter(y => y !== r) : [...(t.rooms || []), r]; scheduleSave(); renderHome(); });
+  q("[data-hcat]", x => {
+    const c = x.dataset.hcat; if (c === t.cat) return;
+    t.cat = c; t.sub = homeSubs(c)[0] || "General";
+    if (c === "rooms" && !t.rooms?.length) t.rooms = [hs.room || h.rooms.find(r => !r.hidden)?.id].filter(Boolean);
+    scheduleSave(); renderHome();
+  });
+  q("[data-hsub]", x => { t.sub = x.dataset.hsub; scheduleSave(); renderHome(); });
+  q("[data-hnewsub]", x => { const v = x.value.trim().replace(/\s+/g, " "); if (!v) return; t.sub = v; scheduleSave(); renderHome(); }, "change");
   q("[data-hprio]", x => { t.prio = x.dataset.hprio; scheduleSave(); renderHome(); });
   q("[data-hhide]", () => { t.hidden = true; homeEdit = null; scheduleSave(); renderHome(); });
 }
