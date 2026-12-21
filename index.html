@@ -1414,6 +1414,33 @@
   .hs-ed-dur{ width:110px; font-size:16px; color:var(--ink); background:transparent; border:1px solid var(--card-line); border-radius:12px; padding:5px 10px; outline:none; }
   .hs-ed-info{ font-size:11.5px; color:var(--ink-faint); margin-top:16px; }
   .hs-ed-del{ font-size:12px; color:#b04a5e; opacity:.8; margin-top:14px; cursor:pointer; }
+
+  /* ---------- CHAMBERS ---------- */
+  html[data-app] #yearView .yr-x.to-ch{ visibility:visible; width:auto; font-size:10.5px; letter-spacing:2px; }
+  .ch-list{ display:flex; flex-direction:column; gap:14px; }
+  .ch-card{ position:relative; background:var(--card); border:1px solid var(--card-line); border-radius:22px; overflow:hidden; cursor:pointer; animation:hsUp .35s ease-out both; transition:transform .15s; }
+  .ch-card:active{ transform:scale(.985); }
+  .ch-cover{ height:130px; background-size:cover; background-position:center; }
+  .ch-body{ display:flex; align-items:center; gap:16px; padding:22px 20px; }
+  .ch-card.has-cover .ch-body{ padding-top:16px; }
+  .ch-ic{ width:34px; height:34px; flex:none; fill:none; stroke:var(--ink-dim); stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; }
+  .ch-tx{ flex:1; min-width:0; }
+  .ch-name{ font-family:'Amiri',serif; font-weight:700; font-size:21px; letter-spacing:.14em; color:var(--ink); }
+  .ch-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+  .ch-line{ font-size:10.5px; letter-spacing:.08em; color:var(--gold); margin-top:8px; }
+  .ch-line:empty{ display:none; }
+  .ch-go{ color:var(--ink-faint); font-size:18px; }
+  .ch-coverbtn{ position:absolute; top:10px; right:12px; font-size:13px; color:var(--ink-faint); opacity:.55; padding:4px 6px; }
+  .ch-card.has-cover .ch-coverbtn{ color:#fff; opacity:.85; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+  .ch-covermenu{ position:absolute; top:38px; right:12px; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--card-line); border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.18); overflow:hidden; z-index:2; }
+  .ch-covermenu span{ font-size:13px; padding:10px 16px; color:var(--ink); }
+  .ch-covermenu span + span{ border-top:1px solid var(--card-line); }
+  .ch-card.soon{ cursor:default; background:transparent; border-style:dashed; opacity:.6; }
+  .ch-plus{ width:34px; text-align:center; font-size:22px; color:var(--ink-faint); }
+  #homeView .hs-in{ padding:0 0 30px; }
+  .hs-mini{ max-height:80vh; }
+  .hs-mini-title{ font-family:'Amiri',serif; font-weight:700; font-size:24px; color:var(--ink); margin:4px 0 2px; }
+  .hs-mini .hs-links{ margin-top:16px; }
 </style>
 </head>
 <body>
@@ -4861,7 +4888,7 @@ function buildTaskRow(e, opts = {}){
 function openTaskPage(e){
   const id = e.id;
   if (id === "SANCTUM-Orison") openPrayerTracker();
-  else if (id === "SHELTER-Home") openHome(); // لوحة SHELTER / HOME (قائمتك وTo-do داخلها)
+  else if (id === "SHELTER-Home") openHomeMini(); // Home الصغيرة للعناية اليومية · اللوحة الكاملة في CHAMBERS
   else if (id === "VITAL-Sleep") openSleep();
   else if (SUBLISTS[id]) openSublist(id);
   else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, e.label || e.title);
@@ -5010,7 +5037,7 @@ function buildVVTaskRow(id){
   row.querySelector(".cb").addEventListener("click", (e) => { e.stopPropagation(); getDayTask(id).completed = !isDone; updateTasksUI(); });
   row.querySelector(".t").addEventListener("click", () => {
     if (id === "SANCTUM-Orison") openPrayerTracker();
-    else if (id === "SHELTER-Home") openHome();
+    else if (id === "SHELTER-Home") openHomeMini();
     else if (id === "VITAL-Sleep") openSleep();
     else if (SUBLISTS[id]) openSublist(id);
     else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, title);
@@ -6113,12 +6140,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 const APP_TABS = [
   { key:"today",    label:"TODAY",    icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>` },
-  { key:"year",     label:"MY YEAR",  icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, r2 = i % 3 ? 9.2 : 10.2; return `<path d="M${(12 + Math.sin(a) * 7.6).toFixed(2)} ${(12 - Math.cos(a) * 7.6).toFixed(2)}L${(12 + Math.sin(a) * r2).toFixed(2)} ${(12 - Math.cos(a) * r2).toFixed(2)}"/>`; }).join("")}<path d="M12 12V7.6M12 12l3 1.8"/></svg>` },
+  { key:"year",     label:"CHAMBERS", icon:`<svg viewBox="0 0 24 24"><path d="M5 20.5V10a7 7 0 0 1 14 0v10.5"/><path d="M12 3v17.5M3 20.5h18"/><circle cx="10.2" cy="13.5" r=".6"/><circle cx="13.8" cy="13.5" r=".6"/></svg>` }, // كان MY YEAR — صار داخله
   { key:"troves",   label:"TROVES",   icon:`<svg viewBox="0 0 24 24"><path d="M4 10.5Q12 4 20 10.5V19H4z"/><path d="M4 12.5h16"/><path d="M10.3 14.6c0-.8.7-1.3 1.7-.4 1-.9 1.7-.4 1.7.4 0 1-1.7 2.1-1.7 2.1s-1.7-1.1-1.7-2.1z"/></svg>` },
   { key:"insights", label:"INSIGHTS", icon:`<svg viewBox="0 0 24 24"><path d="M3.5 17.5l4.6-5.2 3.6 3 5.2-7.3 3.6 3.6"/><circle cx="8.1" cy="12.3" r=".9"/><circle cx="11.7" cy="15.3" r=".9"/><circle cx="16.9" cy="8" r=".9"/><path d="M3.5 20.5h17"/></svg>` },
   { key:"settings", label:"SETTINGS", icon:`<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h4M12 12h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>` },
 ];
-const app = { tab: "today" };
+const app = { tab: "today", chamber: (() => { try { return localStorage.getItem("troves_chamber") || null; } catch (e) { return null; } })() };
 const IS_APP = true;
 
 function appMove(viewId, ids){
@@ -6137,7 +6164,7 @@ function buildAppShell(){
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
-  document.getElementById("view-year").innerHTML = `<div id="yearView"></div>`;
+  document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div><div id="yearView" hidden></div><div id="homeView" hidden></div>`; // CHAMBERS
   // TROVES: الصندوق والجواهر والأحلام، ثم الصناديق الخمسة كاملة
   const tv = document.getElementById("view-troves");
   tv.innerHTML = `<div class="view-title"><i>The five treasures</i></div>`;
@@ -6157,7 +6184,11 @@ function buildAppShell(){
   nav.className = "app-nav"; nav.setAttribute("aria-label", "TROVES");
   nav.innerHTML = `<span class="pill"></span>` + APP_TABS.map(t => `<button type="button" data-tab="${t.key}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join("");
   document.body.appendChild(nav);
-  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    // لمسة ثانية على CHAMBERS وأنتِ داخل غرفة: ترجعك إلى كل الغرف
+    if (b.dataset.tab === "year" && app.tab === "year" && app.chamber) { flushSave?.(); openChamber(null); return; }
+    showTab(b.dataset.tab);
+  }));
 }
 function showTab(key){
   const changed = app.tab !== key;
@@ -6167,7 +6198,7 @@ function showTab(key){
   document.querySelectorAll(".app-nav button").forEach((b, i) => { b.classList.toggle("on", i === idx); b.setAttribute("aria-current", i === idx ? "page" : "false"); });
   const pill = document.querySelector(".app-nav .pill");
   if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
-  if (key === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); }
+  if (key === "year") renderChambers();
   else { yr.open = false; document.documentElement.removeAttribute("data-solstice"); }
   if (key === "troves") { if (changed) app.box = null; renderTrovesBoxes(); }
   if (key === "settings") renderSettings();
@@ -6253,7 +6284,7 @@ function renderTodayHead(){
     h.querySelector("#todayBackup").hidden = true;
   });
   h.querySelector("#todayImm")?.addEventListener("click", () => {
-    yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; showTab("year");
+    yr.year = d.getFullYear(); yr.view = "month"; yr.month = d.getMonth() + 1; openChamber("year");
   });
 }
 
@@ -6267,6 +6298,7 @@ renderYear = function(){
   if (!v) return;
   // ‹ MY YEAR بدل السهم وحده
   v.querySelectorAll(".yr-x[data-back]").forEach(x => x.textContent = "‹ MY YEAR");
+  v.querySelectorAll(".yr-x[data-close]").forEach(x => { x.textContent = "‹ CHAMBERS"; x.classList.add("to-ch"); });
   // نظرة هادئة على السنة: عدد ما اخترتِه وما اكتمل — بلا نسب ولا ضغط
   if (yr.view === "year" && yr.tab === "seasons") {
     const ms = Object.entries(yearData(yr.year).months).filter(([m, d]) => IMMERSION_NO[m] && d.title);
@@ -6277,12 +6309,121 @@ renderYear = function(){
   // انتقال ناعم فقط عند تغيّر الصفحة، لا عند كل لمسة
   const key = yr.view + ":" + yr.month + ":" + yr.tab + ":" + yr.year;
   if (key !== yvLast) { v.firstElementChild?.classList.add("yv-in"); yvLast = key; }
-  document.documentElement.toggleAttribute("data-solstice", app.tab === "year" && yr.view === "solstice");
+  document.documentElement.toggleAttribute("data-solstice", app.tab === "year" && app.chamber === "year" && yr.view === "solstice");
 };
-openYear = function(){ yr.view = "year"; showTab("year"); };
-closeYear = function(){ flushSave(); showTab("today"); updateTasksUI(); };
+openYear = function(){ yr.view = "year"; openChamber("year"); };
+closeYear = function(){ flushSave(); openChamber(null); }; // ‹ CHAMBERS
 const _yrGo = yrGo;
 yrGo = function(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); window.scrollTo({ top: 0 }); };
+
+
+// ---------- Home الصغيرة على الواجهة: العناية اليومية فقط ----------
+function openHomeMini(){
+  ensureHome();
+  let m = document.getElementById("homeMini");
+  if (!m) { m = document.createElement("div"); m.id = "homeMini"; m.className = "hs-ed-ov hs-mini-ov"; document.body.appendChild(m); }
+  renderHomeMini();
+}
+function renderHomeMini(){
+  const m = document.getElementById("homeMini"); if (!m) return;
+  const k = getViewingDateKey(), lbl = allTaskEntries().find(e => e.id === "SHELTER-Home")?.label || "Home";
+  const sheet = m.querySelector(".hs-ed"), y = sheet?.scrollTop || 0;
+  m.innerHTML = `<div class="hs-ed hs-mini"><div class="hs-ed-top"><span class="hs-no">${homeDayLabel(k)}</span><span class="hs-x" data-mclose="1">✕</span></div>
+    <div class="hs-mini-title">${escapeHTML(lbl)}</div>
+    <div class="hs-mini-body">${homeTodayGroups(k) || `<div class="hs-note">Nothing for today — enjoy your home.</div>`}</div>
+    <div class="hs-links"><span data-mfull="1">Open HOME ›</span>${SUBLISTS["SHELTER-Home"] ? `<span data-hlist="1">My lists ›</span>` : ""}<span data-htodo="1">To-do ${todoCount("todo:SHELTER-Home")}›</span></div></div>`;
+  m.querySelector(".hs-ed").scrollTop = y;
+  const q = (sel, fn) => m.querySelectorAll(sel).forEach(x => x.addEventListener("click", e => fn(x, e)));
+  const close = () => { m.remove(); updateTasksUI(); };
+  m.addEventListener("click", e => { if (e.target === m) close(); }, { once: true });
+  q("[data-mclose]", close);
+  q("[data-hcheck]", (x, e) => { e.stopPropagation(); navigator.vibrate?.(6); homeToggle(x.dataset.hcheck); });
+  q("[data-htask]", x => { navigator.vibrate?.(6); homeToggle(x.dataset.htask); }); // هنا اللمسة تشطب، والتعديل في اللوحة الكاملة
+  q("[data-hrec]", () => { close(); openHome(); homeGo({ page: "cat", cat: "maint" }); });
+  q("[data-hgrp]", x => { const g = x.dataset.hgrp; homeOpen.has(g) ? homeOpen.delete(g) : homeOpen.add(g); renderHomeMini(); });
+  q("[data-mfull]", () => { close(); openHome(); });
+  q("[data-hlist]", () => openSublist("SHELTER-Home"));
+  q("[data-htodo]", () => openTodo("todo:SHELTER-Home", lbl));
+}
+
+// ============================================================
+// CHAMBERS — غرف الحياة الكبرى (مكان MY YEAR في الشريط): MY YEAR · HOME · والقادم (WEALTH…)
+// MY YEAR يبقى كما هو تمامًا، فقط يُفتح من لوحته. الأيقونة تتذكر آخر غرفة كنتِ فيها
+// ============================================================
+const CHAMBERS = [
+  { key: "year", name: "MY YEAR", sub: "Seasons · immersions · solstice", icon: `<circle cx="12" cy="12" r="7.6"/><path d="M12 12V7.6M12 12l3 1.8"/><path d="M12 2.4v1.4M12 20.2v1.4M2.4 12h1.4M20.2 12h1.4"/>` },
+  { key: "home", name: "HOME", sub: "A home to nurture", icon: `<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/>` },
+];
+function chamberLine(key){
+  const k = getViewingDateKey();
+  if (key === "year") {
+    const d = parseKey(k), md = plannerData.year?.[d.getFullYear()]?.months?.[d.getMonth() + 1];
+    return [state.season?.name, md?.title ? `${MONTH_NAMES[d.getMonth()]} · ${md.title}` : ""].filter(Boolean).map(escapeHTML).join(" · ");
+  }
+  if (key === "home") {
+    ensureHome();
+    const act = homeActive(), done = t => homeState(t, k).done;
+    const daily = act.filter(t => t.freq === "daily"), weekly = act.filter(t => t.freq === "weekly" && t.cat === "reset");
+    const due = act.filter(t => !["daily", "weekly", "asneeded"].includes(t.freq) && homeState(t, k).due).length + plannerData.home.maint.filter(r => r.status !== "done" && r.next && r.next <= k).length;
+    const proj = plannerData.home.projects.filter(p => p.status !== "done").length;
+    return [`Daily ${daily.filter(done).length}/${daily.length}`, `Reset ${weekly.filter(done).length}/${weekly.length}`, due ? `${due} due` : "", proj ? `${proj} project${proj > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+  }
+  return "";
+}
+function openChamber(key){
+  app.chamber = key;
+  try { localStorage.setItem("troves_chamber", key || ""); } catch (e) {}
+  if (app.tab !== "year") showTab("year"); else { renderChambers(); window.scrollTo({ top: 0 }); }
+}
+function renderChambers(){
+  const hub = document.getElementById("chambersHub"), yv = document.getElementById("yearView"), hv = document.getElementById("homeView");
+  if (!hub) return;
+  const c = app.chamber;
+  hub.hidden = !!c; yv.hidden = c !== "year"; hv.hidden = c !== "home";
+  if (c !== "year") document.documentElement.removeAttribute("data-solstice");
+  if (c === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); return; }
+  yr.open = false;
+  if (c === "home") { hv.innerHTML = hv.innerHTML || ""; renderHome(); return; }
+  hub.innerHTML = `<div class="view-title"><b>CHAMBERS</b><i>The rooms of your life</i></div>
+    <div class="ch-list">${CHAMBERS.map((ch, i) => { const cover = plannerData.covers?.["CH_" + ch.key];
+      return `<div class="ch-card ${cover ? "has-cover" : ""}" data-chamber="${ch.key}" style="animation-delay:${i * 50}ms">
+        ${cover ? `<div class="ch-cover" style="background-image:url('${cover}')"></div>` : ""}
+        <div class="ch-body"><svg class="ch-ic" viewBox="0 0 24 24" aria-hidden="true">${ch.icon}</svg>
+          <div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div><div class="ch-line">${chamberLine(ch.key)}</div></div><span class="ch-go">›</span></div>
+        <span class="ch-coverbtn" data-chcover="${ch.key}" title="Cover">${cover ? "◐" : "◌"}</span>
+        ${chArm === ch.key ? `<div class="ch-covermenu"><span data-chcv="change">${cover ? "Change cover" : "Add cover"}</span>${cover ? `<span data-chcv="remove">Remove</span>` : ""}</div>` : ""}
+      </div>`; }).join("")}
+      <div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">WEALTH</div><div class="ch-sub">Budget & more — the next chamber</div></div></div></div>
+    </div>`;
+  hub.querySelectorAll("[data-chamber]").forEach(x => x.addEventListener("click", e => { if (e.target.closest("[data-chcover], .ch-covermenu")) return; if (x.dataset.chamber === "home") openHome(); else { chArm = null; openChamber(x.dataset.chamber); } }));
+  hub.querySelectorAll("[data-chcover]").forEach(x => x.addEventListener("click", () => {
+    const has = plannerData.covers?.["CH_" + x.dataset.chcover];
+    if (!has) { chArm = x.dataset.chcover; chCoverInput().click(); return; } // بلا غلاف: يفتح الاختيار مباشرة
+    chArm = chArm === x.dataset.chcover ? null : x.dataset.chcover; renderChambers();
+  }));
+  hub.querySelector('[data-chcv="change"]')?.addEventListener("click", () => chCoverInput().click());
+  hub.querySelector('[data-chcv="remove"]')?.addEventListener("click", () => { delete plannerData.covers["CH_" + chArm]; chArm = null; scheduleSave(); renderChambers(); });
+}
+let chArm = null, chInput = null;
+function chCoverInput(){
+  if (chInput) return chInput;
+  chInput = document.createElement("input"); chInput.type = "file"; chInput.accept = "image/*"; chInput.style.display = "none";
+  document.body.appendChild(chInput);
+  chInput.addEventListener("change", () => {
+    const file = chInput.files[0], key = chArm; chInput.value = "";
+    if (!file || !key) return;
+    const r = new FileReader();
+    r.onload = e => { const im = new Image(); im.onload = () => {
+      const MAX = 1200, k = Math.min(1, MAX / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      (plannerData.covers ??= {})["CH_" + key] = c.toDataURL("image/jpeg", 0.78);
+      chArm = null; scheduleSave(); renderChambers();
+    }; im.src = e.target.result; };
+    r.readAsDataURL(file);
+  });
+  return chInput;
+}
 
 // ============================================================
 // SETTINGS — كل مفتاح هنا يتحكم بوظيفة موجودة فعلًا (لا أزرار للزينة)
@@ -6635,7 +6776,7 @@ function renderInsights(){
     else if (o === "day") { if (ev.target.closest("[data-k]")) handleDatePicked(k); }
     else if (o === "sleep") { handleDatePickedQuiet(k); openSleep(); }
     else if (o === "prayer") { handleDatePickedQuiet(k); openPrayerTracker(); }
-    else if (o === "month") { yr.year = d.getFullYear(); yr.view = "month"; yr.month = m; showTab("year"); }
+    else if (o === "month") { yr.year = d.getFullYear(); yr.view = "month"; yr.month = m; openChamber("year"); }
   }));
 }
 // يفتح متتبع اليوم دون مغادرة INSIGHTS
@@ -6914,20 +7055,15 @@ const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.fi
 let hs = { page: "dash" }, homeEdit = null, homeRec = null;
 const homeOpen = new Set(["daily"]);
 let homeLastPage = "";
+// لوحة HOME الكاملة صارت غرفة داخل CHAMBERS
 function openHome(){
   ensureHome();
   hs = { page: "dash" }; homeEdit = null; homeRec = null;
-  let ov = document.getElementById("homeSys");
-  if (!ov) { ov = document.createElement("div"); ov.id = "homeSys"; ov.className = "home-sys"; document.body.appendChild(ov); }
-  homeLastPage = "dash:"; // اللوحة نفسها تنزلق مع فتح النافذة
-  ov.classList.add("open"); document.documentElement.classList.add("home-open");
-  renderHome(); ov.scrollTop = 0;
+  document.getElementById("homeMini")?.remove();
+  openChamber("home");
 }
-function closeHome(){
-  document.getElementById("homeSys")?.classList.remove("open"); document.documentElement.classList.remove("home-open");
-  flushSave?.(); updateTasksUI();
-}
-function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome(); document.getElementById("homeSys").scrollTop = 0; }
+function closeHome(){ flushSave?.(); openChamber(null); }
+function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome(); window.scrollTo({ top: 0 }); }
 
 function homeRow(t, k, opts = {}){
   const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms && (t.cat !== "rooms" || opts.inRoom) ? "" : homeRoomsLine(t);
@@ -6943,28 +7079,17 @@ const homeCat = key => HOME_CATS.find(c => c.key === key);
 const homeSubs = cat => cat === "rooms" ? HOME_ROOM_SUBS.map(x => x[0]) : [...new Set(plannerData.home.tasks.filter(t => t.cat === cat).map(t => t.sub))];
 const hIcon = key => `<svg class="hs-ic" viewBox="0 0 24 24" aria-hidden="true">${HOME_ICON[key]}</svg>`;
 
-function renderHome(){
-  const ov = document.getElementById("homeSys");
-  if (!ov || !ov.classList.contains("open")) return;
-  const h = ensureHome(), k = getViewingDateKey(), dow = parseKey(k).getDay(), act = homeActive();
+// اليوم في البيت — تُستعمل في لوحة HOME وفي نافذة Home الصغيرة على الواجهة (نفس البيانات)
+const homeDayLabel = k => k === todayDateKey() ? "TODAY AT HOME" : parseKey(k).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase();
+function homeTodayGroups(k){
+  const h = ensureHome(), act = homeActive(), dow = parseKey(k).getDay();
   let html = "";
-  const back = (label, to) => `<div class="hs-back" data-hgo='${JSON.stringify(to)}'>‹ ${label}</div>`;
-
-  if (hs.page === "dash") {
-    html += `<div class="hs-back" data-hclose="1">‹ TODAY</div>
-      <div class="hs-hero"><svg class="hs-house" viewBox="0 0 80 64" aria-hidden="true">
-        <path class="hh-roof" d="M8 30L40 6l32 24"/><path class="hh-body" d="M15 25v33h50V25"/>
-        <path class="hh-door" d="M34 58V44a6 6 0 0 1 12 0v14"/><path class="hh-win" d="M21 33h8v8h-8zM51 33h8v8h-8z"/>
-        <path class="hh-chim" d="M55 14V8h6v10.5"/><path class="hh-heart" d="M40 31.5c-1.6-1.6-4-.6-4 1.3 0 1.9 4 4.4 4 4.4s4-2.5 4-4.4c0-1.9-2.4-2.9-4-1.3z"/>
-        <path class="hh-ground" d="M4 58h72"/></svg>
-        <div class="hs-kicker">SHELTER <span>/</span> HOME</div><div class="hs-title">A Home to Nurture</div></div>`;
     // اليوم في البيت: اليومي دائمًا · Sunday Reset يوم الأحد (وما بقي منه بهدوء بقية الأسبوع) · الدوري حين يحين
     const daily = act.filter(t => t.freq === "daily");
     const weekly = act.filter(t => t.freq === "weekly"), wLeft = weekly.filter(t => !homeState(t, k).done);
     // ما حان موعده — وما أُنجز منه اليوم يبقى ظاهرًا مشطوبًا حتى نهاية اليوم
     const due = act.filter(t => !["daily", "weekly", "asneeded"].includes(t.freq) && (homeState(t, k).due || plannerData.home.log[k]?.[t.id]));
     const isSun = dow === 0;
-    html += `<div class="hs-today"><div class="hs-h">${k === todayDateKey() ? "TODAY AT HOME" : parseKey(k).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase()}</div>`;
     // مجموعات تُطوى: اليومي مفتوح، والباقي يُفتح بلمسة — حتى لا يزدحم الأحد
     const grp = (key, label, ts, opts = {}) => {
       if (!ts.length) return "";
@@ -6983,7 +7108,25 @@ function renderHome(){
       const open = homeOpen.has("svc");
       html += `<div class="hs-grp" data-hgrp="svc"><span>Maintenance</span><em>${svc.length}<i class="hs-chev ${open ? "on" : ""}">›</i></em></div><div class="hs-bar"></div>` + (open ? svc.map(r => homeRecRow(r, k)).join("") : "");
     }
-    html += `</div>`;
+  return html;
+}
+function renderHome(){
+  renderHomeMini();
+  const ov = document.getElementById("homeView");
+  if (!ov || app.tab !== "year" || app.chamber !== "home") return;
+  const h = ensureHome(), k = getViewingDateKey(), act = homeActive();
+  let html = "";
+  const back = (label, to) => `<div class="hs-back" data-hgo='${JSON.stringify(to)}'>‹ ${label}</div>`;
+
+  if (hs.page === "dash") {
+    html += `<div class="hs-back" data-hclose="1">‹ CHAMBERS</div>
+      <div class="hs-hero"><svg class="hs-house" viewBox="0 0 80 64" aria-hidden="true">
+        <path class="hh-roof" d="M8 30L40 6l32 24"/><path class="hh-body" d="M15 25v33h50V25"/>
+        <path class="hh-door" d="M34 58V44a6 6 0 0 1 12 0v14"/><path class="hh-win" d="M21 33h8v8h-8zM51 33h8v8h-8z"/>
+        <path class="hh-chim" d="M55 14V8h6v10.5"/><path class="hh-heart" d="M40 31.5c-1.6-1.6-4-.6-4 1.3 0 1.9 4 4.4 4 4.4s4-2.5 4-4.4c0-1.9-2.4-2.9-4-1.3z"/>
+        <path class="hh-ground" d="M4 58h72"/></svg>
+        <div class="hs-kicker">SHELTER <span>/</span> HOME</div><div class="hs-title">A Home to Nurture</div></div>`;
+    html += `<div class="hs-today"><div class="hs-h">${homeDayLabel(k)}</div>${homeTodayGroups(k)}</div>`;
     // الأقسام الستة
     html += `<div class="hs-cards">${HOME_CATS.map((c, i) => {
       const ts = act.filter(t => t.cat === c.key);
