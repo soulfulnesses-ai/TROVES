@@ -1388,6 +1388,8 @@
   .hs-pbox{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:4px 14px 16px; margin-top:12px; }
   .hs-step{ flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font-size:16px; outline:none; font-family:inherit; padding:2px 0; }
   .hs-task.done .hs-step{ color:var(--ink-faint); text-decoration:line-through; }
+  html:not(.season-peony_spring) .hs-date, html.velvet-on .hs-date{ color-scheme:dark; }
+  .hs-in.hs-enter{ animation:hsUp .28s ease-out; }
   .hs-date{ font-size:16px; color:var(--ink); background:transparent; border:1px solid var(--card-line); border-radius:12px; padding:6px 10px; outline:none; font-family:inherit; min-height:36px; }
   .hs-ed-newsub{ font-size:16px; width:130px; padding:4px 10px; border-radius:14px; border:1px dashed var(--card-line); background:transparent; color:var(--ink); outline:none; }
   .hs-room i{ font-style:normal; color:var(--ink-faint); }
@@ -6911,11 +6913,13 @@ const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.fi
 
 let hs = { page: "dash" }, homeEdit = null, homeRec = null;
 const homeOpen = new Set(["daily"]);
+let homeLastPage = "";
 function openHome(){
   ensureHome();
   hs = { page: "dash" }; homeEdit = null; homeRec = null;
   let ov = document.getElementById("homeSys");
   if (!ov) { ov = document.createElement("div"); ov.id = "homeSys"; ov.className = "home-sys"; document.body.appendChild(ov); }
+  homeLastPage = "dash:"; // اللوحة نفسها تنزلق مع فتح النافذة
   ov.classList.add("open"); document.documentElement.classList.add("home-open");
   renderHome(); ov.scrollTop = 0;
 }
@@ -7101,7 +7105,9 @@ function renderHome(){
     });
   }
 
-  ov.innerHTML = `<div class="hs-in hs-pg-${hs.page}">${html}</div>` + (homeEdit ? homeEditorHTML() : "") + (homeRec ? homeRecHTML() : "");
+  // انتقال ناعم عند تغيّر الصفحة فقط، لا عند كل شطب
+  const pageKey = hs.page + ":" + (hs.cat || hs.room || hs.id || ""), enter = pageKey !== homeLastPage; homeLastPage = pageKey;
+  ov.innerHTML = `<div class="hs-in hs-pg-${hs.page}${enter ? " hs-enter" : ""}">${html}</div>` + (homeEdit ? homeEditorHTML() : "") + (homeRec ? homeRecHTML() : "");
   bindHome(ov);
 }
 
