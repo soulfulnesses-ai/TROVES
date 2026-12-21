@@ -1363,7 +1363,8 @@
   .hs-sec{ font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-faint); padding:16px 4px 6px; }
   .hs-box{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:2px 14px; }
   .hs-add{ display:flex; align-items:center; gap:12px; padding:8px 0 10px; border-top:1px dashed var(--card-line); }
-  .hs-add span{ width:20px; text-align:center; color:var(--ink-faint); }
+  .hs-add > span:first-child{ width:20px; flex:none; text-align:center; color:var(--ink-faint); }
+  .hs-box > .hs-add:first-child{ border-top:0; }
   .hs-add input{ flex:1; border:0; background:transparent; color:var(--ink); font-size:16px; outline:none; padding:4px 0; font-family:inherit; }
   .hs-add input::placeholder{ color:var(--ink-faint); opacity:.7; }
   .hs-room{ display:flex; align-items:center; gap:10px; padding:13px 0; border-bottom:1px dashed var(--card-line); cursor:pointer; font-size:15px; }
@@ -1373,6 +1374,21 @@
   .hs-room em b{ font-weight:500; color:var(--gold); }
   .hs-secd{ letter-spacing:.04em; text-transform:none; font-size:11px; opacity:.8; }
   .hs-title-in{ display:block; width:100%; background:transparent; border:0; outline:none; padding:0; font-family:'Amiri',serif; }
+  .hs-dot{ width:8px; height:8px; flex:none; border-radius:50%; border:1.5px solid var(--card-line); margin:0 6px; }
+  .hs-dot.low{ border-color:var(--ink-faint); } .hs-dot.med{ border-color:var(--gold); } .hs-dot.high{ background:var(--gold); border-color:var(--gold); }
+  .hs-addtx{ color:var(--ink-faint); opacity:.8; font-size:15px; cursor:pointer; padding:4px 0; }
+  .hs-add[data-hnewrec]{ cursor:pointer; }
+  .hs-proj{ padding:12px 0 10px; border-bottom:1px dashed var(--card-line); cursor:pointer; }
+  .hs-proj:last-of-type{ border-bottom:0; }
+  .hs-proj.done{ opacity:.55; }
+  .hs-proj-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .hs-proj .hs-meta{ display:block; margin-top:3px; white-space:normal; }
+  .hs-pill{ flex:none; font-size:10px; letter-spacing:.08em; padding:3px 9px; border-radius:10px; border:1px solid var(--card-line); color:var(--ink-dim); }
+  .hs-pill.progress{ border-color:var(--gold); color:var(--gold); } .hs-pill.done{ background:var(--gold); border-color:var(--gold); color:var(--card); }
+  .hs-pbox{ background:var(--card); border:1px solid var(--card-line); border-radius:18px; padding:4px 14px 16px; margin-top:12px; }
+  .hs-step{ flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font-size:16px; outline:none; font-family:inherit; padding:2px 0; }
+  .hs-task.done .hs-step{ color:var(--ink-faint); text-decoration:line-through; }
+  .hs-date{ font-size:16px; color:var(--ink); background:transparent; border:1px solid var(--card-line); border-radius:12px; padding:6px 10px; outline:none; font-family:inherit; min-height:36px; }
   .hs-ed-newsub{ font-size:16px; width:130px; padding:4px 10px; border-radius:14px; border:1px dashed var(--card-line); background:transparent; color:var(--ink); outline:none; }
   .hs-room i{ font-style:normal; color:var(--ink-faint); }
   .hs-room.flat{ cursor:default; }
@@ -6797,6 +6813,30 @@ const HOME_SEED_V2 = {
   outdoor:  { TIDY:["Put away garden tools"], CLEAN:["Sweep paths & patio"], ORGANIZE:["Organize garden tools"], REFRESH:["Plant care & seasonal decor"] },
 };
 const HOME_PROJECT_AREAS = ["Decluttering Projects", "Storage Projects", "Interior Styling", "Furniture Upgrades", "Space Makeover", "Garden & Balcony", "Home Shopping Wishlist"];
+
+// المرحلة الثالثة: سجل الصيانة والمشاريع
+const MAINT_TYPES = ["Plumbing", "Electrical", "Air Conditioning", "Appliances", "Furniture", "Safety", "Pest Control", "Repairs"];
+const MAINT_STATUS = [["open", "Open"], ["progress", "In progress"], ["scheduled", "Scheduled"], ["done", "Resolved"]];
+const PROJ_STATUS = [["idea", "Idea"], ["planned", "Planned"], ["progress", "In progress"], ["paused", "Paused"], ["done", "Done"]];
+const HOME_PRIO = [["", "—"], ["low", "Low"], ["med", "Medium"], ["high", "High"]];
+const hPrioRank = p => ({ high: 0, med: 1, low: 2 }[p] ?? 3);
+const hDate = d => d ? parseKey(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: parseKey(d).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }) : "";
+const hNewId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function homeRecRow(r, k){
+  const st = MAINT_STATUS.find(x => x[0] === r.status)?.[1] || "Open";
+  const svc = r.status !== "done" && r.next ? (r.next <= k ? `<span class="hs-st due">Service ${r.next < k ? "overdue" : "today"}</span>` : `<span class="hs-st">Service ${hIn(hDaysBetween(k, r.next))}</span>`) : `<span class="hs-st">${st}</span>`;
+  return `<div class="hs-task hs-rec ${r.status === "done" ? "done" : ""}" data-hrec="${r.id}"><span class="hs-dot ${r.prio || ""}"></span>
+    <span class="hs-tx"><span class="hs-nm">${escapeHTML(r.issue || "Untitled issue")}</span><span class="hs-meta">${[r.type, homeRoomName(r.room), r.reported ? "reported " + hDate(r.reported) : ""].filter(Boolean).map(escapeHTML).join(" · ")}</span></span>${svc}</div>`;
+}
+function homeProjRow(pr){
+  const n = pr.steps?.length || 0, d = pr.steps?.filter(x => x.done).length || 0;
+  return `<div class="hs-proj ${pr.status === "done" ? "done" : ""}" data-hgo='${JSON.stringify({ page: "proj", id: pr.id })}'>
+    <div class="hs-proj-top"><span class="hs-nm">${escapeHTML(pr.title || "Untitled project")}</span><span class="hs-pill ${pr.status}">${PROJ_STATUS.find(x => x[0] === pr.status)?.[1] || "Idea"}</span></div>
+    <div class="hs-meta">${[pr.prio === "high" ? "High priority" : "", homeRoomName(pr.room), pr.target ? "by " + hDate(pr.target) : "", n ? `${d}/${n} steps` : ""].filter(Boolean).map(escapeHTML).join(" · ")}</div>
+    ${n ? `<div class="hs-bar"><b style="width:${d / n * 100}%"></b></div>` : ""}</div>`;
+}
+const hChips = (list, cur, attr) => `<div class="hs-chips">${list.map(([v, n]) => `<span class="${(cur || "") === v ? "on" : ""}" ${attr}="${escapeHTML(v)}">${escapeHTML(n)}</span>`).join("")}</div>`;
+const hRoomChips = (cur, attr) => `<div class="hs-chips rooms">${plannerData.home.rooms.filter(r => !r.hidden).map(r => `<span class="${cur === r.id ? "on" : ""}" ${attr}="${r.id}">${escapeHTML(r.name)}</span>`).join("")}</div>`;
 const homeSlug = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function ensureHome(){
@@ -6869,11 +6909,11 @@ const homeRoomsLine = t => { const n = (t.rooms || []).map(homeRoomName).filter(
 const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.filter(r => r.hidden).map(r => r.id));
   return h.tasks.filter(t => !t.hidden && !(t.cat === "rooms" && t.rooms?.length && t.rooms.every(r => gone.has(r)))); };
 
-let hs = { page: "dash" }, homeEdit = null;
+let hs = { page: "dash" }, homeEdit = null, homeRec = null;
 const homeOpen = new Set(["daily"]);
 function openHome(){
   ensureHome();
-  hs = { page: "dash" }; homeEdit = null;
+  hs = { page: "dash" }; homeEdit = null; homeRec = null;
   let ov = document.getElementById("homeSys");
   if (!ov) { ov = document.createElement("div"); ov.id = "homeSys"; ov.className = "home-sys"; document.body.appendChild(ov); }
   ov.classList.add("open"); document.documentElement.classList.add("home-open");
@@ -6883,7 +6923,7 @@ function closeHome(){
   document.getElementById("homeSys")?.classList.remove("open"); document.documentElement.classList.remove("home-open");
   flushSave?.(); updateTasksUI();
 }
-function homeGo(next){ hs = next; homeEdit = null; renderHome(); document.getElementById("homeSys").scrollTop = 0; }
+function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome(); document.getElementById("homeSys").scrollTop = 0; }
 
 function homeRow(t, k, opts = {}){
   const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms && (t.cat !== "rooms" || opts.inRoom) ? "" : homeRoomsLine(t);
@@ -6934,6 +6974,11 @@ function renderHome(){
       HOME_CATS.forEach(c => html += grp("sun-" + c.key, c.key === "reset" ? "Sunday Home Reset" : c.name, weekly.filter(t => t.cat === c.key)));
     } else if (wLeft.length) html += grp("carry", "From Sunday", wLeft, { quiet: true, count: `${wLeft.length} left` });
     html += grp("due", "Due now", due, { tag: t => homeCat(t.cat).name });
+    const svc = h.maint.filter(r => r.status !== "done" && r.next && r.next <= k);
+    if (svc.length) {
+      const open = homeOpen.has("svc");
+      html += `<div class="hs-grp" data-hgrp="svc"><span>Maintenance</span><em>${svc.length}<i class="hs-chev ${open ? "on" : ""}">›</i></em></div><div class="hs-bar"></div>` + (open ? svc.map(r => homeRecRow(r, k)).join("") : "");
+    }
     html += `</div>`;
     // الأقسام الستة
     html += `<div class="hs-cards">${HOME_CATS.map((c, i) => {
@@ -6941,7 +6986,8 @@ function renderHome(){
       let stat = "";
       if (c.key === "reset") { const w = ts.filter(t => t.freq === "weekly"); stat = `${w.filter(t => homeState(t, k).done).length}/${w.length} this week`; }
       else if (c.key === "rooms") { const d = ts.filter(t => homeState(t, k).due && t.freq !== "daily" && h.rooms.some(r => !r.hidden && t.rooms?.includes(r.id))).length; stat = `${h.rooms.filter(r => !r.hidden).length} rooms${d ? ` · ${d} due` : ""}`; }
-      else if (c.key === "proj") stat = h.projects.length ? `${h.projects.filter(p => p.status !== "done").length} active` : "Ideas & plans";
+      else if (c.key === "proj") { const a = h.projects.filter(p => p.status !== "done").length; stat = h.projects.length ? `${a} active${h.projects.length - a ? ` · ${h.projects.length - a} done` : ""}` : "Ideas & plans"; }
+      else if (c.key === "maint") { const o = h.maint.filter(r => r.status !== "done").length, d = ts.filter(t => homeState(t, k).due).length + h.maint.filter(r => r.status !== "done" && r.next && r.next <= k).length; stat = [o ? `${o} open` : "", d ? `${d} due` : ""].filter(Boolean).join(" · ") || `${ts.length} tasks`; }
       else {
         const w = ts.filter(t => t.freq === "weekly"), d = ts.filter(t => homeState(t, k).due && !["daily", "weekly"].includes(t.freq)).length;
         stat = [w.length ? `${w.filter(t => homeState(t, k).done).length}/${w.length} this week` : "", d ? `${d} due` : ""].filter(Boolean).join(" · ") || `${ts.length} tasks`;
@@ -6972,16 +7018,28 @@ function renderHome(){
       if (hidden.length) html += `<div class="hs-hidden">${hidden.map(r => `<span data-hroomshow="${r.id}">+ ${escapeHTML(r.name)}</span>`).join("")}</div>`;
       html += `<div class="hs-note">Inside each room: TIDY · CLEAN · ORGANIZE · REFRESH — and the tasks from other categories that touch it.</div>`;
     } else if (c.key === "proj") {
-      html += `<div class="hs-box">${HOME_PROJECT_AREAS.map(a => `<div class="hs-room flat"><span>${a}</span></div>`).join("")}</div>
-        <div class="hs-note">Projects — with description, outcome, milestones, priority, status, target date and room — arrive in phase three.</div>`;
+      // مساحة مشاريع لا قائمة مهام: كل مشروع صفحة كاملة (وصف · نتيجة · خطوات · حالة · تاريخ · غرفة)
+      const areas = [...HOME_PROJECT_AREAS, ...new Set(h.projects.map(p => p.area).filter(a => !HOME_PROJECT_AREAS.includes(a)))];
+      areas.forEach(a => {
+        const ps = h.projects.filter(p => p.area === a).sort((x, y) => (x.status === "done") - (y.status === "done") || hPrioRank(x.prio) - hPrioRank(y.prio));
+        html += `<div class="hs-sec">${escapeHTML(a)}${ps.length ? ` · ${ps.length}` : ""}</div><div class="hs-box">${ps.map(homeProjRow).join("")}
+          <div class="hs-add"><span>+</span><input placeholder="${a === "Home Shopping Wishlist" ? "Add to the wishlist…" : "New project…"}" data-hnewproj="${escapeHTML(a)}" enterkeyhint="done" autocomplete="off"></div></div>`;
+      });
     } else {
+      if (c.key === "maint") {
+        const recs = h.maint.filter(r => r.status !== "done").sort((x, y) => hPrioRank(x.prio) - hPrioRank(y.prio) || (x.next || "9") .localeCompare(y.next || "9"));
+        const done = h.maint.filter(r => r.status === "done").sort((x, y) => (y.resolved || "").localeCompare(x.resolved || ""));
+        html += `<div class="hs-sec">Maintenance record${recs.length ? ` · ${recs.length} open` : ""}</div><div class="hs-box">${recs.map(r => homeRecRow(r, k)).join("")}
+          <div class="hs-add" data-hnewrec="1"><span>+</span><span class="hs-addtx">Log an issue or service…</span></div></div>`;
+        if (done.length) html += `<div class="hs-grp quiet" data-hgrp="resolved"><span>Resolved · ${done.length}</span><em><i class="hs-chev ${homeOpen.has("resolved") ? "on" : ""}">›</i></em></div>` + (homeOpen.has("resolved") ? `<div class="hs-box">${done.map(r => homeRecRow(r, k)).join("")}</div>` : "");
+        html += `<div class="hs-sec" style="padding-top:22px">Preventive care</div>`;
+      }
       const subs = [...new Set(ts.map(t => t.sub))];
       subs.forEach(s => {
         const st = ts.filter(t => t.sub === s);
         html += `<div class="hs-sec">${escapeHTML(s)}</div><div class="hs-box">${st.map(t => homeRow(t, k)).join("")}
           <div class="hs-add"><span>+</span><input placeholder="Add to ${escapeHTML(s)}…" data-hadd="${escapeHTML(s)}" enterkeyhint="done" autocomplete="off"></div></div>`;
       });
-      if (c.key === "maint") html += `<div class="hs-note">The maintenance record (issue, location, date reported, priority, status, next service, notes) arrives in phase three.</div>`;
       if (c.key === "deep") html += `<div class="hs-note">Deep care never joins the Sunday routine — each task appears in Today at Home only when its time comes.</div>`;
       const hidden = h.tasks.filter(t => t.cat === c.key && t.hidden);
       if (hidden.length) html += `<div class="hs-hidden">${hidden.map(t => `<span data-hrestore="${t.id}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
@@ -7005,7 +7063,34 @@ function renderHome(){
       const ct = ts.filter(t => t.cat === c.key); if (!ct.length) return;
       html += `<div class="hs-sec">Also here · ${c.name}</div><div class="hs-box">${ct.map(t => homeRow(t, k, { noRooms: true, tag: homeFreq(t.freq).name.replace(" · Sunday", "") })).join("")}</div>`;
     });
+    const rr = h.maint.filter(x => x.room === r.id && x.status !== "done"), pp = h.projects.filter(x => x.room === r.id && x.status !== "done");
+    if (rr.length) html += `<div class="hs-sec">Also here · Maintenance</div><div class="hs-box">${rr.map(x => homeRecRow(x, k)).join("")}</div>`;
+    if (pp.length) html += `<div class="hs-sec">Also here · Projects</div><div class="hs-box">${pp.map(homeProjRow).join("")}</div>`;
     html += `<div class="hs-hideroom" data-hroomhide="${r.id}">Not in my home — hide this room</div>`;
+  }
+
+  else if (hs.page === "proj") {
+    const pr = h.projects.find(x => x.id === hs.id);
+    if (!pr) { hs = { page: "cat", cat: "proj" }; return renderHome(); }
+    const n = pr.steps.length, d = pr.steps.filter(x => x.done).length;
+    html += back("HOME PROJECTS", { page: "cat", cat: "proj" }) + `<input class="hs-ptitle solo hs-title-in" value="${escapeHTML(pr.title)}" placeholder="Project title" data-pf="title" enterkeyhint="done">
+      <div class="hs-psub">${escapeHTML(pr.area)}${pr.created ? ` · started ${hDate(pr.created)}` : ""}</div>
+      <div class="hs-pbox">
+        <div class="hs-ed-lb">STATUS</div>${hChips(PROJ_STATUS, pr.status, "data-pstatus")}
+        <div class="hs-ed-lb">PRIORITY</div>${hChips(HOME_PRIO, pr.prio, "data-pprio")}
+        <div class="hs-ed-lb">DESCRIPTION</div><textarea class="hs-ed-notes" rows="2" data-pf="desc" placeholder="What is this project about?">${escapeHTML(pr.desc || "")}</textarea>
+        <div class="hs-ed-lb">DESIRED OUTCOME</div><textarea class="hs-ed-notes" rows="2" data-pf="outcome" placeholder="How will it feel when it's done?">${escapeHTML(pr.outcome || "")}</textarea>
+      </div>
+      <div class="hs-sec">Steps & milestones${n ? ` · ${d}/${n}` : ""}</div>${n ? `<div class="hs-bar" style="margin:0 4px 8px"><b style="width:${d / n * 100}%"></b></div>` : ""}
+      <div class="hs-box">${pr.steps.map((x, i) => `<div class="hs-task ${x.done ? "done" : ""}"><span class="hs-cb ${x.done ? "on" : ""}" data-pstep="${i}"></span>
+          <input class="hs-step" value="${escapeHTML(x.t)}" data-pstepname="${i}" enterkeyhint="done"><span class="hs-x" data-pstepdel="${i}">✕</span></div>`).join("")}
+        <div class="hs-add"><span>+</span><input placeholder="Add a step…" data-pstepnew="1" enterkeyhint="done" autocomplete="off"></div></div>
+      <div class="hs-pbox">
+        <div class="hs-ed-lb">TARGET DATE</div><input type="date" class="hs-date" value="${pr.target || ""}" data-pf="target">
+        <div class="hs-ed-lb">RELATED ROOM</div>${hRoomChips(pr.room, "data-proom")}
+        <div class="hs-ed-lb">AREA</div>${hChips(HOME_PROJECT_AREAS.map(a => [a, a]), pr.area, "data-parea")}
+      </div>
+      <div class="hs-ed-del" style="text-align:center;margin-top:22px" data-pdel="1">Delete this project</div>`;
   }
 
   else if (hs.page === "freq") {
@@ -7016,7 +7101,7 @@ function renderHome(){
     });
   }
 
-  ov.innerHTML = `<div class="hs-in hs-pg-${hs.page}">${html}</div>` + (homeEdit ? homeEditorHTML() : "");
+  ov.innerHTML = `<div class="hs-in hs-pg-${hs.page}">${html}</div>` + (homeEdit ? homeEditorHTML() : "") + (homeRec ? homeRecHTML() : "");
   bindHome(ov);
 }
 
@@ -7044,6 +7129,22 @@ function homeEditorHTML(){
   </div></div>`;
 }
 
+function homeRecHTML(){
+  const r = plannerData.home.maint.find(x => x.id === homeRec); if (!r) return "";
+  return `<div class="hs-ed-ov" data-hrclose="1"><div class="hs-ed">
+    <div class="hs-ed-top"><span class="hs-no">MAINTENANCE RECORD</span><span class="hs-x" data-hrclose="1">✕</span></div>
+    <input class="hs-ed-name" value="${escapeHTML(r.issue)}" placeholder="Issue or maintenance task" data-rf="issue" enterkeyhint="done">
+    <div class="hs-ed-lb">TYPE</div>${hChips(MAINT_TYPES.map(x => [x, x]), r.type, "data-rtype")}
+    <div class="hs-ed-lb">LOCATION</div>${hRoomChips(r.room, "data-rroom")}
+    <div class="hs-ed-lb">STATUS</div>${hChips(MAINT_STATUS, r.status, "data-rstatus")}
+    <div class="hs-ed-lb">PRIORITY</div>${hChips(HOME_PRIO, r.prio, "data-rprio")}
+    <div class="hs-ed-row"><div><div class="hs-ed-lb">DATE REPORTED</div><input type="date" class="hs-date" value="${r.reported || ""}" data-rf="reported"></div>
+      <div><div class="hs-ed-lb">NEXT SERVICE</div><input type="date" class="hs-date" value="${r.next || ""}" data-rf="next"></div></div>
+    <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="3" data-rf="notes" placeholder="Who to call, cost, what was done…">${escapeHTML(r.notes || "")}</textarea>
+    ${r.resolved ? `<div class="hs-ed-info">Resolved ${hDate(r.resolved)}</div>` : ""}
+    <div class="hs-ed-del" data-rdel="1">Delete this record</div>
+  </div></div>`;
+}
 function bindHome(ov){
   const q = (sel, fn, ev = "click") => ov.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
   const h = plannerData.home;
@@ -7077,6 +7178,44 @@ function bindHome(ov){
   q("[data-hrestore]", x => { delete h.tasks.find(t => t.id === x.dataset.hrestore).hidden; scheduleSave(); renderHome(); });
   q("[data-hroomhide]", x => { h.rooms.find(r => r.id === x.dataset.hroomhide).hidden = true; scheduleSave(); homeGo({ page: "cat", cat: "rooms" }); });
   q("[data-hroomshow]", x => { delete h.rooms.find(r => r.id === x.dataset.hroomshow).hidden; scheduleSave(); renderHome(); });
+  // سجل الصيانة
+  q("[data-hnewrec]", () => {
+    const r = { id: hNewId("m"), issue: "", type: "Repairs", room: hs.page === "room" ? hs.room : "", reported: getViewingDateKey(), prio: "", status: "open", next: "", notes: "" };
+    h.maint.push(r); homeRec = r.id; scheduleSave(); renderHome(); setTimeout(() => ov.querySelector('[data-rf="issue"]')?.focus(), 50);
+  });
+  q("[data-hrec]", x => { homeRec = x.dataset.hrec; renderHome(); });
+  const r = homeRec && h.maint.find(x => x.id === homeRec);
+  if (r) {
+    const closeRec = () => { if (!r.issue.trim() && !r.notes) h.maint = h.maint.filter(x => x !== r); homeRec = null; scheduleSave(); renderHome(); };
+    q("[data-hrclose]", (x, e) => { if (e.target === x) { const f = ov.querySelector('[data-rf="issue"]'); if (f) r.issue = f.value.trim(); closeRec(); } });
+    q("[data-rf]", x => { r[x.dataset.rf] = x.value.trim(); scheduleSave(); }, "change");
+    q("[data-rtype]", x => { r.type = x.dataset.rtype; scheduleSave(); renderHome(); });
+    q("[data-rroom]", x => { r.room = r.room === x.dataset.rroom ? "" : x.dataset.rroom; scheduleSave(); renderHome(); });
+    q("[data-rprio]", x => { r.prio = x.dataset.rprio; scheduleSave(); renderHome(); });
+    q("[data-rstatus]", x => { r.status = x.dataset.rstatus; if (r.status === "done") r.resolved ||= getViewingDateKey(); else delete r.resolved; scheduleSave(); renderHome(); });
+    q("[data-rdel]", () => { if (!confirm("Delete this maintenance record?")) return; h.maint = h.maint.filter(x => x !== r); homeRec = null; scheduleSave(); renderHome(); });
+    return;
+  }
+  // المشاريع
+  q("[data-hnewproj]", x => {
+    const v = x.value.trim().replace(/\s+/g, " "); if (!v) return;
+    const pr = { id: hNewId("p"), title: v, area: x.dataset.hnewproj, desc: "", outcome: "", steps: [], prio: "", status: "idea", target: "", room: "", created: getViewingDateKey() };
+    h.projects.push(pr); scheduleSave(); homeGo({ page: "proj", id: pr.id });
+  }, "change");
+  const pr = hs.page === "proj" && h.projects.find(x => x.id === hs.id);
+  if (pr) {
+    const sv = () => { scheduleSave(); renderHome(); };
+    q("[data-pf]", x => { const f = x.dataset.pf, v = x.value.trim(); if (f === "title" && !v) { x.value = pr.title; return; } pr[f] = v; scheduleSave(); }, "change");
+    q("[data-pstatus]", x => { pr.status = x.dataset.pstatus; if (pr.status === "done") pr.finished ||= getViewingDateKey(); sv(); });
+    q("[data-pprio]", x => { pr.prio = x.dataset.pprio; sv(); });
+    q("[data-proom]", x => { pr.room = pr.room === x.dataset.proom ? "" : x.dataset.proom; sv(); });
+    q("[data-parea]", x => { pr.area = x.dataset.parea; sv(); });
+    q("[data-pstep]", x => { const st = pr.steps[+x.dataset.pstep]; st.done = !st.done; if (st.done) st.on = getViewingDateKey(); else delete st.on; navigator.vibrate?.(6); sv(); });
+    q("[data-pstepname]", x => { const v = x.value.trim(); if (v) pr.steps[+x.dataset.pstepname].t = v; else x.value = pr.steps[+x.dataset.pstepname].t; scheduleSave(); }, "change");
+    q("[data-pstepdel]", x => { pr.steps.splice(+x.dataset.pstepdel, 1); sv(); });
+    q("[data-pstepnew]", x => { const v = x.value.trim().replace(/\s+/g, " "); if (!v) return; pr.steps.push({ t: v, done: false }); sv(); ov.querySelector("[data-pstepnew]")?.focus(); }, "change");
+    q("[data-pdel]", () => { if (!confirm(`Delete “${pr.title}”?`)) return; h.projects = h.projects.filter(x => x !== pr); scheduleSave(); homeGo({ page: "cat", cat: "proj" }); });
+  }
   // نافذة المهمة
   const t = homeEdit && h.tasks.find(x => x.id === homeEdit);
   if (!t) return;
