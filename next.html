@@ -1356,13 +1356,16 @@
   .hs-cname{ font-family:'Amiri',serif; font-size:17.5px; font-weight:700; color:var(--ink); margin-top:12px; line-height:1.15; }
   .hs-cpur{ font-size:11px; line-height:1.4; color:var(--ink-faint); margin-top:4px; flex:1; }
   .hs-cstat{ font-size:10px; letter-spacing:.1em; color:var(--gold); margin-top:8px; }
-  .hs-zone{ text-align:center; padding:26px 8px 12px; }
-  .hs-zone:first-of-type{ padding-top:10px; }
-  .hs-zname{ font-family:'Amiri',serif; font-weight:700; font-size:15px; letter-spacing:.32em; text-transform:uppercase; color:var(--ink); }
-  .hs-zparts{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:5px; }
-  .hs-zline{ font-size:12px; color:var(--ink-faint); margin-top:4px; }
-  .hs-quote{ font-family:'Amiri',serif; font-style:italic; font-size:16px; line-height:1.45; color:var(--ink-dim); margin:12px auto 0; max-width:300px; }
-  .hs-quote::before, .hs-quote::after{ content:"—"; opacity:.35; margin:0 .45em; font-style:normal; }
+  .hs-zcard{ background:var(--card); border:1px solid var(--card-line); border-radius:22px; margin-bottom:14px; overflow:hidden; animation:hsUp .35s ease-out both; }
+  .hs-zhead{ position:relative; text-align:center; padding:26px 40px 24px; cursor:pointer; }
+  .hs-zhead:active{ opacity:.8; }
+  .hs-zname{ font-family:'Amiri',serif; font-weight:700; font-size:16px; letter-spacing:.32em; text-transform:uppercase; color:var(--ink); }
+  .hs-quote{ font-family:'Amiri',serif; font-style:italic; font-size:15.5px; line-height:1.45; color:var(--ink-dim); margin:8px auto 0; max-width:280px; }
+  .hs-zchev{ position:absolute; right:18px; top:50%; margin-top:-10px; font-style:normal; color:var(--ink-faint); transition:transform .25s; }
+  .hs-zcard.open .hs-zchev{ transform:rotate(90deg); }
+  .hs-zbody{ padding:0 12px 14px; animation:hsUp .3s ease-out both; }
+  .hs-zparts{ text-align:center; font-size:9.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin:-8px 0 14px; }
+  .hs-zbody .hs-today{ background:transparent; border-style:dashed; }
   .hs-cards > .hs-card:last-child:nth-child(odd){ grid-column:1 / -1; min-height:0; }
   .hs-views, .hs-links{ display:flex; justify-content:center; gap:22px; margin-top:18px; font-size:11px; letter-spacing:.16em; color:var(--ink-dim); text-transform:uppercase; }
   .hs-links{ margin-top:12px; color:var(--ink-faint); }
@@ -7591,8 +7594,8 @@ const HOME_CATS = [
 // الواجهة بثلاث مجموعات: ما تفعلينه باستمرار · إدارة البيت · السجلات وما لا يتكرر
 const HOME_ZONES = [
   { key: "nest",   name: "Home Nest",       parts: "Daily Reset · Sunday Reset", line: "What you do, again and again", quote: "Little acts of love that make a house feel like home." },
-  { key: "manage", name: "Home Management", parts: "Room Care · Home Operations", line: "Running and organizing your home", cats: ["rooms", "ops"] },
-  { key: "attic",  name: "Home Attic",      parts: "Deep Care · Maintenance · Projects", line: "Records, and the work that doesn’t repeat", cats: ["deep", "maint", "proj"] },
+  { key: "manage", name: "Home Management", parts: "Room Care · Home Operations", line: "Running and organizing your home", quote: "Order is a quiet kind of love.", cats: ["rooms", "ops"] },
+  { key: "attic",  name: "Home Attic",      parts: "Deep Care · Maintenance · Projects", line: "Records, and the work that doesn’t repeat", quote: "What is cared for, lasts.", cats: ["deep", "maint", "proj"] },
 ];
 const HOME_FREQ = [
   { key:"daily",      name:"Daily",           days:1 },
@@ -7809,6 +7812,7 @@ const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.fi
 
 let hs = { page: "dash" }, homeEdit = null, homeRec = null;
 const homeOpen = new Set(["daily"]);
+const homeZones = new Set(); // بطاقات الواجهة المفتوحة (Home Nest · Management · Attic) — مطوية عند الفتح
 let homeLastPage = "";
 // لوحة HOME الكاملة صارت لوحة داخل POLARIS
 function openHome(){
@@ -7881,7 +7885,6 @@ function renderHome(){
         <path class="hh-chim" d="M55 14V8h6v10.5"/><path class="hh-heart" d="M40 31.5c-1.6-1.6-4-.6-4 1.3 0 1.9 4 4.4 4 4.4s4-2.5 4-4.4c0-1.9-2.4-2.9-4-1.3z"/>
         <path class="hh-ground" d="M4 58h72"/></svg>
         <div class="hs-kicker">SHELTER <span>/</span> HOME</div><div class="hs-title">A Home to Nurture</div></div>`;
-    html += `<div class="hs-today"><div class="hs-h">${homeDayLabel(k)}</div>${homeTodayGroups(k)}</div>`;
     // ثلاث مجموعات: Home Nest · Home Management · Home Attic
     const catCard = (c, i) => {
       const ts = act.filter(t => t.cat === c.key);
@@ -7907,9 +7910,17 @@ function renderHome(){
         <div class="hs-cstat">${ts.length ? `${n}/${ts.length} ${isDaily ? "today" : "this week"}` : ""}</div></div>`;
     };
     let ci = 0;
-    HOME_ZONES.forEach(z => {
-      html += `<div class="hs-zone"><div class="hs-zname">${z.name}</div><div class="hs-zparts">${z.parts}</div><div class="hs-zline">${z.line}</div>${z.quote ? `<div class="hs-quote">${z.quote}</div>` : ""}</div>`;
-      html += `<div class="hs-cards">${z.cats ? z.cats.map(key => catCard(homeCat(key), ci++)).join("") : ["Daily Reset", "Sunday Reset"].map(sb => nestCard(sb, ci++)).join("")}</div>`;
+    // ثلاث بطاقات مطوية: العنوان واقتباس صغير فقط، وما بداخلها يظهر بلمسة
+    HOME_ZONES.forEach((z, zi) => {
+      const open = homeZones.has(z.key);
+      html += `<div class="hs-zcard ${open ? "open" : ""}" style="animation-delay:${zi * 60}ms">
+        <div class="hs-zhead" data-hzone="${z.key}"><div class="hs-zname">${z.name}</div><div class="hs-quote">${z.quote}</div><i class="hs-zchev">›</i></div>`;
+      if (open) {
+        html += `<div class="hs-zbody"><div class="hs-zparts">${z.parts}</div>`;
+        if (!z.cats) html += `<div class="hs-today"><div class="hs-h">${homeDayLabel(k)}</div>${homeTodayGroups(k)}</div>`; // Today at Home داخل Home Nest
+        html += `<div class="hs-cards">${z.cats ? z.cats.map(key => catCard(homeCat(key), ci++)).join("") : ["Daily Reset", "Sunday Reset"].map(sb => nestCard(sb, ci++)).join("")}</div></div>`;
+      }
+      html += `</div>`;
     });
     html += `<div class="hs-views"><span data-hgo='${JSON.stringify({ page: "freq" })}'>By frequency ›</span><span data-hgo='${JSON.stringify({ page: "cat", cat: "rooms" })}'>By room ›</span></div>`;
     // ما كان في Home من قبل: قائمتك الثابتة وصفحة To-do
@@ -8068,6 +8079,7 @@ function bindHome(ov){
   q("[data-hclose]", () => closeHome());
   q("[data-hgo]", x => homeGo(JSON.parse(x.dataset.hgo)));
   q("[data-hgrp]", x => { const g = x.dataset.hgrp; homeOpen.has(g) ? homeOpen.delete(g) : homeOpen.add(g); renderHome(); });
+  q("[data-hzone]", x => { const z = x.dataset.hzone; homeZones.has(z) ? homeZones.delete(z) : homeZones.add(z); renderHome(); });
   q("[data-hcheck]", (x, e) => { e.stopPropagation(); navigator.vibrate?.(6); homeToggle(x.dataset.hcheck); });
   q("[data-htask]", x => { homeEdit = x.dataset.htask; renderHome(); });
   q("[data-hlist]", () => openSublist("SHELTER-Home"));
