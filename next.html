@@ -47,7 +47,8 @@
   .cover.filled{ border-style:solid; border-color:transparent; }
   .cover:not(.filled){ background:color-mix(in srgb, var(--card) 75%, transparent); } /* الغلاف الفارغ بلون الثيم بدل الأسود */
   .cover .placeholder-msg{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ink-faint); font-size:13px; }
-  .cover .placeholder-msg .plus{ font-size:22px; }
+  .cover .placeholder-msg .plus{ font-size:16px; opacity:.6; }
+  .cover .placeholder-msg .ph-name{ font-family:'Amiri',serif; font-weight:700; font-size:20px; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-dim); opacity:.75; }
   .cover.filled .placeholder-msg{ display:none; }
   .cover img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
   .cover.filled img{ display:block; }
@@ -136,6 +137,7 @@
   .bk-cloud{ font-size:10px; line-height:1; padding:6px 4px; color:var(--ink-dim); opacity:.35; cursor:pointer; margin-inline-start:auto; font-family:system-ui; font-weight:400; }
   .bk-cloud[hidden]{ display:none; }
   .bk-cloud:not([hidden]) + .sync-toggle{ margin-inline-start:0; }
+  .status-row-inline .sync-toggle{ font-size:15px; padding:4px 2px 4px 6px; }
   .sync-toggle.on{ opacity:1; filter:drop-shadow(0 0 4px var(--gold)); }
 
   .picker{ display:none; gap:6px; margin:-10px 0 16px; flex-wrap:wrap; }
@@ -1575,7 +1577,7 @@
   <div class="quote-line">فَلَا تَعْلَمُ نَفْسٌ مَا أُخْفِيَ لَهُمْ مِنْ قُرَّةِ أَعْيُنٍ</div>
 
   <div class="cover" id="coverBox">
-    <div class="placeholder-msg"><span class="plus">+</span><span>Season Cover</span></div>
+    <div class="placeholder-msg"><span class="ph-name" id="coverPhName"></span><span class="plus">+</span></div>
     <img id="coverImg" alt="">
     <div class="overlay"></div>
     <div class="cover-title" id="coverTitle"></div>
@@ -1583,11 +1585,9 @@
   </div>
   <input type="file" id="coverInput" accept="image/*" style="display:none;">
 
-  <div class="season" id="seasonRow">
+  <div class="season" id="seasonRow" style="display:none">
     <span id="seasonEmoji"></span>
     <span id="seasonName"></span>
-    <span class="bk-cloud" id="todayBackupCloud" hidden aria-label="Backup reminder">☁︎</span>
-    <span class="sync-toggle" id="syncToggle">🪽</span>
     <span class="arrow">🪩</span>
   </div>
   <div class="picker" id="seasonPicker"></div>
@@ -1600,6 +1600,8 @@
     </div>
     <div class="checkin-btn" id="checkinBtn"><span id="cbPhase"></span></div>
     <div class="velvet-violet-badge" id="velvetVioletBadge">𐙚</div>
+    <span class="bk-cloud" id="todayBackupCloud" hidden aria-label="Backup reminder">☁︎</span>
+    <span class="sync-toggle" id="syncToggle">🪽</span>
   </div>
 
   <div class="checkin" id="checkinCard">
@@ -4455,6 +4457,9 @@ el.coverInput.addEventListener("change", (e) => {
   if (e.target.files[0]) compressAndSaveCover(e.target.files[0]);
 });
 
+// سطر الموسم أُخفي: 🪽 والغيمة انتقلا إلى سطر التاريخ (الموسم يُختار من الإعدادات)
+document.getElementById("todayBackupCloud").addEventListener("click", () => { const t = document.getElementById("todayBackup"); if (t) t.hidden = !t.hidden; });
+document.getElementById("syncToggle").addEventListener("click", () => { plannerData.settings.autoSeasonSync = !plannerData.settings.autoSeasonSync; updateUI(); });
 el.seasonRow.addEventListener("click", (e) => {
   if (e.target.id === "todayBackupCloud") {
     const t = document.getElementById("todayBackup"); if (t) t.hidden = !t.hidden;
@@ -4906,6 +4911,7 @@ function renderCover(){
     el.coverImg.removeAttribute("src");
   }
   el.coverTitle.textContent = state.season.name;
+  const ph = document.getElementById("coverPhName"); if (ph) ph.textContent = state.season.name; // بلا صورة: اسم الموسم بهدوء في المربع
 }
 
 // --- خانة الصباح (Cycle + Phase + Capacity) ---
