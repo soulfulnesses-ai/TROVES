@@ -1475,6 +1475,30 @@
   .cb-valrow span{ color:var(--ink-dim); font-size:14px; flex:none; }
   .hs-chips span.off{ opacity:.35; pointer-events:none; }
   .cb-arch{ margin-top:8px; }
+  .cb-flag{ font-style:normal; font-size:10px; letter-spacing:.06em; color:var(--gold); margin-inline-start:4px; }
+  .hs-room em i{ font-style:normal; opacity:.75; }
+  .hs-room em b.due, .hs-room b.due{ color:var(--gold); }
+  .hs-room > span .hs-meta{ display:block; margin-top:2px; }
+  .cb-rx{ padding:10px 14px 12px; }
+  .cb-rx table{ width:100%; border-collapse:collapse; font-size:15px; color:var(--ink); text-align:center; }
+  .cb-rx th{ font-weight:500; font-size:9.5px; letter-spacing:.18em; color:var(--ink-faint); padding:4px 2px; }
+  .cb-rx td{ padding:7px 2px; border-top:1px dashed var(--card-line); }
+  .cb-rx tr th:first-child{ text-align:left; width:22px; }
+  .cb-rxm{ display:block; text-align:center; margin-top:8px; }
+  .cb-rxin{ display:grid; grid-template-columns:22px repeat(4, 1fr); gap:6px; align-items:center; }
+  .cb-rxin b{ font-weight:500; font-size:9.5px; letter-spacing:.14em; color:var(--ink-faint); text-align:center; }
+  .cb-rxin input, .cb-res input, .cb-tests input{ width:100%; min-width:0; font-size:16px; color:var(--ink); background:transparent; border:1px solid var(--card-line); border-radius:10px; padding:6px 8px; outline:none; font-family:inherit; text-align:center; }
+  .cb-res{ display:flex; flex-direction:column; gap:2px; }
+  .cb-res label{ display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px dashed var(--card-line); }
+  .cb-res label span{ flex:1; font-size:14.5px; color:var(--ink); }
+  .cb-res label input{ width:92px; flex:none; }
+  .cb-res label i{ width:52px; flex:none; font-style:normal; font-size:11px; color:var(--ink-faint); }
+  .cb-newtest{ margin-top:10px; width:160px; }
+  .cb-tests > div{ display:grid; grid-template-columns:1.8fr 1fr .8fr .8fr 22px; gap:5px; align-items:center; margin-bottom:5px; }
+  .cb-tests > div input{ font-size:14px; padding:5px 4px; }
+  .cb-tests > div input:first-child{ text-align:left; padding-left:8px; }
+  .cb-th span{ font-size:9px; letter-spacing:.14em; color:var(--ink-faint); text-transform:uppercase; text-align:center; }
+  .cb-th span:first-child{ text-align:left; padding-left:8px; }
   .cb-arch em{ cursor:pointer; color:var(--gold) !important; }
   #homeView .hs-in{ padding:0 0 30px; }
   .hs-mini{ max-height:80vh; }
@@ -5593,6 +5617,7 @@ function closeWeight(){
   document.getElementById("weightOverlay").classList.remove("open");
   flushSave();
   if (state.adhkarOverlayOpen) renderAdhkarList();
+  if (app.tab === "year" && app.chamber?.startsWith("cb-")) cbRender(); // بطاقة Weight في HEALTH
 }
 function renderWeight(){
   plannerData.weights ??= {};
@@ -5603,7 +5628,7 @@ function renderWeight(){
   const v = plannerData.weights[weightKey];
   if (document.activeElement !== inp) inp.value = v != null ? v : "";
   const keys = Object.keys(plannerData.weights).sort().reverse();
-  document.getElementById("weightHistory").innerHTML = keys.length ? `<div class="wt-title">Mondays</div>` + keys.map((k, i) => {
+  document.getElementById("weightHistory").innerHTML = keys.length ? `<div class="wt-title">Weekly</div>` + keys.map((k, i) => {
     const prev = keys[i + 1] != null ? plannerData.weights[keys[i + 1]] : null;
     const diff = prev != null ? Math.round((plannerData.weights[k] - prev) * 10) / 10 : null;
     return `<div class="wt-row" data-k="${k}"><span class="d">${label(k)}</span><span class="v">${plannerData.weights[k]} kg</span>
@@ -6527,10 +6552,16 @@ const CB_KINDS = [
   { key: "measure", name: "Measurements", hint: "Numbers over time",         add: "Add a measurement" },
   { key: "appt",    name: "Appointments", hint: "Upcoming & past dates",     add: "New appointment" },
   { key: "note",    name: "Notes",        hint: "One calm page to write in" },
+  { key: "labs",    name: "Results",      hint: "Test results compared with the last time", add: "New results" },
+  // بطاقات HEALTH الخاصة — لا تظهر في اختيار "بطاقة جديدة"
+  { key: "weight", name: "Weight", preset: true }, { key: "eyes", name: "Eyes", preset: true },
+  { key: "heart", name: "Heart", preset: true }, { key: "sleep", name: "Sleep", preset: true },
 ];
+const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep"]);
+const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes"]);
 const CB_EVERY = [["0", "No reminder"], ["30", "Monthly"], ["91", "Every 3 months"], ["182", "Every 6 months"], ["365", "Yearly"]];
 const cbKind = k => CB_KINDS.find(x => x.key === k) || CB_KINDS[0];
-const cbList = () => (plannerData.boards ??= []);
+const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); return plannerData.boards; };
 const cbFind = id => cbList().find(b => b.id === id);
 const cbSvg = (key, cls = "hs-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CB_ICONS[key] || CB_ICONS.star}</svg>`;
 let cb = { page: "board" }, cbSheet = null, cbShowArch = false, cbLastPage = "";
@@ -6542,11 +6573,13 @@ function cbBoardObj(b){
 // آخر تسجيل حتى اليوم المعروض، والموعد القادم (موعد مسجّل، أو آخر تسجيل + المدة)
 function cbLast(c, k){ return (c.entries || []).filter(e => e.date && e.date <= k).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null; }
 function cbNext(c, k){
+  if (c.kind === "eyes") return cbEyesNext(c, k);
+  if (CB_NO_EVERY.has(c.kind)) return null;
   if (c.kind === "appt") {
     const up = (c.entries || []).filter(e => e.date && e.date >= k).sort((a, b) => a.date < b.date ? -1 : 1)[0];
     if (up) return { date: up.date, what: up.title || "Appointment" };
   }
-  const ev = +c.every || 0; if (!ev || c.kind === "note") return null;
+  const ev = +c.every || 0; if (!ev) return null;
   const last = cbLast(c, k); if (!last) return null;
   const date = hAddDays(last.date, ev);
   return { date, due: date <= k, what: c.name };
@@ -6561,11 +6594,13 @@ function cbBoardLine(b, k){
 const cbFmt = v => (Math.round(v * 100) / 100).toString();
 // ما يظهر على البطاقة الصغيرة في اللوحة
 function cbCardStat(c, k){
+  const sp = cbSpecialStat(c, k); if (sp != null) return sp;
   const es = c.entries || [], last = cbLast(c, k), nx = cbNext(c, k);
   if (c.kind === "note") return c.text?.trim() ? escapeHTML(c.text.trim().split("\n")[0].slice(0, 60)) : "";
   if (nx?.due) return `<b class="due">Due · ${hDate(nx.date)}</b>`;
   if (c.kind === "appt" && nx) return `Next · ${hDate(nx.date)}`;
   if (c.kind === "measure" && last) return `${cbFmt(last.value)}${c.unit ? " " + escapeHTML(c.unit) : ""} · ${hDate(last.date)}`;
+  if (c.kind === "eyes") { const rx = cbEyeLast(c, "rx", k); return rx ? `Prescription · ${hDate(rx.date)}${nx ? ` · ${escapeHTML(nx.what.toLowerCase())} ${hDate(nx.date)}` : ""}` : es.length ? `${es.length} record${es.length > 1 ? "s" : ""}` : "Nothing yet"; }
   if (last) return `Last · ${hDate(last.date)}${nx ? ` · next ${hDate(nx.date)}` : ""}`;
   return es.length ? `${es.length} entr${es.length > 1 ? "ies" : "y"}` : "Nothing yet";
 }
@@ -6587,26 +6622,31 @@ function cbRender(){
   const ov = document.getElementById("boardView");
   if (!ov || app.tab !== "year") return;
   const b = cbCur(); if (!b) { app.chamber = null; renderChambers(); return; }
-  const k = getViewingDateKey(), c = cb.page === "card" && b.cards.find(x => x.id === cb.card);
+  const k = getViewingDateKey(), c = (cb.page === "card" || cb.page === "test") && b.cards.find(x => x.id === cb.card);
+  const test = c && cb.page === "test" && c.tests?.find(t => t.key === cb.test);
+  if (c && cb.page === "test" && !test) cb = { page: "card", card: c.id };
   if (!c) cb = { page: "board" };
   let html = "";
   if (!c) {
     html += `<span class="hs-back" data-cbhub="1">‹ POLARIS</span>
       <div class="hs-hero">${cbSvg(b.icon, "cb-hero-ic")}<div class="hs-kicker">${escapeHTML(b.name.toUpperCase())}</div>${b.sub ? `<div class="hs-title">${escapeHTML(b.sub)}</div>` : ""}</div>`;
     const up = cbUpcoming(b, k).slice(0, 2);
-    if (up.length) html += `<div class="cb-up">${up.map(x => `<div data-cbcard="${x.c.id}"><span>${x.n.due ? "Due" : "Coming up"}</span><b>${escapeHTML(x.c.name)}${x.c.kind === "appt" && x.n.what !== x.c.name ? " · " + escapeHTML(x.n.what) : ""}</b><em>${x.n.due ? "since " + hDate(x.n.date) : hDate(x.n.date)}</em></div>`).join("")}</div>`;
+    if (up.length) html += `<div class="cb-up">${up.map(x => `<div data-cbcard="${x.c.id}"><span>${x.n.due ? "Due" : "Coming up"}</span><b>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? " · " + escapeHTML(x.n.what) : ""}</b><em>${x.n.due ? "since " + hDate(x.n.date) : hDate(x.n.date)}</em></div>`).join("")}</div>`;
     html += `<div class="hs-cards">${b.cards.map((x, i) => `<div class="hs-card" data-cbcard="${x.id}" style="animation-delay:${i * 40}ms">
         <div class="hs-cardtop"><span class="hs-no">${cbKind(x.kind).name.toUpperCase()}</span></div>
         <div class="hs-cname">${escapeHTML(x.name)}</div><div class="hs-cpur">${escapeHTML(x.desc || "")}</div>
         <div class="hs-cstat">${cbCardStat(x, k)}</div></div>`).join("")}
       <div class="hs-card cb-newcard" data-cbnewcard="1"><span>+</span><div>New card</div></div></div>
       <div class="hs-links"><span data-cbboardset="1">Board settings</span></div>`;
+  } else if (test) {
+    html += `<span class="hs-back" data-cbcard="${c.id}">‹ ${escapeHTML(c.name.toUpperCase())}</span><div class="hs-ptitle solo">${escapeHTML(test.name)}</div>` + cbTestBody(c, test, k);
   } else {
     const kd = cbKind(c.kind), nx = cbNext(c, k), last = cbLast(c, k), es = (c.entries || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
     html += `<span class="hs-back" data-cbback="1">‹ ${escapeHTML(b.name.toUpperCase())}</span>
       <div class="hs-ptitle solo">${escapeHTML(c.name)}</div>
-      <div class="hs-psub">${[kd.name, +c.every ? CB_EVERY.find(e => e[0] === String(c.every))?.[1] : "", nx ? (nx.due ? `due since ${hDate(nx.date)}` : `next ${hDate(nx.date)}`) : ""].filter(Boolean).map(escapeHTML).join(" · ")}${c.desc ? `<br>${escapeHTML(c.desc)}` : ""}</div>`;
-    if (c.kind === "note") html += `<textarea class="cb-page" data-cbtext="1" placeholder="Write here…">${escapeHTML(c.text || "")}</textarea>`;
+      <div class="hs-psub">${[kd.preset ? "" : kd.name, +c.every ? CB_EVERY.find(e => e[0] === String(c.every))?.[1] : "", nx ? (nx.due ? `due since ${hDate(nx.date)}` : `next ${hDate(nx.date)}`) : ""].filter(Boolean).map(escapeHTML).join(" · ")}${c.desc ? `<br>${escapeHTML(c.desc)}` : ""}</div>`;
+    if (CB_SPECIAL.has(c.kind)) html += cbSpecialBody(c, k);
+    else if (c.kind === "note") html += `<textarea class="cb-page" data-cbtext="1" placeholder="Write here…">${escapeHTML(c.text || "")}</textarea>`;
     else {
       if (c.kind === "measure" && last) {
         const prev = es.filter(e => e.date < last.date)[0], d = prev ? Math.round((last.value - prev.value) * 100) / 100 : null;
@@ -6620,7 +6660,7 @@ function cbRender(){
     }
     html += `<div class="hs-links"><span data-cbcardset="1">Card settings</span></div>`;
   }
-  const pageKey = b.id + ":" + cb.page + ":" + (cb.card || ""), enter = pageKey !== cbLastPage; cbLastPage = pageKey;
+  const pageKey = b.id + ":" + cb.page + ":" + (cb.card || "") + ":" + (cb.test || ""), enter = pageKey !== cbLastPage; cbLastPage = pageKey;
   ov.innerHTML = `<div class="hs-in${enter ? " hs-enter" : ""}">${html}</div>`;
   const q = (sel, fn, ev = "click") => ov.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
   q("[data-cbhub]", () => { flushSave?.(); openChamber(null); });
@@ -6632,8 +6672,13 @@ function cbRender(){
   q("[data-cbadd]", () => {
     const e = { id: hNewId("e"), date: k, title: "", notes: "" };
     if (c.kind === "measure") e.value = "";
+    if (c.kind === "labs") { e.results = {}; const prev = cbLast(c, k); if (c.dose && prev?.dose) e.dose = prev.dose; }
     cbOpenSheet({ type: "entry", id: e.id, fresh: e });
   });
+  q("[data-cbeye]", x => { const e = { id: hNewId("e"), type: x.dataset.cbeye, date: k, title: "", notes: "" }; cbOpenSheet({ type: "entry", id: e.id, fresh: e }); });
+  q("[data-cbtest]", x => cbGo({ page: "test", card: c.id, test: x.dataset.cbtest }));
+  q("[data-cbweigh]", () => openWeight());
+  q("[data-cbweek]", x => { weightKey = x.dataset.cbweek; renderWeight(); document.getElementById("weightOverlay").classList.add("open"); });
   q("[data-cbentry]", x => cbOpenSheet({ type: "entry", id: x.dataset.cbentry }));
   q("[data-cbtext]", x => { c.text = x.value; scheduleSave(); }, "input");
 }
@@ -6667,29 +6712,35 @@ function cbSheetRender(){
       <div class="hs-ed-del" data-cbdelboard="1">Delete board…</div>`;
   } else if (s.type === "newcard" && b) {
     h = top("NEW CARD · " + escapeHTML(b.name.toUpperCase())) + `<input class="hs-ed-name" placeholder="Card name — e.g. Teeth" data-cbf="name" value="${escapeHTML(s.name || "")}" enterkeyhint="done">
-      <div class="hs-ed-lb">KIND</div>${hChips(CB_KINDS.map(x => [x.key, x.name]), s.kind, "data-cbkind")}<div class="hs-ed-info cb-hint">${cbKind(s.kind).hint}</div>
+      <div class="hs-ed-lb">KIND</div>${hChips(CB_KINDS.filter(x => !x.preset).map(x => [x.key, x.name]), s.kind, "data-cbkind")}<div class="hs-ed-info cb-hint">${cbKind(s.kind).hint}</div>
       ${s.kind === "measure" ? `<div class="hs-ed-lb">UNIT</div><input class="hs-ed-dur" placeholder="kg, cm, mmol/L…" data-cbf="unit" value="${escapeHTML(s.unit || "")}" enterkeyhint="done">` : ""}
       ${s.kind !== "note" ? `<div class="hs-ed-lb">REMIND ME AFTER THE LAST ENTRY</div>${hChips(CB_EVERY, s.every, "data-cbevery")}` : ""}
+      ${s.kind === "labs" ? `<div class="hs-ed-info">You’ll add the test names with your first results.</div>` : ""}
       <div class="cb-btn" data-cbcreatecard="1">Add card</div>`;
   } else if (s.type === "card" && c) {
     const n = (c.entries || []).length, i = b.cards.indexOf(c);
-    h = top("CARD SETTINGS · " + cbKind(c.kind).name.toUpperCase()) + `<input class="hs-ed-name" value="${escapeHTML(c.name)}" data-cbcf="name" enterkeyhint="done">
+    h = top("CARD SETTINGS" + (cbKind(c.kind).preset ? "" : " · " + cbKind(c.kind).name.toUpperCase())) + `<input class="hs-ed-name" value="${escapeHTML(c.name)}" data-cbcf="name" enterkeyhint="done">
       <textarea class="hs-ed-notes" rows="2" data-cbcf="desc" placeholder="What this card is for (optional)">${escapeHTML(c.desc || "")}</textarea>
       ${c.kind === "measure" ? `<div class="hs-ed-lb">UNIT</div><input class="hs-ed-dur" value="${escapeHTML(c.unit || "")}" data-cbcf="unit" enterkeyhint="done">` : ""}
-      ${c.kind !== "note" ? `<div class="hs-ed-lb">REMIND ME AFTER THE LAST ENTRY</div>${hChips(CB_EVERY, String(c.every || 0), "data-cbevery")}` : ""}
+      ${!CB_NO_EVERY.has(c.kind) ? `<div class="hs-ed-lb">${c.kind === "eyes" ? "EYE EXAM — AFTER THE LAST PRESCRIPTION" : "REMIND ME AFTER THE LAST ENTRY"}</div>${hChips(CB_EVERY, String(c.every || 0), "data-cbevery")}` : ""}
+      ${c.kind === "labs" ? cbTestsEditorHTML(c) : ""}
       <div class="hs-ed-lb">ORDER</div><div class="hs-chips"><span data-cbcmove="-1" class="${i <= 0 ? "off" : ""}">‹ Earlier</span><span data-cbcmove="1" class="${i >= b.cards.length - 1 ? "off" : ""}">Later ›</span></div>
-      ${c.kind !== "note" ? `<div class="hs-ed-info">${n} entr${n === 1 ? "y" : "ies"}</div>` : ""}
-      <div class="hs-ed-del" data-cbdelcard="1">Delete card…</div>`;
+      ${c.entries ? `<div class="hs-ed-info">${n} entr${n === 1 ? "y" : "ies"}</div>` : ""}
+      ${["weight", "heart", "sleep"].includes(c.kind) ? `<div class="hs-ed-info">This card only shows a log kept elsewhere — removing it never deletes that log.</div>` : ""}
+      <div class="hs-ed-del" data-cbdelcard="1">${["weight", "heart", "sleep"].includes(c.kind) ? "Remove card…" : "Delete card…"}</div>`;
   } else if (s.type === "entry" && c) {
     const e = s.fresh || (c.entries || []).find(x => x.id === s.id); if (!e) return cbCloseSheet();
-    const kd = c.kind;
-    h = top(escapeHTML(c.name.toUpperCase()) + " · " + (kd === "measure" ? "MEASUREMENT" : kd === "appt" ? "APPOINTMENT" : "ENTRY"));
+    const kd = c.kind, sp = cbSpecialEntryHTML(c, e);
+    h = top(escapeHTML(c.name.toUpperCase()) + " · " + (kd === "measure" ? "MEASUREMENT" : kd === "appt" ? "APPOINTMENT" : kd === "labs" ? "RESULTS" : kd === "eyes" ? CB_EYE[e.type].toUpperCase() : "ENTRY"));
+    if (sp != null) h += sp + (s.fresh ? `<div class="cb-btn" data-cbsave="1">Save</div>` : `<div class="hs-ed-del" data-cbdelentry="1">Delete</div>`);
+    else {
     if (kd === "measure") h += `<div class="cb-valrow"><input class="hs-ed-name cb-val" type="text" inputmode="decimal" placeholder="—" value="${escapeHTML(String(e.value ?? ""))}" data-cbef="value" enterkeyhint="done"><span>${escapeHTML(c.unit || "")}</span></div>`;
     else h += `<input class="hs-ed-name" placeholder="${kd === "appt" ? "With whom / where" : "Title"}" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">`;
     h += `<div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
       ${kd === "appt" ? `<div><div class="hs-ed-lb">TIME</div><input type="time" class="hs-date" value="${e.time || ""}" data-cbef="time"></div>` : ""}</div>
       <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="4" data-cbef="notes" placeholder="${kd === "appt" ? "What to ask, what was done…" : "Notes…"}">${escapeHTML(e.notes || "")}</textarea>
       ${s.fresh ? `<div class="cb-btn" data-cbsave="1">Save</div>` : `<div class="hs-ed-del" data-cbdelentry="1">Delete</div>`}`;
+    }
   } else return cbCloseSheet();
   m.innerHTML = `<div class="hs-ed-ov" data-cbx="1"><div class="hs-ed">${h}</div></div>`;
   m.querySelector(".hs-ed").scrollTop = y;
@@ -6703,7 +6754,7 @@ function cbBindSheet(m, b, c, k){
   q("[data-cbf]", x => { s[x.dataset.cbf] = x.value; }, "input");
   q("[data-cbx]", (x, e) => {
     if (e.target !== x) return;
-    if (s.type === "entry" && !s.fresh) { const en = c?.entries?.find(y => y.id === s.id); if (en && !String(en.value ?? "").trim() && !en.title?.trim() && !en.notes?.trim()) { c.entries = c.entries.filter(y => y !== en); scheduleSave(); cbRender(); } }
+    if (s.type === "entry" && !s.fresh) { const en = c?.entries?.find(y => y.id === s.id); if (en && cbEntryEmpty(en)) { c.entries = c.entries.filter(y => y !== en); scheduleSave(); cbRender(); } }
     cbCloseSheet();
   });
   q("[data-cbicon]", x => { if (s.type === "board" && b) { b.icon = x.dataset.cbicon; after(); } else { s.icon = x.dataset.cbicon; cbSheetRender(); } });
@@ -6737,6 +6788,10 @@ function cbBindSheet(m, b, c, k){
   }
   if (s.type === "card" && c) {
     q("[data-cbcf]", x => { const v = x.dataset.cbcf === "desc" ? x.value.trim() : clean(x.value); if (x.dataset.cbcf === "name" && !v) { x.value = c.name; return; } c[x.dataset.cbcf] = v; scheduleSave(); cbRender(); }, "change");
+    q("[data-cbtf]", x => { const [i, f] = x.dataset.cbtf.split(":"), v = x.value.trim(); if (f === "name" && !v) { x.value = c.tests[+i].name; return; } c.tests[+i][f] = v; scheduleSave(); cbRender(); }, "change");
+    q("[data-cbtdel]", x => { c.tests.splice(+x.dataset.cbtdel, 1); after(); });
+    q("[data-cbnewtest]", x => { if (cbAddTest(c, x.value)) after(); }, "change");
+    q("[data-cbdose]", () => { c.dose = !c.dose; after(); });
     q("[data-cbcmove]", x => { const i = b.cards.indexOf(c), j = i + +x.dataset.cbcmove; if (j < 0 || j >= b.cards.length) return; [b.cards[i], b.cards[j]] = [b.cards[j], b.cards[i]]; after(); });
     q("[data-cbdelcard]", () => {
       const n = c.entries?.length || 0;
@@ -6754,9 +6809,13 @@ function cbBindSheet(m, b, c, k){
     q("[data-cbef]", x => { if (s.fresh && x.dataset.cbef !== "date") read(x); }, "input");
     q("[data-cbsave]", () => {
       m.querySelectorAll("[data-cbef]").forEach(read);
-      if (!String(e.value ?? "").trim() && !e.title?.trim() && !e.notes?.trim()) { m.querySelector("[data-cbef]")?.focus(); return; }
+      m.querySelectorAll("[data-cbres]").forEach(x => { (e.results ??= {})[x.dataset.cbres] = x.value.trim(); });
+      if (cbEntryEmpty(e)) { m.querySelector("[data-cbres], [data-cbef]")?.focus(); return; }
       (c.entries ??= []).push(e); scheduleSave(); cbCloseSheet(); cbRender();
     });
+    q("[data-cbres]", x => { (e.results ??= {})[x.dataset.cbres] = x.value.trim(); }, "input");
+    q("[data-cbres]", () => { if (!s.fresh) { scheduleSave(); cbRender(); } }, "change");
+    q("[data-cbnewtest]", x => { const t = cbAddTest(c, x.value); if (!t) return; scheduleSave(); cbSheetRender(); m.querySelector(`[data-cbres="${t.key}"]`)?.focus(); }, "change");
     q("[data-cbdelentry]", () => { if (!confirm("Delete this entry?")) return; c.entries = c.entries.filter(x => x !== e); scheduleSave(); cbCloseSheet(); cbRender(); });
   }
 }
@@ -6766,6 +6825,173 @@ function cbArchivedHTML(){
     (cbShowArch ? `<div class="hs-box cb-arch">${arch.map(b => `<div class="hs-room flat"><span>${escapeHTML(b.name)}</span><em data-cbrestore="${b.id}">Restore</em></div>`).join("")}</div>` : "");
 }
 
+// ============================================================
+// HEALTH — لوحة جاهزة مبنية بنفس محرك اللوحات اليدوية، مع بطاقات خاصة:
+//   weight = مربوطة بسجل الوزن الأسبوعي نفسه (plannerData.weights) — لا نسخة ثانية
+//   labs   = نتائج تحاليل (Blood · Thyroid) تُقارن بالسابقة، وأسماء التحاليل تُحفظ كقالب
+//   eyes   = مقاس النظر، والنظارة، والعدسات
+//   heart / sleep = عرض فقط من سجلّيهما في Fitness و Wellbeing
+// ============================================================
+function seedHealth(){
+  (plannerData.boardsSeed ??= {}).health = true;
+  if (cbList().some(b => b.id === "health")) return;
+  const t = (name, unit) => ({ key: "t" + name.replace(/[^\p{L}\p{N}]/gu, ""), name, unit, lo: "", hi: "" });
+  plannerData.boards.unshift({ id: "health", preset: "health", name: "Health", sub: "Your body, gently watched", icon: "heart", created: todayDateKey(), cards: [
+    { id: "hweight",  name: "Weight",  kind: "weight", desc: "Weekly · the same log as Wellbeing" },
+    { id: "hblood",   name: "Blood",   kind: "labs", every: 91, entries: [], desc: "Lab results",
+      tests: [t("Hemoglobin", "g/dL"), t("Ferritin", "ng/mL"), t("Iron", "µg/dL"), t("Vitamin D", "ng/mL"), t("Vitamin B12", "pg/mL"), t("Glucose (fasting)", "mg/dL"), t("HbA1c", "%"), t("Cholesterol", "mg/dL")] },
+    { id: "hthyroid", name: "Thyroid", kind: "labs", every: 91, entries: [], dose: true, desc: "Results & dose",
+      tests: [t("TSH", "mIU/L"), t("Free T4", "pmol/L"), t("Free T3", "pmol/L")] },
+    { id: "hteeth",   name: "Teeth",   kind: "appt", every: 182, entries: [], desc: "Dentist appointments" },
+    { id: "heyes",    name: "Eyes",    kind: "eyes", every: 365, entries: [], desc: "Prescription, glasses & lenses" },
+    { id: "hheart",   name: "Heart",   kind: "heart", desc: "From Fitness & Wellbeing" },
+    { id: "hsleep",   name: "Sleep",   kind: "sleep", desc: "From Wellbeing" },
+  ] });  scheduleSave();
+}
+const cbNum = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(n) ? null : n; };
+function cbSparkPts(pts){
+  pts = pts.filter(p => cbNum(p.value) != null).slice(-14);
+  if (pts.length < 2) return "";
+  const vs = pts.map(p => cbNum(p.value)), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || 1;
+  const xy = vs.map((v, i) => [(i / (vs.length - 1) * 96 + 2).toFixed(1), (26 - (v - lo) / r * 22).toFixed(1)]);
+  return `<svg class="cb-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${xy.map(p => p.join(",")).join(" ")}"/><circle cx="${xy.at(-1)[0]}" cy="${xy.at(-1)[1]}" r="1.8"/></svg>`;
+}
+const cbWeights = () => Object.keys(plannerData.weights || {}).sort().map(d => ({ date: d, value: plannerData.weights[d] }));
+const cbHearts = () => Object.keys(plannerData.heart || {}).sort().map(d => ({ date: d, ...plannerData.heart[d] })).filter(x => x.high || x.low);
+const cbSleeps = k => Object.keys(plannerData.sleepLog || {}).filter(d => d <= k).sort().map(d => ({ date: d, min: sleepMinutes(plannerData.sleepLog[d]) })).filter(x => x.min);
+const cbDiff = (a, b) => { const x = cbNum(a), y = cbNum(b); if (x == null || y == null) return ""; const d = Math.round((x - y) * 100) / 100; return d ? (d > 0 ? "+" : "") + d : "="; };
+// الحالة خارج المعدل الطبيعي
+function cbFlag(t, v){
+  const n = cbNum(v), lo = cbNum(t.lo), hi = cbNum(t.hi);
+  if (n == null) return "";
+  if (lo != null && n < lo) return "low"; if (hi != null && n > hi) return "high"; return "";
+}
+const cbEyeLast = (c, type, k) => (c.entries || []).filter(e => e.type === type && e.date <= k).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null;
+const CB_EYE = { rx: "Prescription", glasses: "Glasses", lenses: "Lenses" };
+
+// ما يظهر على البطاقة الصغيرة للبطاقات الخاصة (null = البطاقة عادية)
+function cbSpecialStat(c, k){
+  if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${l.value} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
+  if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + l.high : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + l.low : ""} · ${hDate(l.date)}` : "Nothing yet"; }
+  if (c.kind === "sleep") { const s = cbSleeps(k).filter(x => hDaysBetween(x.date, k) < 7); return s.length ? `avg ${fmtSleep(Math.round(s.reduce((a, x) => a + x.min, 0) / s.length), true)} · ${s.length} night${s.length > 1 ? "s" : ""}` : "Nothing this week"; }
+  return null;
+}
+function cbEyesNext(c, k){
+  const rx = cbEyeLast(c, "rx", k), le = cbEyeLast(c, "lenses", k), out = [];
+  if (rx && +c.every) out.push({ date: hAddDays(rx.date, +c.every), what: "Eye exam" });
+  if (le?.until) out.push({ date: le.until, what: "Replace lenses" });
+  const n = out.sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  return n ? { ...n, due: n.date <= k } : null;
+}
+
+// صفحة البطاقة الخاصة
+function cbSpecialBody(c, k){
+  let h = "";
+  if (c.kind === "weight") {
+    const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2);
+    if (l) h += `<div class="cb-big"><b>${l.value}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
+    h += `<div class="hs-box"><div class="hs-add" data-cbweigh="1"><span>+</span><span class="hs-addtx">Log this week’s weight</span></div>
+      ${w.slice().reverse().map((x, i, a) => `<div class="hs-room" data-cbweek="${x.date}"><span>Week of ${hDate(x.date)}</span><em>${a[i + 1] ? `<i>${cbDiff(x.value, a[i + 1].value)}</i> · ` : ""}<b>${x.value}</b> kg</em></div>`).join("")}</div>
+      <div class="hs-note">The same weight log you open from Wellbeing — one record, seen from two places.</div>`;
+  }
+  else if (c.kind === "heart") {
+    const hs_ = cbHearts().filter(x => x.date <= k).reverse();
+    h += hs_.length ? `<div class="hs-box">${hs_.slice(0, 30).map(x => `<div class="hs-room flat"><span>${hDate(x.date)}</span><em>${x.high ? `↑ <b>${x.high}</b>` : ""}${x.high && x.low ? " · " : ""}${x.low ? `↓ <b>${x.low}</b>` : ""}</em></div>`).join("")}</div>` : `<div class="hs-note">Nothing logged yet.</div>`;
+    h += `<div class="hs-note">Logged from Fitness & Wellbeing on the day itself.</div>`;
+  }
+  else if (c.kind === "sleep") {
+    const s = cbSleeps(k).reverse(), wk = s.filter(x => hDaysBetween(x.date, k) < 7);
+    if (wk.length) h += `<div class="cb-big"><b>${fmtSleep(Math.round(wk.reduce((a, x) => a + x.min, 0) / wk.length), true)}</b><em>average · last 7 days</em></div>`;
+    h += s.length ? `<div class="hs-box">${s.slice(0, 30).map(x => `<div class="hs-room flat"><span>${hDate(x.date)}</span><em><b>${fmtSleep(x.min, true)}</b></em></div>`).join("")}</div>` : `<div class="hs-note">Nothing logged yet.</div>`;
+    h += `<div class="hs-note">Logged from Sleep inside Wellbeing.</div>`;
+  }
+  else if (c.kind === "labs") {
+    const es = (c.entries || []).filter(e => e.date).sort((a, b) => a.date < b.date ? 1 : -1), last = es.find(e => e.date <= k);
+    if (last) {
+      const prevOf = t => es.find(e => e.date < last.date && cbNum(e.results?.[t.key]) != null);
+      const rows = c.tests.filter(t => (last.results?.[t.key] ?? "") !== "");
+      h += `<div class="hs-sec">Latest · ${hDate(last.date)}${last.title ? " · " + escapeHTML(last.title) : ""}</div><div class="hs-box">
+        ${c.dose && last.dose ? `<div class="hs-room flat"><span>Dose</span><em><b>${escapeHTML(last.dose)}</b></em></div>` : ""}
+        ${rows.map(t => { const v = last.results[t.key], f = cbFlag(t, v), pv = prevOf(t);
+          return `<div class="hs-room" data-cbtest="${t.key}"><span>${escapeHTML(t.name)}${f ? ` <i class="cb-flag">${f === "low" ? "↓ low" : "↑ high"}</i>` : ""}</span><em>${pv ? `<i>${cbDiff(v, pv.results[t.key])}</i> · ` : ""}<b>${escapeHTML(String(v))}</b> ${escapeHTML(t.unit || "")}</em></div>`; }).join("") || `<div class="hs-room flat"><span class="hs-meta">No values in this one</span></div>`}</div>`;
+    }
+    h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-cbadd="1"><span>+</span><span class="hs-addtx">New results</span></div>
+      ${es.map(e => { const n = Object.values(e.results || {}).filter(v => v !== "").length;
+        return `<div class="hs-room" data-cbentry="${e.id}"><span>${hDate(e.date)}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${n} result${n === 1 ? "" : "s"}${e.dose ? " · " + escapeHTML(e.dose) : ""}</em></div>`; }).join("")}</div>`;
+    if (!es.length) h += `<div class="hs-note">Type in your results each time — the test names stay ready for next time, and each one is compared with the last.</div>`;
+  }
+  else if (c.kind === "eyes") {
+    const rx = cbEyeLast(c, "rx", k), gl = cbEyeLast(c, "glasses", k), le = cbEyeLast(c, "lenses", k), nx = cbEyesNext(c, k);
+    const cell = v => v === "" || v == null ? "—" : escapeHTML(String(v));
+    h += `<div class="hs-sec">Prescription${rx ? " · " + hDate(rx.date) : ""}</div>`;
+    h += rx ? `<div class="hs-box cb-rx"><table><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr>
+        <tr><th>R</th><td>${cell(rx.rs)}</td><td>${cell(rx.rc)}</td><td>${cell(rx.ra)}</td><td>${cell(rx.radd)}</td></tr>
+        <tr><th>L</th><td>${cell(rx.ls)}</td><td>${cell(rx.lc)}</td><td>${cell(rx.la)}</td><td>${cell(rx.ladd)}</td></tr></table>
+        ${rx.pd || rx.title ? `<div class="hs-meta cb-rxm">${[rx.pd ? "PD " + escapeHTML(rx.pd) : "", escapeHTML(rx.title || "")].filter(Boolean).join(" · ")}</div>` : ""}</div>`
+      : `<div class="hs-note" style="padding-top:4px">No prescription saved yet.</div>`;
+    h += `<div class="hs-box" style="margin-top:12px">
+      <div class="hs-room" ${gl ? `data-cbentry="${gl.id}"` : `data-cbeye="glasses"`}><span>Glasses${gl?.title ? `<span class="hs-meta">${escapeHTML(gl.title)}</span>` : ""}</span><em>${gl ? `bought ${hDate(gl.date)} · ${hAgo(hDaysBetween(gl.date, k))}` : "—"}</em></div>
+      <div class="hs-room" ${le ? `data-cbentry="${le.id}"` : `data-cbeye="lenses"`}><span>Lenses${le?.title ? `<span class="hs-meta">${escapeHTML(le.title)}</span>` : ""}</span><em>${le ? `bought ${hDate(le.date)}${le.until ? ` · <b${le.until <= k ? ' class="due"' : ""}>replace ${hDate(le.until)}</b>` : ""}` : "—"}</em></div>
+      ${nx ? `<div class="hs-room flat"><span>Next</span><em><b${nx.due ? ' class="due"' : ""}>${escapeHTML(nx.what)} · ${hDate(nx.date)}</b></em></div>` : ""}</div>
+      <div class="hs-box" style="margin-top:12px">
+      <div class="hs-add" data-cbeye="rx"><span>+</span><span class="hs-addtx">New prescription</span></div>
+      <div class="hs-add" data-cbeye="glasses"><span>+</span><span class="hs-addtx">New glasses</span></div>
+      <div class="hs-add" data-cbeye="lenses"><span>+</span><span class="hs-addtx">New lenses</span></div></div>`;
+    const all = (c.entries || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
+    if (all.length) h += `<div class="hs-sec">History · ${all.length}</div><div class="hs-box">${all.map(e => `<div class="hs-room" data-cbentry="${e.id}"><span>${CB_EYE[e.type]}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${hDate(e.date)}</em></div>`).join("")}</div>`;
+  }
+  return h;
+}
+// صفحة تحليل واحد عبر الزمن
+function cbTestBody(c, t, k){
+  const pts = (c.entries || []).filter(e => e.date && e.date <= k && (e.results?.[t.key] ?? "") !== "").sort((a, b) => a.date < b.date ? -1 : 1).map(e => ({ date: e.date, value: e.results[t.key] }));
+  const l = pts.at(-1), range = [t.lo, t.hi].some(v => v !== "" && v != null) ? `Range ${t.lo || "…"}–${t.hi || "…"} ${t.unit || ""}` : "Add the range in Card settings to see low / high";
+  let h = `<div class="hs-psub">${escapeHTML(c.name)} · ${escapeHTML(range)}</div>`;
+  if (l) h += `<div class="cb-big"><b>${escapeHTML(String(l.value))}</b><small>${escapeHTML(t.unit || "")}</small><em>${hDate(l.date)}</em></div>${cbSparkPts(pts)}`;
+  h += `<div class="hs-box">${pts.slice().reverse().map((x, i, a) => { const f = cbFlag(t, x.value);
+    return `<div class="hs-room flat"><span>${hDate(x.date)}${f ? ` <i class="cb-flag">${f === "low" ? "↓ low" : "↑ high"}</i>` : ""}</span><em>${a[i + 1] ? `<i>${cbDiff(x.value, a[i + 1].value)}</i> · ` : ""}<b>${escapeHTML(String(x.value))}</b></em></div>`; }).join("")}</div>`;
+  return h;
+}
+// حقول نافذة التسجيل للبطاقات الخاصة
+function cbSpecialEntryHTML(c, e){
+  if (c.kind === "labs") return `<input class="hs-ed-name" placeholder="Lab / clinic (optional)" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">
+    <div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
+      ${c.dose ? `<div><div class="hs-ed-lb">DOSE</div><input class="hs-ed-dur" value="${escapeHTML(e.dose || "")}" placeholder="e.g. 50 mcg" data-cbef="dose" enterkeyhint="done"></div>` : ""}</div>
+    <div class="hs-ed-lb">RESULTS</div><div class="cb-res">${c.tests.map(t => `<label><span>${escapeHTML(t.name)}</span><input type="text" inputmode="decimal" value="${escapeHTML(String(e.results?.[t.key] ?? ""))}" data-cbres="${t.key}" placeholder="—" enterkeyhint="next"><i>${escapeHTML(t.unit || "")}</i></label>`).join("")}
+      <input class="hs-ed-newsub cb-newtest" placeholder="+ add a test" data-cbnewtest="1" enterkeyhint="done"></div>
+    <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="3" data-cbef="notes" placeholder="What the doctor said…">${escapeHTML(e.notes || "")}</textarea>`;
+  if (c.kind === "eyes") {
+    const date = `<div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date">`;
+    const notes = `<div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="2" data-cbef="notes" placeholder="Notes…">${escapeHTML(e.notes || "")}</textarea>`;
+    if (e.type === "rx") {
+      const f = k => `<input type="text" inputmode="decimal" value="${escapeHTML(String(e[k] ?? ""))}" data-cbef="${k}" placeholder="—">`;
+      return `<input class="hs-ed-name" placeholder="Optician / doctor (optional)" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">${date}
+        <div class="hs-ed-lb">PRESCRIPTION</div><div class="cb-rxin"><span></span><b>SPH</b><b>CYL</b><b>AXIS</b><b>ADD</b>
+          <b>R</b>${f("rs")}${f("rc")}${f("ra")}${f("radd")}<b>L</b>${f("ls")}${f("lc")}${f("la")}${f("ladd")}</div>
+        <div class="hs-ed-lb">PD</div><input class="hs-ed-dur" inputmode="decimal" value="${escapeHTML(e.pd || "")}" data-cbef="pd" placeholder="e.g. 62">${notes}`;
+    }
+    return `<input class="hs-ed-name" placeholder="${e.type === "lenses" ? "Brand / type — e.g. monthly" : "Frame / shop"}" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">
+      <div class="hs-ed-row"><div><div class="hs-ed-lb">BOUGHT ON</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
+      ${e.type === "lenses" ? `<div><div class="hs-ed-lb">REPLACE BY</div><input type="date" class="hs-date" value="${e.until || ""}" data-cbef="until"></div>` : ""}</div>${notes}`;
+  }
+  return null;
+}
+const cbEntryEmpty = e => !String(e.value ?? "").trim() && !e.title?.trim() && !e.notes?.trim() && !Object.values(e.results || {}).some(v => String(v).trim()) && !["rs","rc","ra","radd","ls","lc","la","ladd","pd","dose"].some(f => String(e[f] ?? "").trim()) && !(e.type === "glasses" || e.type === "lenses");
+// قالب التحاليل في إعدادات البطاقة: الاسم والوحدة والمعدل الطبيعي
+function cbTestsEditorHTML(c){
+  return `<div class="hs-ed-lb">TESTS & NORMAL RANGES</div><div class="cb-tests">
+    <div class="cb-th"><span>Test</span><span>Unit</span><span>Low</span><span>High</span><span></span></div>
+    ${c.tests.map((t, i) => `<div><input value="${escapeHTML(t.name)}" data-cbtf="${i}:name"><input value="${escapeHTML(t.unit || "")}" data-cbtf="${i}:unit" placeholder="—"><input inputmode="decimal" value="${escapeHTML(t.lo || "")}" data-cbtf="${i}:lo" placeholder="—"><input inputmode="decimal" value="${escapeHTML(t.hi || "")}" data-cbtf="${i}:hi" placeholder="—"><span class="hs-x" data-cbtdel="${i}">✕</span></div>`).join("")}
+    <input class="hs-ed-newsub cb-newtest" placeholder="+ add a test" data-cbnewtest="1" enterkeyhint="done"></div>
+    <div class="hs-ed-info">Removing a test keeps its past values in your results.</div>
+    <div class="hs-ed-lb">DOSE</div><div class="hs-chips"><span class="${c.dose ? "on" : ""}" data-cbdose="1">Track a dose with each result</span></div>`;
+}
+function cbAddTest(c, name){
+  name = name.trim().replace(/\s+/g, " "); if (!name) return null;
+  let key = "t" + name.replace(/[^\p{L}\p{N}]/gu, "") || "t", n = 2;
+  while (c.tests.some(t => t.key === key)) key = key.replace(/\d*$/, "") + n++;
+  const t = { key, name, unit: "", lo: "", hi: "" }; c.tests.push(t); return t;
+}
 // ============================================================
 // SETTINGS — كل مفتاح هنا يتحكم بوظيفة موجودة فعلًا (لا أزرار للزينة)
 // ============================================================
