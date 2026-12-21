@@ -1415,7 +1415,7 @@
   .hs-ed-info{ font-size:11.5px; color:var(--ink-faint); margin-top:16px; }
   .hs-ed-del{ font-size:12px; color:#b04a5e; opacity:.8; margin-top:14px; cursor:pointer; }
 
-  /* ---------- CHAMBERS ---------- */
+  /* ---------- POLARIS ---------- */
   html[data-app] #yearView .yr-x.to-ch{ visibility:visible; width:auto; font-size:10.5px; letter-spacing:2px; }
   .ch-list{ display:flex; flex-direction:column; gap:14px; }
   .ch-card{ position:relative; background:var(--card); border:1px solid var(--card-line); border-radius:22px; overflow:hidden; cursor:pointer; animation:hsUp .35s ease-out both; transition:transform .15s; }
@@ -4888,7 +4888,7 @@ function buildTaskRow(e, opts = {}){
 function openTaskPage(e){
   const id = e.id;
   if (id === "SANCTUM-Orison") openPrayerTracker();
-  else if (id === "SHELTER-Home") openHomeMini(); // Home الصغيرة للعناية اليومية · اللوحة الكاملة في CHAMBERS
+  else if (id === "SHELTER-Home") openHomeMini(); // Home الصغيرة للعناية اليومية · اللوحة الكاملة في POLARIS
   else if (id === "VITAL-Sleep") openSleep();
   else if (SUBLISTS[id]) openSublist(id);
   else if (TASK_TODOS.has(id)) openTodo(`todo:${id}`, e.label || e.title);
@@ -6140,12 +6140,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 const APP_TABS = [
   { key:"today",    label:"TODAY",    icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>` },
-  { key:"year",     label:"CHAMBERS", icon:`<svg viewBox="0 0 24 24"><path d="M5 20.5V10a7 7 0 0 1 14 0v10.5"/><path d="M12 3v17.5M3 20.5h18"/><circle cx="10.2" cy="13.5" r=".6"/><circle cx="13.8" cy="13.5" r=".6"/></svg>` }, // كان MY YEAR — صار داخله
+  { key:"year",     label:"POLARIS",  icon:`<svg viewBox="0 0 24 24"><path d="M12 2.5l1.5 8 8 1.5-8 1.5-1.5 8-1.5-8-8-1.5 8-1.5z"/><path d="M17.6 4.6l-2.9 2.9M6.4 4.6l2.9 2.9M17.6 19.4l-2.9-2.9M6.4 19.4l2.9-2.9" opacity=".55"/></svg>` }, // كان MY YEAR — صار لوحة داخل POLARIS
   { key:"troves",   label:"TROVES",   icon:`<svg viewBox="0 0 24 24"><path d="M4 10.5Q12 4 20 10.5V19H4z"/><path d="M4 12.5h16"/><path d="M10.3 14.6c0-.8.7-1.3 1.7-.4 1-.9 1.7-.4 1.7.4 0 1-1.7 2.1-1.7 2.1s-1.7-1.1-1.7-2.1z"/></svg>` },
   { key:"insights", label:"INSIGHTS", icon:`<svg viewBox="0 0 24 24"><path d="M3.5 17.5l4.6-5.2 3.6 3 5.2-7.3 3.6 3.6"/><circle cx="8.1" cy="12.3" r=".9"/><circle cx="11.7" cy="15.3" r=".9"/><circle cx="16.9" cy="8" r=".9"/><path d="M3.5 20.5h17"/></svg>` },
   { key:"settings", label:"SETTINGS", icon:`<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h4M12 12h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>` },
 ];
-const app = { tab: "today", chamber: (() => { try { return localStorage.getItem("troves_chamber") || null; } catch (e) { return null; } })() };
+const app = { tab: "today", chamber: null }; // chamber = لوحة POLARIS المفتوحة (تُستعاد بعد التحميل)
 const IS_APP = true;
 
 function appMove(viewId, ids){
@@ -6164,7 +6164,8 @@ function buildAppShell(){
   const head = document.createElement("div"); head.id = "todayHead"; head.className = "today-head";
   appMove("view-today", [".quote-line", "coverBox", "coverInput", "seasonRow", "seasonPicker", head, ".status-row-inline", "checkinCard", "viewingBar", "vvWrap", "boxesWrap", "velvetIcon"]);
   // MY YEAR: صفحة كاملة بدل النافذة
-  document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div><div id="yearView" hidden></div><div id="homeView" hidden></div>`; // CHAMBERS
+  document.getElementById("view-year").innerHTML = `<div id="chambersHub"></div>` + POLARIS_BOARDS.filter(b => b.view).map(b => `<div id="${b.view}" hidden></div>`).join(""); // POLARIS
+  app.chamber = polarisLoad();
   // TROVES: الصندوق والجواهر والأحلام، ثم الصناديق الخمسة كاملة
   const tv = document.getElementById("view-troves");
   tv.innerHTML = `<div class="view-title"><i>The five treasures</i></div>`;
@@ -6185,7 +6186,7 @@ function buildAppShell(){
   nav.innerHTML = `<span class="pill"></span>` + APP_TABS.map(t => `<button type="button" data-tab="${t.key}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join("");
   document.body.appendChild(nav);
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    // لمسة ثانية على CHAMBERS وأنتِ داخل غرفة: ترجعك إلى كل الغرف
+    // لمسة ثانية على POLARIS وأنتِ داخل لوحة: ترجعك إلى كل اللوحات
     if (b.dataset.tab === "year" && app.tab === "year" && app.chamber) { flushSave?.(); openChamber(null); return; }
     showTab(b.dataset.tab);
   }));
@@ -6298,7 +6299,7 @@ renderYear = function(){
   if (!v) return;
   // ‹ MY YEAR بدل السهم وحده
   v.querySelectorAll(".yr-x[data-back]").forEach(x => x.textContent = "‹ MY YEAR");
-  v.querySelectorAll(".yr-x[data-close]").forEach(x => { x.textContent = "‹ CHAMBERS"; x.classList.add("to-ch"); });
+  if (yr.view === "year") v.querySelectorAll(".yr-x[data-close]").forEach(x => { x.textContent = "‹ POLARIS"; x.classList.add("to-ch"); }); // داخل الشهر: ‹ MY YEAR وحده
   // نظرة هادئة على السنة: عدد ما اخترتِه وما اكتمل — بلا نسب ولا ضغط
   if (yr.view === "year" && yr.tab === "seasons") {
     const ms = Object.entries(yearData(yr.year).months).filter(([m, d]) => IMMERSION_NO[m] && d.title);
@@ -6312,9 +6313,9 @@ renderYear = function(){
   document.documentElement.toggleAttribute("data-solstice", app.tab === "year" && app.chamber === "year" && yr.view === "solstice");
 };
 openYear = function(){ yr.view = "year"; openChamber("year"); };
-closeYear = function(){ flushSave(); openChamber(null); }; // ‹ CHAMBERS
+closeYear = function(){ flushSave(); openChamber(null); }; // ‹ POLARIS
 const _yrGo = yrGo;
-yrGo = function(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); window.scrollTo({ top: 0 }); };
+yrGo = function(view, month){ yr.view = view; yr.month = month ?? null; yr.arm = null; renderYear(); window.scrollTo({ top: 0 }); polarisSave(); };
 
 
 // ---------- Home الصغيرة على الواجهة: العناية اليومية فقط ----------
@@ -6347,55 +6348,82 @@ function renderHomeMini(){
 }
 
 // ============================================================
-// CHAMBERS — غرف الحياة الكبرى (مكان MY YEAR في الشريط): MY YEAR · HOME · والقادم (WEALTH…)
-// MY YEAR يبقى كما هو تمامًا، فقط يُفتح من لوحته. الأيقونة تتذكر آخر غرفة كنتِ فيها
+// POLARIS — نجمة الشمال: لوحات الحياة الكبرى في مكان MY YEAR من الشريط (لا أيقونة سادسة)
+// مبادئها: لوحات مستقلة · لا بيانات مكررة (كل لوحة تقرأ من مصدرها نفسه) · قابلة للتوسع
+// (لوحة جديدة = إدخال واحد في POLARIS_BOARDS) · تقدّم محفوظ · مساحة هادئة غير مزدحمة
 // ============================================================
-const CHAMBERS = [
-  { key: "year", name: "MY YEAR", sub: "Seasons · immersions · solstice", icon: `<circle cx="12" cy="12" r="7.6"/><path d="M12 12V7.6M12 12l3 1.8"/><path d="M12 2.4v1.4M12 20.2v1.4M2.4 12h1.4M20.2 12h1.4"/>` },
-  { key: "home", name: "HOME", sub: "A home to nurture", icon: `<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/>` },
+const POLARIS_BOARDS = [
+  { key: "year", name: "MY YEAR", sub: "Seasons · immersions · solstice", view: "yearView",
+    icon: `<circle cx="12" cy="12" r="7.6"/><path d="M12 12V7.6M12 12l3 1.8"/><path d="M12 2.4v1.4M12 20.2v1.4M2.4 12h1.4M20.2 12h1.4"/>`,
+    line(k){ const d = parseKey(k), md = plannerData.year?.[d.getFullYear()]?.months?.[d.getMonth() + 1];
+      return [state.season?.name, md?.title ? `${MONTH_NAMES[d.getMonth()]} · ${md.title}` : ""].filter(Boolean).map(escapeHTML).join(" · "); },
+    render(){ if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); },
+    leave(){ yr.open = false; document.documentElement.removeAttribute("data-solstice"); },
+    save: () => ({ view: yr.view, month: yr.month, tab: yr.tab, year: yr.year }),
+    restore: st => { if (st) Object.assign(yr, { view: st.view || "year", month: st.month ?? null, tab: st.tab || yr.tab, year: st.year || yr.year }); } },
+  { key: "home", name: "HOME", sub: "A home to nurture", view: "homeView",
+    icon: `<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/>`,
+    line(k){ ensureHome();
+      const act = homeActive(), done = t => homeState(t, k).done;
+      const daily = act.filter(t => t.freq === "daily"), weekly = act.filter(t => t.freq === "weekly" && t.cat === "reset");
+      const due = act.filter(t => !["daily", "weekly", "asneeded"].includes(t.freq) && homeState(t, k).due).length + plannerData.home.maint.filter(r => r.status !== "done" && r.next && r.next <= k).length;
+      const proj = plannerData.home.projects.filter(p => p.status !== "done").length;
+      return [`Daily ${daily.filter(done).length}/${daily.length}`, `Reset ${weekly.filter(done).length}/${weekly.length}`, due ? `${due} due` : "", proj ? `${proj} project${proj > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "); },
+    render(){ ensureHome(); renderHome(); },
+    save: () => ({ hs }),
+    restore: st => { if (st?.hs?.page) hs = st.hs; } },
+  // لوحة قادمة: تظهر بهدوء ولا تُفتح حتى تُبنى
+  { key: "wealth", name: "WEALTH", sub: "Budget & more — the next board", soon: true },
 ];
-function chamberLine(key){
-  const k = getViewingDateKey();
-  if (key === "year") {
-    const d = parseKey(k), md = plannerData.year?.[d.getFullYear()]?.months?.[d.getMonth() + 1];
-    return [state.season?.name, md?.title ? `${MONTH_NAMES[d.getMonth()]} · ${md.title}` : ""].filter(Boolean).map(escapeHTML).join(" · ");
-  }
-  if (key === "home") {
-    ensureHome();
-    const act = homeActive(), done = t => homeState(t, k).done;
-    const daily = act.filter(t => t.freq === "daily"), weekly = act.filter(t => t.freq === "weekly" && t.cat === "reset");
-    const due = act.filter(t => !["daily", "weekly", "asneeded"].includes(t.freq) && homeState(t, k).due).length + plannerData.home.maint.filter(r => r.status !== "done" && r.next && r.next <= k).length;
-    const proj = plannerData.home.projects.filter(p => p.status !== "done").length;
-    return [`Daily ${daily.filter(done).length}/${daily.length}`, `Reset ${weekly.filter(done).length}/${weekly.length}`, due ? `${due} due` : "", proj ? `${proj} project${proj > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
-  }
-  return "";
+const polarisBoard = key => POLARIS_BOARDS.find(b => b.key === key && !b.soon);
+// حالة POLARIS محفوظة على الجهاز: آخر لوحة، ومكانك داخل كل لوحة — تعود إليه بعد إعادة فتح التطبيق
+const POLARIS_KEY = "troves_polaris";
+function polarisLoad(){
+  try {
+    const st = JSON.parse(localStorage.getItem(POLARIS_KEY) || "null") || { board: localStorage.getItem("troves_chamber") || null, at: {} };
+    POLARIS_BOARDS.forEach(b => b.restore?.(st.at?.[b.key]));
+    return polarisBoard(st.board) ? st.board : null;
+  } catch (e) { return null; }
 }
+function polarisSave(){
+  try { localStorage.setItem(POLARIS_KEY, JSON.stringify({ board: app.chamber, at: Object.fromEntries(POLARIS_BOARDS.filter(b => b.save).map(b => [b.key, b.save()])) })); } catch (e) {}
+}
+window.addEventListener("pagehide", polarisSave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") polarisSave(); });
 function openChamber(key){
-  app.chamber = key;
-  try { localStorage.setItem("troves_chamber", key || ""); } catch (e) {}
+  const prev = polarisBoard(app.chamber);
+  if (prev && prev.key !== key) prev.leave?.();
+  app.chamber = polarisBoard(key) ? key : null;
+  polarisSave();
   if (app.tab !== "year") showTab("year"); else { renderChambers(); window.scrollTo({ top: 0 }); }
 }
 function renderChambers(){
-  const hub = document.getElementById("chambersHub"), yv = document.getElementById("yearView"), hv = document.getElementById("homeView");
+  const hub = document.getElementById("chambersHub");
   if (!hub) return;
-  const c = app.chamber;
-  hub.hidden = !!c; yv.hidden = c !== "year"; hv.hidden = c !== "home";
-  if (c !== "year") document.documentElement.removeAttribute("data-solstice");
-  if (c === "year") { if (!yr.year) yr.year = Math.max(2027, ymKey().y); yr.view = yr.view || "year"; yr.open = true; renderYear(); return; }
-  yr.open = false;
-  if (c === "home") { hv.innerHTML = hv.innerHTML || ""; renderHome(); return; }
-  hub.innerHTML = `<div class="view-title"><b>CHAMBERS</b><i>The rooms of your life</i></div>
-    <div class="ch-list">${CHAMBERS.map((ch, i) => { const cover = plannerData.covers?.["CH_" + ch.key];
+  const cur = polarisBoard(app.chamber);
+  hub.hidden = !!cur;
+  POLARIS_BOARDS.forEach(b => { const v = b.view && document.getElementById(b.view); if (v) v.hidden = b !== cur; });
+  if (cur) { cur.render(); return; }
+  POLARIS_BOARDS.forEach(b => b.leave?.());
+  const k = getViewingDateKey();
+  hub.innerHTML = `<div class="view-title"><b>POLARIS</b><i>Your guiding star</i></div>
+    <div class="ch-list">${POLARIS_BOARDS.map((ch, i) => {
+      if (ch.soon) return `<div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div></div></div></div>`;
+      const cover = plannerData.covers?.["CH_" + ch.key];
       return `<div class="ch-card ${cover ? "has-cover" : ""}" data-chamber="${ch.key}" style="animation-delay:${i * 50}ms">
         ${cover ? `<div class="ch-cover" style="background-image:url('${cover}')"></div>` : ""}
         <div class="ch-body"><svg class="ch-ic" viewBox="0 0 24 24" aria-hidden="true">${ch.icon}</svg>
-          <div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div><div class="ch-line">${chamberLine(ch.key)}</div></div><span class="ch-go">›</span></div>
+          <div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div><div class="ch-line">${ch.line?.(k) || ""}</div></div><span class="ch-go">›</span></div>
         <span class="ch-coverbtn" data-chcover="${ch.key}" title="Cover">${cover ? "◐" : "◌"}</span>
         ${chArm === ch.key ? `<div class="ch-covermenu"><span data-chcv="change">${cover ? "Change cover" : "Add cover"}</span>${cover ? `<span data-chcv="remove">Remove</span>` : ""}</div>` : ""}
       </div>`; }).join("")}
-      <div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">WEALTH</div><div class="ch-sub">Budget & more — the next chamber</div></div></div></div>
     </div>`;
-  hub.querySelectorAll("[data-chamber]").forEach(x => x.addEventListener("click", e => { if (e.target.closest("[data-chcover], .ch-covermenu")) return; if (x.dataset.chamber === "home") openHome(); else { chArm = null; openChamber(x.dataset.chamber); } }));
+  hub.querySelectorAll("[data-chamber]").forEach(x => x.addEventListener("click", e => {
+    if (e.target.closest("[data-chcover], .ch-covermenu")) return;
+    chArm = null;
+    if (x.dataset.chamber === "home") { hs = { page: "dash" }; homeEdit = null; homeRec = null; } // HOME تُفتح على لوحتها الرئيسية من POLARIS
+    openChamber(x.dataset.chamber);
+  }));
   hub.querySelectorAll("[data-chcover]").forEach(x => x.addEventListener("click", () => {
     const has = plannerData.covers?.["CH_" + x.dataset.chcover];
     if (!has) { chArm = x.dataset.chcover; chCoverInput().click(); return; } // بلا غلاف: يفتح الاختيار مباشرة
@@ -7055,7 +7083,7 @@ const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.fi
 let hs = { page: "dash" }, homeEdit = null, homeRec = null;
 const homeOpen = new Set(["daily"]);
 let homeLastPage = "";
-// لوحة HOME الكاملة صارت غرفة داخل CHAMBERS
+// لوحة HOME الكاملة صارت لوحة داخل POLARIS
 function openHome(){
   ensureHome();
   hs = { page: "dash" }; homeEdit = null; homeRec = null;
@@ -7063,7 +7091,7 @@ function openHome(){
   openChamber("home");
 }
 function closeHome(){ flushSave?.(); openChamber(null); }
-function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome(); window.scrollTo({ top: 0 }); }
+function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome(); window.scrollTo({ top: 0 }); polarisSave(); }
 
 function homeRow(t, k, opts = {}){
   const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms && (t.cat !== "rooms" || opts.inRoom) ? "" : homeRoomsLine(t);
@@ -7119,7 +7147,7 @@ function renderHome(){
   const back = (label, to) => `<div class="hs-back" data-hgo='${JSON.stringify(to)}'>‹ ${label}</div>`;
 
   if (hs.page === "dash") {
-    html += `<div class="hs-back" data-hclose="1">‹ CHAMBERS</div>
+    html += `<div class="hs-back" data-hclose="1">‹ POLARIS</div>
       <div class="hs-hero"><svg class="hs-house" viewBox="0 0 80 64" aria-hidden="true">
         <path class="hh-roof" d="M8 30L40 6l32 24"/><path class="hh-body" d="M15 25v33h50V25"/>
         <path class="hh-door" d="M34 58V44a6 6 0 0 1 12 0v14"/><path class="hh-win" d="M21 33h8v8h-8zM51 33h8v8h-8z"/>
