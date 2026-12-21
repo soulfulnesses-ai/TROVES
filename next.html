@@ -509,6 +509,8 @@
   .cz-count b{ font-weight:500; color:var(--gold); cursor:pointer; }
   .cz-sel{ flex:none; max-width:78px; font:inherit; font-size:11px; color:var(--ink-dim); background:transparent; border:1px solid var(--card-line); border-radius:12px; padding:4px 6px; outline:none; -webkit-appearance:none; appearance:none; text-align:center; }
   .cz-roomrow:not(.faint) .cz-count{ display:none; }
+  .cz-trow .cz-lname small{ display:block; font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .cz-restore{ flex:none; font-size:11px; letter-spacing:.08em; padding:5px 11px; border-radius:14px; border:1px solid var(--gold); color:var(--gold); cursor:pointer; }
   .cz-delsure{ flex:none; font-size:11px; letter-spacing:.08em; padding:5px 11px; border-radius:14px; background:#b04a5e; color:#fff; cursor:pointer; animation:epIn .15s ease-out; }
   .cz-hidden{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 10px; }
   .cz-hidden span{ font-size:11.5px; padding:5px 10px; border-radius:999px; border:1px dashed var(--card-line); color:var(--ink-faint); cursor:pointer; }
@@ -6860,7 +6862,8 @@ function cbBindSheet(m, b, c, k){
     q("[data-cbarchive]", () => { b.archived = true; scheduleSave(); cbCloseSheet(); openChamber(null); });
     q("[data-cbdelboard]", () => {
       const n = b.cards.reduce((t, x) => t + (x.entries?.length || 0), 0);
-      if (!confirm(`Delete the board “${b.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}? This can’t be undone.\n\nTip: Archive keeps it safely hidden instead.`)) return;
+      if (!confirm(`Delete the board “${b.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}?\n\nIt goes to Settings › Recently deleted, where you can restore it.`)) return;
+      trashPut("board", b.name, "POLARIS", { board: b, index: cbList().indexOf(b), cover: plannerData.covers?.["CH_cb-" + b.id] || null });
       plannerData.boards = cbList().filter(x => x !== b); delete plannerData.covers?.["CH_cb-" + b.id];
       scheduleSave(); cbCloseSheet(); openChamber(null);
     });
@@ -6874,7 +6877,8 @@ function cbBindSheet(m, b, c, k){
     q("[data-cbcmove]", x => { const i = b.cards.indexOf(c), j = i + +x.dataset.cbcmove; if (j < 0 || j >= b.cards.length) return; [b.cards[i], b.cards[j]] = [b.cards[j], b.cards[i]]; after(); });
     q("[data-cbdelcard]", () => {
       const n = c.entries?.length || 0;
-      if (!confirm(`Delete “${c.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}? This can’t be undone.`)) return;
+      if (!confirm(`Delete “${c.name}”${n ? ` and its ${n} entr${n === 1 ? "y" : "ies"}` : ""}?\n\nIt goes to Settings › Recently deleted, where you can restore it.`)) return;
+      trashPut("card", c.name, b.name, { boardId: b.id, card: c, index: b.cards.indexOf(c) });
       b.cards = b.cards.filter(x => x !== c); scheduleSave(); cbCloseSheet(); cbGo({ page: "board" });
     });
   }
@@ -6895,7 +6899,9 @@ function cbBindSheet(m, b, c, k){
     q("[data-cbres]", x => { (e.results ??= {})[x.dataset.cbres] = x.value.trim(); }, "input");
     q("[data-cbres]", () => { if (!s.fresh) { scheduleSave(); cbRender(); } }, "change");
     q("[data-cbnewtest]", x => { const t = cbAddTest(c, x.value); if (!t) return; scheduleSave(); cbSheetRender(); m.querySelector(`[data-cbres="${t.key}"]`)?.focus(); }, "change");
-    q("[data-cbdelentry]", () => { if (!confirm("Delete this entry?")) return; c.entries = c.entries.filter(x => x !== e); scheduleSave(); cbCloseSheet(); cbRender(); });
+    q("[data-cbdelentry]", () => { if (!confirm("Delete this entry?")) return;
+      trashPut("entry", e.title || (e.value !== undefined && e.value !== "" ? `${e.value}${c.unit ? " " + c.unit : ""}` : CB_EYE[e.type] || "Entry") + " · " + hDate(e.date), `${b.name} › ${c.name}`, { boardId: b.id, cardId: c.id, entry: e });
+      c.entries = c.entries.filter(x => x !== e); scheduleSave(); cbCloseSheet(); cbRender(); });
   }
 }
 function cbArchivedHTML(){
@@ -7149,9 +7155,14 @@ function czHomeDelete(kind, id){
   if (kind === "task") {
     const t = h.tasks.find(x => x.id === id); if (!t) return;
     // مهمة غرفة مشتركة بين عدة غرف: تُحذف من هذه الغرفة فقط
-    if (czPage.page === "homeroom" && t.rooms?.length > 1) t.rooms = t.rooms.filter(r => r !== czPage.room);
-    else h.tasks = h.tasks.filter(x => x !== t);
+    if (czPage.page === "homeroom" && t.rooms?.length > 1) { trashPut("taskroom", t.name, "HOME › " + (homeRoomName(czPage.room) || ""), { taskId: t.id, room: czPage.room }); t.rooms = t.rooms.filter(r => r !== czPage.room); }
+    else { trashPut("task", t.name, "HOME › " + homeCat(t.cat).name + " › " + t.sub, { task: t, index: h.tasks.indexOf(t) }); h.tasks = h.tasks.filter(x => x !== t); }
   } else if (kind === "room") {
+    const r = h.rooms.find(x => x.id === id); if (!r) return;
+    trashPut("room", r.name, "HOME › Rooms", { room: r, index: h.rooms.indexOf(r),
+      tasks: h.tasks.filter(t => t.cat === "rooms" && t.rooms?.length === 1 && t.rooms[0] === id).map(t => ({ task: t, index: h.tasks.indexOf(t) })),
+      links: h.tasks.filter(t => t.rooms?.includes(id) && !(t.cat === "rooms" && t.rooms.length === 1)).map(t => t.id),
+      maint: h.maint.filter(m => m.room === id).map(m => m.id), proj: h.projects.filter(p => p.room === id).map(p => p.id) });
     h.rooms = h.rooms.filter(r => r.id !== id);
     h.tasks = h.tasks.filter(t => !(t.cat === "rooms" && t.rooms?.length === 1 && t.rooms[0] === id));
     h.tasks.forEach(t => { if (t.rooms?.includes(id)) t.rooms = t.rooms.filter(r => r !== id); });
@@ -7213,6 +7224,73 @@ function czHomeBind(b, q){
     h.tasks.push({ id: newId(`rooms-${P.room}-${homeSlug(v) || "t"}`), cat: "rooms", sub: x.dataset.hzradd, name: v, freq: HOME_ROOM_FREQ[x.dataset.hzradd], rooms: [P.room], notes: "", prio: "", dur: "" });
     done(); b.querySelector(`[data-hzradd="${x.dataset.hzradd}"]`)?.focus();
   }, "change");
+}
+
+// ============================================================
+// سلة المحذوفات — كل ما يُحذف من HOME و POLARIS يُحفظ هنا ويُسترجع كما كان
+// plannerData.trash = [{ id, kind, label, where, at, data }] · لا يُمسح إلا بيدك
+// ============================================================
+function trashPut(kind, label, where, data){
+  (plannerData.trash ??= []).unshift({ id: hNewId("x"), kind, label: label || "Untitled", where, at: new Date().toISOString(), data: JSON.parse(JSON.stringify(data)) });
+  scheduleSave();
+}
+const insertAt = (arr, item, i) => arr.splice(Math.min(Math.max(i ?? arr.length, 0), arr.length), 0, item);
+function trashRestore(id){
+  const tr = plannerData.trash || [], x = tr.find(y => y.id === id); if (!x) return;
+  const d = x.data, h = plannerData.home && ensureHome();
+  if (x.kind === "task" && h) { if (!h.tasks.some(t => t.id === d.task.id)) insertAt(h.tasks, d.task, d.index); }
+  else if (x.kind === "taskroom" && h) { const t = h.tasks.find(y => y.id === d.taskId); if (t && !t.rooms.includes(d.room)) t.rooms.push(d.room); }
+  else if (x.kind === "room" && h) {
+    if (!h.rooms.some(r => r.id === d.room.id)) insertAt(h.rooms, d.room, d.index);
+    d.tasks.forEach(o => { if (!h.tasks.some(t => t.id === o.task.id)) insertAt(h.tasks, o.task, o.index); });
+    d.links.forEach(tid => { const t = h.tasks.find(y => y.id === tid); if (t && !t.rooms.includes(d.room.id)) t.rooms.push(d.room.id); });
+    d.maint.forEach(mid => { const m = h.maint.find(y => y.id === mid); if (m && !m.room) m.room = d.room.id; });
+    d.proj.forEach(pid => { const p = h.projects.find(y => y.id === pid); if (p && !p.room) p.room = d.room.id; });
+  }
+  else if (x.kind === "maint" && h) { if (!h.maint.some(m => m.id === d.rec.id)) h.maint.push(d.rec); }
+  else if (x.kind === "proj" && h) { if (!h.projects.some(p => p.id === d.proj.id)) h.projects.push(d.proj); }
+  else if (x.kind === "board") { if (!cbList().some(b => b.id === d.board.id)) { insertAt(plannerData.boards, d.board, d.index); if (d.cover) (plannerData.covers ??= {})["CH_cb-" + d.board.id] = d.cover; } }
+  else if (x.kind === "card") { const b = cbFind(d.boardId); if (!b) return alert("Restore its board first."); if (!b.cards.some(c => c.id === d.card.id)) insertAt(b.cards, d.card, d.index); }
+  else if (x.kind === "entry") { const c = cbFind(d.boardId)?.cards.find(y => y.id === d.cardId); if (!c) return alert("Restore its board or card first."); if (!(c.entries ??= []).some(e => e.id === d.entry.id)) c.entries.push(d.entry); }
+  plannerData.trash = tr.filter(y => y !== x);
+  scheduleSave();
+}
+// غرف البيت الأصلية التي لم تعد موجودة (حُذفت قبل وجود السلة) — تُعاد مع مهامها الأصلية
+function homeMissingSeedRooms(){
+  const h = ensureHome(), inTrash = new Set((plannerData.trash || []).filter(x => x.kind === "room").map(x => x.data.room.id));
+  return HOME_ROOMS_SEED.filter(([id]) => !h.rooms.some(r => r.id === id) && !inTrash.has(id));
+}
+function homeRestoreSeedRoom(id){
+  const h = ensureHome(), seed = HOME_ROOMS_SEED.find(r => r[0] === id); if (!seed) return;
+  if (!h.rooms.some(r => r.id === id)) h.rooms.push({ id, name: seed[1], group: seed[2] });
+  Object.entries(HOME_SEED_V2[id] || {}).forEach(([sub, list]) => list.forEach(x => {
+    const [name, f] = x.split("|"), tid = `rooms-${id}-${homeSlug(name)}`;
+    if (!h.tasks.some(t => t.id === tid)) h.tasks.push({ id: tid, cat: "rooms", sub, name, freq: f || HOME_ROOM_FREQ[sub], rooms: [id], notes: "", prio: "", dur: "" });
+  }));
+  HOME_SEED_V1.forEach(([cat, sub, name, freq, rooms]) => {
+    if (!rooms.split(" ").includes(id)) return;
+    const t = h.tasks.find(y => y.id === cat + "-" + homeSlug(name));
+    if (t && !t.rooms.includes(id)) t.rooms.push(id);
+  });
+  scheduleSave();
+}
+const TRASH_KIND = { task: "Home task", taskroom: "Task in a room", room: "Room", maint: "Maintenance record", proj: "Project", board: "Board", card: "Card", entry: "Entry" };
+function czTrashHTML(back){
+  const tr = plannerData.trash || [], miss = homeMissingSeedRooms();
+  let html = back("SETTINGS", null) + `<div class="cz-title">Recently deleted</div><div class="cz-sub">Everything you delete waits here until you empty it — Restore puts it back exactly where it was</div>`;
+  html += `<div class="cz-card">` + (tr.length ? tr.map(x => `<div class="cz-row cz-trow"><span class="cz-lname">${escapeHTML(x.label)}<small>${TRASH_KIND[x.kind] || ""}${x.where ? " · " + escapeHTML(x.where) : ""} · ${hDate(dateKey(new Date(x.at)))}</small></span>
+      <span class="cz-restore" data-trrestore="${x.id}">Restore</span>${czDel("trash:" + x.id)}</div>`).join("")
+    : `<div class="cz-row none"><span class="cz-lname">Nothing here</span></div>`) + `</div>`;
+  if (miss.length) html += `<div class="cz-dayk" style="padding:6px 4px 8px">FROM THE ORIGINAL HOME</div><div class="cz-card">${miss.map(([id, name]) => `<div class="cz-row cz-trow"><span class="cz-lname">${escapeHTML(name)}<small>Room · with its original tasks</small></span><span class="cz-restore" data-trseed="${id}">Restore</span></div>`).join("")}</div>`;
+  if (tr.length) html += `<div class="cz-resetall" data-trempty="1">Empty recently deleted</div>`;
+  return html;
+}
+function czTrashBind(b, q){
+  q("[data-trrestore]", x => { trashRestore(x.dataset.trrestore); renderSettings(); });
+  q("[data-trseed]", x => { homeRestoreSeedRoom(x.dataset.trseed); renderSettings(); });
+  q("[data-hzarm]", x => { czArm = x.dataset.hzarm; renderSettings(); });
+  q("[data-hzdel]", x => { const id = x.dataset.hzdel.replace(/^trash:/, ""); plannerData.trash = (plannerData.trash || []).filter(y => y.id !== id); czArm = null; scheduleSave(); renderSettings(); });
+  q("[data-trempty]", () => { if (!confirm("Empty recently deleted? These can’t be restored afterwards.")) return; plannerData.trash = []; scheduleSave(); renderSettings(); });
 }
 // ---------- صفحات Customize داخل الإعدادات ----------
 let czPage = null;
@@ -7332,6 +7410,8 @@ function renderCustomize(b){
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
     html += `</div>`;
     if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${id}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
+  } else if (P.page === "trash") {
+    html = czTrashHTML(back);
   } else if (P.page === "home" || P.page === "homecat" || P.page === "homeroom") {
     html = czHomeHTML(P, back);
   } else if (P.page === "days") {
@@ -7346,6 +7426,7 @@ function renderCustomize(b){
 
   const q = (sel, fn, ev = "click") => b.querySelectorAll(sel).forEach(x => x.addEventListener(ev, () => fn(x)));
   if (P.page.startsWith("home")) czHomeBind(b, q);
+  if (P.page === "trash") czTrashBind(b, q);
   q("[data-czto]", x => { czPage = JSON.parse(x.dataset.czto); czArm = null; renderSettings(); window.scrollTo(0, 0); });
   // أسماء
   q("[data-boxname]", x => { const v = x.value.trim(); ((c.boxes ??= {})[x.dataset.boxname] ??= {}).name = v || undefined; czSaved(); }, "change");
@@ -7455,6 +7536,7 @@ function renderSettings(){
       <div class="set-row" data-cz="tasks"><span class="ic">✎</span><span class="lb">Tasks & boxes<small>Rename, reorder, add, hide · emojis</small></span><span class="go">›</span></div>
       <div class="set-row" data-cz="lists"><span class="ic">☰</span><span class="lb">Lists inside tasks<small>The items inside Rosary, Opaline, Fitness…</small></span><span class="go">›</span></div>
       <div class="set-row" data-cz="home"><span class="ic">⌂</span><span class="lb">Home<small>Rooms and home tasks · rename, add, delete for good</small></span><span class="go">›</span></div>
+      <div class="set-row" data-cz="trash"><span class="ic">♲</span><span class="lb">Recently deleted<small>${(plannerData.trash || []).length ? `${plannerData.trash.length} waiting · restore anything` : "Restore what you delete by mistake"}</small></span><span class="go">›</span></div>
       <div class="set-row" data-cz="days"><span class="ic">◷</span><span class="lb">Days of the week<small>Each day's name, emoji and line</small></span><span class="go">›</span></div>
     </div></div>
     <div class="set-group"><div class="set-h">Data</div><div class="set-card">
@@ -8155,7 +8237,7 @@ function bindHome(ov){
     q("[data-rroom]", x => { r.room = r.room === x.dataset.rroom ? "" : x.dataset.rroom; scheduleSave(); renderHome(); });
     q("[data-rprio]", x => { r.prio = x.dataset.rprio; scheduleSave(); renderHome(); });
     q("[data-rstatus]", x => { r.status = x.dataset.rstatus; if (r.status === "done") r.resolved ||= getViewingDateKey(); else delete r.resolved; scheduleSave(); renderHome(); });
-    q("[data-rdel]", () => { if (!confirm("Delete this maintenance record?")) return; h.maint = h.maint.filter(x => x !== r); homeRec = null; scheduleSave(); renderHome(); });
+    q("[data-rdel]", () => { if (!confirm("Delete this maintenance record?")) return; trashPut("maint", r.issue || "Maintenance record", "HOME › Maintenance", { rec: r }); h.maint = h.maint.filter(x => x !== r); homeRec = null; scheduleSave(); renderHome(); });
     return;
   }
   // المشاريع
@@ -8176,7 +8258,7 @@ function bindHome(ov){
     q("[data-pstepname]", x => { const v = x.value.trim(); if (v) pr.steps[+x.dataset.pstepname].t = v; else x.value = pr.steps[+x.dataset.pstepname].t; scheduleSave(); }, "change");
     q("[data-pstepdel]", x => { pr.steps.splice(+x.dataset.pstepdel, 1); sv(); });
     q("[data-pstepnew]", x => { const v = x.value.trim().replace(/\s+/g, " "); if (!v) return; pr.steps.push({ t: v, done: false }); sv(); ov.querySelector("[data-pstepnew]")?.focus(); }, "change");
-    q("[data-pdel]", () => { if (!confirm(`Delete “${pr.title}”?`)) return; h.projects = h.projects.filter(x => x !== pr); scheduleSave(); homeGo({ page: "cat", cat: "proj" }); });
+    q("[data-pdel]", () => { if (!confirm(`Delete “${pr.title}”?`)) return; trashPut("proj", pr.title, "HOME › Projects", { proj: pr }); h.projects = h.projects.filter(x => x !== pr); scheduleSave(); homeGo({ page: "cat", cat: "proj" }); });
   }
   // نافذة المهمة
   const t = homeEdit && h.tasks.find(x => x.id === homeEdit);
