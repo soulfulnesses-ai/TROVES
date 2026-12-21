@@ -324,6 +324,7 @@
   .item-menu .im-dests{ max-height:38vh; overflow:auto; padding-bottom:4px; }
   .item-menu .im-dest{ padding:9px 6px; font-size:14px; color:var(--ink-dim); cursor:pointer; text-align:left; border-radius:10px; }
   .item-menu .im-dest:active{ background:var(--card-line); }
+  .item-menu .im-box{ font-size:9.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-faint); text-align:left; padding:12px 6px 2px; }
   .item-menu .im-act.del{ color:#b04a5e; }
   .item-menu .im-act.del i{ color:inherit; }
   .sub-add-glyph{ height:22px; display:flex; justify-content:flex-end; cursor:pointer; margin-top:4px; }
@@ -5045,14 +5046,28 @@ function openItemMenu(listId, key){
   const ownerOf = id => Object.keys(SUBLISTS).find(p => SUBLISTS[p].items.some(i => i.opens === id && !i.custom));
   for (let up = ownerOf(root); up; up = ownerOf(up)) root = up; // قوائم ثابتة متداخلة (Velvet › Face care)
   walk(root, 0, false);
-  const dests = canAdd ? tree.filter(([id]) => id !== listId && !own.has(id) && !CZ_NO_ADD.has(id)) : [];
+  const ok = id => id !== listId && !own.has(id) && !CZ_NO_ADD.has(id);
+  const row = (id, d, title) => `<div class="im-dest" data-to="${escapeHTML(id)}" style="padding-left:${14 + d * 14}px">${d ? "↳ " : ""}${escapeHTML(title)}</div>`;
+  let destHTML = tree.filter(([id]) => ok(id)).map(([id, d]) => row(id, d, SUBLISTS[id].title)).join("");
+  // ثم بقية المهام بترتيبها، صندوقًا صندوقًا (ومنها مهام بلا قائمة بعد: تُنشأ لها قائمة)
+  if (canAdd) BOXES.forEach(box => {
+    let part = "";
+    boxEntries(box.key).forEach(e => {
+      if (seen.has(e.id) || e.id === "SANCTUM-Orison" || e.id === "VITAL-Sleep" || CZ_NO_ADD.has(e.id)) return;
+      if (SUBLISTS[e.id]) {
+        const t0 = tree.length; walk(e.id, 0, false);
+        part += tree.slice(t0).filter(([id]) => ok(id)).map(([id, d]) => row(id, d, d ? SUBLISTS[id].title : e.label)).join("");
+      } else part += row(e.id, 0, e.label);
+    });
+    if (part) destHTML += `<div class="im-box">${escapeHTML(box.name)}</div>` + part;
+  });
   const ov = document.createElement("div");
   ov.className = "emo-overlay";
   ov.innerHTML = `<div class="emo-card item-menu">
     <div class="emo-name">Rename</div>
     <input class="im-name" type="text" value="${escapeHTML(item.label)}" enterkeyhint="done" autocomplete="off">
     ${canAdd ? `<div class="im-act" data-im="dup"><i>⧉</i>Duplicate${item.opens && SUB_BASE[item.opens] ? `<small style="opacity:.5;margin-left:auto">+ inside</small>` : ""}</div>` : ""}
-    ${dests.length ? `<div class="im-act" data-im="move"><i>↪</i>Move to…</div><div class="im-dests" hidden>${dests.map(([id, d]) => `<div class="im-dest" data-to="${escapeHTML(id)}" style="padding-left:${14 + d * 14}px">${d ? "↳ " : ""}${escapeHTML(SUBLISTS[id].title)}</div>`).join("")}</div>` : ""}
+    ${destHTML ? `<div class="im-act" data-im="move"><i>↪</i>Move to…</div><div class="im-dests" hidden>${destHTML}</div>` : ""}
     ${item.fixed ? "" : `<div class="im-act" data-im="today"><i>✕</i>Remove from today</div>`}
     <div class="im-act del" data-im="del"><i>🗑</i>Delete from list</div></div>`;
   document.body.appendChild(ov);
@@ -5073,6 +5088,7 @@ function openItemMenu(listId, key){
     if (to) { // نقل = نسخة بكل ما بداخلها هناك، ويُخفى هنا (ما سُجّل سابقًا يبقى)
       rename();
       const cur = SUBLISTS[listId].items.find(i => i.key === key) || item;
+      if (!SUB_BASE[to]) { (c.noteLists ??= []).push(to); applyCustom(); } // مهمة بلا قائمة بعد
       czDupItem(listId, cur, to, cur.label);
       const h = ((c.subHidden ??= {})[listId] ??= []); if (!h.includes(key)) h.push(key);
       done(); return;
