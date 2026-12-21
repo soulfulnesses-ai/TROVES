@@ -681,6 +681,9 @@
   .note-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
   .note-head .icon{ font-size:20px; }
   .note-head .title{ font-family:'Amiri',serif; font-size:19px; font-weight:700; flex:1; }
+  .note-head .title.hb{ flex:0 1 auto; }
+  .hb-ico{ margin-right:auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; color:var(--ink-faint); cursor:pointer; }
+  .hb-ico[hidden]{ display:none; }
   .note-close{ font-size:15px; color:var(--ink-faint); cursor:pointer; padding:4px 8px; }
   .export-copy-btn{
     margin-top:12px; text-align:center; font-weight:700; font-size:13px;
@@ -1824,6 +1827,7 @@
       <div class="note-head">
         <span class="note-close" id="adhkarBack" style="display:none;">‹</span>
         <span class="title" id="adhkarTitle">Rosary</span>
+        <span class="hb-ico" id="adhkarBoard" title="Health" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10z"/></svg></span>
         <span class="note-close" id="adhkarNoteBtn" title="ملاحظة">✎</span>
         <span class="note-close" id="adhkarClose">✕</span>
       </div>
@@ -3637,6 +3641,10 @@ function openSublist(listId, nested = false){
   state.adhkarOverlayOpen = true;
   confirmingAdhkarDelete.clear();
   document.getElementById("adhkarTitle").textContent = SUBLISTS[listId].title;
+  // رابط لوحة (Health): أيقونة صغيرة بجانب العنوان بدل سطر في القائمة
+  const hb = SUBLISTS[listId].items.some(i => i.opens?.startsWith("board:"));
+  document.getElementById("adhkarBoard").hidden = !hb;
+  document.getElementById("adhkarTitle").classList.toggle("hb", hb);
   document.getElementById("adhkarOverlay").classList.add("open");
   renderAdhkarList();
 }
@@ -3676,8 +3684,8 @@ function renderAdhkarList(){
   const allowed = vvFilter
     ? dayItems.filter(item => vvFilter.includes(item.key))   // Velvet Violet: عناصر محددة فقط
     : dayItems.filter(item => !restricted || item.fixed);
-  const visible = allowed.filter(item => !hidden[item.key]);
-  const removed = allowed.filter(item => hidden[item.key]);
+  const visible = allowed.filter(item => !hidden[item.key] && !item.opens?.startsWith("board:"));
+  const removed = allowed.filter(item => hidden[item.key] && !item.opens?.startsWith("board:"));
 
   const list = document.getElementById("adhkarList");
   let html = visible.map(item => {
@@ -3840,6 +3848,7 @@ function renderAdhkarList(){
 }
 
 document.getElementById("adhkarClose").addEventListener("click", closeAdhkarTracker);
+document.getElementById("adhkarBoard").addEventListener("click", () => { closeAdhkarTracker(); openHealthBoard(); });
 document.getElementById("adhkarOverlay").addEventListener("click", (e) => {
   if (e.target.id === "adhkarOverlay") closeAdhkarTracker();
 });
