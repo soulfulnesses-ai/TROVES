@@ -36,6 +36,19 @@
   html.velvet-on{ background:radial-gradient(circle at 30% 0%, #2e2447, #181818 60%) !important; }
   /* الوضع المخملي: لوحة ألوان بنفسجية داكنة متكاملة فوق أي موسم — حتى لا يظهر نص داكن على خلفية داكنة */
   html.velvet-on{ --bg:#1d1828; --card:#2a2238; --card-line:#3b3050; --ink:#efe6f7; --ink-dim:#b9a8d3; --ink-faint:#8a7aa6; --gold:#cdb8ef; }
+  /* هوية TROVES الزرقاء الداكنة: فوق ألوان الموسم (التي تبقى كما هي)، والموسم يظهر في اللمسات
+     — Velvet يبقى فوقها كما كان. المفتاح في Settings ← Identity */
+  html.navy-id:not(.velvet-on){ --bg:#0a1a2f; --card:#10243e; --card-line:#1c3a5e; --ink:#eaf1f8; --ink-dim:#a3b8d0; --ink-faint:#6d87a6;
+    background:radial-gradient(120% 60% at 50% 0%, #13305a 0%, #0a1a2f 60%) fixed !important; }
+  html.navy-id.season-peony_spring:not(.velvet-on){ --gold:#e8a9c1; }
+  html.navy-id.season-pelagic_summer:not(.velvet-on){ --gold:#8fc3e0; }
+  html.navy-id.season-maroon_autumn:not(.velvet-on){ --gold:#d9a774; }
+  html.navy-id.season-burgundy_winter:not(.velvet-on){ --gold:#d98aa0; }
+  html.navy-id:not(.velvet-on) .cover{ background:#0d2038; }
+  html.navy-id .ap-anchor{ color:#c9d6ea; }
+  html.navy-id .ap-waves path:nth-of-type(1){ fill:#3a6497; }
+  html.navy-id .ap-waves path:nth-of-type(2){ fill:#2d5282; }
+  html.navy-id .ap-waves path:nth-of-type(3){ fill:#1f3d66; }
   /* Peony فاتح: مربعات التأشير أوضح */
   html.season-peony_spring:not(.velvet-on){ --gold:#c98aa6; }
 
@@ -4957,6 +4970,7 @@ function renderSeason(){
   document.documentElement.className =
     `season-${state.season.key.toLowerCase()}` +
     (state.velvetOn ? " velvet-on" : "") +
+    (plannerData.settings.identity !== "seasonal" ? " navy-id" : "") +
     (plannerData.settings.velvetVioletOn ? " violet-violet-on vv-mode" : "");
 
   el.seasonEmoji.textContent = state.season.emoji;
@@ -8020,6 +8034,8 @@ function renderSettings(){
     <div class="set-group"><div class="set-h">Appearance</div><div class="set-card">
       <div class="set-themes">${SEASONS.map(x => { const L = SEASON_LOOK[x.key] || {}; return `<div class="set-theme ${state.season.key === x.key ? "on" : ""}" data-season="${x.key}">
         <span class="sw" style="background:${L.bg};color:${L.ink}">${x.emoji}</span><span class="nm">${x.name.split(" ")[0]}</span><span class="tn">${L.tone || ""}</span></div>`; }).join("")}</div>
+      <div class="set-row nohover"><span class="ic">⚓</span><span class="lb">Identity<small>Navy keeps TROVES deep blue — the season shows in the details</small></span>
+        <span class="set-seg"><span class="${S.identity !== "seasonal" ? "on" : ""}" data-idn="navy">Navy</span><span class="${S.identity === "seasonal" ? "on" : ""}" data-idn="seasonal">Seasonal</span></span></div>
       <div class="set-row" data-act="sync"><span class="ic">🪽</span><span class="lb">Follow the week<small>The theme changes with each week of the month</small></span>${sw(!!S.autoSeasonSync)}</div>
       <div class="set-row nohover"><span class="ic">Aa</span><span class="lb">Text size</span>
         <span class="set-seg">${TEXT_SIZES.map(t => `<span class="${(S.textSize || "default") === t.key ? "on" : ""}" data-ts="${t.key}">${t.name}</span>`).join("")}</span></div>
@@ -8047,6 +8063,7 @@ function renderSettings(){
   b.querySelectorAll("[data-season]").forEach(t => t.onclick = () => {
     state.season = SEASONS.find(x => x.key === t.dataset.season); S.autoSeasonSync = false; updateUI(); renderSettings();
   });
+  b.querySelectorAll("[data-idn]").forEach(x => x.onclick = () => { if (x.dataset.idn === "seasonal") S.identity = "seasonal"; else delete S.identity; scheduleSave(); updateUI(); renderSettings(); });
   on('[data-act="sync"]', () => { S.autoSeasonSync = !S.autoSeasonSync; updateUI(); renderSettings(); });
   b.querySelectorAll("[data-ts]").forEach(t => t.onclick = () => { S.textSize = t.dataset.ts; if (S.textSize === "default") delete S.textSize; scheduleSave(); applyTextSize(); renderSettings(); });
   on('[data-act="icon"]', () => document.getElementById("iconLink").click());
