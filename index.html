@@ -482,6 +482,35 @@
   .boxes.wf .day-thursday{ padding:22px 18px 38px !important; }
   #anchorPlaque{ display:none; }
   .anchor-plaque.ap-ess.shut{ opacity:.6; }
+  .ap-row{ display:flex; align-items:center; justify-content:center; gap:12px; }
+  .ap-row .anchor-plaque.ap-ess{ margin:0 0 2px; }
+  .rec-ring{ position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .rec-ring .rec-num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Amiri',serif; font-weight:700; font-size:15px; color:var(--ink); }
+  .rec-ring.today{ width:46px; height:46px; opacity:.9; }
+  .rec-ring.today .rec-num{ font-size:14px; }
+  .rec-ring.big .rec-num{ font-size:30px; padding-bottom:12px; }
+  .rec-ring.big small{ position:absolute; bottom:30px; left:0; right:0; text-align:center; font-size:8px; letter-spacing:.18em; color:var(--ink-faint); }
+  .rec-ring .rec-num:empty{ display:none; }
+  .rec-hero{ display:flex; align-items:center; gap:16px; margin:6px 0 12px; }
+  .rec-hero.sm{ gap:12px; margin:10px 0 6px; }
+  .rec-hero.sm .rec-num{ font-size:18px; }
+  .rec-say{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .rec-say b{ font-family:'Amiri',serif; font-size:20px; font-weight:700; color:var(--ink); }
+  .rec-say span{ font-size:12.5px; color:var(--ink-dim); }
+  .rec-say i{ font-family:'Amiri',serif; font-size:14.5px; color:var(--ink-dim); margin-top:3px; }
+  .rec-mini{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; margin-bottom:8px; }
+  .rec-mini div{ background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:8px 4px; text-align:center; font-size:10px; color:var(--ink-faint); }
+  .rec-mini b{ display:block; font-family:'Amiri',serif; font-size:18px; color:var(--ink); }
+  .rec-spark polyline{ stroke:var(--ink-faint) !important; opacity:.7; }
+  .rec-seg{ display:flex; gap:6px; margin:6px 0 2px; }
+  .rec-seg span{ flex:1; text-align:center; padding:7px 0; border-radius:10px; border:1px solid var(--card-line); font-size:12px; letter-spacing:.08em; color:var(--ink-faint); cursor:pointer; }
+  .rec-seg span.on{ background:var(--card-line); color:var(--ink); }
+  .rec-f{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px dashed var(--card-line); font-size:14.5px; color:var(--ink); }
+  .rec-f small{ display:block; font-size:10.5px; color:var(--ink-faint); }
+  .rec-f input{ width:84px; border:0; border-bottom:1px solid var(--card-line); background:none; color:var(--ink); font-size:17px; text-align:center; padding:4px 0; }
+  .rec-f em{ font-style:normal; font-size:13.5px; color:var(--ink-dim); }
+  .rec-link{ color:var(--gold); cursor:pointer; }
+  .rec-ed .cb-btn{ margin-top:14px; }
   .anchor-plaque.ap-ess{ cursor:pointer; -webkit-tap-highlight-color:transparent; box-sizing:border-box; width:min(250px, 72%); height:70px; border-radius:14px; margin:0 auto 2px; box-shadow:0 2px 10px rgba(26,44,71,.08); }
   .anchor-plaque{ position:relative; width:100%; margin:0 auto; overflow:hidden; border:1px solid var(--card-line);
     background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #c9d6e8 8%), var(--card)); transition:opacity .25s; }
@@ -6194,7 +6223,13 @@ function renderWeeklyFocus(){
     c.classList.add("ap-ess"); c.classList.toggle("shut", !essOpen); c.title = "Essentials";
     // لمسة على المرساة: تُخفي المهام الأساسية أو تُظهرها
     c.addEventListener("click", () => { plannerData.ui.collOpen.essential = !essOpen; scheduleSave(); updateTasksUI(); });
-    wrap.appendChild(c);
+    // دائرة Recovery الصغيرة بجانب المرساة: لمسة = الإدخال الصباحي
+    const row = document.createElement("div"); row.className = "ap-row";
+    const ring = document.createElement("div"); ring.className = "rec-ring today"; ring.title = "Recovery";
+    ring.innerHTML = recRing(recFor(k), 46, 4);
+    ring.addEventListener("click", () => openRecovery(k));
+    row.append(c, ring);
+    wrap.appendChild(row);
   }
   // اسم اليوم ومهام صندوقه: في الأسفل بعد الأساسيات
   const dayPart = () => {
@@ -6700,6 +6735,127 @@ function bltSheet(){
 }
 
 // ============================================================
+// RECOVERY — تعافي الجسد كل صباح (على طريقة WHOOP، بأرقام ساعة Huawei)
+// plannerData.recovery = { "YYYY-MM-DD": { hrv, stress, rhr, ss } }
+// HRV (أو Stress بدلًا منه) ونبض الراحة يُقارنان بمعدّلها هي في آخر ١٤ يومًا، ومعها النوم.
+// النوم بالساعات يُقرأ من sleepLog نفسه — لا تكرار للبيانات.
+// ============================================================
+const REC_MIN = 4;
+const recLog = () => (plannerData.recovery ??= {});
+const recNum = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
+function recStats(vals, floor){
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length);
+  return { m, sd: Math.max(sd, floor) };
+}
+const recClamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function recFor(k){
+  const e = recLog()[k]; if (!e) return null;
+  const hrv = recNum(e.hrv), st = recNum(e.stress), rhr = recNum(e.rhr), ss = recNum(e.ss);
+  const sm = sleepMinutes(plannerData.sleepLog?.[k]);
+  if (hrv == null && st == null && rhr == null) return null;
+  // المعدّل الشخصي: آخر ١٤ تسجيلًا قبل هذا اليوم (خلال ٣٠ يومًا)
+  const prev = Object.keys(recLog()).filter(d => d < k && hDaysBetween(d, k) <= 30).sort().slice(-14).map(d => recLog()[d]);
+  const ph = prev.map(x => recNum(x.hrv)).filter(v => v != null), ps = prev.map(x => recNum(x.stress)).filter(v => v != null), pr = prev.map(x => recNum(x.rhr)).filter(v => v != null);
+  const parts = [];
+  let main = null;
+  if (hrv != null && ph.length >= REC_MIN) { const b = recStats(ph.map(Math.log), .08); main = recClamp((Math.log(hrv) - b.m) / b.sd, -3, 3); parts.push(["hrv", Math.exp(b.m)]); }
+  else if (st != null && ps.length >= REC_MIN) { const b = recStats(ps, 4); main = recClamp(-(st - b.m) / b.sd, -3, 3); parts.push(["stress", b.m]); }
+  let zr = null;
+  if (rhr != null && pr.length >= REC_MIN) { const b = recStats(pr, 1.5); zr = recClamp(-(rhr - b.m) / b.sd, -3, 3); parts.push(["rhr", b.m]); }
+  const sl = [];
+  if (ss != null) sl.push(recClamp((ss - 75) / 12, -2.5, 2));
+  if (sm) sl.push(recClamp((sm / 60 - 7.5) / 1, -2.5, 1.2));
+  const zs = sl.length ? sl.reduce((a, b) => a + b, 0) / sl.length : null;
+  const n = Math.max(ph.length, ps.length, pr.length) + 1;
+  if (main == null && zr == null) return { cal: true, n: Math.min(n, REC_MIN), e, sm };
+  const w = [[main, .5], [zr, .25], [zs, .25]].filter(x => x[0] != null);
+  const c = w.reduce((a, x) => a + x[0] * x[1], 0) / w.reduce((a, x) => a + x[1], 0);
+  const score = Math.round(recClamp(100 / (1 + Math.exp(-(1.1 * c + .4))), 1, 99));
+  const zone = score >= 67 ? 0 : score >= 34 ? 1 : 2;
+  const base = Object.fromEntries(parts);
+  const why = [];
+  if (base.hrv != null) why.push(`HRV ${hrv >= base.hrv ? "above" : "below"} your average`);
+  if (base.stress != null) why.push(`stress ${st <= base.stress ? "below" : "above"} your average`);
+  if (base.rhr != null) why.push(`resting HR ${rhr <= base.rhr ? "lower" : "higher"}`);
+  return { score, zone, e, sm, base, why: why.join(" · "),
+    col: ["#7fae8f", "#d4a94e", "#c9707f"][zone],
+    label: ["A strong day", "A balanced day", "A gentle day"][zone],
+    line: ["Your body is ready — move with intention.", "Steady effort, kind pace.", "Rest is part of the work."][zone] };
+}
+function recRing(r, size, stroke){
+  const R = (size - stroke) / 2, C = 2 * Math.PI * R, cx = size / 2;
+  const pct = r && !r.cal ? r.score / 100 : 0, col = r && !r.cal ? r.col : "var(--ink-faint)";
+  const txt = !r ? "+" : r.cal ? "·" : r.score;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="var(--card-line)" stroke-width="${stroke}"${r?.cal ? ` stroke-dasharray="2 4"` : ""}/>
+    ${pct ? `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"/>` : ""}
+  </svg><b class="rec-num">${txt}</b>`;
+}
+function recSpark(k){
+  const pts = []; for (let i = 13; i >= 0; i--) { const d = hAddDays(k, -i), r = recFor(d); if (r && !r.cal) pts.push([13 - i, r.score, r.col]); }
+  if (pts.length < 2) return "";
+  const xy = pts.map(([i, v]) => [(i / 13 * 96 + 2).toFixed(1), (28 - v / 100 * 24).toFixed(1)]);
+  return `<svg class="cb-spark rec-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${xy.map(p => p.join(",")).join(" ")}"/>${xy.map((p, j) => `<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="${pts[j][2]}"/>`).join("")}</svg><div class="hs-note" style="text-align:center;margin-top:2px">Last 14 days</div>`;
+}
+function recCardBody(k){
+  const r = recFor(k), e = recLog()[k];
+  let h = `<div class="rec-hero">
+    <div class="rec-ring big" data-recopen="${k}">${recRing(r, 104, 8)}<small>RECOVERY</small></div>
+    <div class="rec-say">${!r ? `<b>Morning check-in</b><span>Three numbers from Huawei Health — about twenty seconds.</span>`
+      : r.cal ? `<b>Calibrating · ${r.n}/${REC_MIN}</b><span>A few mornings to learn your own normal. Your score appears on day ${REC_MIN + 1}.</span>`
+      : `<b>${r.label}</b><span>${escapeHTML(r.why)}</span><i>${r.line}</i>`}</div></div>`;
+  if (e) h += `<div class="rec-mini">
+      <div><b>${recNum(e.hrv) ?? recNum(e.stress) ?? "–"}</b>${recNum(e.hrv) != null ? "HRV ms" : recNum(e.stress) != null ? "Stress" : "HRV"}</div>
+      <div><b>${recNum(e.rhr) ?? "–"}</b>Resting bpm</div>
+      <div><b>${recNum(e.ss) ?? "–"}</b>Sleep score</div>
+      <div><b>${r?.sm ? fmtSleep(r.sm, true) : "–"}</b>Sleep</div></div>`;
+  h += recSpark(k);
+  const days = Object.keys(recLog()).filter(d => d <= k).sort().reverse().slice(0, 30);
+  h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-recopen="${k}"><span>+</span><span class="hs-addtx">${e ? "Edit this morning’s check-in" : "Morning check-in"}</span></div>
+    ${days.map(d => { const x = recFor(d), v = recLog()[d];
+      return `<div class="hs-room" data-recopen="${d}"><span>${hDate(d)}<span class="hs-meta">${[recNum(v.hrv) != null ? `HRV ${recNum(v.hrv)}` : recNum(v.stress) != null ? `Stress ${recNum(v.stress)}` : "", recNum(v.rhr) != null ? `${recNum(v.rhr)} bpm` : "", recNum(v.ss) != null ? `sleep ${recNum(v.ss)}` : ""].filter(Boolean).join(" · ")}</span></span><em>${!x ? "–" : x.cal ? "calibrating" : `<b style="color:${x.col}">${x.score}</b>`}</em></div>`; }).join("")}</div>
+    <div class="hs-note">Compared with your own last 14 mornings, never with anyone else. HRV (or Stress) weighs most, then resting heart rate and sleep. Green ≥ 67 · yellow 34–66 · rose ≤ 33. A gentle guide, not a medical measurement.</div>`;
+  return h;
+}
+let recEditKey = null;
+function openRecovery(k){ recEditKey = k || getViewingDateKey(); recSheet(); }
+function recSheet(){
+  let m = document.getElementById("recSheet");
+  if (!recEditKey) { m?.remove(); return; }
+  if (!m) { m = document.createElement("div"); m.id = "recSheet"; document.body.appendChild(m); }
+  const k = recEditKey, e = recLog()[k] || {}, mode = e.stress != null && e.hrv == null ? "stress" : (plannerData.settings.recMode || "hrv");
+  const r = recFor(k), sm = sleepMinutes(plannerData.sleepLog?.[k]);
+  m.innerHTML = `<div class="hs-ed-ov" data-recx="1"><div class="hs-ed rec-ed"><div class="hs-ed-top"><span class="hs-no">MORNING CHECK-IN · ${hDate(k).toUpperCase()}</span><span class="hs-x" data-recx="1">✕</span></div>
+    <div class="rec-hero sm"><div class="rec-ring">${recRing(r, 64, 6)}</div><div class="rec-say">${!r ? `<b>From Huawei Health</b><span>Type this morning’s numbers.</span>` : r.cal ? `<b>Calibrating · ${r.n}/${REC_MIN}</b><span>Learning your normal.</span>` : `<b style="color:${r.col}">${r.label}</b><span>${r.line}</span>`}</div></div>
+    <div class="rec-seg"><span data-recmode="hrv" class="${mode === "hrv" ? "on" : ""}">HRV</span><span data-recmode="stress" class="${mode === "stress" ? "on" : ""}">Stress</span></div>
+    <label class="rec-f"><span>${mode === "hrv" ? "HRV<small>ms · from sleep details</small>" : "Stress<small>average 1–99 · lower is calmer</small>"}</span><input type="number" inputmode="decimal" data-recf="${mode}" value="${escapeHTML(String(e[mode] ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>Resting heart rate<small>bpm</small></span><input type="number" inputmode="numeric" data-recf="rhr" value="${escapeHTML(String(e.rhr ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>Sleep score<small>0–100</small></span><input type="number" inputmode="numeric" data-recf="ss" value="${escapeHTML(String(e.ss ?? ""))}" placeholder="–"></label>
+    <div class="rec-f"><span>Sleep<small>from TROVES</small></span><em>${sm ? fmtSleep(sm) + " ✓" : `<span data-recsleep="1" class="rec-link">Log sleep ›</span>`}</em></div>
+    <div class="cb-btn" data-recx="1">Done</div>
+    ${recLog()[k] ? `<div class="hs-ed-del" data-recdel="1">Clear this morning</div>` : ""}
+  </div></div>`;
+  m.querySelectorAll("[data-recf]").forEach(x => x.addEventListener("change", () => {
+    const f = x.dataset.recf, v = recNum(x.value), rec = { ...(recLog()[k] || {}) };
+    if (v == null) delete rec[f]; else rec[f] = v;
+    if (f === "hrv") delete rec.stress; if (f === "stress") delete rec.hrv;
+    if (Object.keys(rec).length) recLog()[k] = rec; else delete recLog()[k];
+    scheduleSave(); recSheet(); recRefresh();
+  }));
+  m.querySelectorAll("[data-recmode]").forEach(x => x.addEventListener("click", () => {
+    const md = x.dataset.recmode; plannerData.settings.recMode = md;
+    // HRV وStress مقياسان مختلفان: تبديل النوع يمسح الرقم القديم لهذا الصباح فقط
+    const rec = recLog()[k]; if (rec && rec[md] == null) { delete rec.hrv; delete rec.stress; if (!Object.keys(rec).length) delete recLog()[k]; }
+    scheduleSave(); recSheet();
+  }));
+  m.querySelector("[data-recdel]")?.addEventListener("click", () => { delete recLog()[k]; scheduleSave(); recEditKey = null; recSheet(); recRefresh(); });
+  m.querySelector("[data-recsleep]")?.addEventListener("click", () => { recEditKey = null; recSheet(); openSleep(); setSleepDate(k); });
+  m.querySelectorAll("[data-recx]").forEach(x => x.addEventListener("click", ev => { if (ev.target !== x) return; m.querySelectorAll("[data-recf]").forEach(f => f.blur()); recEditKey = null; recSheet(); recRefresh(); }));
+}
+function recRefresh(){ try { renderBoxes(); } catch (e) {} if (app.tab === "year" && app.chamber === "cb-health") cbRender(); }
+
+// ============================================================
 // POLARIS — نجمة الشمال: لوحات الحياة الكبرى في مكان MY YEAR من الشريط (لا أيقونة سادسة)
 // مبادئها: لوحات مستقلة · لا بيانات مكررة (كل لوحة تقرأ من مصدرها نفسه) · قابلة للتوسع
 // (لوحة جديدة = إدخال واحد في POLARIS_BOARDS) · تقدّم محفوظ · مساحة هادئة غير مزدحمة
@@ -6844,12 +7000,20 @@ const CB_KINDS = [
   // بطاقات HEALTH الخاصة — لا تظهر في اختيار "بطاقة جديدة"
   { key: "weight", name: "Weight", preset: true }, { key: "eyes", name: "Eyes", preset: true },
   { key: "heart", name: "Heart", preset: true }, { key: "sleep", name: "Sleep", preset: true },
+  { key: "recovery", name: "Recovery", preset: true },
 ];
-const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep"]);
-const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes"]);
+const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep", "recovery"]);
+const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes", "recovery"]);
 const CB_EVERY = [["0", "No reminder"], ["30", "Monthly"], ["91", "Every 3 months"], ["182", "Every 6 months"], ["365", "Yearly"]];
 const cbKind = k => CB_KINDS.find(x => x.key === k) || CB_KINDS[0];
-const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); return plannerData.boards; };
+const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); if (loaded && !plannerData.boardsSeed?.recovery) seedRecovery(); return plannerData.boards; };
+// بطاقة Recovery تُضاف مرة واحدة إلى أعلى لوحة HEALTH (لمن لديه اللوحة من قبل)
+function seedRecovery(){
+  const b = plannerData.boards.find(x => x.id === "health");
+  if (!b) return; // اللوحة لم تُنشأ بعد — نعود في المرة القادمة
+  (plannerData.boardsSeed ??= {}).recovery = true;
+  if (b && !b.cards.some(c => c.kind === "recovery")) { b.cards.unshift({ id: "hrecovery", name: "Recovery", kind: "recovery", desc: "Morning check-in · HRV, resting heart rate & sleep" }); scheduleSave(); }
+}
 const cbFind = id => cbList().find(b => b.id === id);
 const cbSvg = (key, cls = "hs-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CB_ICONS[key] || CB_ICONS.star}</svg>`;
 let cb = { page: "board" }, cbSheet = null, cbShowArch = false, cbLastPage = "";
@@ -6966,6 +7130,7 @@ function cbRender(){
   q("[data-cbeye]", x => { const e = { id: hNewId("e"), type: x.dataset.cbeye, date: k, title: "", notes: "" }; cbOpenSheet({ type: "entry", id: e.id, fresh: e }); });
   q("[data-cbtest]", x => cbGo({ page: "test", card: c.id, test: x.dataset.cbtest }));
   q("[data-cbweigh]", () => openWeight());
+  q("[data-recopen]", x => openRecovery(x.dataset.recopen));
   q("[data-cbweek]", x => { weightKey = x.dataset.cbweek; renderWeight(); document.getElementById("weightOverlay").classList.add("open"); });
   q("[data-cbentry]", x => cbOpenSheet({ type: "entry", id: x.dataset.cbentry }));
   q("[data-cbtext]", x => { c.text = x.value; scheduleSave(); }, "input");
@@ -7166,6 +7331,7 @@ function cbSpecialStat(c, k){
   if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${l.value} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
   if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + l.high : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + l.low : ""} · ${hDate(l.date)}` : "Nothing yet"; }
   if (c.kind === "sleep") { const s = cbSleeps(k).filter(x => hDaysBetween(x.date, k) < 7); return s.length ? `avg ${fmtSleep(Math.round(s.reduce((a, x) => a + x.min, 0) / s.length), true)} · ${s.length} night${s.length > 1 ? "s" : ""}` : "Nothing this week"; }
+  if (c.kind === "recovery") { const r = recFor(k); return !r ? "No check-in today" : r.cal ? `Calibrating · ${r.n}/${REC_MIN}` : `<b style="color:${r.col}">${r.score}</b> · ${r.label}`; }
   return null;
 }
 function cbEyesNext(c, k){
@@ -7179,6 +7345,7 @@ function cbEyesNext(c, k){
 // صفحة البطاقة الخاصة
 function cbSpecialBody(c, k){
   let h = "";
+  if (c.kind === "recovery") return recCardBody(k);
   if (c.kind === "weight") {
     const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2);
     if (l) h += `<div class="cb-big"><b>${l.value}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
