@@ -1526,6 +1526,21 @@
   /* ---------- POLARIS ---------- */
   html[data-app] #yearView .yr-x.to-ch{ visibility:visible; width:auto; font-size:10.5px; letter-spacing:2px; }
   .ch-list{ display:flex; flex-direction:column; gap:14px; }
+  .voy-panel{ background:linear-gradient(#0c2645,#071a30); border-radius:22px; padding:16px 14px 18px; margin-bottom:14px; color:#ecf6f8; box-shadow:0 8px 24px rgba(7,26,48,.18); }
+  .voy-h{ text-align:center; margin-bottom:8px; }
+  .voy-h b{ display:block; font-family:'Amiri',serif; font-size:21px; font-weight:700; color:#ecf6f8; }
+  .voy-h i{ display:block; font-family:'Amiri',serif; font-size:13px; color:#a8c3d5; margin-top:2px; }
+  .voy-cabin{ margin:10px 4px 0; border-top:1px solid #234b75; padding-top:10px; }
+  .voy-ch{ display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.14em; color:#a8c3d5; text-transform:uppercase; margin-bottom:6px; }
+  .voy-ch span{ width:9px; height:9px; border-radius:50%; }
+  .voy-t{ display:flex; align-items:center; gap:10px; padding:8px 2px; font-family:'Amiri',serif; font-size:16px; border-bottom:1px dashed #234b75; cursor:pointer; }
+  .voy-t i{ width:18px; height:18px; border:1px solid #a8c3d5; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; color:#071a30; }
+  .voy-t.dn i{ background:#ffe2a6; border-color:#ffe2a6; }
+  .voy-t.dn{ color:#a8c3d5; }
+  .voy-t.none{ cursor:default; color:#a8c3d5; font-size:14px; }
+  .voy-month{ text-align:center; font-family:'Amiri',serif; font-size:14px; color:#ffe2a6; margin-top:10px; }
+  voyage-chart, voyage-arrival{ font-family:'Amiri',serif; font-size:14px; }
+  voyage-chart p, voyage-arrival p{ text-align:center; }
   .ch-card{ position:relative; background:var(--card); border:1px solid var(--card-line); border-radius:22px; overflow:hidden; cursor:pointer; animation:hsUp .35s ease-out both; transition:transform .15s; }
   .ch-card:active{ transform:scale(.985); }
   .ch-cover{ height:130px; background-size:cover; background-position:center; }
@@ -1960,6 +1975,7 @@
     </div>
   </div>
 
+<script src="voyage.js"></script>
 <script>
 // --- الثوابت الرئيسية ---
 const DB_NAME = 'WeeklyPlannerDB', DB_VERSION = 1, STORE_NAME = 'plannerStore', STORAGE_KEY = 'weekly_planner_data';
@@ -6992,6 +7008,11 @@ function recRefresh(){ recIcon(); try { renderBoxes(); } catch (e) {} if (app.ta
 // (لوحة جديدة = إدخال واحد في POLARIS_BOARDS) · تقدّم محفوظ · مساحة هادئة غير مزدحمة
 // ============================================================
 const POLARIS_BOARDS = [
+  { key: "voyage", name: "VOYAGE", sub: "The ship, the map & the island", view: "voyageView",
+    icon: `<path d="M12 3.5v12"/><path d="M12 4.5c-2.6 2.4-4.4 5.6-5 9.5h5"/><path d="M12 7c1.8 1.8 3 4.2 3.3 7H12"/><path d="M3.8 16h16.4l-2.2 3.6H6z"/>`,
+    line(k){ const c = voyCabins(k), lit = c.filter(x => x.done > 0).length, y = voyYear(k);
+      return `${lit}/${c.length} cabins lit today · ${Object.keys(y.days).length} days on the map`; },
+    render(){ renderVoyage(); } },
   { key: "year", name: "MY YEAR", sub: "Seasons · immersions · solstice", view: "yearView",
     icon: `<circle cx="12" cy="12" r="7.6"/><path d="M12 12V7.6M12 12l3 1.8"/><path d="M12 2.4v1.4M12 20.2v1.4M2.4 12h1.4M20.2 12h1.4"/>`,
     line(k){ const d = parseKey(k), md = plannerData.year?.[d.getFullYear()]?.months?.[d.getMonth() + 1];
@@ -7014,6 +7035,89 @@ const POLARIS_BOARDS = [
   // لوحة قادمة: تظهر بهدوء ولا تُفتح حتى تُبنى
   { key: "wealth", name: "WEALTH", sub: "Budget & more — the next board", soon: true },
 ];
+// ============================================================
+// VOYAGE — السفينة وخريطة العام والجزيرة (voyage.js) مربوطة ببيانات TROVES نفسها
+//  · نوافذ السفينة = الصناديق الخمسة، ونور كل نافذة = ما أُنجز من مهامها اليوم
+//  · نقاط الخريطة = عدد المهام المنجزة في كل يوم (dailyTasks)
+//  · النجوم = أيام اكتملت فيها كل Essentials ذات المربع
+//  · الكنوز = بطاقات Before it’s late ذات التاريخ، وتُفتح عند إنجازها
+//  · اسم الجزيرة في plannerData.voyage.names
+// ============================================================
+let voyBox = null, voyMonth = null;
+function voyEntries(boxKey, k){
+  return boxEntries(boxKey).filter(e => isScheduled(e, k) && !plannerData.dailyTasks[k]?.[e.id]?.deleted);
+}
+function voyCabins(k){
+  return BOXES.map(b => { const es = voyEntries(b.key, k), n = es.filter(e => plannerData.dailyTasks[k]?.[e.id]?.completed).length;
+    return { id: b.key, name: b.name, color: BOX_COLORS[b.key], icon: b.emoji, done: es.length ? n / es.length : 0, n, total: es.length }; });
+}
+function voyYear(k){
+  const year = +k.slice(0, 4), days = {}, milestones = [];
+  const ess = allTaskEntries().filter(e => taskMeta(e.id).layer === "essential" && !taskMeta(e.id).archived && !TRACKERS.has(e.id));
+  Object.keys(plannerData.dailyTasks || {}).filter(d => d.startsWith(year + "-") && d <= todayDateKey()).forEach(d => {
+    const day = plannerData.dailyTasks[d] || {};
+    const n = Object.values(day).filter(t => t?.completed && !t.deleted).length;
+    if (n) days[d] = n;
+    const need = ess.filter(e => isScheduled(e, d) && !day[e.id]?.deleted);
+    if (need.length && need.every(e => day[e.id]?.completed)) milestones.push(d);
+  });
+  const treasures = (plannerData.blt || []).filter(x => x.due).map(x => ({ date: x.due, title: x.text, opened: !!x.done }));
+  return { year, today: todayDateKey(), days, milestones, treasures, name: plannerData.voyage?.names?.[year] || "" };
+}
+function renderVoyage(){
+  const ov = document.getElementById("voyageView"); if (!ov) return;
+  const k = getViewingDateKey(), Y = voyYear(k), cabins = voyCabins(k), box = cabins.find(c => c.id === voyBox);
+  const mo = voyMonth && Y.days ? Object.keys(Y.days).filter(d => d.startsWith(voyMonth)) : [];
+  ov.innerHTML = `<div class="hs-in"><span class="hs-back" data-voyhub="1">‹ POLARIS</span>
+    <div class="voy-panel">
+      <div class="voy-h"><b>Today’s ship</b><i>${k === todayDateKey() ? "Each window is a box — it fills with light as you tick" : hDate(k)}</i></div>
+      <voyage-ship lang="en" id="voyShip"></voyage-ship>
+      <div class="voy-cabin" ${box ? "" : "hidden"}>${box ? `<div class="voy-ch"><span style="background:${box.color}"></span>${escapeHTML(box.name)} · ${box.n}/${box.total}</div>
+        ${voyEntries(box.id, k).map(e => { const dn = !!plannerData.dailyTasks[k]?.[e.id]?.completed;
+          return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${e.id}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : ""}</div>
+    </div>
+    <div class="voy-panel">
+      <div class="voy-h"><b>The map of ${Y.year}</b><i>A dot for each day with something done · a star when every essential was done · an ✕ for each Before it’s late</i></div>
+      <voyage-chart lang="en" id="voyChart"></voyage-chart>
+      ${voyMonth ? `<div class="voy-month">${MONTH_NAMES[+voyMonth.slice(5) - 1]} · ${mo.length} day${mo.length === 1 ? "" : "s"} with something done · ${Y.milestones.filter(d => d.startsWith(voyMonth)).length} ★</div>` : ""}
+    </div>
+    <div class="voy-panel">
+      <div class="voy-h"><b>Arrival</b><i>${Y.today >= Y.year + "-12-31" ? "" : "A preview — it opens by itself on December 31"}</i></div>
+      <voyage-arrival lang="en" id="voyArrival" preview></voyage-arrival>
+    </div>
+    <div class="hs-note">Everything here is read from your own boxes, tasks and Before it’s late — nothing is entered twice.</div></div>`;
+  ov.querySelector("#voyShip").data = { cabins };
+  ov.querySelector("#voyChart").data = Y;
+  ov.querySelector("#voyArrival").data = Y;
+  ov.querySelector("[data-voyhub]").addEventListener("click", () => openChamber(null));
+  ov.querySelector("#voyShip").addEventListener("cabin", e => { voyBox = e.detail.id; renderVoyageCabin(); });
+  // يحافظ على النافذة المختارة بعد إعادة الرسم
+  if (voyBox) { const i = cabins.findIndex(c => c.id === voyBox); ov.querySelector("#voyShip").shadowRoot?.querySelector(`[data-index="${i}"]`)?.dispatchEvent(new MouseEvent("click")); }
+  ov.querySelector("#voyChart").addEventListener("month", e => { voyMonth = voyMonth === e.detail.month ? null : e.detail.month; renderVoyage(); });
+  ov.querySelector("#voyArrival").addEventListener("name", e => { ((plannerData.voyage ??= {}).names ??= {})[e.detail.year] = e.detail.name; scheduleSave(); });
+  voyBindTasks();
+}
+function renderVoyageCabin(){
+  const ov = document.getElementById("voyageView"), k = getViewingDateKey(), box = voyCabins(k).find(c => c.id === voyBox), el = ov?.querySelector(".voy-cabin");
+  if (!el) return;
+  el.hidden = !box;
+  el.innerHTML = box ? `<div class="voy-ch"><span style="background:${box.color}"></span>${escapeHTML(box.name)} · ${box.n}/${box.total}</div>
+    ${voyEntries(box.id, k).map(e => { const dn = !!plannerData.dailyTasks[k]?.[e.id]?.completed;
+      return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${e.id}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : "";
+  voyBindTasks();
+}
+function voyBindTasks(){
+  const ov = document.getElementById("voyageView");
+  ov?.querySelectorAll("[data-voyt]").forEach(x => x.addEventListener("click", () => {
+    const k = getViewingDateKey(), t = getDayTask(x.dataset.voyt, k);
+    t.completed = !t.completed; scheduleSave();
+    try { updateTasksUI(); } catch (e) {}
+    ov.querySelector("#voyShip").data = { cabins: voyCabins(k) };
+    ov.querySelector("#voyChart").data = voyYear(k);
+    ov.querySelector("#voyArrival").data = voyYear(k);
+    renderVoyageCabin();
+  }));
+}
 // كل اللوحات: الثابتة، ثم ما أضافته يدويًا (plannerData.boards)، ثم القادمة
 const polarisList = () => [...POLARIS_BOARDS.filter(b => !b.soon), ...cbList().filter(b => !b.archived).map(cbBoardObj), ...POLARIS_BOARDS.filter(b => b.soon)];
 const polarisBoard = key => key && polarisList().find(b => b.key === key && !b.soon);
