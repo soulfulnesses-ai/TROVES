@@ -1,0 +1,11 @@
+{
+  "name": "TROVES",
+  "short_name": "TROVES",
+  "description": "Your life collection",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6d6e2",
+  "lang": "en"
+}

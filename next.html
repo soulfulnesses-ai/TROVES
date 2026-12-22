@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" id="appleIconLink">
 <link rel="icon" id="faviconLink">
+<link rel="manifest" href="manifest.webmanifest">
 <title>𐙚TROVES𐙚</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
@@ -8553,6 +8554,12 @@ buildAppShell();
   v.prepend(em);
 })();
 showTab("today"); // TROVES تُفتح دائمًا على يومك
+</script>
+<script>
+// يعمل بلا إنترنت: تسجيل الـ service worker (لا يلمس البيانات المحفوظة)
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
 </script>
 </body>
 </html>
