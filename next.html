@@ -510,6 +510,14 @@
   .rec-f input{ width:84px; border:0; border-bottom:1px solid var(--card-line); background:none; color:var(--ink); font-size:17px; text-align:center; padding:4px 0; }
   .rec-f em{ font-style:normal; font-size:13.5px; color:var(--ink-dim); }
   .rec-link{ color:var(--gold); cursor:pointer; }
+  .ba-hero{ display:flex; align-items:baseline; gap:12px; margin:4px 0 12px; }
+  .ba-hero b{ font-family:'Amiri',serif; font-size:50px; line-height:1; color:var(--ink); }
+  .ba-hero span{ font-size:12.5px; color:var(--ink-dim); }
+  .ba-hero i{ font-style:normal; font-weight:700; }
+  .ba-row em{ display:flex; align-items:center; gap:8px; }
+  .ba-bar{ display:inline-block; height:6px; border-radius:3px; }
+  .rec-days{ display:inline-flex; align-items:center; gap:10px; }
+  .rec-days i{ font-style:normal; font-size:17px; line-height:1; padding:2px 8px; margin:-4px 0; color:var(--ink-dim); cursor:pointer; }
   .rec-ed .cb-btn{ margin-top:14px; }
   .st-hero{ display:flex; align-items:flex-end; justify-content:space-between; margin:6px 0 10px; }
   .st-hero b{ display:block; font-family:'Amiri',serif; font-size:46px; line-height:1; color:#5c79a8; }
@@ -6814,7 +6822,7 @@ function recCardBody(k){
   let h = `<div class="rec-hero">
     <div class="rec-ring big" data-recopen="${k}">${recRing(r, 104, 8)}<small>RECOVERY</small></div>
     <div class="rec-say">${!r ? `<b>Morning check-in</b><span>Three numbers from Huawei Health — about twenty seconds.</span>`
-      : r.cal ? `<b>Calibrating · ${r.n}/${REC_MIN}</b><span>A few mornings to learn your own normal. Your score appears on day ${REC_MIN + 1}.</span>`
+      : r.cal ? `<b>Calibrating · ${r.n}/${REC_MIN}</b><span>A few mornings to learn your own normal. Add earlier mornings below to see your score sooner.</span>`
       : `<b>${r.label}</b><span>${escapeHTML(r.why)}</span><i>${r.line}</i>`}</div></div>`;
   if (e) h += `<div class="rec-mini">
       <div><b>${recNum(e.hrv) ?? recNum(e.stress) ?? "–"}</b>${recNum(e.hrv) != null ? "HRV ms" : recNum(e.stress) != null ? "Stress" : "HRV"}</div>
@@ -6822,16 +6830,19 @@ function recCardBody(k){
       <div><b>${recNum(e.ss) ?? "–"}</b>Sleep score</div>
       <div><b>${r?.sm ? fmtSleep(r.sm, true) : "–"}</b>Sleep</div></div>`;
   h += recSpark(k);
+  let gap = hAddDays(k, -1); while (recLog()[gap] && hDaysBetween(gap, k) < 30) gap = hAddDays(gap, -1);
   const days = Object.keys(recLog()).filter(d => d <= k).sort().reverse().slice(0, 30);
   h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-recopen="${k}"><span>+</span><span class="hs-addtx">${e ? "Edit this morning’s check-in" : "Morning check-in"}</span></div>
+    <div class="hs-add" data-recopen="${gap}"><span>+</span><span class="hs-addtx">Add an earlier morning · ${hDate(gap)}</span></div>
     ${days.map(d => { const x = recFor(d), v = recLog()[d];
       return `<div class="hs-room" data-recopen="${d}"><span>${hDate(d)}<span class="hs-meta">${[recNum(v.hrv) != null ? `HRV ${recNum(v.hrv)}` : recNum(v.stress) != null ? `Stress ${recNum(v.stress)}` : "", recNum(v.rhr) != null ? `${recNum(v.rhr)} bpm` : "", recNum(v.ss) != null ? `sleep ${recNum(v.ss)}` : ""].filter(Boolean).join(" · ")}</span></span><em>${!x ? "–" : x.cal ? "calibrating" : `<b style="color:${x.col}">${x.score}</b>`}</em></div>`; }).join("")}</div>
-    <div class="hs-note">Compared with your own last 14 mornings, never with anyone else. HRV (or Stress) weighs most, then resting heart rate and sleep. Green ≥ 67 · yellow 34–66 · rose ≤ 33. A gentle guide, not a medical measurement.</div>`;
+    <div class="hs-note">Compared with your own last 14 mornings, never with anyone else. HRV weighs most, then resting heart rate and sleep. Green ≥ 67 · yellow 34–66 · rose ≤ 33. A gentle guide, not a medical measurement.</div>`;
   return h;
 }
 // ---- STRAIN (0–21): جهد اليوم — حمل القلب في التمرين (TRIMP) + الخطوات
 const STRAIN_BLUE = "#5c79a8";
-function recMaxHr(){ const by = +(plannerData.settings.body?.birth || "").slice(0, 4); const age = by ? new Date().getFullYear() - by : 30; return Math.round(206 - .88 * age); }
+function recAge(k){ const b = plannerData.settings.body?.birth; return b ? hDaysBetween(b, k || todayDateKey()) / 365.25 : null; }
+function recMaxHr(){ const a = recAge(); return Math.round(206 - .88 * (a || 30)); }
 function strainFor(k){
   const e = recLog()[k]; if (!e) return null;
   const mn = recNum(e.exMin), hr = recNum(e.exHr), st = recNum(e.steps);
@@ -6862,18 +6873,78 @@ function strainCardBody(k){
     <div class="hs-note">Workout minutes and their average heart rate weigh most; steps add the everyday movement. Light under 10 · moderate 10–14 · high 14–18 · all out 18+. A gentle guide, not a medical measurement.</div>`;
   return h;
 }
+// ---- BODY AGE: تقدير للتحفيز من متوسط آخر ١٤ يومًا (ليس قياسًا طبيًا)
+// يبدأ من العمر الحقيقي ثم يضيف أو يطرح لكل عامل بحسب المعدلات المعروفة لعمرها.
+function bodyAgeFor(k){
+  const bd = plannerData.settings.body || {}, age = recAge(k);
+  if (age == null || age < 10) return null;
+  const win = []; for (let i = 0; i < 14; i++) win.push(hAddDays(k, -i));
+  const L = win.map(d => recLog()[d]).filter(Boolean);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const rhr = avg(L.map(e => recNum(e.rhr)).filter(v => v != null)), hrv = avg(L.map(e => recNum(e.hrv)).filter(v => v != null));
+  const nR = L.filter(e => recNum(e.rhr) != null).length;
+  if (nR < 7) return { need: true, n: nR };
+  const sl = avg(win.map(d => sleepMinutes(plannerData.sleepLog?.[d])).filter(Boolean));
+  const days = Math.max(7, hDaysBetween(Object.keys(recLog()).sort().find(d => d >= win[13]) || win[13], k) + 1);
+  const exMin = L.reduce((a, e) => a + (recNum(e.exMin) || 0), 0) / days * 7;
+  const steps = avg(L.map(e => recNum(e.steps)).filter(v => v != null));
+  const f = [], C = recClamp;
+  f.push(["Resting heart rate", `${Math.round(rhr)} bpm`, C((rhr - 62) * .25, -3, 4)]);
+  if (hrv != null) { const ex = 50 - .5 * (age - 25); f.push(["HRV", `${Math.round(hrv)} ms · typical ~${Math.round(ex)}`, C(4 * Math.log(ex / hrv), -2.5, 3)]); }
+  if (sl) { const h = sl / 60; f.push(["Sleep", fmtSleep(Math.round(sl), true) + " a night", h < 7 ? C((7 - h) * 1.2, 0, 3) : h > 9 ? C((h - 9) * .6, 0, 1.5) : -.5]); }
+  f.push(["Exercise", `${Math.round(exMin)} min a week`, exMin >= 300 ? -2.5 : exMin >= 150 ? -1.5 - (exMin - 150) / 150 : C(2 - exMin / 150 * 3.5, -1.5, 2)]);
+  if (steps != null) f.push(["Steps", `${Math.round(steps).toLocaleString("en-US")} a day`, steps >= 10000 ? -1 : steps >= 7500 ? -.5 : steps >= 5000 ? 0 : C((5000 - steps) / 2000, 0, 1.5)]);
+  const w = recNum(String(cbWeights().filter(x => x.date <= k).at(-1)?.value ?? "")), ht = recNum(bd.height);
+  if (w && ht) { const bmi = w / (ht / 100) ** 2; f.push(["BMI", bmi.toFixed(1), bmi < 18.5 ? 1 : bmi < 25 ? -.5 : bmi < 30 ? C((bmi - 25) * .3, 0, 1.5) : C(1.5 + (bmi - 30) * .3, 0, 3)]); }
+  const vo = recNum(bd.vo2);
+  if (vo) { const ex = 40 - .3 * (age - 25); f.push(["VO₂ max", `${vo} · typical ~${Math.round(ex)}`, C(-(vo - ex) * .35, -4, 4)]); }
+  const diff = f.reduce((a, x) => a + x[2], 0);
+  return { age: age + diff, real: age, diff, f };
+}
+function bodyAgeBody(k){
+  const a = bodyAgeFor(k);
+  let h = "";
+  if (!a) h += `<div class="hs-note">Add your birth date and height once — they stay on this phone.</div>`;
+  else if (a.need) h += `<div class="cb-big"><b>…</b><em>${a.n}/7 mornings with resting heart rate in the last 14 days</em></div><div class="hs-note">Body age needs about a week of morning check-ins.</div>`;
+  else {
+    const mx = Math.max(1, ...a.f.map(x => Math.abs(x[2])));
+    h += `<div class="ba-hero"><b>${a.age.toFixed(1)}</b><span>years · your age ${a.real.toFixed(1)} · <i style="color:${a.diff <= 0 ? "#5f9b72" : "#c9707f"}">${a.diff <= 0 ? "−" : "+"}${Math.abs(a.diff).toFixed(1)}</i></span></div>
+      <div class="hs-box">${a.f.map(x => `<div class="hs-room flat ba-row"><span>${x[0]}<span class="hs-meta">${escapeHTML(x[1])}</span></span><em><i class="ba-bar" style="width:${Math.abs(x[2]) / mx * 46}px;background:${x[2] <= 0 ? "#7fae8f" : "#d79aa9"}"></i><b>${Math.abs(x[2]) < .05 ? "" : x[2] < 0 ? "−" : "+"}${Math.abs(x[2]).toFixed(1)}</b></em></div>`).join("")}</div>
+      <div class="hs-note">Green makes it younger, rose makes it older. Based on your last 14 days, so it moves slowly.</div>`;
+  }
+  const bd = plannerData.settings.body || {};
+  h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-bodyset="1"><span>✎</span><span class="hs-addtx">About you${bd.birth ? ` · ${bd.height ? bd.height + " cm" : "no height"}${bd.vo2 ? " · VO₂ " + bd.vo2 : ""}` : ""}</span></div></div>
+    <div class="hs-note">An estimate for motivation — not a medical measurement. From resting heart rate, HRV, sleep, exercise, steps, BMI (weight from your Weight log) and VO₂ max if your watch shows it.</div>`;
+  return h;
+}
+function bodySheet(open){
+  let m = document.getElementById("bodySheet");
+  if (!open) { m?.remove(); return; }
+  if (!m) { m = document.createElement("div"); m.id = "bodySheet"; document.body.appendChild(m); }
+  const bd = plannerData.settings.body || {};
+  m.innerHTML = `<div class="hs-ed-ov" data-bdx="1"><div class="hs-ed rec-ed"><div class="hs-ed-top"><span class="hs-no">ABOUT YOU</span><span class="hs-x" data-bdx="1">✕</span></div>
+    <label class="rec-f"><span>Birth date<small>stays on this phone</small></span><input type="date" class="hs-date" data-bdf="birth" value="${escapeHTML(bd.birth || "")}" style="width:150px"></label>
+    <label class="rec-f"><span>Height<small>cm</small></span><input type="number" inputmode="numeric" data-bdf="height" value="${escapeHTML(String(bd.height ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>VO₂ max<small>optional · Huawei Health, after outdoor runs</small></span><input type="number" inputmode="decimal" data-bdf="vo2" value="${escapeHTML(String(bd.vo2 ?? ""))}" placeholder="–"></label>
+    <div class="cb-btn" data-bdx="1">Done</div></div></div>`;
+  m.querySelectorAll("[data-bdf]").forEach(x => x.addEventListener("change", () => {
+    const b = { ...(plannerData.settings.body || {}) }, f = x.dataset.bdf, v = f === "birth" ? x.value : recNum(x.value);
+    if (v) b[f] = v; else delete b[f];
+    plannerData.settings.body = b; scheduleSave(); recRefresh();
+  }));
+  m.querySelectorAll("[data-bdx]").forEach(x => x.addEventListener("click", ev => { if (ev.target !== x) return; m.querySelectorAll("[data-bdf]").forEach(f => f.blur()); bodySheet(false); recRefresh(); }));
+}
 let recEditKey = null;
 function openRecovery(k){ recEditKey = k || getViewingDateKey(); recSheet(); }
 function recSheet(){
   let m = document.getElementById("recSheet");
   if (!recEditKey) { m?.remove(); return; }
   if (!m) { m = document.createElement("div"); m.id = "recSheet"; document.body.appendChild(m); }
-  const k = recEditKey, e = recLog()[k] || {}, mode = e.stress != null && e.hrv == null ? "stress" : (plannerData.settings.recMode || "hrv");
+  const k = recEditKey, e = recLog()[k] || {}, today = todayDateKey();
   const r = recFor(k), sm = sleepMinutes(plannerData.sleepLog?.[k]);
-  m.innerHTML = `<div class="hs-ed-ov" data-recx="1"><div class="hs-ed rec-ed"><div class="hs-ed-top"><span class="hs-no">MORNING CHECK-IN · ${hDate(k).toUpperCase()}</span><span class="hs-x" data-recx="1">✕</span></div>
+  m.innerHTML = `<div class="hs-ed-ov" data-recx="1"><div class="hs-ed rec-ed"><div class="hs-ed-top"><span class="hs-no rec-days"><i data-recday="-1">‹</i>${k === today ? "TODAY" : hDate(k).toUpperCase()}${k < today ? `<i data-recday="1">›</i>` : ""}</span><span class="hs-x" data-recx="1">✕</span></div>
     <div class="rec-hero sm"><div class="rec-ring">${recRing(r, 64, 6)}</div><div class="rec-say">${!r ? `<b>From Huawei Health</b><span>Type this morning’s numbers.</span>` : r.cal ? `<b>Calibrating · ${r.n}/${REC_MIN}</b><span>Learning your normal.</span>` : `<b style="color:${r.col}">${r.label}</b><span>${r.line}</span>`}</div></div>
-    <div class="rec-seg"><span data-recmode="hrv" class="${mode === "hrv" ? "on" : ""}">HRV</span><span data-recmode="stress" class="${mode === "stress" ? "on" : ""}">Stress</span></div>
-    <label class="rec-f"><span>${mode === "hrv" ? "HRV<small>ms · from sleep details</small>" : "Stress<small>average 1–99 · lower is calmer</small>"}</span><input type="number" inputmode="decimal" data-recf="${mode}" value="${escapeHTML(String(e[mode] ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>HRV<small>ms · from sleep details</small></span><input type="number" inputmode="decimal" data-recf="hrv" value="${escapeHTML(String(e.hrv ?? ""))}" placeholder="–"></label>
     <label class="rec-f"><span>Resting heart rate<small>bpm</small></span><input type="number" inputmode="numeric" data-recf="rhr" value="${escapeHTML(String(e.rhr ?? ""))}" placeholder="–"></label>
     <label class="rec-f"><span>Sleep score<small>0–100</small></span><input type="number" inputmode="numeric" data-recf="ss" value="${escapeHTML(String(e.ss ?? ""))}" placeholder="–"></label>
     <div class="rec-f"><span>Sleep<small>from TROVES</small></span><em>${sm ? fmtSleep(sm) + " ✓" : `<span data-recsleep="1" class="rec-link">Log sleep ›</span>`}</em></div>
@@ -6887,16 +6958,10 @@ function recSheet(){
   m.querySelectorAll("[data-recf]").forEach(x => x.addEventListener("change", () => {
     const f = x.dataset.recf, v = recNum(x.value), rec = { ...(recLog()[k] || {}) };
     if (v == null) delete rec[f]; else rec[f] = v;
-    if (f === "hrv") delete rec.stress; if (f === "stress") delete rec.hrv;
     if (Object.keys(rec).length) recLog()[k] = rec; else delete recLog()[k];
     scheduleSave(); recSheet(); recRefresh();
   }));
-  m.querySelectorAll("[data-recmode]").forEach(x => x.addEventListener("click", () => {
-    const md = x.dataset.recmode; plannerData.settings.recMode = md;
-    // HRV وStress مقياسان مختلفان: تبديل النوع يمسح الرقم القديم لهذا الصباح فقط
-    const rec = recLog()[k]; if (rec && rec[md] == null) { delete rec.hrv; delete rec.stress; if (!Object.keys(rec).length) delete recLog()[k]; }
-    scheduleSave(); recSheet();
-  }));
+  m.querySelectorAll("[data-recday]").forEach(x => x.addEventListener("click", () => { m.querySelectorAll("[data-recf]").forEach(f => f.blur()); const n = hAddDays(k, +x.dataset.recday); if (n <= today) { recEditKey = n; recSheet(); recRefresh(); } }));
   m.querySelector("[data-recdel]")?.addEventListener("click", () => { delete recLog()[k]; scheduleSave(); recEditKey = null; recSheet(); recRefresh(); });
   m.querySelector("[data-recsleep]")?.addEventListener("click", () => { recEditKey = null; recSheet(); openSleep(); setSleepDate(k); });
   m.querySelectorAll("[data-recx]").forEach(x => x.addEventListener("click", ev => { if (ev.target !== x) return; m.querySelectorAll("[data-recf]").forEach(f => f.blur()); recEditKey = null; recSheet(); recRefresh(); }));
@@ -7048,13 +7113,13 @@ const CB_KINDS = [
   // بطاقات HEALTH الخاصة — لا تظهر في اختيار "بطاقة جديدة"
   { key: "weight", name: "Weight", preset: true }, { key: "eyes", name: "Eyes", preset: true },
   { key: "heart", name: "Heart", preset: true }, { key: "sleep", name: "Sleep", preset: true },
-  { key: "recovery", name: "Recovery", preset: true }, { key: "strain", name: "Strain", preset: true },
+  { key: "recovery", name: "Recovery", preset: true }, { key: "strain", name: "Strain", preset: true }, { key: "bodyage", name: "Body age", preset: true },
 ];
-const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep", "recovery", "strain"]);
-const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes", "recovery", "strain"]);
+const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep", "recovery", "strain", "bodyage"]);
+const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes", "recovery", "strain", "bodyage"]);
 const CB_EVERY = [["0", "No reminder"], ["30", "Monthly"], ["91", "Every 3 months"], ["182", "Every 6 months"], ["365", "Yearly"]];
 const cbKind = k => CB_KINDS.find(x => x.key === k) || CB_KINDS[0];
-const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); if (loaded && (!plannerData.boardsSeed?.recovery || !plannerData.boardsSeed?.strain)) seedRecovery(); return plannerData.boards; };
+const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); if (loaded && (!plannerData.boardsSeed?.recovery || !plannerData.boardsSeed?.strain || !plannerData.boardsSeed?.bodyage)) seedRecovery(); return plannerData.boards; };
 // بطاقة Recovery تُضاف مرة واحدة إلى أعلى لوحة HEALTH (لمن لديه اللوحة من قبل)
 function seedRecovery(){
   const b = plannerData.boards.find(x => x.id === "health");
@@ -7062,6 +7127,7 @@ function seedRecovery(){
   const sd = (plannerData.boardsSeed ??= {});
   if (!sd.recovery) { sd.recovery = true; if (!b.cards.some(c => c.kind === "recovery")) { b.cards.unshift({ id: "hrecovery", name: "Recovery", kind: "recovery", desc: "Morning check-in · HRV, resting heart rate & sleep" }); scheduleSave(); } }
   if (!sd.strain) { sd.strain = true; if (!b.cards.some(c => c.kind === "strain")) { const i = b.cards.findIndex(c => c.kind === "recovery"); b.cards.splice(i + 1, 0, { id: "hstrain", name: "Strain", kind: "strain", desc: "Daily effort · workouts & steps" }); scheduleSave(); } }
+  if (!sd.bodyage) { sd.bodyage = true; if (!b.cards.some(c => c.kind === "bodyage")) { const i = b.cards.findIndex(c => c.kind === "strain"); b.cards.splice(i + 1, 0, { id: "hbodyage", name: "Body age", kind: "bodyage", desc: "An estimate for motivation" }); scheduleSave(); } }
 }
 const cbFind = id => cbList().find(b => b.id === id);
 const cbSvg = (key, cls = "hs-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CB_ICONS[key] || CB_ICONS.star}</svg>`;
@@ -7180,6 +7246,7 @@ function cbRender(){
   q("[data-cbtest]", x => cbGo({ page: "test", card: c.id, test: x.dataset.cbtest }));
   q("[data-cbweigh]", () => openWeight());
   q("[data-recopen]", x => openRecovery(x.dataset.recopen));
+  q("[data-bodyset]", () => bodySheet(true));
   q("[data-cbweek]", x => { weightKey = x.dataset.cbweek; renderWeight(); document.getElementById("weightOverlay").classList.add("open"); });
   q("[data-cbentry]", x => cbOpenSheet({ type: "entry", id: x.dataset.cbentry }));
   q("[data-cbtext]", x => { c.text = x.value; scheduleSave(); }, "input");
@@ -7380,6 +7447,7 @@ function cbSpecialStat(c, k){
   if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${l.value} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
   if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + l.high : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + l.low : ""} · ${hDate(l.date)}` : "Nothing yet"; }
   if (c.kind === "sleep") { const s = cbSleeps(k).filter(x => hDaysBetween(x.date, k) < 7); return s.length ? `avg ${fmtSleep(Math.round(s.reduce((a, x) => a + x.min, 0) / s.length), true)} · ${s.length} night${s.length > 1 ? "s" : ""}` : "Nothing this week"; }
+  if (c.kind === "bodyage") { const a = bodyAgeFor(k); return !a ? "Add your birth date" : a.need ? "Needs a week of mornings" : `<b>${a.age.toFixed(1)}</b> · ${a.diff <= 0 ? "" : "+"}${a.diff.toFixed(1)} yrs`; }
   if (c.kind === "strain") { const t = strainFor(k); return t ? `<b style="color:#5c79a8">${t.v.toFixed(1)}</b> · ${t.label}` : "Nothing today"; }
   if (c.kind === "recovery") { const r = recFor(k); return !r ? "No check-in today" : r.cal ? `Calibrating · ${r.n}/${REC_MIN}` : `<b style="color:${r.col}">${r.score}</b> · ${r.label}`; }
   return null;
@@ -7397,6 +7465,7 @@ function cbSpecialBody(c, k){
   let h = "";
   if (c.kind === "recovery") return recCardBody(k);
   if (c.kind === "strain") return strainCardBody(k);
+  if (c.kind === "bodyage") return bodyAgeBody(k);
   if (c.kind === "weight") {
     const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2);
     if (l) h += `<div class="cb-big"><b>${l.value}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
