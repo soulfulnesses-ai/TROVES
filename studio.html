@@ -511,6 +511,17 @@
   .rec-f em{ font-style:normal; font-size:13.5px; color:var(--ink-dim); }
   .rec-link{ color:var(--gold); cursor:pointer; }
   .rec-ed .cb-btn{ margin-top:14px; }
+  .st-hero{ display:flex; align-items:flex-end; justify-content:space-between; margin:6px 0 10px; }
+  .st-hero b{ display:block; font-family:'Amiri',serif; font-size:46px; line-height:1; color:#5c79a8; }
+  .st-hero span{ font-size:13px; color:var(--ink-dim); }
+  .st-hero em{ font-style:normal; font-size:11px; color:var(--ink-faint); letter-spacing:.1em; }
+  .st-bar{ position:relative; height:9px; border-radius:5px; background:var(--card-line); overflow:hidden; }
+  .st-bar .st-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:linear-gradient(90deg,#a9bbdc,#5c79a8); }
+  .st-bar .st-tg{ position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, rgba(92,121,168,.22) 0 3px, transparent 3px 6px); }
+  .st-week{ display:grid; grid-template-columns:repeat(14, minmax(0,1fr)); gap:4px; height:70px; margin-top:12px; align-items:end; }
+  .st-week div{ height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; }
+  .st-week i{ display:block; width:100%; max-height:52px; border-radius:3px 3px 1px 1px; background:#8ea3c9; }
+  .st-week span{ font-size:8.5px; color:var(--ink-faint); }
   .anchor-plaque.ap-ess{ cursor:pointer; -webkit-tap-highlight-color:transparent; box-sizing:border-box; width:min(250px, 72%); height:70px; border-radius:14px; margin:0 auto 2px; box-shadow:0 2px 10px rgba(26,44,71,.08); }
   .anchor-plaque{ position:relative; width:100%; margin:0 auto; overflow:hidden; border:1px solid var(--card-line);
     background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #c9d6e8 8%), var(--card)); transition:opacity .25s; }
@@ -6818,6 +6829,39 @@ function recCardBody(k){
     <div class="hs-note">Compared with your own last 14 mornings, never with anyone else. HRV (or Stress) weighs most, then resting heart rate and sleep. Green ≥ 67 · yellow 34–66 · rose ≤ 33. A gentle guide, not a medical measurement.</div>`;
   return h;
 }
+// ---- STRAIN (0–21): جهد اليوم — حمل القلب في التمرين (TRIMP) + الخطوات
+const STRAIN_BLUE = "#5c79a8";
+function recMaxHr(){ const by = +(plannerData.settings.body?.birth || "").slice(0, 4); const age = by ? new Date().getFullYear() - by : 30; return Math.round(206 - .88 * age); }
+function strainFor(k){
+  const e = recLog()[k]; if (!e) return null;
+  const mn = recNum(e.exMin), hr = recNum(e.exHr), st = recNum(e.steps);
+  if (mn == null && st == null) return null;
+  const prevR = Object.keys(recLog()).filter(d => d <= k).sort().slice(-14).map(d => recNum(recLog()[d].rhr)).filter(v => v != null);
+  const rest = recNum(e.rhr) ?? (prevR.length ? prevR.reduce((a, b) => a + b, 0) / prevR.length : 60), max = recMaxHr();
+  let trimp = 0;
+  if (mn != null) { const hrr = recClamp(((hr ?? rest + .45 * (max - rest)) - rest) / (max - rest), .05, 1); trimp = mn * hrr * .86 * Math.exp(1.67 * hrr); }
+  const load = trimp + (st != null ? st / 400 : 0);
+  const v = Math.round(21 * (1 - Math.exp(-load / 70)) * 10) / 10;
+  const lv = v >= 18 ? 3 : v >= 14 ? 2 : v >= 10 ? 1 : 0;
+  return { v, mn, hr, st, label: ["Light", "Moderate", "High", "All out"][lv] };
+}
+// الجهد المناسب حسب Recovery الصباح
+const strainTarget = r => !r || r.cal ? null : [[14, 18], [10, 14], [0, 10]][r.zone];
+function strainBar(v, tg){
+  return `<div class="st-bar">${tg ? `<i class="st-tg" style="left:${tg[0] / 21 * 100}%;width:${(tg[1] - tg[0]) / 21 * 100}%"></i>` : ""}<i class="st-fill" style="width:${Math.min(100, (v || 0) / 21 * 100)}%"></i></div>`;
+}
+function strainCardBody(k){
+  const t = strainFor(k), r = recFor(k), tg = strainTarget(r);
+  let h = `<div class="st-hero"><div><b>${t ? t.v.toFixed(1) : "–"}</b><span>${t ? t.label : "Nothing logged today"}</span></div><em>0 – 21</em></div>${strainBar(t?.v, tg)}`;
+  h += `<div class="hs-note" style="margin-top:6px">${tg ? `Recovery ${r.score} · a good effort today is <b>${tg[0]}–${tg[1]}</b>.` : "Your morning Recovery suggests how much effort suits the day."}</div>`;
+  const days = []; for (let i = 13; i >= 0; i--) { const d = hAddDays(k, -i); days.push([d, strainFor(d)]); }
+  if (days.some(x => x[1])) h += `<div class="st-week">${days.map(([d, x]) => `<div title="${hDate(d)}"><i style="height:${x ? Math.max(4, x.v / 21 * 100) : 0}%"></i><span>${parseKey(d).getDate()}</span></div>`).join("")}</div>`;
+  const list = Object.keys(recLog()).filter(d => d <= k && strainFor(d)).sort().reverse().slice(0, 30);
+  h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-recopen="${k}"><span>+</span><span class="hs-addtx">Log today’s effort</span></div>
+    ${list.map(d => { const x = strainFor(d); return `<div class="hs-room" data-recopen="${d}"><span>${hDate(d)}<span class="hs-meta">${[x.mn != null ? `${x.mn} min${x.hr != null ? ` · ${x.hr} bpm` : ""}` : "", x.st != null ? `${x.st.toLocaleString("en-US")} steps` : ""].filter(Boolean).join(" · ")}</span></span><em><b style="color:${STRAIN_BLUE}">${x.v.toFixed(1)}</b></em></div>`; }).join("")}</div>
+    <div class="hs-note">Workout minutes and their average heart rate weigh most; steps add the everyday movement. Light under 10 · moderate 10–14 · high 14–18 · all out 18+. A gentle guide, not a medical measurement.</div>`;
+  return h;
+}
 let recEditKey = null;
 function openRecovery(k){ recEditKey = k || getViewingDateKey(); recSheet(); }
 function recSheet(){
@@ -6833,6 +6877,10 @@ function recSheet(){
     <label class="rec-f"><span>Resting heart rate<small>bpm</small></span><input type="number" inputmode="numeric" data-recf="rhr" value="${escapeHTML(String(e.rhr ?? ""))}" placeholder="–"></label>
     <label class="rec-f"><span>Sleep score<small>0–100</small></span><input type="number" inputmode="numeric" data-recf="ss" value="${escapeHTML(String(e.ss ?? ""))}" placeholder="–"></label>
     <div class="rec-f"><span>Sleep<small>from TROVES</small></span><em>${sm ? fmtSleep(sm) + " ✓" : `<span data-recsleep="1" class="rec-link">Log sleep ›</span>`}</em></div>
+    <div class="hs-ed-lb" style="margin-top:16px">TODAY’S EFFORT${(t => t ? ` · <b style="color:${STRAIN_BLUE}">STRAIN ${t.v.toFixed(1)}</b>` : "")(strainFor(k))}</div>
+    <label class="rec-f"><span>Workout<small>minutes · all workouts together</small></span><input type="number" inputmode="numeric" data-recf="exMin" value="${escapeHTML(String(e.exMin ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>Average heart rate<small>bpm · during the workout</small></span><input type="number" inputmode="numeric" data-recf="exHr" value="${escapeHTML(String(e.exHr ?? ""))}" placeholder="–"></label>
+    <label class="rec-f"><span>Steps<small>the whole day</small></span><input type="number" inputmode="numeric" data-recf="steps" value="${escapeHTML(String(e.steps ?? ""))}" placeholder="–"></label>
     <div class="cb-btn" data-recx="1">Done</div>
     ${recLog()[k] ? `<div class="hs-ed-del" data-recdel="1">Clear this morning</div>` : ""}
   </div></div>`;
@@ -7000,19 +7048,20 @@ const CB_KINDS = [
   // بطاقات HEALTH الخاصة — لا تظهر في اختيار "بطاقة جديدة"
   { key: "weight", name: "Weight", preset: true }, { key: "eyes", name: "Eyes", preset: true },
   { key: "heart", name: "Heart", preset: true }, { key: "sleep", name: "Sleep", preset: true },
-  { key: "recovery", name: "Recovery", preset: true },
+  { key: "recovery", name: "Recovery", preset: true }, { key: "strain", name: "Strain", preset: true },
 ];
-const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep", "recovery"]);
-const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes", "recovery"]);
+const CB_NO_EVERY = new Set(["note", "weight", "heart", "sleep", "recovery", "strain"]);
+const CB_SPECIAL = new Set(["weight", "heart", "sleep", "labs", "eyes", "recovery", "strain"]);
 const CB_EVERY = [["0", "No reminder"], ["30", "Monthly"], ["91", "Every 3 months"], ["182", "Every 6 months"], ["365", "Yearly"]];
 const cbKind = k => CB_KINDS.find(x => x.key === k) || CB_KINDS[0];
-const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); if (loaded && !plannerData.boardsSeed?.recovery) seedRecovery(); return plannerData.boards; };
+const cbList = () => { plannerData.boards ??= []; if (loaded && !plannerData.boardsSeed?.health) seedHealth(); if (loaded && (!plannerData.boardsSeed?.recovery || !plannerData.boardsSeed?.strain)) seedRecovery(); return plannerData.boards; };
 // بطاقة Recovery تُضاف مرة واحدة إلى أعلى لوحة HEALTH (لمن لديه اللوحة من قبل)
 function seedRecovery(){
   const b = plannerData.boards.find(x => x.id === "health");
   if (!b) return; // اللوحة لم تُنشأ بعد — نعود في المرة القادمة
-  (plannerData.boardsSeed ??= {}).recovery = true;
-  if (b && !b.cards.some(c => c.kind === "recovery")) { b.cards.unshift({ id: "hrecovery", name: "Recovery", kind: "recovery", desc: "Morning check-in · HRV, resting heart rate & sleep" }); scheduleSave(); }
+  const sd = (plannerData.boardsSeed ??= {});
+  if (!sd.recovery) { sd.recovery = true; if (!b.cards.some(c => c.kind === "recovery")) { b.cards.unshift({ id: "hrecovery", name: "Recovery", kind: "recovery", desc: "Morning check-in · HRV, resting heart rate & sleep" }); scheduleSave(); } }
+  if (!sd.strain) { sd.strain = true; if (!b.cards.some(c => c.kind === "strain")) { const i = b.cards.findIndex(c => c.kind === "recovery"); b.cards.splice(i + 1, 0, { id: "hstrain", name: "Strain", kind: "strain", desc: "Daily effort · workouts & steps" }); scheduleSave(); } }
 }
 const cbFind = id => cbList().find(b => b.id === id);
 const cbSvg = (key, cls = "hs-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CB_ICONS[key] || CB_ICONS.star}</svg>`;
@@ -7331,6 +7380,7 @@ function cbSpecialStat(c, k){
   if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${l.value} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
   if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + l.high : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + l.low : ""} · ${hDate(l.date)}` : "Nothing yet"; }
   if (c.kind === "sleep") { const s = cbSleeps(k).filter(x => hDaysBetween(x.date, k) < 7); return s.length ? `avg ${fmtSleep(Math.round(s.reduce((a, x) => a + x.min, 0) / s.length), true)} · ${s.length} night${s.length > 1 ? "s" : ""}` : "Nothing this week"; }
+  if (c.kind === "strain") { const t = strainFor(k); return t ? `<b style="color:#5c79a8">${t.v.toFixed(1)}</b> · ${t.label}` : "Nothing today"; }
   if (c.kind === "recovery") { const r = recFor(k); return !r ? "No check-in today" : r.cal ? `Calibrating · ${r.n}/${REC_MIN}` : `<b style="color:${r.col}">${r.score}</b> · ${r.label}`; }
   return null;
 }
@@ -7346,6 +7396,7 @@ function cbEyesNext(c, k){
 function cbSpecialBody(c, k){
   let h = "";
   if (c.kind === "recovery") return recCardBody(k);
+  if (c.kind === "strain") return strainCardBody(k);
   if (c.kind === "weight") {
     const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2);
     if (l) h += `<div class="cb-big"><b>${l.value}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
