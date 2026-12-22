@@ -751,6 +751,11 @@
   .note-head .title.hb{ flex:0 1 auto; }
   .hb-ico{ margin-right:auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; color:var(--ink-faint); cursor:pointer; }
   .hb-ico[hidden]{ display:none; }
+  .hb-ico.rec-ico{ margin-left:-8px; }
+  #recSheet .hs-ed-ov, #bodySheet .hs-ed-ov{ z-index:60; }
+  .hb-ico:has(+ .rec-ico:not([hidden])){ margin-right:0; }
+  .rec-ico:not([hidden]){ margin-right:auto; }
+  .rec-ico .rec-num{ font-size:9.5px; font-family:inherit; font-weight:600; color:var(--ink-dim); }
   .note-close{ font-size:15px; color:var(--ink-faint); cursor:pointer; padding:4px 8px; }
   .export-copy-btn{
     margin-top:12px; text-align:center; font-weight:700; font-size:13px;
@@ -1933,6 +1938,7 @@
         <span class="note-close" id="adhkarBack" style="display:none;">‹</span>
         <span class="title" id="adhkarTitle">Rosary</span>
         <span class="hb-ico" id="adhkarBoard" title="Health" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10z"/></svg></span>
+        <span class="hb-ico rec-ring rec-ico" id="adhkarRec" title="Recovery" hidden></span>
         <span class="note-close" id="adhkarNoteBtn" title="ملاحظة">✎</span>
         <span class="note-close" id="adhkarClose">✕</span>
       </div>
@@ -3749,6 +3755,7 @@ function openSublist(listId, nested = false){
   // رابط لوحة (Health): أيقونة صغيرة بجانب العنوان بدل سطر في القائمة
   const hb = SUBLISTS[listId].items.some(i => i.opens?.startsWith("board:"));
   document.getElementById("adhkarBoard").hidden = !hb;
+  document.getElementById("adhkarRec").hidden = !hb; if (hb) recIcon();
   document.getElementById("adhkarTitle").classList.toggle("hb", hb);
   document.getElementById("adhkarOverlay").classList.add("open");
   renderAdhkarList();
@@ -3954,6 +3961,7 @@ function renderAdhkarList(){
 
 document.getElementById("adhkarClose").addEventListener("click", closeAdhkarTracker);
 document.getElementById("adhkarBoard").addEventListener("click", () => { closeAdhkarTracker(); openHealthBoard(); });
+document.getElementById("adhkarRec").addEventListener("click", () => openRecovery(getViewingDateKey()));
 document.getElementById("adhkarOverlay").addEventListener("click", (e) => {
   if (e.target.id === "adhkarOverlay") closeAdhkarTracker();
 });
@@ -6242,13 +6250,7 @@ function renderWeeklyFocus(){
     c.classList.add("ap-ess"); c.classList.toggle("shut", !essOpen); c.title = "Essentials";
     // لمسة على المرساة: تُخفي المهام الأساسية أو تُظهرها
     c.addEventListener("click", () => { plannerData.ui.collOpen.essential = !essOpen; scheduleSave(); updateTasksUI(); });
-    // دائرة Recovery الصغيرة بجانب المرساة: لمسة = الإدخال الصباحي
-    const row = document.createElement("div"); row.className = "ap-row";
-    const ring = document.createElement("div"); ring.className = "rec-ring today"; ring.title = "Recovery";
-    ring.innerHTML = recRing(recFor(k), 46, 4);
-    ring.addEventListener("click", () => openRecovery(k));
-    row.append(c, ring);
-    wrap.appendChild(row);
+    wrap.appendChild(c);
   }
   // اسم اليوم ومهام صندوقه: في الأسفل بعد الأساسيات
   const dayPart = () => {
@@ -6966,7 +6968,9 @@ function recSheet(){
   m.querySelector("[data-recsleep]")?.addEventListener("click", () => { recEditKey = null; recSheet(); openSleep(); setSleepDate(k); });
   m.querySelectorAll("[data-recx]").forEach(x => x.addEventListener("click", ev => { if (ev.target !== x) return; m.querySelectorAll("[data-recf]").forEach(f => f.blur()); recEditKey = null; recSheet(); recRefresh(); }));
 }
-function recRefresh(){ try { renderBoxes(); } catch (e) {} if (app.tab === "year" && app.chamber === "cb-health") cbRender(); }
+// أيقونة Recovery الصغيرة داخل Wellbeing بجانب القلب
+function recIcon(){ const el = document.getElementById("adhkarRec"); if (el) el.innerHTML = recRing(recFor(getViewingDateKey()), 24, 2.4); }
+function recRefresh(){ recIcon(); try { renderBoxes(); } catch (e) {} if (app.tab === "year" && app.chamber === "cb-health") cbRender(); }
 
 // ============================================================
 // POLARIS — نجمة الشمال: لوحات الحياة الكبرى في مكان MY YEAR من الشريط (لا أيقونة سادسة)
