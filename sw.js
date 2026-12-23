@@ -1,11 +1,11 @@
 // TROVES — service worker: يجعل التطبيق يعمل بلا إنترنت
 // الصفحة: من الشبكة أولًا (كي تصل التحديثات فورًا)، ومن النسخة المحفوظة عند انقطاع الإنترنت.
 // الخطوط: من النسخة المحفوظة أولًا. البيانات نفسها لا تمر من هنا أبدًا (IndexedDB / localStorage).
-const CACHE = "troves-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE = "troves-v2";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./voyage.js"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -20,7 +20,7 @@ function networkFirst(req){
   return new Promise(resolve => {
     let done = false;
     const fromCache = () => caches.match(req, { ignoreSearch: true })
-      .then(r => r || caches.match("./index.html"));
+      .then(r => r || (req.mode === "navigate" ? caches.match("./index.html") : undefined)); // الصفحة البديلة للتنقل فقط، لا للملفات
     const timer = setTimeout(() => {
       fromCache().then(r => { if (r && !done) { done = true; resolve(r); } });
     }, 4000);
@@ -57,7 +57,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith(".js")) {
     e.respondWith(networkFirst(req));
     return;
   }

@@ -2,7 +2,10 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cAD20HNqqDZM2xBtDjqKpIJ0F/iuVTJge+5JzGlwFXs=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TROVES">
@@ -2080,7 +2083,7 @@ const LAYER_ICONS = {
   dream:     `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="9.2" r="5.2"/><circle cx="6.8" cy="9.2" r="2.8"/><circle cx="6.8" cy="9.2" r=".7" fill="currentColor"/><path d="M7 9L14 2" stroke-linecap="round"/><path d="M11.6 1.8L14 2l.2 2.4M12.4 1.2l1 .2M14.8 3.6l-.2-1" stroke-linecap="round" stroke-width=".9"/></svg>`,
   review:    `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="1.2" fill="currentColor"/></svg>`,
 };
-const layerIcon = (key, cls = "") => `<span class="lay-ic ${cls}" data-lay="${key}">${LAYER_ICONS[key] || ""}</span>`;
+const layerIcon = (key, cls = "") => `<span class="lay-ic ${cls}" data-lay="${escapeHTML(key)}">${LAYER_ICONS[key] || ""}</span>`;
 
 // أسماء المرحلة السابقة تُقرأ بمقابلها الجديد (لا إعادة كتابة للبيانات)
 const LEGACY_LAYER = { ritual:"essential", focus:"optional", treasure:"joy" };
@@ -2199,47 +2202,59 @@ let loaded = false; // لا حفظ قبل اكتمال التحميل — حتى
 // --- محول التخزين ---
 const StorageAdapter = {
   db: null,
+  readFailed: false, // تعذّر قراءة IndexedDB في هذه الجلسة (يختلف عن «لا توجد بيانات بعد»)
+  open() {
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = db => { if (settled) { db?.close(); return; } settled = true; clearTimeout(timer); resolve(db); };
+      const timer = setTimeout(() => finish(null), 5000); // على الآيفون قد لا يُجيب IndexedDB أبدًا: لا نترك التطبيق معلّقًا
+      try {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        request.onsuccess = (e) => finish(e.target.result);
+        request.onerror = (e) => { console.warn("فشل فتح IndexedDB:", e.target.error); finish(null); };
+      } catch (e) { finish(null); }
+    });
+  },
   async init() {
     if (!('indexedDB' in window)) {
       console.warn("IndexedDB غير مدعوم في هذا المتصفح. استخدام LocalStorage.");
       return false;
     }
-    return new Promise((resolve) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-      };
-      request.onsuccess = (e) => { this.db = e.target.result; resolve(true); };
-      request.onerror = (e) => {
-        console.warn("فشل فتح IndexedDB:", e.target.error, "الاعتماد على LocalStorage كبديل.");
-        resolve(false);
-      };
+    this.db = await this.open();
+    if (!this.db) this.readFailed = true;
+    return !!this.db;
+  },
+  // عملية واحدة؛ وإن انقطع الاتصال (يحدث في iOS بعد الخلفية) نعيد الفتح ونحاول مرة ثانية
+  async run(mode, work) {
+    const once = () => new Promise((resolve, reject) => {
+      const tx = this.db.transaction(STORE_NAME, mode);
+      const request = work(tx.objectStore(STORE_NAME));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = tx.onerror = () => reject(tx.error || request.error);
     });
+    try { return await once(); }
+    catch (e) {
+      const db = await this.open();
+      if (!db) throw e;
+      this.db = db;
+      return once();
+    }
   },
   async get(key) {
     if (this.db) {
-      return new Promise((resolve) => {
-        try {
-          const tx = this.db.transaction(STORE_NAME, 'readonly');
-          const request = tx.objectStore(STORE_NAME).get(key);
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => resolve(null);
-        } catch (e) { resolve(null); }
-      });
+      try { return await this.run('readonly', s => s.get(key)); }
+      catch (e) { this.db = null; this.readFailed = true; } // لا نكتب فوق ما لم نستطع قراءته
     }
     try { const data = localStorage.getItem(key); return data ? JSON.parse(data) : null; }
     catch (e) { return null; }
   },
   async set(key, value) {
-    if (this.db) {
-      return new Promise((resolve, reject) => {
-        const tx = this.db.transaction(STORE_NAME, 'readwrite');
-        const request = tx.objectStore(STORE_NAME).put(value, key);
-        request.onsuccess = () => resolve(true);
-        request.onerror = (e) => reject(e);
-      });
-    }
+    if (this.db) { await this.run('readwrite', s => s.put(value, key)); return true; }
+    if (this.readFailed) return false; // النسخة المتزامنة في localStorage هي المعتمدة في هذه الجلسة
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   }
@@ -2315,6 +2330,18 @@ function updateCalendarFor(k){
   };
 }
 
+let blindStart = false; // بدأنا بصفحة فارغة لأن التخزين لم يُقرأ — لا لأنه فارغ
+// تنبيه يظهر فقط إن فشل الحفظ في المكانين معًا
+function saveWarning(on){
+  let w = document.getElementById("saveWarn");
+  if (!on) { w?.remove(); return; }
+  if (w) return;
+  w = document.createElement("div"); w.id = "saveWarn"; w.setAttribute("role", "alert"); w.dir = "rtl";
+  w.style.cssText = "position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 12px);z-index:9999;padding:12px 16px;border-radius:14px;background:#7a2f3b;color:#fff;font-size:14px;text-align:center";
+  w.textContent = "تعذّر حفظ آخر تغيير على هذا الجهاز. صدّري نسخة احتياطية من الإعدادات قبل إغلاق التطبيق.";
+  document.body.appendChild(w);
+}
+
 async function savePlanner() {
   if (!loaded) return;
   try {
@@ -2326,12 +2353,16 @@ async function savePlanner() {
     plannerData.savedAt = Date.now();
 
     // نسخة فورية متزامنة (تنجح حتى لو أُغلقت الصفحة قبل أن ينتهي IndexedDB)
+    let kept = false;
     try {
       const { covers, ...rest } = plannerData;
-      localStorage.setItem(BACKUP_KEY, JSON.stringify(rest));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(blindStart ? { ...rest, _blind: 1 } : rest));
+      kept = true;
     } catch (e) { console.warn("تعذّر حفظ النسخة الاحتياطية:", e); }
 
-    await StorageAdapter.set(STORAGE_KEY, plannerData);
+    try { if (await StorageAdapter.set(STORAGE_KEY, plannerData)) kept = true; }
+    catch (e) { console.error("خطأ أثناء الحفظ:", e); }
+    saveWarning(!kept);
   } catch (err) {
     console.error('خطأ أثناء الحفظ التلقائي:', err);
   }
@@ -2382,6 +2413,10 @@ async function loadPlanner() {
 
   let backup = null;
   try { const b = localStorage.getItem(BACKUP_KEY); backup = b ? JSON.parse(b) : null; } catch (e) {}
+  const wasBlind = !!backup?._blind;
+  if (backup?._blind && savedData) { try { localStorage.setItem(BACKUP_KEY + '_unmerged', JSON.stringify(backup)); } catch (e) {} backup = null; } // جلسة بدأت فارغة لتعذّر القراءة: لا تحلّ محل السجل الحقيقي
+  if (backup) delete backup._blind;
+  blindStart = StorageAdapter.readFailed && !savedData && (!backup || wasBlind);
   if (backup && (!savedData || (backup.savedAt || 0) > (savedData.savedAt || 0))) {
     savedData = { ...backup, covers: savedData?.covers || {} };
   }
@@ -2702,7 +2737,7 @@ function checkWeeklyReset(){
       ...stats,
       review: { ...plannerData.weeklyReview }
     });
-    if (plannerData.weekHistory.length > 20) plannerData.weekHistory.length = 20;
+    // السجل كله محفوظ (كان يُحذف ما قبل آخر ٢٠ أسبوعًا)؛ العرض وحده يكتفي بآخر ٢٠
     plannerData.weeklyReview = { helped: "", prevented: "", focus: "" };
     plannerData.currentWeekStart = currentStart;
     savePlanner();
@@ -2941,16 +2976,16 @@ function renderAddPrayer(){
 function witrCardHTML(c, v, done){
   const editing = witrEdit === c.id;
   const quick = [1, 3, 5, 7];
-  return `<div class="sn-card witr witr-min ${done ? 'done' : ''}" data-id="${c.id}">${witrSceneSVG()}
-    <span class="witr-gear ${editing ? 'on' : ''}" data-wedit="${c.id}">🌕</span>
+  return `<div class="sn-card witr witr-min ${done ? 'done' : ''}" data-id="${escapeHTML(c.id)}">${witrSceneSVG()}
+    <span class="witr-gear ${editing ? 'on' : ''}" data-wedit="${escapeHTML(c.id)}">🌕</span>
     ${done
-      ? `<div class="witr-big" data-check="${c.id}"><b>${v}</b><small>prayed</small>${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>`
+      ? `<div class="witr-big" data-check="${escapeHTML(c.id)}"><b>${escapeHTML(v)}</b><small>prayed</small>${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>`
       : `<div class="witr-empty">${c.timing ? `<em class="witr-time">${escapeHTML(c.timing)}</em>` : ""}</div>`}
     ${editing ? `<div class="witr-editor">
       <div class="witr-lbl">Tonight</div>
       <div class="witr-row2 center">
         <span class="witr-step ${v ? '' : 'dim'}" data-wstep="-1">−</span>
-        <span class="sn-count">${v} rak'ah${v === 1 ? "" : "s"}</span>
+        <span class="sn-count">${escapeHTML(v)} rak'ah${v === 1 ? "" : "s"}</span>
         <span class="witr-step" data-wstep="1">+</span>
       </div>
       <div class="witr-lbl">Choose</div>
@@ -2981,7 +3016,7 @@ function renderCardList(wrap, cards, witrSection){
     const v = sunnahValue(k, c), done = sunnahComplete(k, c);
     const isWitr = c.kind === "witr";
     if (isWitr && witrSection) { html += witrCardHTML(c, v, done); return; }
-    html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${c.id}">${isWitr ? witrSceneSVG() : ""}
+    html += `<div class="sn-card ${isWitr ? 'witr' : ''} ${done ? 'done' : ''}" data-id="${escapeHTML(c.id)}">${isWitr ? witrSceneSVG() : ""}
       <div class="sn-top">
         ${isWitr ? moonSVG() : ""}
         <div class="sn-info">
@@ -2989,30 +3024,30 @@ function renderCardList(wrap, cards, witrSection){
           <div class="sn-sub">${cardSub(c)}</div>
           ${c.note ? `<div class="sn-note">${escapeHTML(c.note)}</div>` : ""}
         </div>
-        ${gardenArrange && !witrSection ? "" : `<div class="sn-check" data-check="${c.id}">${done ? "✓" : ""}</div>`}
+        ${gardenArrange && !witrSection ? "" : `<div class="sn-check" data-check="${escapeHTML(c.id)}">${done ? "✓" : ""}</div>`}
       </div>`;
     if (gardenArrange && !witrSection) {
       const confirming = gardenConfirm === c.id;
       html += `<div class="sn-arrange">
-        <span class="sn-btn ${i === 0 ? 'dim' : ''}" data-move="-1" data-id="${c.id}">↑</span>
-        <span class="sn-btn ${i === cards.length - 1 ? 'dim' : ''}" data-move="1" data-id="${c.id}">↓</span>
-        <span class="sn-btn" data-edit="${c.id}">Edit</span>
-        <span class="sn-btn ${confirming ? 'danger' : ''}" data-del="${c.id}">${confirming ? "Remove?" : "×"}</span>
+        <span class="sn-btn ${i === 0 ? 'dim' : ''}" data-move="-1" data-id="${escapeHTML(c.id)}">↑</span>
+        <span class="sn-btn ${i === cards.length - 1 ? 'dim' : ''}" data-move="1" data-id="${escapeHTML(c.id)}">↓</span>
+        <span class="sn-btn" data-edit="${escapeHTML(c.id)}">Edit</span>
+        <span class="sn-btn ${confirming ? 'danger' : ''}" data-del="${escapeHTML(c.id)}">${confirming ? "Remove?" : "×"}</span>
       </div>`;
     } else if (isWitr) {
       const quick = [1, 3, 5, 7];
       html += `<div class="witr-opts">${quick.map(n => `<span class="witr-opt ${v === n ? 'on' : ''}" data-witr="${n}">${n}</span>`).join("")}
-        <input class="witr-other" data-witr-other="${c.id}" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}"></div>
+        <input class="witr-other" data-witr-other="${escapeHTML(c.id)}" type="number" inputmode="numeric" min="1" max="99" placeholder="other" value="${v && !quick.includes(v) ? v : ""}"></div>
         <div class="witr-row2">
           <span class="witr-step ${v ? '' : 'dim'}" data-wstep="-1">−</span>
-          <span class="sn-count">${v ? `${v} rak'ah${v === 1 ? "" : "s"} tonight` : "not yet tonight"}</span>
+          <span class="sn-count">${v ? `${escapeHTML(v)} rak'ah${v === 1 ? "" : "s"} tonight` : "not yet tonight"}</span>
           <span class="witr-step" data-wstep="1">+</span>
-          <span class="witr-del ${gardenConfirm === c.id ? 'danger' : ''}" data-wdel="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>
+          <span class="witr-del ${gardenConfirm === c.id ? 'danger' : ''}" data-wdel="${escapeHTML(c.id)}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>
         </div>`;
     } else {
       html += `<div class="sn-pips">${Array.from({ length: c.rakahs }, (_, n) => `<span class="sn-pip ${n < v ? 'on' : ''}" data-pip="${n + 1}"></span>`).join("")}
-        <span class="sn-count">${v} / ${c.rakahs}</span>
-        ${c.id.startsWith("r-") ? "" : `<span class="sn-del ${gardenConfirm === c.id ? 'danger' : ''}" data-del="${c.id}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>`}</div>`;
+        <span class="sn-count">${escapeHTML(v)} / ${escapeHTML(c.rakahs)}</span>
+        ${c.id.startsWith("r-") ? "" : `<span class="sn-del ${gardenConfirm === c.id ? 'danger' : ''}" data-del="${escapeHTML(c.id)}">${gardenConfirm === c.id ? "Remove?" : "×"}</span>`}</div>`;
     }
     html += `</div>`;
   });
@@ -3098,10 +3133,10 @@ function gardenFormHTML(){
   return `<div class="garden-form">
     <div class="gf-title">${f.mode === "add" ? "Add a Prayer" : "Edit Prayer"}</div>
     ${f.mode === "add" ? `<div class="gf-templates">${Object.entries(SUNNAH_TEMPLATES).filter(([key]) => key !== "witr").map(([key, t]) =>
-      `<span class="gf-tpl ${d.kind === key ? 'on' : ''}" data-tpl="${key}">${t.label}</span>`).join("")}</div>` : ""}
+      `<span class="gf-tpl ${d.kind === key ? 'on' : ''}" data-tpl="${escapeHTML(key)}">${t.label}</span>`).join("")}</div>` : ""}
     <div class="gf-row"><label>Name</label><input class="gf-in" id="gfName" value="${escapeHTML(d.name)}" placeholder="Prayer name"></div>
     <div class="gf-row"><label>${d.kind === "witr" ? "Usual" : "Rak'ahs"}</label>
-      <div class="gf-step"><span data-step="-1">−</span><b id="gfRakahs">${d.rakahs}</b><span data-step="1">+</span></div></div>
+      <div class="gf-step"><span data-step="-1">−</span><b id="gfRakahs">${escapeHTML(d.rakahs)}</b><span data-step="1">+</span></div></div>
     ${d.kind === "rawatib" ? `<div class="gf-row"><label>Placement</label><select class="gf-in" id="gfPlace">${SUNNAH_PLACES.map(([v, l]) =>
       `<option value="${v}" ${d.place === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
     <div class="gf-row"><label>Timing</label><input class="gf-in" id="gfTiming" value="${escapeHTML(d.timing)}" placeholder="optional"></div>
@@ -3288,7 +3323,7 @@ function renderPalace(){
   wrap.innerHTML = `
     <div class="palace-title">بيتك اليوم</div>
     ${palaceSVG(stage, st.complete)}
-    <div class="palace-progress"><bdi dir="ltr">${Math.min(st.done, st.target)} / ${st.target}</bdi> <small>ركعة من الرواتب</small></div>
+    <div class="palace-progress"><bdi dir="ltr">${Math.min(st.done, st.target)} / ${escapeHTML(st.target)}</bdi> <small>ركعة من الرواتب</small></div>
     ${beads ? `<div class="palace-beads">${Array.from({ length: beads }, (_, i) => `<i class="${i < doneBeads ? 'on' : ''}"></i>`).join("")}</div>` : ""}
     ${st.complete
       ? `<div class="palace-msg">اكتمل بيتك اليوم<small>${st.target} ركعة · بحبٍّ وطمأنينة</small></div>`
@@ -3362,10 +3397,10 @@ function renderPrayerSummary(){
     if (plannerData.weekHistory.length === 0) {
       list.innerHTML = `<div class="box-empty">No history yet.</div>`;
     } else {
-      list.innerHTML = plannerData.weekHistory.map(w => `
+      list.innerHTML = plannerData.weekHistory.slice(0, 20).map(w => `
         <div class="prayer-history-item">
-          <span>${w.weekLabel}</span>
-          <span>On Time ${w.onTime}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${w.sunnahRakahs} · Home ${w.palaceDays}/7` : ""}</span>
+          <span>${escapeHTML(w.weekLabel)}</span>
+          <span>On Time ${escapeHTML(w.onTime)}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${escapeHTML(w.sunnahRakahs)} · Home ${escapeHTML(w.palaceDays)}/7` : ""}</span>
         </div>
       `).join("");
     }
@@ -3485,8 +3520,8 @@ function renderSleepSessions(){
     <div class="sleep-session" data-i="${i}">
       ${multi ? `<div class="sleep-sess-head"><span>Sleep ${i + 1}</span><span class="sess-min"></span>${i ? `<span class="sleep-sess-del" data-del="${i}">✕</span>` : `<span class="sleep-sess-del" style="visibility:hidden">✕</span>`}</div>` : ""}
       <div class="sleep-times">
-        <label class="sleep-time ${val(s.bed) ? "" : "empty"}">Bedtime<input type="time" data-f="bed" value="${val(s.bed)}"><span class="ph">— : —</span></label>
-        <label class="sleep-time ${val(s.wake) ? "" : "empty"}">Wake-up<input type="time" data-f="wake" value="${val(s.wake)}"><span class="ph">— : —</span></label>
+        <label class="sleep-time ${val(s.bed) ? "" : "empty"}">Bedtime<input type="time" data-f="bed" value="${escapeHTML(val(s.bed))}"><span class="ph">— : —</span></label>
+        <label class="sleep-time ${val(s.wake) ? "" : "empty"}">Wake-up<input type="time" data-f="wake" value="${escapeHTML(val(s.wake))}"><span class="ph">— : —</span></label>
       </div>
     </div>`).join("");
   updateSessionMins();
@@ -3541,7 +3576,7 @@ function renderSleepQuality(){
   const q = plannerData.sleepLog[sleepDate]?.quality;
   const row = document.getElementById("sleepQuality");
   row.innerHTML = SLEEP_QUALITIES.map(o => `
-    <div class="sleep-opt sleep-q ${q === o.key ? 'selected' : ''}" data-q="${o.key}">
+    <div class="sleep-opt sleep-q ${q === o.key ? 'selected' : ''}" data-q="${escapeHTML(o.key)}">
       <span class="q-emoji">${o.emoji}</span><span>${o.label}</span>
     </div>`).join("");
   row.querySelectorAll(".sleep-q").forEach(opt => {
@@ -3832,31 +3867,31 @@ function renderAdhkarList(){
   let html = visible.map(item => {
     if (confirmingAdhkarDelete.has(item.key)) {
       return `
-        <div class="adhkar-item confirm-row" data-confirm="${item.key}">
-          <span class="confirm-text">حذف ${item.label} من هذا اليوم؟</span>
-          <span class="confirm-yes" data-yes="${item.key}">✓</span>
-          <span class="confirm-no" data-no="${item.key}">✕</span>
+        <div class="adhkar-item confirm-row" data-confirm="${escapeHTML(item.key)}">
+          <span class="confirm-text">حذف ${escapeHTML(item.label)} من هذا اليوم؟</span>
+          <span class="confirm-yes" data-yes="${escapeHTML(item.key)}">✓</span>
+          <span class="confirm-no" data-no="${escapeHTML(item.key)}">✕</span>
         </div>`;
     }
     const done = !!rec[item.key];
     return `
-      <div class="adhkar-item${item.child ? " child" : ""}" data-key="${item.key}">
+      <div class="adhkar-item${item.child ? " child" : ""}" data-key="${escapeHTML(item.key)}">
         <div class="adhkar-cb ${done ? 'done' : ''}${item.opens?.startsWith('board:') ? ' link' : ''}"></div>
-        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${item.opens}"` : ''}>${item.label}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'weight' ? `<span class="adhkar-open">${(w => w != null ? w + " kg" : "")(lastWeight())} ›</span>` : item.opens === 'VITAL-Water' ? `<span class="adhkar-open">${waterShort(getViewingDateKey())} ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') || item.opens?.startsWith('board:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
-        ${activeSublist === "VITAL-Fitness" ? `<input class="min-in" data-min="${item.key}" type="text" inputmode="numeric" placeholder="min" value="${rec.minutes?.[item.key] || ""}">` : ""}
-        ${item.fixed ? '' : `<span class="adhkar-del" data-del="${item.key}">✕</span>`}
+        <span class="adhkar-label ${done ? 'done' : ''}" ${item.opens ? `data-opens="${escapeHTML(item.opens)}"` : ''}>${escapeHTML(item.label)}${item.opens === 'surahs' ? `<span class="adhkar-open">${surahDoneCount()}/114 ›</span>` : item.opens === 'weight' ? `<span class="adhkar-open">${(w => w != null ? escapeHTML(w) + " kg" : "")(lastWeight())} ›</span>` : item.opens === 'VITAL-Water' ? `<span class="adhkar-open">${waterShort(getViewingDateKey())} ›</span>` : item.opens === 'VITAL-Purgation' ? `<span class="adhkar-open">${(r => r.Done ? "Done" : r.None ? "None" : "")(plannerData.sublists[getViewingDateKey()]?.["VITAL-Purgation"] || {})} ›</span>` : item.opens === 'sleep' ? `<span class="adhkar-open">${(m => m ? fmtSleep(m, true) : "")(sleepMinutes(plannerData.sleepLog[getViewingDateKey()]))} ›</span>` : item.opens?.startsWith('page:') || item.opens?.startsWith('board:') ? `<span class="adhkar-open">›</span>` : item.opens?.startsWith('todo:') ? `<span class="adhkar-open">${todoCount(item.opens)}›</span>` : item.opens ? `<span class="adhkar-open">${sublistCount(item.opens)} ›</span>` : ''}</span>
+        ${activeSublist === "VITAL-Fitness" ? `<input class="min-in" data-min="${escapeHTML(item.key)}" type="text" inputmode="numeric" placeholder="min" value="${escapeHTML(rec.minutes?.[item.key] || "")}">` : ""}
+        ${item.fixed ? '' : `<span class="adhkar-del" data-del="${escapeHTML(item.key)}">✕</span>`}
       </div>`;
   }).join("");
 
   if (activeSublist === "VITAL-Fitness" || activeSublist === "VITAL-Wellbeing") {
     const h = plannerData.heart?.[getViewingDateKey()] || {};
     html += `<div class="heart-row"><span class="hr-ic">🫀</span><span class="hr-name">Heart rate</span>
-      <label>↑<input data-heart="high" type="text" inputmode="numeric" placeholder="max" value="${h.high || ""}"></label>
-      <label>↓<input data-heart="low" type="text" inputmode="numeric" placeholder="min" value="${h.low || ""}"></label>
+      <label>↑<input data-heart="high" type="text" inputmode="numeric" placeholder="max" value="${escapeHTML(h.high || "")}"></label>
+      <label>↓<input data-heart="low" type="text" inputmode="numeric" placeholder="min" value="${escapeHTML(h.low || "")}"></label>
       <span class="hr-unit">bpm</span></div>`;
   }
   if (removed.length) {
-    html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${item.key}">+ ${item.label}</span>`).join("")}</div>`;
+    html += `<div class="pick-row">${removed.map(item => `<span class="pick-chip" data-restore="${escapeHTML(item.key)}">+ ${escapeHTML(item.label)}</span>`).join("")}</div>`;
   }
   // مخزون مهام غير روتينية (Dye hair…) — يوم الثلاثاء فقط، تُدرج لليوم متى شاءت
   if (subEditable(activeSublist) && !vvFilter && subPoolToday(activeSublist, dow)) {
@@ -3864,7 +3899,7 @@ function renderAdhkarList(){
     if (subAdding) {
       const pool = (plannerData.subItems[activeSublist] || []).filter(x => !rec.extraOn?.[x.key]);
       html += `<div class="sub-add">
-        ${pool.length ? `<div class="pick-row" style="padding:0 0 8px">${pool.map(x => `<span class="pick-chip mine ${subArm === x.key ? "arm" : ""}" data-sadd="${x.key}">+ ${escapeHTML(x.label)}<span class="sdel" data-sdel="${x.key}">${subArm === x.key ? " ✕?" : " ✕"}</span></span>`).join("")}</div>` : ""}
+        ${pool.length ? `<div class="pick-row" style="padding:0 0 8px">${pool.map(x => `<span class="pick-chip mine ${subArm === x.key ? "arm" : ""}" data-sadd="${escapeHTML(x.key)}">+ ${escapeHTML(x.label)}<span class="sdel" data-sdel="${escapeHTML(x.key)}">${subArm === x.key ? " ✕?" : " ✕"}</span></span>`).join("")}</div>` : ""}
         <input id="subAddInput" type="text" placeholder="New ${escapeHTML(def.title.toLowerCase())} task…" enterkeyhint="done" autocomplete="off"></div>`;
     }
   }
@@ -4264,7 +4299,7 @@ function renderBlocks(blocks){
     if (b.type === "hr") return `<hr class="rp-hr">`;
     if (b.type === "heading") return `<div class="rp-heading">${editable(b, "text", "")}</div>`;
     if (b.type === "center") return editable(b, "text", "rp-center");
-    if (b.type === "callout") return `<div class="rp-callout ${b.bold ? 'bold' : ''}">${b.icon ? `<span class="rp-icon">${b.icon}</span>` : ''}${editable(b, "text", "rp-grow")}</div>`;
+    if (b.type === "callout") return `<div class="rp-callout ${b.bold ? 'bold' : ''}">${b.icon ? `<span class="rp-icon">${escapeHTML(b.icon)}</span>` : ''}${editable(b, "text", "rp-grow")}</div>`;
     if (b.type === "toggle") {
       const has = (b.children && b.children.length) || (b.note && b.note.trim());
       return `<div class="rp-toggle ${has ? 'has' : ''}">
@@ -4467,13 +4502,13 @@ function renderTodo(){
   list.innerHTML = items.map(t => confirmingTodoDelete.has(t.id) ? `
       <div class="adhkar-item confirm-row">
         <span class="confirm-text">حذف «${escapeHTML(t.text)}»؟</span>
-        <span class="confirm-yes" data-yes="${t.id}">✓</span>
-        <span class="confirm-no" data-no="${t.id}">✕</span>
+        <span class="confirm-yes" data-yes="${escapeHTML(t.id)}">✓</span>
+        <span class="confirm-no" data-no="${escapeHTML(t.id)}">✕</span>
       </div>` : `
-      <div class="adhkar-item" data-id="${t.id}">
+      <div class="adhkar-item" data-id="${escapeHTML(t.id)}">
         <div class="adhkar-cb ${t.done ? 'done' : ''}"></div>
         <textarea class="todo-text ${t.done ? 'done' : ''}" rows="1" enterkeyhint="done">${escapeHTML(t.text)}</textarea>
-        <span class="adhkar-del" data-del="${t.id}">✕</span>
+        <span class="adhkar-del" data-del="${escapeHTML(t.id)}">✕</span>
       </div>`).join("");
 
   // مربع الإنجاز وحده يحدّد/يلغي — النص نفسه قابل للتعديل في أي وقت
@@ -4573,7 +4608,7 @@ el.coverBox.addEventListener("click", (e) => {
   else if (act === "remove") { plannerData.covers[state.season.key] = null; updateUI(); }
   else if (act === "view") {
     const o = document.createElement("div");
-    o.className = "vision-full"; o.innerHTML = `<img src="${plannerData.covers[state.season.key]}" alt="Season cover">`;
+    o.className = "vision-full"; o.innerHTML = `<img src="${escapeHTML(plannerData.covers[state.season.key])}" alt="Season cover">`;
     o.addEventListener("click", () => o.remove());
     document.body.appendChild(o);
   }
@@ -4771,7 +4806,7 @@ function renderIconPanel(){
   row.innerHTML = Object.entries(ICON_COLORS).map(([k, p]) =>
     `<span class="swatch ${cfg.color === k ? 'current' : ''}" data-color="${k}" style="background:linear-gradient(135deg, ${p.a}, ${p.b})"></span>`
   ).join("") + `<label class="swatch custom ${cfg.color === 'custom' ? 'current' : ''}" title="لون آخر"
-      ${cfg.color === 'custom' ? `style="background:${cfg.custom}"` : ''}><input type="color" id="iconCustomColor" value="${cfg.custom}"></label>`;
+      ${cfg.color === 'custom' ? `style="background:${escapeHTML(cfg.custom)}"` : ''}><input type="color" id="iconCustomColor" value="${escapeHTML(cfg.custom)}"></label>`;
   row.querySelectorAll("[data-color]").forEach(sw => sw.addEventListener("click", () => {
     cfg.color = sw.dataset.color; scheduleSave(); renderIconPanel();
   }));
@@ -4823,28 +4858,63 @@ document.getElementById("importFileBtn").addEventListener("click", () => {
   document.getElementById("importFileInput").value = "";
   document.getElementById("importFileInput").click();
 });
+// ملف الاستيراد مصدر خارجي: لا يمرّ منه إلا بيانات (لا مفاتيح تعبث بالكائنات، ولا أغلفة غير صور)
+const COVER_RE = /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i;
+// بنية سليمة: القوائم قوائم من عناصر، والأقسام أقسام. ما عداه ملف تالف
+function importIsSound(d){
+  const isObj = v => v && typeof v === "object";
+  return ["customTasks", "weekHistory", "boards", "blt", "trash"].every(k => d[k] == null || (Array.isArray(d[k]) && d[k].every(isObj)))
+    && Object.entries(DEFAULT_PLANNER).every(([k, def]) => !isObj(def) || d[k] == null || isObj(d[k]))
+    && ["home", "year", "custom", "recovery"].every(k => d[k] == null || isObj(d[k]))
+    && [d.sunnah?.cards, d.home?.rooms, d.home?.tasks, d.home?.projects].every(a => a == null || (Array.isArray(a) && a.every(isObj)));
+}
+function cleanImport(v, depth = 0){
+  if (depth > 40) return null;
+  if (Array.isArray(v)) return v.map(x => cleanImport(x, depth + 1));
+  if (!v || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !["__proto__", "constructor", "prototype"].includes(k)).map(([k, x]) => [k, cleanImport(x, depth + 1)]));
+}
+function cleanCovers(c){
+  return Object.fromEntries(Object.entries(c && typeof c === "object" ? c : {}).filter(([, x]) => x === null || (typeof x === "string" && COVER_RE.test(x))));
+}
 document.getElementById("importFileInput").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   let data;
   try { data = JSON.parse(await f.text()); } catch (err) { setImportStatus("الملف غير صالح ✕"); return; }
-  if (!data || typeof data !== "object" || !(data.settings || data.tasks || data.dailyTasks || data.calendar)) {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !(data.settings || data.tasks || data.dailyTasks || data.calendar)) {
     setImportStatus("هذا ليس ملف نسخة TROVES ✕"); return;
   }
+  if (!importIsSound(data)) { setImportStatus("الملف تالف، ولم يتغير شيء من بياناتك ✕"); return; }
   if (!confirm("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟")) return;
-  mergeIntoPlanner(data);
-  migrateLegacyTasks();
-  applyCustom();
-  applySubItems();
-  applyEmojis();
-  ensureWitrCard();
-  state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
-  state.capacity = plannerData.settings.capacityLevel || "Minimal";
-  state.velvetOn = !!plannerData.settings.velvetMode;
-  viewingDate = null;
+  data = cleanImport(data);
+  data.covers = cleanCovers(data.covers);
+  delete data._blind;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  const before = plannerData;
+  const apply = () => {
+    applyCustom();
+    applySubItems();
+    applyEmojis();
+    ensureWitrCard();
+    state.season = SEASONS.find(s => s.key === plannerData.settings.selectedSeason) || SEASONS[1];
+    state.capacity = plannerData.settings.capacityLevel || "Minimal";
+    state.velvetOn = !!plannerData.settings.velvetMode;
+    viewingDate = null;
+    render();
+    applyAppIcon();
+  };
+  try { mergeIntoPlanner(data); migrateLegacyTasks(); apply(); }
+  catch (err) { // ملف تالف: نرجع لبياناتك كما كانت، ولا يُحفظ منه شيء
+    console.error(err);
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    plannerData = before; apply();
+    setImportStatus("الملف تالف، ولم يتغير شيء من بياناتك ✕"); return;
+  }
+  blindStart = false;
+  // نسخة أمان مما كان قبل الاستيراد، تبقى على الجهاز
+  try { if (StorageAdapter.db) await StorageAdapter.run("readwrite", s => s.put(before, STORAGE_KEY + "_before_import")); } catch (e) { console.warn(e); }
   await savePlanner();
-  render();
-  applyAppIcon();
   setImportStatus("تم الاستيراد ✓");
 });
 
@@ -5132,10 +5202,10 @@ function buildTaskRow(e, opts = {}){
 
   taskRow.innerHTML = `
     <div class="cb ${isDone ? 'done' : ''}"></div>
-    <span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span>
+    <span class="t-icon" data-ic="${escapeHTML(e.title)}">${escapeHTML(entryIcon(e))}</span>
     <span class="t ${isDone ? 'done' : ''}">${escapeHTML(e.label || e.title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[entryBox(e)] || "ꪜ"}</i>` : ''}</span>
     ${opts.layer ? layerIcon(opts.layer) : ""}
-    ${opts.status ? `<span class="ess-badge">${opts.status}</span>` : ""}
+    ${opts.status ? `<span class="ess-badge">${escapeHTML(opts.status)}</span>` : ""}
     <div class="hidden-del"></div>
   `;
 
@@ -5183,8 +5253,8 @@ function buildBoxElement(box, opts = {}){
   const headEl = document.createElement("div");
   headEl.className = "box-head";
   headEl.innerHTML = `
-    <div class="box-icon ${box.icon}">${box.emoji}</div>
-    <div class="box-name">${box.name}${allDone ? '<span class="glow-orb" title="اكتمل">🪩</span>' : ''}</div>
+    <div class="box-icon ${box.icon}">${escapeHTML(box.emoji)}</div>
+    <div class="box-name">${escapeHTML(box.name)}${allDone ? '<span class="glow-orb" title="اكتمل">🪩</span>' : ''}</div>
     <div class="box-caret">▼</div>
   `;
   headEl.addEventListener("click", () => {
@@ -5288,7 +5358,7 @@ function buildVVTaskRow(id){
 
   if (confirmingDelete.has(ck)) {
     row.className = "task confirm-row";
-    row.innerHTML = `<span class="confirm-text">تجاهل ${title} اليوم؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
+    row.innerHTML = `<span class="confirm-text">تجاهل ${escapeHTML(title)} اليوم؟</span><span class="confirm-yes">✓</span><span class="confirm-no">✕</span>`;
     row.querySelector(".confirm-yes").addEventListener("click", () => {
       const t = getDayTask(id);
       if (t.vvAdded) t.vvAdded = false;   // مهمة مضافة اليوم: تُزال
@@ -5303,8 +5373,8 @@ function buildVVTaskRow(id){
   row.className = "task";
   row.innerHTML = `
     <div class="cb ${isDone ? 'done' : ''}"></div>
-    <span class="t-icon" data-ic="${escapeHTML(title)}">${TASK_ICONS[title] || "✦"}</span>
-    <span class="t ${isDone ? 'done' : ''}">${title} ${isDone ? `<i class="done-mark">${DONE_MARKS[boxKey] || "ꪜ"}</i>` : ''}</span>
+    <span class="t-icon" data-ic="${escapeHTML(title)}">${escapeHTML(TASK_ICONS[title] || "✦")}</span>
+    <span class="t ${isDone ? 'done' : ''}">${escapeHTML(title)} ${isDone ? `<i class="done-mark">${DONE_MARKS[boxKey] || "ꪜ"}</i>` : ''}</span>
     <div class="hidden-del"></div>`;
   row.querySelector(".cb").addEventListener("click", (e) => { e.stopPropagation(); getDayTask(id).completed = !isDone; updateTasksUI(); });
   row.querySelector(".t").addEventListener("click", () => {
@@ -5415,7 +5485,7 @@ function openEmojiEditor(kind, key){
   ov.className = "emo-overlay";
   ov.innerHTML = `<div class="emo-card">
     <div class="emo-name">${escapeHTML(kind === "day" ? WEEK_FOCUS.find(f => f.day === key).name : key)}</div>
-    <input type="text" value="${cur}" enterkeyhint="done" autocomplete="off">
+    <input type="text" value="${escapeHTML(cur)}" enterkeyhint="done" autocomplete="off">
     <div class="emo-actions">${changed ? `<span class="emo-reset" title="الرمز الأصلي">↺</span>` : ""}<span class="emo-ok">✓</span></div></div>`;
   document.body.appendChild(ov);
   const inp = ov.querySelector("input");
@@ -5636,7 +5706,7 @@ function renderYear(){
       <div class="yr-mmain"><div class="yr-mname">${MONTH_NAMES[m - 1]}</div>
         <div class="yr-mgoal ${md.title ? "" : "empty"}">${md.title ? escapeHTML(md.title) : "Choose your monthly focus"}</div></div>
       ${dom ? `<span class="yr-mdom">${dom.emoji}</span>` : ""}
-      <span class="yr-dot ${md.status || ""}"></span>
+      <span class="yr-dot ${escapeHTML(md.status || "")}"></span>
     </div>`;
   };
   ov.innerHTML = `<div class="yr-page">
@@ -5700,7 +5770,7 @@ function renderYearMonth(ov){
     <div class="ym-kicker">${MONTH_NAMES[m - 1].toUpperCase()} · ${S.name} · IMMERSION ${String(IMMERSION_NO[m]).padStart(2, "0")}</div>
     <input class="ym-title" data-f="title" placeholder="Choose your monthly focus" value="${escapeHTML(md.title || "")}" autocomplete="off">
     <div class="ym-pills">${DOMAINS.map(D => `<span class="ym-pill ${md.domain === D.key ? "on" : ""}" data-dom="${D.key}">${D.emoji} ${D.name}</span>`).join("")}</div>
-    <div class="ym-pills" style="margin-top:8px">${STATUSES.map(st => `<span class="ym-pill ${(md.status || "") === st.key ? "on" : ""}" data-st="${st.key}"><span class="yr-dot ${st.key}" style="display:inline-block;vertical-align:0;margin-inline-end:5px"></span>${st.name}</span>`).join("")}</div>
+    <div class="ym-pills" style="margin-top:8px">${STATUSES.map(st => `<span class="ym-pill ${(md.status || "") === st.key ? "on" : ""}" data-st="${escapeHTML(st.key)}"><span class="yr-dot ${st.key}" style="display:inline-block;vertical-align:0;margin-inline-end:5px"></span>${st.name}</span>`).join("")}</div>
     ${area("desc", "In a few words", "What is this month about…")}
     ${area("why", "Why this focus", "Why did you choose it…")}
     ${area("outcome", "By the end of the month", "What you'd love to reach…")}
@@ -5763,9 +5833,9 @@ function renderLately(ov){
     <div class="yl-lately">LIFE LATELY</div>
     <div class="yl-form">
       <textarea rows="2" data-lt placeholder="A moment, a place, a new taste…"></textarea>
-      <div class="row"><input type="date" data-ld value="${defDate}"><input data-lp placeholder="where · optional" autocomplete="off"><span class="keep" data-keep>KEEP</span></div>
+      <div class="row"><input type="date" data-ld value="${escapeHTML(defDate)}"><input data-lp placeholder="where · optional" autocomplete="off"><span class="keep" data-keep>KEEP</span></div>
     </div>
-    ${list.length ? list.map(e => `<div class="yl-entry"><span class="x ${yr.arm === e.id ? "arm" : ""}" data-ldel="${e.id}">${yr.arm === e.id ? "✕?" : "✕"}</span>
+    ${list.length ? list.map(e => `<div class="yl-entry"><span class="x ${yr.arm === e.id ? "arm" : ""}" data-ldel="${escapeHTML(e.id)}">${yr.arm === e.id ? "✕?" : "✕"}</span>
         <span class="d">${e.d ? fmt(e.d) : ""}</span>${e.place ? `<span class="p">· ${escapeHTML(e.place)}</span>` : ""}
         <div class="tx">${escapeHTML(e.text)}</div></div>`).join("")
       : `<div class="yl-empty">Whenever you like.</div>`}
@@ -5791,8 +5861,8 @@ function buildFocusBanner(f){
   b.className = "focus-banner" + (f.rest ? " rest" : "") + (f.box ? ` fb-${f.box.toLowerCase()}` : " fb-free") + ` day-${f.day.toLowerCase()}`;
   b.innerHTML = `
     <div class="fb-kicker">${f.day} · ${f.rest ? (f.day === "FRIDAY" ? "SERENITY" : f.day === "THURSDAY" ? "FREEDOM" : "REST") : "FOCUS"}</div>
-    <div class="fb-name"><span class="fb-emoji" data-dayic="${f.day}">${f.emoji}</span>${f.name}</div>
-    <div class="fb-line">${f.line}</div>
+    <div class="fb-name"><span class="fb-emoji" data-dayic="${f.day}">${escapeHTML(f.emoji)}</span>${escapeHTML(f.name)}</div>
+    <div class="fb-line">${escapeHTML(f.line)}</div>
     <div class="fb-switch" title="العرض الكلاسيكي">◌</div>
     ${f.box ? `<div class="fb-caret ${plannerData.ui.dayBoxOpen ? "open" : ""}">⌄</div>` : ""}
     ${f.day === "THURSDAY" ? WANDER_LIGHTS : f.day === "FRIDAY" ? `<div class="fb-moon">☾</div>` : f.day === "SATURDAY" ? `<div class="fb-moon sat">☁︎</div>` : ""}`;
@@ -5841,7 +5911,7 @@ function renderWeight(){
   document.getElementById("weightHistory").innerHTML = keys.length ? `<div class="wt-title">Weekly</div>` + keys.map((k, i) => {
     const prev = keys[i + 1] != null ? plannerData.weights[keys[i + 1]] : null;
     const diff = prev != null ? Math.round((plannerData.weights[k] - prev) * 10) / 10 : null;
-    return `<div class="wt-row" data-k="${k}"><span class="d">${label(k)}</span><span class="v">${plannerData.weights[k]} kg</span>
+    return `<div class="wt-row" data-k="${escapeHTML(k)}"><span class="d">${label(k)}</span><span class="v">${escapeHTML(plannerData.weights[k])} kg</span>
       <span class="df">${diff == null || diff === 0 ? "" : (diff > 0 ? "+" : "−") + Math.abs(diff)}</span></div>`;
   }).join("") : "";
   document.querySelectorAll("#weightHistory .wt-row").forEach(r => r.addEventListener("click", () => { weightKey = r.dataset.k; renderWeight(); }));
@@ -5885,22 +5955,22 @@ function renderTaskEditor(){
   const rowHTML = (e, archived) => {
     const m = taskMeta(e.id);
     const nameHTML = e.custom
-      ? `<input class="ted-name" data-rename="${e.id}" value="${escapeHTML(e.label || e.title)}">`
+      ? `<input class="ted-name" data-rename="${escapeHTML(e.id)}" value="${escapeHTML(e.label || e.title)}">`
       : `<span class="ted-name">${escapeHTML(e.label || e.title)}</span>`;
-    if (archived) return `<div class="ted-row"><div class="ted-top"><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span>${nameHTML}
-      <span class="ted-act" data-restore="${e.id}">Restore</span></div></div>`;
+    if (archived) return `<div class="ted-row"><div class="ted-top"><span class="t-icon" data-ic="${escapeHTML(e.title)}">${escapeHTML(entryIcon(e))}</span>${nameHTML}
+      <span class="ted-act" data-restore="${escapeHTML(e.id)}">Restore</span></div></div>`;
     const del = e.custom
-      ? `<span class="ted-act warn" data-del="${e.id}">${tedConfirm === e.id ? "Delete?" : "Delete"}</span>` : "";
+      ? `<span class="ted-act warn" data-del="${escapeHTML(e.id)}">${tedConfirm === e.id ? "Delete?" : "Delete"}</span>` : "";
     return `<div class="ted-row">
-      <div class="ted-top"><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span>${nameHTML}
-        <span class="ted-act" data-moveopen="${e.id}">Move</span><span class="ted-act" data-archive="${e.id}">Archive</span>${del}</div>
+      <div class="ted-top"><span class="t-icon" data-ic="${escapeHTML(e.title)}">${escapeHTML(entryIcon(e))}</span>${nameHTML}
+        <span class="ted-act" data-moveopen="${escapeHTML(e.id)}">Move</span><span class="ted-act" data-archive="${escapeHTML(e.id)}">Archive</span>${del}</div>
       <div class="ted-pills">
-        ${LAYERS.map(L => `<span class="ted-pill ${m.layer === L.key ? "on" : ""}" data-layer="${L.key}" data-id="${e.id}">${layerIcon(L.key)} ${L.label}</span>`).join("")}
+        ${LAYERS.map(L => `<span class="ted-pill ${m.layer === L.key ? "on" : ""}" data-layer="${L.key}" data-id="${escapeHTML(e.id)}">${layerIcon(L.key)} ${L.label}</span>`).join("")}
       </div>
       ${m.layer !== "dream" ? `<div class="ted-days">${DAY_LETTERS.map((d, i) =>
-        `<span class="ted-day ${!m.days || m.days.includes(i) ? "on" : ""}" data-day="${i}" data-id="${e.id}">${d}</span>`).join("")}</div>` : ""}
+        `<span class="ted-day ${!m.days || m.days.includes(i) ? "on" : ""}" data-day="${i}" data-id="${escapeHTML(e.id)}">${d}</span>`).join("")}</div>` : ""}
       ${tedMove !== e.id ? "" : `<div class="ted-pills">
-        ${BOXES.filter(b => b.key !== tedBox).map(b => `<span class="ted-pill" data-move="${b.key}" data-id="${e.id}">→ ${b.name}</span>`).join("")}
+        ${BOXES.filter(b => b.key !== tedBox).map(b => `<span class="ted-pill" data-move="${escapeHTML(b.key)}" data-id="${escapeHTML(e.id)}">→ ${escapeHTML(b.name)}</span>`).join("")}
       </div>`}
     </div>`;
   };
@@ -6057,7 +6127,7 @@ function renderChest(){
     const t = document.createElement("div");
     t.className = "treasure" + (ui.chestSel === box.key ? " sel" : "") + (glowKey === box.key ? " today" : "");
     t.style.setProperty("--bx", BOX_COLORS[box.key]);
-    t.innerHTML = `<div class="box-icon ${box.icon}">${box.emoji}</div><div class="tr-name">${box.name}</div>`;
+    t.innerHTML = `<div class="box-icon ${box.icon}">${escapeHTML(box.emoji)}</div><div class="tr-name">${escapeHTML(box.name)}</div>`;
     t.addEventListener("click", () => {
       ui.chestSel = ui.chestSel === box.key ? null : box.key;
       scheduleSave(); renderChest();
@@ -6161,7 +6231,7 @@ function buildTrackerRow(e){
   const row = document.createElement("div");
   row.className = "task tracker";
   const st = trackerStatus(e);
-  row.innerHTML = `<span class="tr-pad"></span><span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.label || e.title)}</span><span class="tr-status ${st ? "" : "empty"}">${st || "·"}</span>`;
+  row.innerHTML = `<span class="tr-pad"></span><span class="t-icon" data-ic="${escapeHTML(e.title)}">${escapeHTML(entryIcon(e))}</span><span class="t">${escapeHTML(e.label || e.title)}</span><span class="tr-status ${st ? "" : "empty"}">${st || "·"}</span>`;
   row.addEventListener("click", () => openTaskPage(e));
   return row;
 }
@@ -6201,7 +6271,7 @@ function buildEssAdder(f){
       chip.className = "ep-chip";
       chip.style.setProperty("--bx", BOX_COLORS[box.key]);
       chip.style.animationDelay = `${Math.min(i, 8) * 25}ms`;
-      chip.innerHTML = `<span class="ep-ic">${entryIcon(e)}</span>${escapeHTML(e.label || e.title)}${layerIcon(taskMeta(e.id).layer)}`;
+      chip.innerHTML = `<span class="ep-ic">${escapeHTML(entryIcon(e))}</span>${escapeHTML(e.label || e.title)}${layerIcon(taskMeta(e.id).layer)}`;
       chip.addEventListener("click", () => {
         chip.classList.add("lifted");
         setTimeout(() => { getDayTask(e.id).essAdd = true; updateTasksUI(); }, 200);
@@ -6231,7 +6301,7 @@ function buildCollection(layerKey, opts = {}){
     const g = document.createElement("div");
     g.className = "coll-group";
     g.style.setProperty("--bx", BOX_COLORS[box.key]);
-    g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
+    g.innerHTML = `<span class="coll-corner">${escapeHTML(box.name)}</span>`;
     items.forEach(e => g.appendChild(
       opts.plain ? buildPlainRow(e)
       : peekDayTask(e.id, k)?.essAdd && layerKey === "essential"
@@ -6246,7 +6316,7 @@ function buildCollection(layerKey, opts = {}){
 function buildPlainRow(e){
   const row = document.createElement("div");
   row.className = "task plain";
-  row.innerHTML = `<span class="t-icon" data-ic="${escapeHTML(e.title)}">${entryIcon(e)}</span><span class="t">${escapeHTML(e.label || e.title)}</span>`;
+  row.innerHTML = `<span class="t-icon" data-ic="${escapeHTML(e.title)}">${escapeHTML(entryIcon(e))}</span><span class="t">${escapeHTML(e.label || e.title)}</span>`;
   row.addEventListener("click", () => openTaskPage(e));
   return row;
 }
@@ -6296,7 +6366,7 @@ function renderWeeklyFocus(){
       const g = document.createElement("div");
       g.className = "coll-group day-box";
       g.style.setProperty("--bx", BOX_COLORS[box.key]);
-      g.innerHTML = `<span class="coll-corner">${box.name}</span>`;
+      g.innerHTML = `<span class="coll-corner">${escapeHTML(box.name)}</span>`;
       boxEntries(box.key).filter(isEntryVisible).forEach(e => g.appendChild(
         buildTaskRow(e, { layer: taskMeta(e.id).layer, off: !isScheduled(e), status: essCount(e) })));
       const foot = document.createElement("div");
@@ -6472,7 +6542,7 @@ function buildAppShell(){
 
   const nav = document.createElement("nav");
   nav.className = "app-nav"; nav.setAttribute("aria-label", "TROVES");
-  nav.innerHTML = `<span class="pill"></span>` + APP_TABS.map(t => `<button type="button" data-tab="${t.key}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join("");
+  nav.innerHTML = `<span class="pill"></span>` + APP_TABS.map(t => `<button type="button" data-tab="${escapeHTML(t.key)}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join("");
   document.body.appendChild(nav);
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     // لمسة ثانية على POLARIS وأنتِ داخل لوحة: ترجعك إلى كل اللوحات
@@ -6509,8 +6579,8 @@ function renderTrovesBoxes(){
     chest.style.display = "none"; if (title) title.style.display = "none";
     c.innerHTML = `<div class="tb-back" id="tbBack">‹ TROVES</div>
       <div class="tb-hero" style="--bx:${BOX_COLORS[box.key]}">
-        <div class="box-icon ${box.icon}">${box.emoji}</div>
-        <div class="tb-hero-name">${box.name}</div>
+        <div class="box-icon ${box.icon}">${escapeHTML(box.emoji)}</div>
+        <div class="tb-hero-name">${escapeHTML(box.name)}</div>
         ${wf ? `<div class="tb-hero-day">${wf.day}${todayBox === box.key ? " · TODAY" : ""}</div><div class="tb-hero-line">${wf.line}</div>` : ""}
       </div>`;
     c.appendChild(buildBoxElement(box, { onHead: () => {} }));
@@ -6525,8 +6595,8 @@ function renderTrovesBoxes(){
     const card = document.createElement("div");
     card.className = "tb-card" + (todayBox === box.key ? " today" : "");
     card.style.setProperty("--bx", BOX_COLORS[box.key]);
-    card.innerHTML = `<div class="box-icon ${box.icon}">${box.emoji}</div>
-      <div class="tb-main"><div class="tb-name">${box.name}</div><div class="tb-day">${wf ? wf.day : ""}${todayBox === box.key ? " · TODAY" : ""}</div>
+    card.innerHTML = `<div class="box-icon ${box.icon}">${escapeHTML(box.emoji)}</div>
+      <div class="tb-main"><div class="tb-name">${escapeHTML(box.name)}</div><div class="tb-day">${wf ? wf.day : ""}${todayBox === box.key ? " · TODAY" : ""}</div>
         <div class="tb-bar"><i style="width:${visible.length ? Math.round(done / visible.length * 100) : 0}%"></i></div></div>
       <div class="tb-count">${done}<small>/${visible.length}</small></div><span class="tb-go">›</span>`;
     card.onclick = () => { app.box = box.key; renderTrovesBoxes(); window.scrollTo({ top: 0 }); };
@@ -6661,12 +6731,12 @@ function renderHealthMini(){
   const k = getViewingDateKey(), wk = mondayOf(k), lbl = allTaskEntries().find(e => e.id === "VITAL-Health")?.label || "Health";
   const ws = cbWeights(), cur = plannerData.weights?.[wk], prev = ws.filter(x => x.date < wk).at(-1);
   const b = healthBoard(), today = healthToday(k), soon = b ? cbUpcoming(b, k).filter(x => x.n.date > k && hDaysBetween(k, x.n.date) <= 14).slice(0, 2) : [];
-  const row = (x, when) => `<div class="hs-room" data-hmcard="${x.c.id}"><span>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? `<span class="hs-meta">${escapeHTML(x.n.what)}</span>` : ""}</span><em>${when}</em></div>`;
+  const row = (x, when) => `<div class="hs-room" data-hmcard="${escapeHTML(x.c.id)}"><span>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? `<span class="hs-meta">${escapeHTML(x.n.what)}</span>` : ""}</span><em>${when}</em></div>`;
   m.innerHTML = `<div class="hs-ed hs-mini"><div class="hs-ed-top"><span class="hs-no">${k === todayDateKey() ? "TODAY" : parseKey(k).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase()}</span><span class="hs-x" data-mclose="1">✕</span></div>
     <div class="hs-mini-title">${escapeHTML(lbl)}</div>
     <div class="hs-sec">This week’s weight</div>
     <div class="hm-w"><input id="hmWeight" type="text" inputmode="decimal" placeholder="—" value="${cur ?? ""}" autocomplete="off" enterkeyhint="done"><span>kg</span>
-      <em>${prev ? `last ${prev.value} kg${cur != null ? ` · ${cbDiff(cur, prev.value)}` : ""}` : ""}</em></div>
+      <em>${prev ? `last ${escapeHTML(prev.value)} kg${cur != null ? ` · ${cbDiff(cur, prev.value)}` : ""}` : ""}</em></div>
     ${today.length ? `<div class="hs-sec">Today</div><div class="hs-box">${today.map(x => row(x, "<b class=\"due\">today</b>")).join("")}</div>` : ""}
     ${soon.length ? `<div class="hs-sec">Coming up</div><div class="hs-box">${soon.map(x => row(x, hIn(hDaysBetween(k, x.n.date)))).join("")}</div>` : ""}
     <div class="hs-links"><span data-mfull="1">Open HEALTH ›</span><span data-hmlist="1">My list ›</span></div></div>`;
@@ -6726,9 +6796,9 @@ function renderBLT(){
   el.innerHTML = `<div class="blt-cover" data-bltmore="1"><span class="blt-title">Before it’s late</span>
       <span class="blt-meta">${rows.length ? `${late ? `<i class="blt-late"></i>` : ""}<em>${rows.length}</em>` : ""}<span class="blt-chev">›</span></span></div>
     ${bltOpen ? `<div class="blt-body">${rows.map(r => {
-      if (r.health) return `<div class="blt-row" data-blthealth="${r.health.c.id}"><span class="blt-dot">◇</span><span class="blt-tx">${escapeHTML(r.health.c.name)}${r.health.n.what !== r.health.c.name ? " · " + escapeHTML(r.health.n.what) : ""}</span><em class="late">today</em></div>`;
+      if (r.health) return `<div class="blt-row" data-blthealth="${escapeHTML(r.health.c.id)}"><span class="blt-dot">◇</span><span class="blt-tx">${escapeHTML(r.health.c.name)}${r.health.n.what !== r.health.c.name ? " · " + escapeHTML(r.health.n.what) : ""}</span><em class="late">today</em></div>`;
       const w = bltWhen(r, k);
-      return `<div class="blt-row"><span class="blt-cb" data-bltdone="${r.id}"></span><span class="blt-tx" data-bltedit="${r.id}">${escapeHTML(r.text)}</span>${w.t ? `<em class="${w.c}">${w.t}</em>` : ""}${r.link ? `<span class="blt-link" data-bltlink="${r.id}">↗</span>` : ""}</div>`;
+      return `<div class="blt-row"><span class="blt-cb" data-bltdone="${escapeHTML(r.id)}"></span><span class="blt-tx" data-bltedit="${escapeHTML(r.id)}">${escapeHTML(r.text)}</span>${w.t ? `<em class="${w.c}">${w.t}</em>` : ""}${r.link ? `<span class="blt-link" data-bltlink="${escapeHTML(r.id)}">↗</span>` : ""}</div>`;
     }).join("")}
     <div class="blt-row blt-new" data-bltadd="1"><span class="blt-dot">+</span><span class="blt-tx">${rows.length ? "Add" : "Something you mustn’t forget?"}</span></div>
     ${resting.length || done.length ? `<div class="blt-foot">${resting.length ? `<span>${resting.length} resting until ${hDate(resting.map(x => x.snooze).sort()[0])}</span>` : ""}${done.length ? `<span data-bltdonelist="1">Done · ${done.length}</span>` : ""}</div>` : ""}</div>` : ""}`;
@@ -6755,7 +6825,12 @@ function bltFit(){
 }
 window.addEventListener("resize", () => bltFit());
 document.getElementById("bltBell").addEventListener("click", () => { bltOpen = !bltOpen; renderBLT(); });
-function bltOpenLink(u){ if (!u) return; window.open(/^[a-z]+:/i.test(u) ? u : "https://" + u, "_blank"); }
+function bltOpenLink(u){
+  u = String(u || "").trim(); if (!u) return;
+  const m = !/^[^:/]*\.[^:/]*:\d/.test(u) && u.match(/^([a-z][a-z0-9+.-]*):/i); // «site.com:8080» عنوان عادي وليس بروتوكولًا
+  if (m && /^(javascript|data|vbscript|blob|file|about|filesystem)$/i.test(m[1])) return; // روابط قد تُشغّل كودًا
+  window.open(m ? u : "https://" + u, "_blank", "noopener,noreferrer");
+}
 function bltSheet(){
   let m = document.getElementById("bltSheet");
   if (!bltEdit) { m?.remove(); return; }
@@ -6764,13 +6839,13 @@ function bltSheet(){
   if (bltEdit.doneList) {
     const done = bltList().filter(x => x.done).sort((a, b) => a.done < b.done ? 1 : -1);
     m.innerHTML = `<div class="hs-ed-ov" data-bltx="1"><div class="hs-ed"><div class="hs-ed-top"><span class="hs-no">DONE · BEFORE IT’S LATE</span><span class="hs-x" data-bltx="1">✕</span></div>
-      <div class="hs-box" style="margin-top:12px">${done.map(x => `<div class="hs-room flat"><span>${escapeHTML(x.text)}</span><em>${hDate(x.done)} · <b data-bltundo="${x.id}">undo</b></em></div>`).join("")}</div></div></div>`;
+      <div class="hs-box" style="margin-top:12px">${done.map(x => `<div class="hs-room flat"><span>${escapeHTML(x.text)}</span><em>${hDate(x.done)} · <b data-bltundo="${escapeHTML(x.id)}">undo</b></em></div>`).join("")}</div></div></div>`;
   } else {
     const it = bltEdit.fresh ? bltEdit : bltList().find(x => x.id === bltEdit.id); if (!it) { bltEdit = null; return bltSheet(); }
     m.innerHTML = `<div class="hs-ed-ov" data-bltx="1"><div class="hs-ed"><div class="hs-ed-top"><span class="hs-no">BEFORE IT’S LATE</span><span class="hs-x" data-bltx="1">✕</span></div>
       <input class="hs-ed-name" placeholder="What mustn’t slip? — e.g. Order the planner" value="${escapeHTML(it.text)}" data-bltf="text" enterkeyhint="done">
-      <div class="hs-ed-row"><div><div class="hs-ed-lb">BEFORE</div><input type="date" class="hs-date" value="${it.due || ""}" data-bltf="due"></div>
-        <div><div class="hs-ed-lb">REMIND ME ON</div><input type="date" class="hs-date" value="${it.snooze || ""}" min="${hAddDays(k, 1)}" data-bltf="snooze"></div></div>
+      <div class="hs-ed-row"><div><div class="hs-ed-lb">BEFORE</div><input type="date" class="hs-date" value="${escapeHTML(it.due || "")}" data-bltf="due"></div>
+        <div><div class="hs-ed-lb">REMIND ME ON</div><input type="date" class="hs-date" value="${escapeHTML(it.snooze || "")}" min="${hAddDays(k, 1)}" data-bltf="snooze"></div></div>
       <div class="hs-ed-info">“Remind me on” tucks it away until that day — a decision, not forgetting.</div>
       <div class="hs-ed-lb">LINK</div><input class="cb-subin" type="url" inputmode="url" placeholder="amazon.com/… (optional)" value="${escapeHTML(it.link || "")}" data-bltf="link" enterkeyhint="done">
       ${bltEdit.fresh ? `<div class="cb-btn" data-bltsave="1">Add</div>` : `${it.created ? `<div class="hs-ed-info">Added ${hDate(it.created)}</div>` : ""}<div class="hs-ed-del" data-bltdel="1">Delete</div>`}
@@ -6945,7 +7020,7 @@ function bodyAgeBody(k){
       <div class="hs-note">Green makes it younger, rose makes it older. Based on your last 14 days, so it moves slowly.</div>`;
   }
   const bd = plannerData.settings.body || {};
-  h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-bodyset="1"><span>✎</span><span class="hs-addtx">About you${bd.birth ? ` · ${bd.height ? bd.height + " cm" : "no height"}${bd.vo2 ? " · VO₂ " + bd.vo2 : ""}` : ""}</span></div></div>
+  h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-bodyset="1"><span>✎</span><span class="hs-addtx">About you${bd.birth ? ` · ${bd.height ? escapeHTML(bd.height) + " cm" : "no height"}${bd.vo2 ? " · VO₂ " + escapeHTML(bd.vo2) : ""}` : ""}</span></div></div>
     <div class="hs-note">An estimate for motivation — not a medical measurement. From resting heart rate, HRV, sleep, exercise, steps, BMI (weight from your Weight log) and VO₂ max if your watch shows it.</div>`;
   return h;
 }
@@ -7074,7 +7149,7 @@ function renderVoyage(){
       <voyage-ship lang="en" id="voyShip"></voyage-ship>
       <div class="voy-cabin" ${box ? "" : "hidden"}>${box ? `<div class="voy-ch"><span style="background:${box.color}"></span>${escapeHTML(box.name)} · ${box.n}/${box.total}</div>
         ${voyEntries(box.id, k).map(e => { const dn = !!plannerData.dailyTasks[k]?.[e.id]?.completed;
-          return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${e.id}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : ""}</div>
+          return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${escapeHTML(e.id)}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : ""}</div>
     </div>
     <div class="voy-panel">
       <div class="voy-h"><b>The map of ${Y.year}</b><i>A dot for each day with something done · a star when every essential was done · an ✕ for each Before it’s late</i></div>
@@ -7103,7 +7178,7 @@ function renderVoyageCabin(){
   el.hidden = !box;
   el.innerHTML = box ? `<div class="voy-ch"><span style="background:${box.color}"></span>${escapeHTML(box.name)} · ${box.n}/${box.total}</div>
     ${voyEntries(box.id, k).map(e => { const dn = !!plannerData.dailyTasks[k]?.[e.id]?.completed;
-      return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${e.id}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : "";
+      return `<div class="voy-t ${dn ? "dn" : ""}" data-voyt="${escapeHTML(e.id)}"><i>${dn ? "✓" : ""}</i>${escapeHTML(e.label)}</div>`; }).join("") || `<div class="voy-t none">Nothing scheduled today</div>`}` : "";
   voyBindTasks();
 }
 function voyBindTasks(){
@@ -7156,13 +7231,13 @@ function renderChambers(){
   const k = getViewingDateKey();
   hub.innerHTML = `<div class="view-title"><b>POLARIS</b><i>Your guiding star</i></div>
     <div class="ch-list">${polarisList().map((ch, i) => {
-      if (ch.soon) return `<div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div></div></div></div>`;
+      if (ch.soon) return `<div class="ch-card soon"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-name">${escapeHTML(ch.name)}</div><div class="ch-sub">${escapeHTML(ch.sub || "")}</div></div></div></div>`;
       const cover = plannerData.covers?.["CH_" + ch.key];
-      return `<div class="ch-card ${cover ? "has-cover" : ""}" data-chamber="${ch.key}" style="animation-delay:${i * 50}ms">
-        ${cover ? `<div class="ch-cover" style="background-image:url('${cover}')"></div>` : ""}
+      return `<div class="ch-card ${cover ? "has-cover" : ""}" data-chamber="${escapeHTML(ch.key)}" style="animation-delay:${i * 50}ms">
+        ${cover ? `<div class="ch-cover" style="background-image:url('${escapeHTML(cover)}')"></div>` : ""}
         <div class="ch-body"><svg class="ch-ic" viewBox="0 0 24 24" aria-hidden="true">${ch.icon}</svg>
-          <div class="ch-tx"><div class="ch-name">${ch.name}</div><div class="ch-sub">${ch.sub}</div><div class="ch-line">${ch.line?.(k) || ""}</div></div><span class="ch-go">›</span></div>
-        <span class="ch-coverbtn" data-chcover="${ch.key}" title="Cover">${cover ? "◐" : "◌"}</span>
+          <div class="ch-tx"><div class="ch-name">${escapeHTML(ch.name)}</div><div class="ch-sub">${escapeHTML(ch.sub || "")}</div><div class="ch-line">${ch.line?.(k) || ""}</div></div><span class="ch-go">›</span></div>
+        <span class="ch-coverbtn" data-chcover="${escapeHTML(ch.key)}" title="Cover">${cover ? "◐" : "◌"}</span>
         ${chArm === ch.key ? `<div class="ch-covermenu"><span data-chcv="change">${cover ? "Change cover" : "Add cover"}</span>${cover ? `<span data-chcv="remove">Remove</span>` : ""}</div>` : ""}
       </div>`; }).join("")}
       <div class="ch-card new" data-cbnew="1"><div class="ch-body"><span class="ch-plus">+</span><div class="ch-tx"><div class="ch-sub">New board</div></div></div></div>
@@ -7302,9 +7377,9 @@ function cbSpark(c){
 }
 function cbEntryRow(c, e, k){
   const notes = e.notes ? `<span class="hs-meta">${escapeHTML(e.notes.split("\n")[0])}</span>` : "";
-  if (c.kind === "measure") return `<div class="hs-room" data-cbentry="${e.id}"><span>${hDate(e.date)}${notes}</span><em><b>${cbFmt(e.value)}</b>${c.unit ? " " + escapeHTML(c.unit) : ""}</em></div>`;
+  if (c.kind === "measure") return `<div class="hs-room" data-cbentry="${escapeHTML(e.id)}"><span>${hDate(e.date)}${notes}</span><em><b>${cbFmt(e.value)}</b>${c.unit ? " " + escapeHTML(c.unit) : ""}</em></div>`;
   const when = c.kind === "appt" && e.date >= k ? hIn(hDaysBetween(k, e.date)) : hDate(e.date);
-  return `<div class="hs-room cb-row" data-cbentry="${e.id}"><span class="hs-tx"><span class="hs-nm">${escapeHTML(e.title || (c.kind === "appt" ? "Appointment" : "Entry"))}</span>${notes}</span><em>${when}${e.time ? " · " + escapeHTML(e.time) : ""}</em></div>`;
+  return `<div class="hs-room cb-row" data-cbentry="${escapeHTML(e.id)}"><span class="hs-tx"><span class="hs-nm">${escapeHTML(e.title || (c.kind === "appt" ? "Appointment" : "Entry"))}</span>${notes}</span><em>${when}${e.time ? " · " + escapeHTML(e.time) : ""}</em></div>`;
 }
 
 function cbRender(){
@@ -7320,15 +7395,15 @@ function cbRender(){
     html += `<span class="hs-back" data-cbhub="1">‹ POLARIS</span>
       <div class="hs-hero">${cbSvg(b.icon, "cb-hero-ic")}<div class="hs-kicker">${escapeHTML(b.name.toUpperCase())}</div>${b.sub ? `<div class="hs-title">${escapeHTML(b.sub)}</div>` : ""}</div>`;
     const up = cbUpcoming(b, k).slice(0, 2);
-    if (up.length) html += `<div class="cb-up">${up.map(x => `<div data-cbcard="${x.c.id}"><span>${x.n.due ? "Due" : "Coming up"}</span><b>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? " · " + escapeHTML(x.n.what) : ""}</b><em>${x.n.due ? "since " + hDate(x.n.date) : hDate(x.n.date)}</em></div>`).join("")}</div>`;
-    html += `<div class="hs-cards">${b.cards.map((x, i) => `<div class="hs-card" data-cbcard="${x.id}" style="animation-delay:${i * 40}ms">
+    if (up.length) html += `<div class="cb-up">${up.map(x => `<div data-cbcard="${escapeHTML(x.c.id)}"><span>${x.n.due ? "Due" : "Coming up"}</span><b>${escapeHTML(x.c.name)}${x.n.what !== x.c.name ? " · " + escapeHTML(x.n.what) : ""}</b><em>${x.n.due ? "since " + hDate(x.n.date) : hDate(x.n.date)}</em></div>`).join("")}</div>`;
+    html += `<div class="hs-cards">${b.cards.map((x, i) => `<div class="hs-card" data-cbcard="${escapeHTML(x.id)}" style="animation-delay:${i * 40}ms">
         <div class="hs-cardtop"><span class="hs-no">${cbKind(x.kind).name.toUpperCase()}</span></div>
         <div class="hs-cname">${escapeHTML(x.name)}</div><div class="hs-cpur">${escapeHTML(x.desc || "")}</div>
         <div class="hs-cstat">${cbCardStat(x, k)}</div></div>`).join("")}
       <div class="hs-card cb-newcard" data-cbnewcard="1"><span>+</span><div>New card</div></div></div>
       <div class="hs-links"><span data-cbboardset="1">Board settings</span></div>`;
   } else if (test) {
-    html += `<span class="hs-back" data-cbcard="${c.id}">‹ ${escapeHTML(c.name.toUpperCase())}</span><div class="hs-ptitle solo">${escapeHTML(test.name)}</div>` + cbTestBody(c, test, k);
+    html += `<span class="hs-back" data-cbcard="${escapeHTML(c.id)}">‹ ${escapeHTML(c.name.toUpperCase())}</span><div class="hs-ptitle solo">${escapeHTML(test.name)}</div>` + cbTestBody(c, test, k);
   } else {
     const kd = cbKind(c.kind), nx = cbNext(c, k), last = cbLast(c, k), es = (c.entries || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
     html += `<span class="hs-back" data-cbback="1">‹ ${escapeHTML(b.name.toUpperCase())}</span>
@@ -7427,8 +7502,8 @@ function cbSheetRender(){
     else {
     if (kd === "measure") h += `<div class="cb-valrow"><input class="hs-ed-name cb-val" type="text" inputmode="decimal" placeholder="—" value="${escapeHTML(String(e.value ?? ""))}" data-cbef="value" enterkeyhint="done"><span>${escapeHTML(c.unit || "")}</span></div>`;
     else h += `<input class="hs-ed-name" placeholder="${kd === "appt" ? "With whom / where" : "Title"}" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">`;
-    h += `<div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
-      ${kd === "appt" ? `<div><div class="hs-ed-lb">TIME</div><input type="time" class="hs-date" value="${e.time || ""}" data-cbef="time"></div>` : ""}</div>
+    h += `<div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${escapeHTML(e.date || "")}" data-cbef="date"></div>
+      ${kd === "appt" ? `<div><div class="hs-ed-lb">TIME</div><input type="time" class="hs-date" value="${escapeHTML(e.time || "")}" data-cbef="time"></div>` : ""}</div>
       <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="4" data-cbef="notes" placeholder="${kd === "appt" ? "What to ask, what was done…" : "Notes…"}">${escapeHTML(e.notes || "")}</textarea>
       ${s.fresh ? `<div class="cb-btn" data-cbsave="1">Save</div>` : `<div class="hs-ed-del" data-cbdelentry="1">Delete</div>`}`;
     }
@@ -7517,7 +7592,7 @@ function cbBindSheet(m, b, c, k){
 function cbArchivedHTML(){
   const arch = cbList().filter(b => b.archived); if (!arch.length) return "";
   return `<div class="hs-links"><span data-cbarch="1">Archived · ${arch.length} ${cbShowArch ? "▴" : "▾"}</span></div>` +
-    (cbShowArch ? `<div class="hs-box cb-arch">${arch.map(b => `<div class="hs-room flat"><span>${escapeHTML(b.name)}</span><em data-cbrestore="${b.id}">Restore</em></div>`).join("")}</div>` : "");
+    (cbShowArch ? `<div class="hs-box cb-arch">${arch.map(b => `<div class="hs-room flat"><span>${escapeHTML(b.name)}</span><em data-cbrestore="${escapeHTML(b.id)}">Restore</em></div>`).join("")}</div>` : "");
 }
 
 // ============================================================
@@ -7566,8 +7641,8 @@ const CB_EYE = { rx: "Prescription", glasses: "Glasses", lenses: "Lenses" };
 
 // ما يظهر على البطاقة الصغيرة للبطاقات الخاصة (null = البطاقة عادية)
 function cbSpecialStat(c, k){
-  if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${l.value} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
-  if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + l.high : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + l.low : ""} · ${hDate(l.date)}` : "Nothing yet"; }
+  if (c.kind === "weight") { const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2); return l ? `${escapeHTML(l.value)} kg${p ? ` · ${cbDiff(l.value, p.value)}` : ""}` : "Nothing yet"; }
+  if (c.kind === "heart") { const l = cbHearts().filter(x => x.date <= k).at(-1); return l ? `${l.high ? "↑" + escapeHTML(l.high) : ""}${l.high && l.low ? " " : ""}${l.low ? "↓" + escapeHTML(l.low) : ""} · ${hDate(l.date)}` : "Nothing yet"; }
   if (c.kind === "sleep") { const s = cbSleeps(k).filter(x => hDaysBetween(x.date, k) < 7); return s.length ? `avg ${fmtSleep(Math.round(s.reduce((a, x) => a + x.min, 0) / s.length), true)} · ${s.length} night${s.length > 1 ? "s" : ""}` : "Nothing this week"; }
   if (c.kind === "bodyage") { const a = bodyAgeFor(k); return !a ? "Add your birth date" : a.need ? "Needs a week of mornings" : `<b>${a.age.toFixed(1)}</b> · ${a.diff <= 0 ? "" : "+"}${a.diff.toFixed(1)} yrs`; }
   if (c.kind === "strain") { const t = strainFor(k); return t ? `<b style="color:#5c79a8">${t.v.toFixed(1)}</b> · ${t.label}` : "Nothing today"; }
@@ -7590,14 +7665,14 @@ function cbSpecialBody(c, k){
   if (c.kind === "bodyage") return bodyAgeBody(k);
   if (c.kind === "weight") {
     const w = cbWeights().filter(x => x.date <= k), l = w.at(-1), p = w.at(-2);
-    if (l) h += `<div class="cb-big"><b>${l.value}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
+    if (l) h += `<div class="cb-big"><b>${escapeHTML(l.value)}</b><small>kg</small><em>week of ${hDate(l.date)}${p ? ` · ${cbDiff(l.value, p.value)}` : ""}</em></div>${cbSparkPts(w)}`;
     h += `<div class="hs-box"><div class="hs-add" data-cbweigh="1"><span>+</span><span class="hs-addtx">Log this week’s weight</span></div>
-      ${w.slice().reverse().map((x, i, a) => `<div class="hs-room" data-cbweek="${x.date}"><span>Week of ${hDate(x.date)}</span><em>${a[i + 1] ? `<i>${cbDiff(x.value, a[i + 1].value)}</i> · ` : ""}<b>${x.value}</b> kg</em></div>`).join("")}</div>
+      ${w.slice().reverse().map((x, i, a) => `<div class="hs-room" data-cbweek="${escapeHTML(x.date)}"><span>Week of ${hDate(x.date)}</span><em>${a[i + 1] ? `<i>${cbDiff(x.value, a[i + 1].value)}</i> · ` : ""}<b>${escapeHTML(x.value)}</b> kg</em></div>`).join("")}</div>
       <div class="hs-note">The same weight log you open from Wellbeing — one record, seen from two places.</div>`;
   }
   else if (c.kind === "heart") {
     const hs_ = cbHearts().filter(x => x.date <= k).reverse();
-    h += hs_.length ? `<div class="hs-box">${hs_.slice(0, 30).map(x => `<div class="hs-room flat"><span>${hDate(x.date)}</span><em>${x.high ? `↑ <b>${x.high}</b>` : ""}${x.high && x.low ? " · " : ""}${x.low ? `↓ <b>${x.low}</b>` : ""}</em></div>`).join("")}</div>` : `<div class="hs-note">Nothing logged yet.</div>`;
+    h += hs_.length ? `<div class="hs-box">${hs_.slice(0, 30).map(x => `<div class="hs-room flat"><span>${hDate(x.date)}</span><em>${x.high ? `↑ <b>${escapeHTML(x.high)}</b>` : ""}${x.high && x.low ? " · " : ""}${x.low ? `↓ <b>${escapeHTML(x.low)}</b>` : ""}</em></div>`).join("")}</div>` : `<div class="hs-note">Nothing logged yet.</div>`;
     h += `<div class="hs-note">Logged from Fitness & Wellbeing on the day itself.</div>`;
   }
   else if (c.kind === "sleep") {
@@ -7614,11 +7689,11 @@ function cbSpecialBody(c, k){
       h += `<div class="hs-sec">Latest · ${hDate(last.date)}${last.title ? " · " + escapeHTML(last.title) : ""}</div><div class="hs-box">
         ${c.dose && last.dose ? `<div class="hs-room flat"><span>Dose</span><em><b>${escapeHTML(last.dose)}</b></em></div>` : ""}
         ${rows.map(t => { const v = last.results[t.key], f = cbFlag(t, v), pv = prevOf(t);
-          return `<div class="hs-room" data-cbtest="${t.key}"><span>${escapeHTML(t.name)}${f ? ` <i class="cb-flag">${f === "low" ? "↓ low" : "↑ high"}</i>` : ""}</span><em>${pv ? `<i>${cbDiff(v, pv.results[t.key])}</i> · ` : ""}<b>${escapeHTML(String(v))}</b> ${escapeHTML(t.unit || "")}</em></div>`; }).join("") || `<div class="hs-room flat"><span class="hs-meta">No values in this one</span></div>`}</div>`;
+          return `<div class="hs-room" data-cbtest="${escapeHTML(t.key)}"><span>${escapeHTML(t.name)}${f ? ` <i class="cb-flag">${f === "low" ? "↓ low" : "↑ high"}</i>` : ""}</span><em>${pv ? `<i>${cbDiff(v, pv.results[t.key])}</i> · ` : ""}<b>${escapeHTML(String(v))}</b> ${escapeHTML(t.unit || "")}</em></div>`; }).join("") || `<div class="hs-room flat"><span class="hs-meta">No values in this one</span></div>`}</div>`;
     }
     h += `<div class="hs-box" style="margin-top:12px"><div class="hs-add" data-cbadd="1"><span>+</span><span class="hs-addtx">New results</span></div>
       ${es.map(e => { const n = Object.values(e.results || {}).filter(v => v !== "").length;
-        return `<div class="hs-room" data-cbentry="${e.id}"><span>${hDate(e.date)}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${n} result${n === 1 ? "" : "s"}${e.dose ? " · " + escapeHTML(e.dose) : ""}</em></div>`; }).join("")}</div>`;
+        return `<div class="hs-room" data-cbentry="${escapeHTML(e.id)}"><span>${hDate(e.date)}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${n} result${n === 1 ? "" : "s"}${e.dose ? " · " + escapeHTML(e.dose) : ""}</em></div>`; }).join("")}</div>`;
     if (!es.length) h += `<div class="hs-note">Type in your results each time — the test names stay ready for next time, and each one is compared with the last.</div>`;
   }
   else if (c.kind === "eyes") {
@@ -7631,15 +7706,15 @@ function cbSpecialBody(c, k){
         ${rx.pd || rx.title ? `<div class="hs-meta cb-rxm">${[rx.pd ? "PD " + escapeHTML(rx.pd) : "", escapeHTML(rx.title || "")].filter(Boolean).join(" · ")}</div>` : ""}</div>`
       : `<div class="hs-note" style="padding-top:4px">No prescription saved yet.</div>`;
     h += `<div class="hs-box" style="margin-top:12px">
-      <div class="hs-room" ${gl ? `data-cbentry="${gl.id}"` : `data-cbeye="glasses"`}><span>Glasses${gl?.title ? `<span class="hs-meta">${escapeHTML(gl.title)}</span>` : ""}</span><em>${gl ? `bought ${hDate(gl.date)} · ${hAgo(hDaysBetween(gl.date, k))}` : "—"}</em></div>
-      <div class="hs-room" ${le ? `data-cbentry="${le.id}"` : `data-cbeye="lenses"`}><span>Lenses${le?.title ? `<span class="hs-meta">${escapeHTML(le.title)}</span>` : ""}</span><em>${le ? `bought ${hDate(le.date)}${le.until ? ` · <b${le.until <= k ? ' class="due"' : ""}>replace ${hDate(le.until)}</b>` : ""}` : "—"}</em></div>
+      <div class="hs-room" ${gl ? `data-cbentry="${escapeHTML(gl.id)}"` : `data-cbeye="glasses"`}><span>Glasses${gl?.title ? `<span class="hs-meta">${escapeHTML(gl.title)}</span>` : ""}</span><em>${gl ? `bought ${hDate(gl.date)} · ${hAgo(hDaysBetween(gl.date, k))}` : "—"}</em></div>
+      <div class="hs-room" ${le ? `data-cbentry="${escapeHTML(le.id)}"` : `data-cbeye="lenses"`}><span>Lenses${le?.title ? `<span class="hs-meta">${escapeHTML(le.title)}</span>` : ""}</span><em>${le ? `bought ${hDate(le.date)}${le.until ? ` · <b${le.until <= k ? ' class="due"' : ""}>replace ${hDate(le.until)}</b>` : ""}` : "—"}</em></div>
       ${nx ? `<div class="hs-room flat"><span>Next</span><em><b${nx.due ? ' class="due"' : ""}>${escapeHTML(nx.what)} · ${hDate(nx.date)}</b></em></div>` : ""}</div>
       <div class="hs-box" style="margin-top:12px">
       <div class="hs-add" data-cbeye="rx"><span>+</span><span class="hs-addtx">New prescription</span></div>
       <div class="hs-add" data-cbeye="glasses"><span>+</span><span class="hs-addtx">New glasses</span></div>
       <div class="hs-add" data-cbeye="lenses"><span>+</span><span class="hs-addtx">New lenses</span></div></div>`;
     const all = (c.entries || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
-    if (all.length) h += `<div class="hs-sec">History · ${all.length}</div><div class="hs-box">${all.map(e => `<div class="hs-room" data-cbentry="${e.id}"><span>${CB_EYE[e.type]}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${hDate(e.date)}</em></div>`).join("")}</div>`;
+    if (all.length) h += `<div class="hs-sec">History · ${all.length}</div><div class="hs-box">${all.map(e => `<div class="hs-room" data-cbentry="${escapeHTML(e.id)}"><span>${CB_EYE[e.type]}${e.title ? `<span class="hs-meta">${escapeHTML(e.title)}</span>` : ""}</span><em>${hDate(e.date)}</em></div>`).join("")}</div>`;
   }
   return h;
 }
@@ -7656,13 +7731,13 @@ function cbTestBody(c, t, k){
 // حقول نافذة التسجيل للبطاقات الخاصة
 function cbSpecialEntryHTML(c, e){
   if (c.kind === "labs") return `<input class="hs-ed-name" placeholder="Lab / clinic (optional)" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">
-    <div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
+    <div class="hs-ed-row"><div><div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${escapeHTML(e.date || "")}" data-cbef="date"></div>
       ${c.dose ? `<div><div class="hs-ed-lb">DOSE</div><input class="hs-ed-dur" value="${escapeHTML(e.dose || "")}" placeholder="e.g. 50 mcg" data-cbef="dose" enterkeyhint="done"></div>` : ""}</div>
-    <div class="hs-ed-lb">RESULTS</div><div class="cb-res">${c.tests.map(t => `<label><span>${escapeHTML(t.name)}</span><input type="text" inputmode="decimal" value="${escapeHTML(String(e.results?.[t.key] ?? ""))}" data-cbres="${t.key}" placeholder="—" enterkeyhint="next"><i>${escapeHTML(t.unit || "")}</i></label>`).join("")}
+    <div class="hs-ed-lb">RESULTS</div><div class="cb-res">${c.tests.map(t => `<label><span>${escapeHTML(t.name)}</span><input type="text" inputmode="decimal" value="${escapeHTML(String(e.results?.[t.key] ?? ""))}" data-cbres="${escapeHTML(t.key)}" placeholder="—" enterkeyhint="next"><i>${escapeHTML(t.unit || "")}</i></label>`).join("")}
       <input class="hs-ed-newsub cb-newtest" placeholder="+ add a test" data-cbnewtest="1" enterkeyhint="done"></div>
     <div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="3" data-cbef="notes" placeholder="What the doctor said…">${escapeHTML(e.notes || "")}</textarea>`;
   if (c.kind === "eyes") {
-    const date = `<div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date">`;
+    const date = `<div class="hs-ed-lb">DATE</div><input type="date" class="hs-date" value="${escapeHTML(e.date || "")}" data-cbef="date">`;
     const notes = `<div class="hs-ed-lb">NOTES</div><textarea class="hs-ed-notes" rows="2" data-cbef="notes" placeholder="Notes…">${escapeHTML(e.notes || "")}</textarea>`;
     if (e.type === "rx") {
       const f = k => `<input type="text" inputmode="decimal" value="${escapeHTML(String(e[k] ?? ""))}" data-cbef="${k}" placeholder="—">`;
@@ -7672,7 +7747,7 @@ function cbSpecialEntryHTML(c, e){
         <div class="hs-ed-lb">PD</div><input class="hs-ed-dur" inputmode="decimal" value="${escapeHTML(e.pd || "")}" data-cbef="pd" placeholder="e.g. 62">${notes}`;
     }
     return `<input class="hs-ed-name" placeholder="${e.type === "lenses" ? "Brand / type — e.g. monthly" : "Frame / shop"}" value="${escapeHTML(e.title || "")}" data-cbef="title" enterkeyhint="done">
-      <div class="hs-ed-row"><div><div class="hs-ed-lb">BOUGHT ON</div><input type="date" class="hs-date" value="${e.date || ""}" data-cbef="date"></div>
+      <div class="hs-ed-row"><div><div class="hs-ed-lb">BOUGHT ON</div><input type="date" class="hs-date" value="${escapeHTML(e.date || "")}" data-cbef="date"></div>
       ${e.type === "lenses" ? `<div><div class="hs-ed-lb">REPLACE BY</div><input type="date" class="hs-date" value="${e.until || ""}" data-cbef="until"></div>` : ""}</div>${notes}`;
   }
   return null;
@@ -7724,9 +7799,9 @@ function czHomeHTML(P, back){
       const grs = h.rooms.filter(r => r.group === g);
       html += `<div class="cz-grp">${gname}</div>` + grs.map((r, i) => {
         const n = h.tasks.filter(t => t.cat === "rooms" && t.rooms?.length === 1 && t.rooms[0] === r.id).length;
-        return `<div class="cz-row cz-roomrow ${r.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(r.name)}" data-hzroom="${r.id}">
-          <span class="cz-count">${r.hidden ? `hidden · <b data-hzroomshow="${r.id}">show</b>` : n ? n + " tasks" : ""}</span>
-          <select class="cz-sel" data-hzroomgrp="${r.id}" title="Move to another group">${HOME_ROOM_GROUPS.map(([gg, gn]) => `<option value="${gg}" ${gg === g ? "selected" : ""}>${({ living: "Living", private: "Private", service: "Service", shared: "Shared" })[gg] || gn}</option>`).join("")}</select>
+        return `<div class="cz-row cz-roomrow ${r.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(r.name)}" data-hzroom="${escapeHTML(r.id)}">
+          <span class="cz-count">${r.hidden ? `hidden · <b data-hzroomshow="${escapeHTML(r.id)}">show</b>` : n ? n + " tasks" : ""}</span>
+          <select class="cz-sel" data-hzroomgrp="${escapeHTML(r.id)}" title="Move to another group">${HOME_ROOM_GROUPS.map(([gg, gn]) => `<option value="${gg}" ${gg === g ? "selected" : ""}>${({ living: "Living", private: "Private", service: "Service", shared: "Shared" })[gg] || gn}</option>`).join("")}</select>
           ${czArrows("hzroommv", r.id, i === 0, i === grs.length - 1)}${czDel("room:" + r.id)}</div>`;
       }).join("") + `<div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New room…" data-hzroomadd="${g}" enterkeyhint="done"></div>`;
     });
@@ -7734,19 +7809,19 @@ function czHomeHTML(P, back){
     HOME_ZONES.forEach(z => (z.cats || ["reset"]).forEach(cat => {
       const c = homeCat(cat); if (cat === "proj") return;
       const n = h.tasks.filter(t => t.cat === cat && !t.hidden).length;
-      html += `<div class="cz-row link" data-czto='${JSON.stringify({ page: "homecat", cat })}'><span class="cz-lname">${c.name}</span><span class="cz-count">${cat === "rooms" ? "by room" : n}</span><span class="go">›</span></div>`;
+      html += `<div class="cz-row link" data-czto='${escapeHTML(JSON.stringify({ page: "homecat", cat }))}'><span class="cz-lname">${escapeHTML(c.name)}</span><span class="cz-count">${cat === "rooms" ? "by room" : n}</span><span class="go">›</span></div>`;
     }));
     html += `</div>`;
   } else if (P.page === "homecat" && P.cat === "rooms") {
     html = back("HOME", { page: "home" }) + `<div class="cz-title">Room Care</div><div class="cz-sub">Choose a room to rename, add or delete its tasks</div><div class="cz-card">`;
     HOME_ROOM_GROUPS.forEach(([g, gname]) => {
       const rs = h.rooms.filter(r => r.group === g && !r.hidden); if (!rs.length) return;
-      html += `<div class="cz-grp">${gname}</div>` + rs.map(r => `<div class="cz-row link" data-czto='${JSON.stringify({ page: "homeroom", room: r.id })}'><span class="cz-lname">${escapeHTML(r.name)}</span><span class="cz-count">${h.tasks.filter(t => t.cat === "rooms" && t.rooms?.includes(r.id) && !t.hidden).length}</span><span class="go">›</span></div>`).join("");
+      html += `<div class="cz-grp">${gname}</div>` + rs.map(r => `<div class="cz-row link" data-czto='${escapeHTML(JSON.stringify({ page: "homeroom", room: r.id }))}'><span class="cz-lname">${escapeHTML(r.name)}</span><span class="cz-count">${h.tasks.filter(t => t.cat === "rooms" && t.rooms?.includes(r.id) && !t.hidden).length}</span><span class="go">›</span></div>`).join("");
     });
     html += `</div>`;
   } else if (P.page === "homecat") {
     const c = homeCat(P.cat), subs = homeSubs(P.cat);
-    html = back("HOME", { page: "home" }) + `<div class="cz-title">${c.name}</div><div class="cz-sub">Tap a name to change it · ✕ then Delete removes a task for good</div>`;
+    html = back("HOME", { page: "home" }) + `<div class="cz-title">${escapeHTML(c.name)}</div><div class="cz-sub">Tap a name to change it · ✕ then Delete removes a task for good</div>`;
     subs.forEach((sb, si) => {
       const ts = h.tasks.filter(t => t.cat === P.cat && t.sub === sb);
       html += `<div class="cz-card"><div class="cz-row"><input class="cz-name big" value="${escapeHTML(sb)}" data-hzsub="${escapeHTML(sb)}">${czArrows("hzsubmv", sb, si === 0, si === subs.length - 1)}</div>` + ts.map((t, i) => czHomeTaskRow(t, i === 0, i === ts.length - 1)).join("")
@@ -7765,7 +7840,7 @@ function czHomeHTML(P, back){
   }
   return html;
 }
-const czHomeTaskRow = (t, first, last) => `<div class="cz-row ${t.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(t.name)}" data-hztask="${t.id}">${t.hidden ? `<span class="cz-count">hidden · <b data-hzshow="${t.id}">show</b></span>` : ""}${czArrows("hztaskmv", t.id, first, last)}${czDel("task:" + t.id)}</div>`;
+const czHomeTaskRow = (t, first, last) => `<div class="cz-row ${t.hidden ? "faint" : ""}"><input class="cz-name" value="${escapeHTML(t.name)}" data-hztask="${escapeHTML(t.id)}">${t.hidden ? `<span class="cz-count">hidden · <b data-hzshow="${escapeHTML(t.id)}">show</b></span>` : ""}${czArrows("hztaskmv", t.id, first, last)}${czDel("task:" + t.id)}</div>`;
 function czHomeDelete(kind, id){
   const h = plannerData.home;
   if (kind === "task") {
@@ -7896,9 +7971,9 @@ function czTrashHTML(back){
   const tr = plannerData.trash || [], miss = homeMissingSeedRooms();
   let html = back("SETTINGS", null) + `<div class="cz-title">Recently deleted</div><div class="cz-sub">Everything you delete waits here until you empty it — Restore puts it back exactly where it was</div>`;
   html += `<div class="cz-card">` + (tr.length ? tr.map(x => `<div class="cz-row cz-trow"><span class="cz-lname">${escapeHTML(x.label)}<small>${TRASH_KIND[x.kind] || ""}${x.where ? " · " + escapeHTML(x.where) : ""} · ${hDate(dateKey(new Date(x.at)))}</small></span>
-      <span class="cz-restore" data-trrestore="${x.id}">Restore</span>${czDel("trash:" + x.id)}</div>`).join("")
+      <span class="cz-restore" data-trrestore="${escapeHTML(x.id)}">Restore</span>${czDel("trash:" + x.id)}</div>`).join("")
     : `<div class="cz-row none"><span class="cz-lname">Nothing here</span></div>`) + `</div>`;
-  if (miss.length) html += `<div class="cz-dayk" style="padding:6px 4px 8px">FROM THE ORIGINAL HOME</div><div class="cz-card">${miss.map(([id, name]) => `<div class="cz-row cz-trow"><span class="cz-lname">${escapeHTML(name)}<small>Room · with its original tasks</small></span><span class="cz-restore" data-trseed="${id}">Restore</span></div>`).join("")}</div>`;
+  if (miss.length) html += `<div class="cz-dayk" style="padding:6px 4px 8px">FROM THE ORIGINAL HOME</div><div class="cz-card">${miss.map(([id, name]) => `<div class="cz-row cz-trow"><span class="cz-lname">${escapeHTML(name)}<small>Room · with its original tasks</small></span><span class="cz-restore" data-trseed="${escapeHTML(id)}">Restore</span></div>`).join("")}</div>`;
   if (tr.length) html += `<div class="cz-resetall" data-trempty="1">Empty recently deleted</div>`;
   return html;
 }
@@ -7945,7 +8020,7 @@ function czDupItem(fromList, item, toList = fromList, label){
 }
 function renderCustomize(b){
   const P = czPage, c = CZ();
-  const back = (label, to) => `<div class="cz-back" data-czto='${JSON.stringify(to)}'>‹ ${label}</div>`;
+  const back = (label, to) => `<div class="cz-back" data-czto='${escapeHTML(JSON.stringify(to))}'>‹ ${escapeHTML(label)}</div>`;
   const emoIn = (val, attrs) => `<input class="cz-emo" value="${escapeHTML(val)}" ${attrs} autocomplete="off" enterkeyhint="done">`;
   let html = "";
   if (P.page === "tasks") {
@@ -7953,17 +8028,17 @@ function renderCustomize(b){
     BOXES.forEach(box => {
       const active = boxEntries(box.key), hidden = boxEntries(box.key, true);
       html += `<div class="cz-card" style="--bx:${BOX_COLORS[box.key]}">
-        <div class="cz-boxhead">${emoIn(box.emoji, `data-boxemo="${box.key}"`)}<input class="cz-name big" value="${escapeHTML(box.name)}" data-boxname="${box.key}">
-          ${c.boxes?.[box.key] ? `<span class="cz-reset" data-boxreset="${box.key}" title="Original">↺</span>` : ""}</div>
+        <div class="cz-boxhead">${emoIn(box.emoji, `data-boxemo="${escapeHTML(box.key)}"`)}<input class="cz-name big" value="${escapeHTML(box.name)}" data-boxname="${escapeHTML(box.key)}">
+          ${c.boxes?.[box.key] ? `<span class="cz-reset" data-boxreset="${escapeHTML(box.key)}" title="Original">↺</span>` : ""}</div>
         ${active.map((e, i) => `<div class="cz-row">
           ${emoIn(TASK_ICONS[e.title] || "✦", `data-taskemo="${escapeHTML(e.title)}"`)}
-          <input class="cz-name" value="${escapeHTML(e.label)}" data-taskname="${e.id}">
-          ${c.names?.[e.id] || plannerData.emojis?.task?.[e.title] ? `<span class="cz-reset" data-taskreset="${e.id}" title="Original">↺</span>` : ""}
-          <span class="cz-btn ${i ? "" : "dim"}" data-up="${e.id}">↑</span><span class="cz-btn ${i < active.length - 1 ? "" : "dim"}" data-down="${e.id}">↓</span>
-          <span class="cz-btn x" data-hide="${e.id}">✕</span></div>`).join("")}
-        <div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New task in ${escapeHTML(box.name)}…" data-newtask="${box.key}" enterkeyhint="done"></div>
-        ${hidden.length ? `<div class="cz-hidden">${hidden.map(e => `<span data-restore="${e.id}">+ ${escapeHTML(e.label)}</span>`).join("")}</div>` : ""}
-        <div class="cz-more" data-ted="${box.key}">Category, days & moving between boxes ›</div>
+          <input class="cz-name" value="${escapeHTML(e.label)}" data-taskname="${escapeHTML(e.id)}">
+          ${c.names?.[e.id] || plannerData.emojis?.task?.[e.title] ? `<span class="cz-reset" data-taskreset="${escapeHTML(e.id)}" title="Original">↺</span>` : ""}
+          <span class="cz-btn ${i ? "" : "dim"}" data-up="${escapeHTML(e.id)}">↑</span><span class="cz-btn ${i < active.length - 1 ? "" : "dim"}" data-down="${escapeHTML(e.id)}">↓</span>
+          <span class="cz-btn x" data-hide="${escapeHTML(e.id)}">✕</span></div>`).join("")}
+        <div class="cz-row add"><span class="cz-plus">+</span><input class="cz-name" placeholder="New task in ${escapeHTML(box.name)}…" data-newtask="${escapeHTML(box.key)}" enterkeyhint="done"></div>
+        ${hidden.length ? `<div class="cz-hidden">${hidden.map(e => `<span data-restore="${escapeHTML(e.id)}">+ ${escapeHTML(e.label)}</span>`).join("")}</div>` : ""}
+        <div class="cz-more" data-ted="${escapeHTML(box.key)}">Category, days & moving between boxes ›</div>
       </div>`;
     });
     html += `<div class="cz-resetall" data-resetall="tasks">Reset names, emojis & order</div>`;
@@ -7972,24 +8047,24 @@ function renderCustomize(b){
     html = back("SETTINGS", null) + `<div class="cz-title">Lists inside tasks</div><div class="cz-sub">Every task in its order — choose one to rename, add or hide the items inside it</div>`;
     const editable = new Set(czEditableLists().filter(id => !SUB_BASE[id].dynamic));
     const childLists = id => (SUBLISTS[id]?.items || []).filter(i => !i.custom).map(i => i.opens).filter(o => o && SUB_BASE[o] && !o.startsWith("FLUFFY-Titivate:"));
-    const listRow = (id, depth) => `<div class="cz-row link ${depth ? "child" : ""}" data-list="${id}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`
+    const listRow = (id, depth) => `<div class="cz-row link ${depth ? "child" : ""}" data-list="${escapeHTML(id)}"><span class="cz-lname">${escapeHTML(SUBLISTS[id].title)}</span><span class="cz-count">${SUBLISTS[id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`
       + childLists(id).map(ch => listRow(ch, depth + 1)).join("");
     BOXES.forEach(box => {
       html += `<div class="cz-card" style="--bx:${BOX_COLORS[box.key]}"><div class="cz-dayk">${escapeHTML(box.name.toUpperCase())}</div>`;
       boxEntries(box.key).forEach(e => {
-        const ic = `<span class="cz-tic">${entryIcon(e)}</span>`;
+        const ic = `<span class="cz-tic">${escapeHTML(entryIcon(e))}</span>`;
         if (editable.has(e.id)) {
-          html += `<div class="cz-row link" data-list="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${SUBLISTS[e.id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`;
+          html += `<div class="cz-row link" data-list="${escapeHTML(e.id)}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${SUBLISTS[e.id].items.filter(i => !i.custom).length}</span><span class="go">›</span></div>`;
           html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         } else if (TASK_TODOS.has(e.id)) {
           const n = SUBLISTS[e.id]?.items.filter(i => !i.custom).length || 0;
-          html += `<div class="cz-row link" data-notelist="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n + " fixed · " : ""}${getLibrary("todo:" + e.id).length} ready</span><span class="go">›</span></div>`;
+          html += `<div class="cz-row link" data-notelist="${escapeHTML(e.id)}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n + " fixed · " : ""}${getLibrary("todo:" + e.id).length} ready</span><span class="go">›</span></div>`;
           html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         } else if (e.id === "SANCTUM-Orison") {
           html += `<div class="cz-row link" data-prayer="1">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">prayers & sunnah</span><span class="go">›</span></div>`;
         } else {
           const n = SUBLISTS[e.id]?.items.filter(i => !i.custom).length || 0;
-          html += `<div class="cz-row link" data-notelist="${e.id}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n : "notes · add a list"}</span><span class="go">›</span></div>`;
+          html += `<div class="cz-row link" data-notelist="${escapeHTML(e.id)}">${ic}<span class="cz-lname">${escapeHTML(e.label)}</span><span class="cz-count">${n ? n : "notes · add a list"}</span><span class="go">›</span></div>`;
           html += childLists(e.id).map(ch => listRow(ch, 1)).join("");
         }
       });
@@ -8026,7 +8101,7 @@ function renderCustomize(b){
     const hiddenItems = allItems.filter(i => hid.includes(i.key) && !c.subMoved?.[id]?.includes(i.key));
     if (hiddenItems.length) html += `<div class="cz-hidden">${hiddenItems.map(i => `<span data-irestore="${escapeHTML(i.key)}">+ ${escapeHTML(names[i.key] || i.label)}</span>`).join("")}</div>`;
     html += `</div>`;
-    if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${id}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
+    if (isTodo) html += `<div class="cz-card"><div class="cz-row link" data-lib="${escapeHTML(id)}"><span class="cz-lname">Ready to-do items</span><span class="cz-count">${getLibrary("todo:" + id).length}</span><span class="go">›</span></div></div>`;
   } else if (P.page === "trash") {
     html = czTrashHTML(back);
   } else if (P.page === "home" || P.page === "homecat" || P.page === "homeroom") {
@@ -8136,13 +8211,13 @@ function renderSettings(){
   const fmtWhen = t => { const d = new Date(t); return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
   b.innerHTML = `
     <div class="set-group"><div class="set-h">Appearance</div><div class="set-card">
-      <div class="set-themes">${SEASONS.map(x => { const L = SEASON_LOOK[x.key] || {}; return `<div class="set-theme ${state.season.key === x.key ? "on" : ""}" data-season="${x.key}">
+      <div class="set-themes">${SEASONS.map(x => { const L = SEASON_LOOK[x.key] || {}; return `<div class="set-theme ${state.season.key === x.key ? "on" : ""}" data-season="${escapeHTML(x.key)}">
         <span class="sw" style="background:${L.bg};color:${L.ink}">${x.emoji}</span><span class="nm">${x.name.split(" ")[0]}</span><span class="tn">${L.tone || ""}</span></div>`; }).join("")}</div>
       <div class="set-row nohover"><span class="ic">⚓</span><span class="lb">Identity<small>Navy keeps TROVES deep blue — the season shows in the details</small></span>
         <span class="set-seg"><span class="${S.identity !== "seasonal" ? "on" : ""}" data-idn="navy">Navy</span><span class="${S.identity === "seasonal" ? "on" : ""}" data-idn="seasonal">Seasonal</span></span></div>
       <div class="set-row" data-act="sync"><span class="ic">🪽</span><span class="lb">Follow the week<small>The theme changes with each week of the month</small></span>${sw(!!S.autoSeasonSync)}</div>
       <div class="set-row nohover"><span class="ic">Aa</span><span class="lb">Text size</span>
-        <span class="set-seg">${TEXT_SIZES.map(t => `<span class="${(S.textSize || "default") === t.key ? "on" : ""}" data-ts="${t.key}">${t.name}</span>`).join("")}</span></div>
+        <span class="set-seg">${TEXT_SIZES.map(t => `<span class="${(S.textSize || "default") === t.key ? "on" : ""}" data-ts="${escapeHTML(t.key)}">${t.name}</span>`).join("")}</span></div>
       <div class="set-row" data-act="icon"><span class="ic">◌</span><span class="lb">App icon<small>Colour and symbol for the home screen</small></span><span class="go">›</span></div>
     </div></div>
     <div class="set-group"><div class="set-h">Daily</div><div class="set-card">
@@ -8236,8 +8311,8 @@ function renderInsights(){
     const w = wk.length ? plannerData.weights[wk.at(-1)] : null, wp = wk.length > 1 ? plannerData.weights[wk.at(-2)] : null;
     const h = hk.length ? plannerData.heart[hk.at(-1)] : null;
     cards.push(`<div class="in-card"><div class="in-h"><b>BODY</b></div><div class="in-stats">
-      ${w != null ? `<div class="in-stat tap" data-open="weight"><span class="v">${w}<small> kg</small></span><span class="l">⏳ WEIGHT${wp != null && wp !== w ? ` · ${w > wp ? "+" : ""}${(Math.round((w - wp) * 10) / 10)}` : ""}</span></div>` : ""}
-      ${h ? `<div class="in-stat"><span class="v">${h.low || "—"}<small>–</small>${h.high || "—"}</span><span class="l">🫀 HEART · ${parseKey(hk.at(-1)).toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase()}</span></div>` : ""}
+      ${w != null ? `<div class="in-stat tap" data-open="weight"><span class="v">${escapeHTML(w)}<small> kg</small></span><span class="l">⏳ WEIGHT${wp != null && wp !== w ? ` · ${w > wp ? "+" : ""}${(Math.round((w - wp) * 10) / 10)}` : ""}</span></div>` : ""}
+      ${h ? `<div class="in-stat"><span class="v">${escapeHTML(h.low || "—")}<small>–</small>${escapeHTML(h.high || "—")}</span><span class="l">🫀 HEART · ${parseKey(hk.at(-1)).toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase()}</span></div>` : ""}
       </div>
       ${water.some(Boolean) ? `<div class="in-water">${days.map((k, i) => `<span class="${k === today ? "now" : ""}"><b>${water[i] || "·"}</b>${letter(k)}</span>`).join("")}</div><div class="in-note">🧊 Water this week</div>` : ""}</div>`);
   }
@@ -8455,18 +8530,18 @@ const hNewId = p => p + Date.now().toString(36) + Math.random().toString(36).sli
 function homeRecRow(r, k){
   const st = MAINT_STATUS.find(x => x[0] === r.status)?.[1] || "Open";
   const svc = r.status !== "done" && r.next ? (r.next <= k ? `<span class="hs-st due">Service ${r.next < k ? "overdue" : "today"}</span>` : `<span class="hs-st">Service ${hIn(hDaysBetween(k, r.next))}</span>`) : `<span class="hs-st">${st}</span>`;
-  return `<div class="hs-task hs-rec ${r.status === "done" ? "done" : ""}" data-hrec="${r.id}"><span class="hs-dot ${r.prio || ""}"></span>
+  return `<div class="hs-task hs-rec ${r.status === "done" ? "done" : ""}" data-hrec="${escapeHTML(r.id)}"><span class="hs-dot ${escapeHTML(r.prio || "")}"></span>
     <span class="hs-tx"><span class="hs-nm">${escapeHTML(r.issue || "Untitled issue")}</span><span class="hs-meta">${[r.type, homeRoomName(r.room), r.reported ? "reported " + hDate(r.reported) : ""].filter(Boolean).map(escapeHTML).join(" · ")}</span></span>${svc}</div>`;
 }
 function homeProjRow(pr){
   const n = pr.steps?.length || 0, d = pr.steps?.filter(x => x.done).length || 0;
-  return `<div class="hs-proj ${pr.status === "done" ? "done" : ""}" data-hgo='${JSON.stringify({ page: "proj", id: pr.id })}'>
-    <div class="hs-proj-top"><span class="hs-nm">${escapeHTML(pr.title || "Untitled project")}</span><span class="hs-pill ${pr.status}">${PROJ_STATUS.find(x => x[0] === pr.status)?.[1] || "Idea"}</span></div>
+  return `<div class="hs-proj ${pr.status === "done" ? "done" : ""}" data-hgo='${escapeHTML(JSON.stringify({ page: "proj", id: pr.id }))}'>
+    <div class="hs-proj-top"><span class="hs-nm">${escapeHTML(pr.title || "Untitled project")}</span><span class="hs-pill ${escapeHTML(pr.status)}">${PROJ_STATUS.find(x => x[0] === pr.status)?.[1] || "Idea"}</span></div>
     <div class="hs-meta">${[pr.prio === "high" ? "High priority" : "", homeRoomName(pr.room), pr.target ? "by " + hDate(pr.target) : "", n ? `${d}/${n} steps` : ""].filter(Boolean).map(escapeHTML).join(" · ")}</div>
     ${n ? `<div class="hs-bar"><b style="width:${d / n * 100}%"></b></div>` : ""}</div>`;
 }
 const hChips = (list, cur, attr) => `<div class="hs-chips">${list.map(([v, n]) => `<span class="${(cur || "") === v ? "on" : ""}" ${attr}="${escapeHTML(v)}">${escapeHTML(n)}</span>`).join("")}</div>`;
-const hRoomChips = (cur, attr) => `<div class="hs-chips rooms">${plannerData.home.rooms.filter(r => !r.hidden).map(r => `<span class="${cur === r.id ? "on" : ""}" ${attr}="${r.id}">${escapeHTML(r.name)}</span>`).join("")}</div>`;
+const hRoomChips = (cur, attr) => `<div class="hs-chips rooms">${plannerData.home.rooms.filter(r => !r.hidden).map(r => `<span class="${cur === r.id ? "on" : ""}" ${attr}="${escapeHTML(r.id)}">${escapeHTML(r.name)}</span>`).join("")}</div>`;
 const homeSlug = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function ensureHome(){
@@ -8556,13 +8631,13 @@ function homeGo(next){ hs = next; homeEdit = null; homeRec = null; renderHome();
 function homeRow(t, k, opts = {}){
   const st = homeState(t, k), status = opts.today && !st.done && t.freq === "weekly" ? "" : homeStatus(t, st, k), rooms = opts.noRooms && (t.cat !== "rooms" || opts.inRoom) ? "" : homeRoomsLine(t);
   const tone = st.due && t.freq !== "daily" && t.freq !== "weekly" ? "due" : st.never ? "faint" : "";
-  return `<div class="hs-task ${st.done ? "done" : ""}" data-htask="${t.id}">
-    <span class="hs-cb ${st.done ? "on" : ""}" data-hcheck="${t.id}"></span>
+  return `<div class="hs-task ${st.done ? "done" : ""}" data-htask="${escapeHTML(t.id)}">
+    <span class="hs-cb ${st.done ? "on" : ""}" data-hcheck="${escapeHTML(t.id)}"></span>
     <span class="hs-tx"><span class="hs-nm">${escapeHTML(t.name)}${t.prio === "high" ? ` <i class="hs-pr">●</i>` : ""}</span>
       ${rooms || opts.tag ? `<span class="hs-meta">${opts.tag ? `<b>${escapeHTML(opts.tag)}</b>${rooms ? " · " : ""}` : ""}${escapeHTML(rooms)}</span>` : ""}</span>
     ${status ? `<span class="hs-st ${tone}">${status}</span>` : ""}</div>`;
 }
-const homeCat = key => HOME_CATS.find(c => c.key === key);
+const homeCat = key => HOME_CATS.find(c => c.key === key) || HOME_CATS[0];
 // مجموعات القسم: أقسام الغرفة الأربعة، أو ما في القسم من مجموعات (بترتيب ظهورها)
 // ترتيب المجموعات: كما رتّبتِها في الإعدادات (plannerData.home.subOrder)، وما لم يُرتّب بعدها بترتيب ظهوره
 const homeSubs = cat => {
@@ -8588,7 +8663,7 @@ function homeTodayGroups(k){
     const grp = (key, label, ts, opts = {}) => {
       if (!ts.length) return "";
       const n = ts.filter(t => homeState(t, k).done).length, open = homeOpen.has(key);
-      return `<div class="hs-grp ${opts.quiet ? "quiet" : ""}" data-hgrp="${key}"><span>${label}</span><em>${opts.count || `${n}/${ts.length}`}<i class="hs-chev ${open ? "on" : ""}">›</i></em></div>
+      return `<div class="hs-grp ${opts.quiet ? "quiet" : ""}" data-hgrp="${escapeHTML(key)}"><span>${label}</span><em>${opts.count || `${n}/${ts.length}`}<i class="hs-chev ${open ? "on" : ""}">›</i></em></div>
         ${n && n === ts.length && !opts.count ? `<div class="hs-bar full"></div>` : `<div class="hs-bar"><b style="width:${ts.length ? n / ts.length * 100 : 0}%"></b></div>`}
         ${open ? ts.map(t => homeRow(t, k, { noRooms: opts.noRooms, tag: opts.tag?.(t), today: true })).join("") : ""}`;
     };
@@ -8610,7 +8685,7 @@ function renderHome(){
   if (!ov || app.tab !== "year" || app.chamber !== "home") return;
   const h = ensureHome(), k = getViewingDateKey(), act = homeActive();
   let html = "";
-  const back = (label, to) => `<div class="hs-back" data-hgo='${JSON.stringify(to)}'>‹ ${label}</div>`;
+  const back = (label, to) => `<div class="hs-back" data-hgo='${escapeHTML(JSON.stringify(to))}'>‹ ${escapeHTML(label)}</div>`;
 
   if (hs.page === "dash") {
     html += `<div class="hs-back" data-hclose="1">‹ POLARIS</div>
@@ -8632,14 +8707,14 @@ function renderHome(){
         const w = ts.filter(t => t.freq === "weekly"), d = ts.filter(t => homeState(t, k).due && !["daily", "weekly"].includes(t.freq)).length;
         stat = [w.length ? `${w.filter(t => homeState(t, k).done).length}/${w.length} this week` : "", d ? `${d} due` : ""].filter(Boolean).join(" · ") || `${ts.length} tasks`;
       }
-      return `<div class="hs-card" data-hgo='${JSON.stringify({ page: "cat", cat: c.key })}' style="animation-delay:${i * 40}ms">
+      return `<div class="hs-card" data-hgo='${escapeHTML(JSON.stringify({ page: "cat", cat: c.key }))}' style="animation-delay:${i * 40}ms">
         <div class="hs-cardtop"><span class="hs-no"></span>${hIcon(c.key)}</div>
-        <div class="hs-cname">${c.name}</div><div class="hs-cpur">${c.purpose}</div><div class="hs-cstat">${stat}</div></div>`;
+        <div class="hs-cname">${escapeHTML(c.name)}</div><div class="hs-cpur">${c.purpose}</div><div class="hs-cstat">${stat}</div></div>`;
     };
     const nestCard = (sub, i) => {
       const ts = act.filter(t => t.cat === "reset" && t.sub === sub), n = ts.filter(t => homeState(t, k).done).length;
       const isDaily = sub === "Daily Reset";
-      return `<div class="hs-card" data-hgo='${JSON.stringify({ page: "cat", cat: "reset" })}' style="animation-delay:${i * 40}ms">
+      return `<div class="hs-card" data-hgo='${escapeHTML(JSON.stringify({ page: "cat", cat: "reset" }))}' style="animation-delay:${i * 40}ms">
         <div class="hs-cardtop"><span class="hs-no">${isDaily ? "EVERY DAY" : "SUNDAY"}</span>${hIcon("reset")}</div>
         <div class="hs-cname">${sub}</div><div class="hs-cpur">${isDaily ? "Small gestures that keep the home calm" : "The weekly reset, room to room"}</div>
         <div class="hs-cstat">${ts.length ? `${n}/${ts.length} ${isDaily ? "today" : "this week"}` : ""}</div></div>`;
@@ -8649,7 +8724,7 @@ function renderHome(){
     HOME_ZONES.forEach((z, zi) => {
       const open = homeZones.has(z.key);
       html += `<div class="hs-zcard ${open ? "open" : ""}" style="animation-delay:${zi * 60}ms">
-        <div class="hs-zhead" data-hzone="${z.key}"><div class="hs-zname">${z.name}</div><div class="hs-quote">${z.quote}</div><i class="hs-zchev">›</i></div>`;
+        <div class="hs-zhead" data-hzone="${escapeHTML(z.key)}"><div class="hs-zname">${z.name}</div><div class="hs-quote">${z.quote}</div><i class="hs-zchev">›</i></div>`;
       if (open) {
         html += `<div class="hs-zbody"><div class="hs-zparts">${z.parts}</div>`;
         if (!z.cats) html += `<div class="hs-today"><div class="hs-h">${homeDayLabel(k)}</div>${homeTodayGroups(k)}</div>`; // Today at Home داخل Home Nest
@@ -8657,14 +8732,14 @@ function renderHome(){
       }
       html += `</div>`;
     });
-    html += `<div class="hs-views"><span data-hgo='${JSON.stringify({ page: "freq" })}'>By frequency ›</span><span data-hgo='${JSON.stringify({ page: "cat", cat: "rooms" })}'>By room ›</span></div>`;
+    html += `<div class="hs-views"><span data-hgo='${escapeHTML(JSON.stringify({ page: "freq" }))}'>By frequency ›</span><span data-hgo='${escapeHTML(JSON.stringify({ page: "cat", cat: "rooms" }))}'>By room ›</span></div>`;
     // ما كان في Home من قبل: قائمتك الثابتة وصفحة To-do
     html += `<div class="hs-links">${SUBLISTS["SHELTER-Home"] ? `<span data-hlist="1">My lists ›</span>` : ""}<span data-htodo="1">To-do ${todoCount("todo:SHELTER-Home")}›</span></div>`;
   }
 
   else if (hs.page === "cat") {
     const c = homeCat(hs.cat), ts = act.filter(t => t.cat === c.key);
-    html += back("HOME", { page: "dash" }) + `<div class="hs-phead">${hIcon(c.key)}<div><div class="hs-no">${c.no}</div><div class="hs-ptitle">${c.name}</div></div></div><div class="hs-psub">${c.purpose}</div>`;
+    html += back("HOME", { page: "dash" }) + `<div class="hs-phead">${hIcon(c.key)}<div><div class="hs-no">${c.no}</div><div class="hs-ptitle">${escapeHTML(c.name)}</div></div></div><div class="hs-psub">${c.purpose}</div>`;
     if (c.key === "rooms") {
       HOME_ROOM_GROUPS.forEach(([g, gname]) => {
         const rs = h.rooms.filter(r => r.group === g && !r.hidden);
@@ -8672,11 +8747,11 @@ function renderHome(){
         html += `<div class="hs-sec">${gname}</div><div class="hs-box">` + rs.map(r => {
           const own = act.filter(t => t.cat === "rooms" && t.rooms?.includes(r.id)), due = own.filter(t => homeState(t, k).due && t.freq !== "daily").length;
           const linked = act.filter(t => t.cat !== "rooms" && t.rooms?.includes(r.id)).length;
-          return `<div class="hs-room" data-hgo='${JSON.stringify({ page: "room", room: r.id })}'><span>${escapeHTML(r.name)}</span><em>${[own.length ? own.length + " care" : "", linked ? linked + " linked" : "", due ? `<b>${due} due</b>` : ""].filter(Boolean).join(" · ")}</em><i>›</i></div>`;
+          return `<div class="hs-room" data-hgo='${escapeHTML(JSON.stringify({ page: "room", room: r.id }))}'><span>${escapeHTML(r.name)}</span><em>${[own.length ? own.length + " care" : "", linked ? linked + " linked" : "", due ? `<b>${due} due</b>` : ""].filter(Boolean).join(" · ")}</em><i>›</i></div>`;
         }).join("") + `<div class="hs-add"><span>+</span><input placeholder="Add a room…" data-haddroom="${g}" enterkeyhint="done" autocomplete="off"></div></div>`;
       });
       const hidden = h.rooms.filter(r => r.hidden);
-      if (hidden.length) html += `<div class="hs-hidden">${hidden.map(r => `<span data-hroomshow="${r.id}">+ ${escapeHTML(r.name)}</span>`).join("")}</div>`;
+      if (hidden.length) html += `<div class="hs-hidden">${hidden.map(r => `<span data-hroomshow="${escapeHTML(r.id)}">+ ${escapeHTML(r.name)}</span>`).join("")}</div>`;
       html += `<div class="hs-note">Inside each room: TIDY · CLEAN · ORGANIZE · REFRESH — and the tasks from other categories that touch it.</div>`;
     } else if (c.key === "proj") {
       // مساحة مشاريع لا قائمة مهام: كل مشروع صفحة كاملة (وصف · نتيجة · خطوات · حالة · تاريخ · غرفة)
@@ -8703,13 +8778,13 @@ function renderHome(){
       });
       if (c.key === "deep") html += `<div class="hs-note">Deep care never joins the Sunday routine — each task appears in Today at Home only when its time comes.</div>`;
       const hidden = h.tasks.filter(t => t.cat === c.key && t.hidden);
-      if (hidden.length) html += `<div class="hs-hidden">${hidden.map(t => `<span data-hrestore="${t.id}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
+      if (hidden.length) html += `<div class="hs-hidden">${hidden.map(t => `<span data-hrestore="${escapeHTML(t.id)}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
     }
   }
 
   else if (hs.page === "room") {
     const r = h.rooms.find(x => x.id === hs.room), ts = act.filter(t => t.rooms?.includes(r.id));
-    html += back("ROOM CARE", { page: "cat", cat: "rooms" }) + `<input class="hs-ptitle solo hs-title-in" value="${escapeHTML(r.name)}" data-hroomname="${r.id}" enterkeyhint="done"><div class="hs-psub">${escapeHTML(HOME_ROOM_GROUPS.find(g => g[0] === r.group)?.[1] || "")}</div>`;
+    html += back("ROOM CARE", { page: "cat", cat: "rooms" }) + `<input class="hs-ptitle solo hs-title-in" value="${escapeHTML(r.name)}" data-hroomname="${escapeHTML(r.id)}" enterkeyhint="done"><div class="hs-psub">${escapeHTML(HOME_ROOM_GROUPS.find(g => g[0] === r.group)?.[1] || "")}</div>`;
     // أقسام الغرفة الأربعة: مهامها الخاصة
     HOME_ROOM_SUBS.forEach(([sub, desc]) => {
       const st = ts.filter(t => t.cat === "rooms" && t.sub === sub);
@@ -8717,17 +8792,17 @@ function renderHome(){
         <div class="hs-add"><span>+</span><input placeholder="Add to ${sub.toLowerCase()}…" data-hradd="${sub}" enterkeyhint="done" autocomplete="off"></div></div>`;
     });
     const hiddenHere = h.tasks.filter(t => t.hidden && t.cat === "rooms" && t.rooms?.includes(r.id));
-    if (hiddenHere.length) html += `<div class="hs-hidden">${hiddenHere.map(t => `<span data-hrestore="${t.id}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
+    if (hiddenHere.length) html += `<div class="hs-hidden">${hiddenHere.map(t => `<span data-hrestore="${escapeHTML(t.id)}">+ ${escapeHTML(t.name)}</span>`).join("")}</div>`;
     // ما يخص الغرفة من الأقسام الأخرى — نفس المهمة، لا نسخة منها
     HOME_CATS.forEach(c => {
       if (c.key === "rooms") return;
       const ct = ts.filter(t => t.cat === c.key); if (!ct.length) return;
-      html += `<div class="hs-sec">Also here · ${c.name}</div><div class="hs-box">${ct.map(t => homeRow(t, k, { noRooms: true, tag: homeFreq(t.freq).name.replace(" · Sunday", "") })).join("")}</div>`;
+      html += `<div class="hs-sec">Also here · ${escapeHTML(c.name)}</div><div class="hs-box">${ct.map(t => homeRow(t, k, { noRooms: true, tag: homeFreq(t.freq).name.replace(" · Sunday", "") })).join("")}</div>`;
     });
     const rr = h.maint.filter(x => x.room === r.id && x.status !== "done"), pp = h.projects.filter(x => x.room === r.id && x.status !== "done");
     if (rr.length) html += `<div class="hs-sec">Also here · Maintenance</div><div class="hs-box">${rr.map(x => homeRecRow(x, k)).join("")}</div>`;
     if (pp.length) html += `<div class="hs-sec">Also here · Projects</div><div class="hs-box">${pp.map(homeProjRow).join("")}</div>`;
-    html += `<div class="hs-hideroom" data-hroomhide="${r.id}">Not in my home — hide this room</div>`;
+    html += `<div class="hs-hideroom" data-hroomhide="${escapeHTML(r.id)}">Not in my home — hide this room</div>`;
   }
 
   else if (hs.page === "proj") {
@@ -8747,7 +8822,7 @@ function renderHome(){
           <input class="hs-step" value="${escapeHTML(x.t)}" data-pstepname="${i}" enterkeyhint="done"><span class="hs-x" data-pstepdel="${i}">✕</span></div>`).join("")}
         <div class="hs-add"><span>+</span><input placeholder="Add a step…" data-pstepnew="1" enterkeyhint="done" autocomplete="off"></div></div>
       <div class="hs-pbox">
-        <div class="hs-ed-lb">TARGET DATE</div><input type="date" class="hs-date" value="${pr.target || ""}" data-pf="target">
+        <div class="hs-ed-lb">TARGET DATE</div><input type="date" class="hs-date" value="${escapeHTML(pr.target || "")}" data-pf="target">
         <div class="hs-ed-lb">RELATED ROOM</div>${hRoomChips(pr.room, "data-proom")}
         <div class="hs-ed-lb">AREA</div>${hChips(HOME_PROJECT_AREAS.map(a => [a, a]), pr.area, "data-parea")}
       </div>
@@ -8758,7 +8833,7 @@ function renderHome(){
     html += back("HOME", { page: "dash" }) + `<div class="hs-ptitle solo">By frequency</div><div class="hs-psub">The same tasks, seen by how often they come</div>`;
     HOME_FREQ.forEach(f => {
       const ts = act.filter(t => t.freq === f.key); if (!ts.length) return;
-      html += `<div class="hs-sec">${f.name} · ${ts.length}</div><div class="hs-box">${ts.map(t => homeRow(t, k, { noRooms: true, tag: homeCat(t.cat).name })).join("")}</div>`;
+      html += `<div class="hs-sec">${escapeHTML(f.name)} · ${ts.length}</div><div class="hs-box">${ts.map(t => homeRow(t, k, { noRooms: true, tag: homeCat(t.cat).name })).join("")}</div>`;
     });
   }
 
@@ -8777,18 +8852,18 @@ function homeEditorHTML(){
     <input class="hs-ed-name" value="${escapeHTML(t.name)}" data-hf="name" enterkeyhint="done">
     <textarea class="hs-ed-notes" data-hf="notes" placeholder="Notes…" rows="2">${escapeHTML(t.notes || "")}</textarea>
     <div class="hs-ed-lb">CATEGORY</div>
-    <div class="hs-chips">${HOME_CATS.filter(c => c.key !== "proj").map(c => `<span class="${t.cat === c.key ? "on" : ""}" data-hcat="${c.key}">${c.name.replace("Home ", "")}</span>`).join("")}</div>
+    <div class="hs-chips">${HOME_CATS.filter(c => c.key !== "proj").map(c => `<span class="${t.cat === c.key ? "on" : ""}" data-hcat="${escapeHTML(c.key)}">${c.name.replace("Home ", "")}</span>`).join("")}</div>
     <div class="hs-ed-lb">${t.cat === "rooms" ? "SECTION" : "GROUP"}</div>
     <div class="hs-chips">${homeSubs(t.cat).map(sb => `<span class="${t.sub === sb ? "on" : ""}" data-hsub="${escapeHTML(sb)}">${escapeHTML(sb)}</span>`).join("")}
       ${t.cat === "rooms" ? "" : `<input class="hs-ed-newsub" placeholder="+ new group" data-hnewsub="1" enterkeyhint="done">`}</div>
     <div class="hs-ed-lb">FREQUENCY</div>
-    <div class="hs-chips">${HOME_FREQ.map(f => `<span class="${t.freq === f.key ? "on" : ""}" data-hfreq="${f.key}">${f.name.replace(" · Sunday", "")}</span>`).join("")}</div>
+    <div class="hs-chips">${HOME_FREQ.map(f => `<span class="${t.freq === f.key ? "on" : ""}" data-hfreq="${escapeHTML(f.key)}">${f.name.replace(" · Sunday", "")}</span>`).join("")}</div>
     <div class="hs-ed-lb">ROOMS</div>
-    <div class="hs-chips rooms">${h.rooms.filter(r => !r.hidden).map(r => `<span class="${t.rooms?.includes(r.id) ? "on" : ""}" data-hroom="${r.id}">${escapeHTML(r.name)}</span>`).join("")}</div>
+    <div class="hs-chips rooms">${h.rooms.filter(r => !r.hidden).map(r => `<span class="${t.rooms?.includes(r.id) ? "on" : ""}" data-hroom="${escapeHTML(r.id)}">${escapeHTML(r.name)}</span>`).join("")}</div>
     <div class="hs-ed-row"><div><div class="hs-ed-lb">PRIORITY</div><div class="hs-chips">${[["", "—"], ["low", "Low"], ["med", "Medium"], ["high", "High"]].map(([v, n]) => `<span class="${(t.prio || "") === v ? "on" : ""}" data-hprio="${v}">${n}</span>`).join("")}</div></div>
       <div><div class="hs-ed-lb">DURATION</div><input class="hs-ed-dur" value="${escapeHTML(t.dur || "")}" placeholder="e.g. 20 min" data-hf="dur" enterkeyhint="done"></div></div>
     <div class="hs-ed-info">${st.last ? `Last done ${hAgo(hDaysBetween(st.last, k))}` : "Not logged yet"}${st.next ? ` · next ${hIn(hDaysBetween(k, st.next))}` : ""}${done.length ? ` · ${done.length} time${done.length > 1 ? "s" : ""} in all` : ""}</div>
-    <div class="hs-ed-del" data-hhide="${t.id}">Remove from Home (its history stays)</div>
+    <div class="hs-ed-del" data-hhide="${escapeHTML(t.id)}">Remove from Home (its history stays)</div>
   </div></div>`;
 }
 
@@ -8916,7 +8991,7 @@ buildAppShell();
     const img = vb();
     em.innerHTML = `<div class="chest-row"><div class="chest ${open ? "open" : ""}" role="button" aria-label="TROVES">${chestSVG(open)}<div class="chest-name">TROVES</div><div class="chest-sub">Your life collection</div></div></div>
       ${open ? `<div class="vision">
-        ${img ? `<div class="vision-frame"><img class="vision-img" src="${img}" alt="Vision board">
+        ${img ? `<div class="vision-frame"><img class="vision-img" src="${escapeHTML(img)}" alt="Vision board">
           <div class="vision-menu"><span data-vb="change">Change</span><span data-vb="remove">Remove</span><span data-vb="view">View</span></div></div>`
         : `<div class="vision-empty" data-vb="change"><span class="plus">+</span><span>Vision Board</span></div>`}
       </div>` : ""}`;
@@ -8951,7 +9026,7 @@ buildAppShell();
   // عرض اللوحة بملء الشاشة، والضغط يغلقها
   function openVisionFull(src){
     const o = document.createElement("div");
-    o.className = "vision-full"; o.innerHTML = `<img src="${src}" alt="Vision board">`;
+    o.className = "vision-full"; o.innerHTML = `<img src="${escapeHTML(src)}" alt="Vision board">`;
     o.addEventListener("click", () => o.remove());
     document.body.appendChild(o);
   }
