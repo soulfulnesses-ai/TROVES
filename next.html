@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0O4WV5M5GkcOMLL8pg3TBkF3ZUVBYvYPi9eDPiCF4Y0=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OPN7pO66+RX59UP0axw/ic55mXFzsBIPVxfSzwYOnes=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -751,6 +751,18 @@
   .dm .vv-rem-title{ font-size:8.5px; letter-spacing:2.6px; margin-bottom:4px; }
   .dm .vv-rem-body{ font-size:13px; line-height:1.5; margin-bottom:12px; }
   .dm .vv-world{ font-size:11px; letter-spacing:4px; }
+  .dm-group{ border-bottom:1px dashed var(--card-line); }
+  .dm-group > .task{ border-bottom:none; }
+  .dm-group .dm-head{ cursor:pointer; }
+  .dm-caret{ font-size:9px; color:var(--ink-faint); transition:transform .25s; padding:6px 2px; }
+  .dm-group.open .dm-caret{ transform:rotate(180deg); }
+  .dm-inner{ margin-left:13px; padding-left:12px; border-left:1px solid rgba(226,205,210,.2); }
+  .dm .dm-inner .task{ padding:5px 0; }
+  .dm .dm-inner .task .t{ font-size:12.5px; }
+  .dm-bow{ display:block; margin:2px auto 4px; padding:7px 18px; background:none; border:none; cursor:pointer; opacity:.75; transition:opacity .25s, transform .25s; }
+  .dm-bow.open{ opacity:1; transform:scale(1.12); }
+  .dm-bow svg{ display:block; width:25px; height:17px; }
+  .dm-inner .pick-row{ justify-content:center; padding:9px 0 4px; }
   .dm-hearts{ display:block; width:80px; margin:0 auto 11px; fill:none; stroke:#e4dadc; stroke-width:1.3; opacity:.75; }
   .dm .vv-closing{ margin:18px auto 0; }
   .dm .vv-world{ color:#f1e4e7; text-shadow:0 0 14px rgba(214,120,140,.4); }
@@ -6414,6 +6426,58 @@ function dormancyDays(k){
   start = step(start, Math.floor(before / 7) * 7);
   return Array.from({ length: 7 }, (_, i) => step(start, i)).filter(d => d <= k || phaseKeyFor(d) === "DORMANCY");
 }
+// صف مهمة في اللوحة؛ ما أُضيف لهذا اليوم يُزال مباشرة ويبقى سجله
+function dormancyRow(e){
+  const added = !inDormancyLayer(e.id);
+  return buildTaskRow(e, { status: essCount(e), ...(added ? { onDel: row => { row.classList.add("leaving"); setTimeout(() => { delete getDayTask(e.id).pulled; updateTasksUI(); }, 220); } } : {}) });
+}
+const BOW_SVG = `<svg viewBox="0 0 50 34" fill="none" stroke="#ece4e6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 13C15 4 6 1 3 5c-3 5 0 14 4 16 5 1 11-3 14-6zM29 13c6-9 15-12 18-8 3 5 0 14-4 16-5 1-11-3-14-6z" fill="rgba(163,36,58,.55)"/><rect x="20.500" y="10" width="9" height="8.500" rx="3" fill="#7d1a2e"/><path d="M22 18.500c-2 6-6 10-11 13M28 18.500c2 6 6 10 11 13M10 9c3 1 6 3 8 5M40 9c-3 1-6 3-8 5"/></svg>`;
+// Sanctum مهمة واحدة تجمع مهام الصندوق نفسها (لا نسخ): مربعها يعكس ما بداخلها، والفيونكة تضيف بقية مهامه لهذا اليوم
+function buildDormancySanctum(items){
+  const box = BOXES.find(b => b.key === "SANCTUM"), open = plannerData.ui.dmSanctumOpen !== false;
+  const done = items.length > 0 && items.every(e => peekDayTask(e.id)?.completed);
+  const g = document.createElement("div");
+  g.className = "dm-group" + (open ? " open" : "");
+  g.innerHTML = `<div class="task dm-head"><div class="cb ${done ? "done" : ""}"></div><span class="t-icon">${escapeHTML(box.emoji)}</span>
+    <span class="t ${done ? "done" : ""}">${escapeHTML(box.name)}</span><span class="dm-caret">▼</span></div>`;
+  g.querySelector(".cb").addEventListener("click", ev => {
+    ev.stopPropagation();
+    items.forEach(e => { getDayTask(e.id).completed = !done; });
+    updateTasksUI();
+  });
+  g.querySelector(".dm-head").addEventListener("click", () => { plannerData.ui.dmSanctumOpen = !open; pickingBox.delete("DM"); updateTasksUI(); });
+  if (!open) return g;
+  const inner = document.createElement("div");
+  inner.className = "dm-inner";
+  items.forEach(e => inner.appendChild(dormancyRow(e)));
+  g.appendChild(inner);
+  const more = boxEntries("SANCTUM").filter(e => e.id !== "SANCTUM-Orison" && !isEntryVisible(e));
+  if (!more.length) return g;
+  const picking = pickingBox.has("DM");
+  if (picking) {
+    const row = document.createElement("div");
+    row.className = "pick-row";
+    more.forEach(e => {
+      const chip = document.createElement("span");
+      chip.className = "pick-chip";
+      chip.textContent = `+ ${e.label || e.title}`;
+      chip.addEventListener("click", () => {
+        const d = getDayTask(e.id);
+        d.deleted = false;
+        if (!inDormancyLayer(e.id)) d.pulled = true;
+        updateTasksUI();
+      });
+      row.appendChild(chip);
+    });
+    inner.appendChild(row);
+  }
+  const bow = document.createElement("button");
+  bow.type = "button"; bow.className = "dm-bow" + (picking ? " open" : ""); bow.setAttribute("aria-label", "Add from " + box.name);
+  bow.innerHTML = BOW_SVG;
+  bow.addEventListener("click", () => { picking ? pickingBox.delete("DM") : pickingBox.add("DM"); renderBoxes(); });
+  inner.appendChild(bow);
+  return g;
+}
 function renderDormancy(){
   const k = getViewingDateKey();
   if (state.velvetOn) { // حجاب Velvet يبقى كما هو
@@ -6454,7 +6518,9 @@ function renderDormancy(){
     </div>`;
   const tasks = document.getElementById("vvTasks");
   const items = BOXES.flatMap(box => boxEntries(box.key).filter(isEntryVisible));
-  items.forEach(e => tasks.appendChild(buildTaskRow(e, { status: essCount(e) })));
+  const inSanctum = e => entryBox(e) === "SANCTUM";
+  tasks.appendChild(buildDormancySanctum(items.filter(inSanctum)));
+  items.filter(e => !inSanctum(e)).forEach(e => tasks.appendChild(dormancyRow(e)));
   tasks.insertAdjacentHTML("beforeend", `<div class="vv-count">${items.filter(e => peekDayTask(e.id)?.completed).length} من ${items.length}</div>`);
   wrap.querySelectorAll("[data-dmday]").forEach(x => x.addEventListener("click", () => handleDatePicked(x.dataset.dmday)));
   bindVVTexts(wrap);
