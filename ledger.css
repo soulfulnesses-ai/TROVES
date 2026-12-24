@@ -1,0 +1,50 @@
+/* THE LEDGER — كل الأسماء تبدأ بـ ledger- ولا تمسّ أي تنسيق آخر */
+html.ledger-open{ overflow:hidden; }
+#ledger{ position:fixed; inset:0; z-index:48; overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums lining-nums; }
+.ledger-page{ max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+.ledger-top span{ display:inline-block; padding:6px 0; font-size:10.5px; letter-spacing:2px; color:var(--ink-faint); cursor:pointer; }
+.ledger-page header{ text-align:center; margin:6px 0 16px; }
+.ledger-page header b{ display:block; font-family:'Amiri',serif; font-size:25px; letter-spacing:5px; }
+.ledger-page header i{ font-family:'Amiri',serif; font-size:13px; color:var(--ink-dim); }
+.ledger-tabs{ display:flex; justify-content:center; gap:26px; margin-bottom:14px; }
+.ledger-tabs span{ font-size:10.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--ink-faint); padding:6px 2px; border-bottom:1px solid transparent; cursor:pointer; }
+.ledger-tabs .on{ color:var(--ink); border-color:var(--gold); }
+.ledger-nav{ display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--card-line); border-bottom:1px solid var(--card-line); padding:7px 0; }
+.ledger-nav b{ font-weight:400; font-size:22px; line-height:1; padding:6px 14px; color:var(--ink-dim); cursor:pointer; }
+.ledger-nav b.off{ opacity:.2; }
+.ledger-nav span{ font-family:'Amiri',serif; font-size:19px; text-align:center; line-height:1.25; }
+.ledger-nav i{ display:block; font-size:12px; color:var(--ink-dim); }
+.ledger-hint{ text-align:center; font-size:10.5px; color:var(--ink-faint); margin:9px 0 6px; min-height:16px; }
+.ledger-hint b{ color:var(--gold); letter-spacing:1px; margin-right:4px; }
+.ledger-g{ border-bottom:1px solid var(--card-line); padding:4px 0 8px; }
+.ledger-g h3, .ledger-sub{ font-family:'Tajawal',sans-serif; font-size:10px; font-weight:500; letter-spacing:2.6px; text-transform:uppercase; color:var(--ink-dim); margin:0; padding:11px 0 7px; cursor:pointer; display:flex; justify-content:space-between; }
+.ledger-g h3 em{ font-style:normal; letter-spacing:.5px; text-transform:none; font-size:12px; color:var(--gold); }
+.ledger-g.shut{ padding-bottom:0; } .ledger-g.shut h3{ color:var(--ink-faint); } .ledger-g.shut > div{ display:none; }
+.ledger-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; }
+.ledger-lb{ font-family:'Amiri',serif; font-size:16px; }
+.ledger-src{ font-family:'Tajawal',sans-serif; font-style:normal; font-size:10px; color:var(--gold); margin-left:7px; opacity:.85; }
+.ledger-in{ display:flex; align-items:center; gap:5px; }
+.ledger-in input{ width:58px; font:500 16px 'Tajawal',sans-serif; font-variant-numeric:tabular-nums; text-align:center; color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--card-line); border-radius:0; padding:5px 0; outline:none; }
+.ledger-in input[data-time]{ width:34px; } .ledger-in input:focus{ border-color:var(--gold); } .ledger-in input::placeholder{ color:var(--ink-faint); }
+.ledger-in em{ font-style:normal; font-size:10.5px; color:var(--ink-faint); min-width:32px; } .ledger-in input[data-time] + em{ min-width:0; margin-right:4px; }
+.ledger-in b{ font-weight:400; font-size:18px; width:32px; text-align:center; color:var(--ink-dim); cursor:pointer; padding:5px 0; }
+.ledger-scale, .ledger-flag{ display:flex; gap:2px; }
+.ledger-scale b, .ledger-flag b{ font-weight:400; font-size:14px; min-width:30px; line-height:30px; text-align:center; color:var(--ink-faint); border-radius:15px; border:1px solid transparent; cursor:pointer; }
+.ledger-flag b{ font-size:12px; min-width:42px; } .ledger-scale .on, .ledger-flag .on{ color:var(--ink); border-color:var(--gold); }
+.ledger-note{ width:100%; box-sizing:border-box; font:italic 16px 'Amiri',serif; color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--card-line); border-radius:0; padding:6px 0; outline:none; }
+.ledger-note::placeholder{ color:var(--ink-faint); }
+.ledger-chiprow{ padding:5px 0 7px; } .ledger-found{ font-size:12px; line-height:1.6; color:var(--ink-dim); margin:2px 0 4px; }
+.ledger-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.ledger-chips b{ font-weight:400; font-size:12px; padding:6px 11px; border:1px solid var(--card-line); border-radius:15px; color:var(--ink-faint); cursor:pointer; } .ledger-chips .on{ color:var(--ink); border-color:var(--gold); }
+.ledger-t{ width:100%; border-collapse:collapse; table-layout:fixed; }
+.ledger-t th{ font-weight:500; font-size:9px; letter-spacing:.6px; color:var(--ink-faint); padding:7px 0; cursor:pointer; } .ledger-t thead th{ border-bottom:1px solid var(--ink-faint); } .ledger-t thead .on{ color:var(--gold); }
+.ledger-t tbody th{ font-family:'Amiri',serif; font-size:13px; font-weight:400; color:var(--ink-dim); padding:0; }
+.ledger-t td{ text-align:center; font-size:11px; padding:6px 0; border-left:1px solid color-mix(in srgb, var(--card-line) 55%, transparent); overflow:hidden; white-space:nowrap; }
+.ledger-t tbody tr{ border-bottom:1px solid color-mix(in srgb, var(--card-line) 55%, transparent); height:27px; cursor:pointer; } .ledger-t tr.wk{ border-bottom-color:var(--ink-faint); }
+.ledger-t tr.future{ opacity:.35; cursor:default; } .ledger-t tr.now th{ color:var(--gold); font-weight:700; }
+.ledger-sub{ justify-content:center; margin-top:18px; cursor:default; }
+.ledger-n{ margin:0; } .ledger-n div{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px dotted var(--card-line); padding:6px 0; } .ledger-n dt{ font-family:'Amiri',serif; font-size:15px; color:var(--ink-dim); } .ledger-n dd{ margin:0; font-size:15px; } .ledger-n small{ font-size:10.5px; color:var(--ink-faint); margin-left:5px; }
+.ledger-foot{ text-align:center; margin-top:18px; font-size:11.5px; color:var(--ink-dim); } .ledger-foot span{ display:inline-block; padding:8px 14px; cursor:pointer; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--card-line); } .ledger-foot i{ display:block; font-style:normal; color:var(--gold); min-height:18px; }
+.ledger-warn{ text-align:center; font-size:12px; border:1px solid var(--gold); border-radius:12px; padding:8px; margin-bottom:10px; }
+.ledger-card{ cursor:pointer; }
+.ledger-card p{ margin:0; font-family:'Amiri',serif; font-size:15px; color:var(--ink-dim); }
