@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lzHuBGtmy+ddHMb0RGkLJD21Jtz7IkxuOnBHt388YSw=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fUT9BFEF01dMUbzz8MQNpzaoxI+X8K5i8HCXwUMtKHw=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -2022,6 +2022,7 @@
   </div>
 
 <script src="voyage.js"></script>
+<script src="ledger.js"></script>
 <script>
 // --- الثوابت الرئيسية ---
 const DB_NAME = 'WeeklyPlannerDB', DB_VERSION = 1, STORE_NAME = 'plannerStore', STORAGE_KEY = 'weekly_planner_data';
@@ -8522,6 +8523,7 @@ function renderInsights(){
       ${wins.length ? `<div class="in-last">“${escapeHTML(wins.at(-1).t)}”</div>` : ""}</div>`);
   }
   b.innerHTML = cards.length ? cards.join("") : `<div class="in-empty">Nothing to look back on yet —<br>your days will gather here, gently.</div>`;
+  window.trovesLedger?.card(b); // THE LEDGER — ledger.js
   b.querySelectorAll("[data-open]").forEach(c => c.addEventListener("click", ev => {
     const o = c.dataset.open, k = ev.target.closest("[data-k]")?.dataset.k || today;
     if (o === "weight") { ev.stopPropagation(); openWeight(); }

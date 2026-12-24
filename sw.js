@@ -2,7 +2,7 @@
 // الصفحة: من الشبكة أولًا (كي تصل التحديثات فورًا)، ومن النسخة المحفوظة عند انقطاع الإنترنت.
 // الخطوط: من النسخة المحفوظة أولًا. البيانات نفسها لا تمر من هنا أبدًا (IndexedDB / localStorage).
 const CACHE = "troves-v2";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./voyage.js"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./voyage.js", "./ledger.js", "./ledger.css"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
