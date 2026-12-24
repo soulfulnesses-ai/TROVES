@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cAD20HNqqDZM2xBtDjqKpIJ0F/iuVTJge+5JzGlwFXs=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v3hu3qsqaNyx7dIH4FxCV8MKDZV0vvzkRDwxR5rLUoY=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -2128,10 +2128,24 @@ const entryBox = e => taskMeta(e.id).box || e.home;
 function boxEntries(boxKey, archived = false){
   return allTaskEntries().filter(e => entryBox(e) === boxKey && taskMeta(e.id).archived === archived);
 }
+// ============================================================
+// طبقة DORMANCY 🍓 — فوق كل شيء ما دامت المرحلة قائمة: هذه المهام وحدها، بلا يوم مسمّى ولا بقية التصنيفات
+// عرض فقط: لا تغيّر المهام ولا القوائم ولا السجلات، فيعود كل شيء كما كان حين تنتهي المرحلة
+// القيمة: عناصر القائمة الداخلية التي تظهر (null = القائمة كما هي)
+// ============================================================
+const DORMANCY_LAYER = {
+  "SANCTUM-Rosary": ["MorningAdhkar", "EveningAdhkar"],
+  "SANCTUM-Sanctuary": null,
+  "FLUFFY-Opaline": ["NightBrush"],
+  "VITAL-Wellbeing": null,
+};
+const inDormancyLayer = id => Object.hasOwn(DORMANCY_LAYER, id);
+const isDormant = () => state.phase.key === "DORMANCY";
+const vvActive = () => !!plannerData.settings.velvetVioletOn && !isDormant();
 function isEntryVisible(e){
   const t = peekDayTask(e.id);
   if (t?.deleted) return false;
-  if (state.phase.key === "DORMANCY" && !e.fixed && !t?.pulled) return false;
+  if (isDormant() && !inDormancyLayer(e.id) && !t?.pulled) return false;
   return true;
 }
 function isScheduled(e, k = getViewingDateKey()){
@@ -3853,7 +3867,7 @@ function renderAdhkarList(){
   const rec = getSublistRecord();
   const hidden = rec.hidden || {};
   const restricted = isRestrictedMode() && def.items.some(i => i.fixed); // التقييد فقط للقوائم التي فيها عناصر ثابتة
-  const vvFilter = plannerData.settings.velvetVioletOn ? VV_SUBLIST_FILTER[activeSublist] : null;
+  const vvFilter = isDormant() ? DORMANCY_LAYER[activeSublist] : vvActive() ? VV_SUBLIST_FILTER[activeSublist] : null; // عناصر محددة فقط
   const dow = parseKey(getViewingDateKey()).getDay();
   // عناصر خاصة بأيام معيّنة، والعناصر المضافة (Dye hair…) لا تظهر إلا في اليوم الذي أُدرجت فيه
   const dayItems = def.items.filter(item => (!item.days || item.days.includes(dow)) && (!item.custom || rec.extraOn?.[item.key]));
@@ -5057,7 +5071,7 @@ function renderSeason(){
     `season-${state.season.key.toLowerCase()}` +
     (state.velvetOn ? " velvet-on" : "") +
     (plannerData.settings.identity !== "seasonal" ? " navy-id" : "") +
-    (plannerData.settings.velvetVioletOn ? " violet-violet-on vv-mode" : "");
+    (vvActive() ? " violet-violet-on vv-mode" : "");
 
   el.seasonEmoji.textContent = state.season.emoji;
   el.seasonName.textContent = state.season.name;
@@ -6089,7 +6103,7 @@ function renderChest(){
   const ui = plannerData.ui;
   const k = getViewingDateKey();
   const f = focusFor(k);
-  const glowKey = weeklyFocusOn() ? f.box : null;
+  const glowKey = weeklyFocusOn() && !isDormant() ? f.box : null;
   wrap.innerHTML = `
     <div class="chest-row">
       <span class="chest-side year-btn" id="yearBtn" title="My Year">${YEAR_ICON}</span>
@@ -6335,6 +6349,39 @@ function collToggle(key, layer, label){
   return { el: t, open };
 }
 
+// واجهة TODAY في Dormancy: لوحة المرساة ثم مهام الطبقة (وما أرجعتِه بنفسك من الصناديق لهذا اليوم)
+function renderDormancy(){
+  const wrap = el.boxesWrap;
+  wrap.classList.add("wf");
+  if (state.velvetOn) { // حجاب Velvet يبقى كما هو
+    const veil = document.createElement("div");
+    veil.className = "veil" + (state.veilOpen ? " open" : "");
+    veil.textContent = "🌂";
+    veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
+    wrap.appendChild(veil);
+    if (!state.veilOpen) return;
+  }
+  const ap = document.getElementById("anchorPlaque");
+  if (ap) {
+    const c = ap.cloneNode(true); c.removeAttribute("id");
+    c.classList.add("ap-ess"); c.style.cursor = "default";
+    wrap.appendChild(c);
+  }
+  const groups = document.createElement("div");
+  groups.className = "coll-groups";
+  BOXES.forEach(box => {
+    const items = boxEntries(box.key).filter(isEntryVisible);
+    if (!items.length) return;
+    const g = document.createElement("div");
+    g.className = "coll-group";
+    g.style.setProperty("--bx", BOX_COLORS[box.key]);
+    g.innerHTML = `<span class="coll-corner">${escapeHTML(box.name)}</span>`;
+    items.forEach(e => g.appendChild(buildTaskRow(e, { status: essCount(e) })));
+    groups.appendChild(g);
+  });
+  wrap.appendChild(groups);
+}
+
 function renderWeeklyFocus(){
   const k = getViewingDateKey();
   const f = focusFor(k);
@@ -6378,12 +6425,11 @@ function renderWeeklyFocus(){
     }
 
   };
-  const isDormancyMode = state.phase.key === "DORMANCY";
-  const veiled = state.velvetOn || isDormancyMode;
+  const veiled = state.velvetOn; // Dormancy لها طبقتها الخاصة (renderDormancy)
   if (veiled) {
     const veil = document.createElement("div");
     veil.className = "veil" + (state.veilOpen ? " open" : "");
-    veil.textContent = state.velvetOn ? "🌂" : "❄️";
+    veil.textContent = "🌂";
     veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
     wrap.appendChild(veil);
     if (!state.veilOpen) { dayPart(); return; }
@@ -6428,8 +6474,9 @@ function renderBoxes(){ renderBoxesInner(); renderChest(); renderBLT(); }
 function renderBoxesInner(){
   el.boxesWrap.innerHTML = "";
   el.boxesWrap.classList.remove("wf");
-  if (plannerData.settings.velvetVioletOn) { renderVV(); return; }
+  if (vvActive()) { renderVV(); return; }
   document.getElementById("vvWrap").innerHTML = "";
+  if (isDormant()) { renderDormancy(); return; }
   if (weeklyFocusOn()) { renderWeeklyFocus(); return; }
 
   // العرض الكلاسيكي — مع خيط صغير للعودة إلى Weekly Focus
@@ -6439,13 +6486,12 @@ function renderBoxesInner(){
   back.addEventListener("click", () => { plannerData.settings.weeklyFocusOn = true; updateTasksUI(); });
   el.boxesWrap.appendChild(back);
 
-  const isDormancyMode = state.phase.key === "DORMANCY";
-  const veiled = state.velvetOn || isDormancyMode;
+  const veiled = state.velvetOn; // Dormancy لها طبقتها الخاصة (renderDormancy)
 
   if (veiled) {
     const veil = document.createElement("div");
     veil.className = "veil" + (state.veilOpen ? " open" : "");
-    veil.textContent = state.velvetOn ? "🌂" : "❄️";
+    veil.textContent = "🌂";
     veil.addEventListener("click", () => {
       state.veilOpen = !state.veilOpen;
       renderBoxes();
@@ -6572,7 +6618,7 @@ function renderTrovesBoxes(){
   if (!c || app.tab !== "troves") return;
   const chest = document.getElementById("chestWrap"), title = document.querySelector("#view-troves .view-title");
   c.innerHTML = "";
-  const k = getViewingDateKey(), todayBox = focusFor(k).box;
+  const k = getViewingDateKey(), todayBox = isDormant() ? null : focusFor(k).box;
   if (app.box) {
     const box = BOXES.find(b => b.key === app.box);
     const wf = WEEK_FOCUS.find(f => f.box === box.key);
@@ -7120,7 +7166,7 @@ const POLARIS_BOARDS = [
 // ============================================================
 let voyBox = null, voyMonth = null;
 function voyEntries(boxKey, k){
-  return boxEntries(boxKey).filter(e => isScheduled(e, k) && !plannerData.dailyTasks[k]?.[e.id]?.deleted);
+  return boxEntries(boxKey).filter(e => (phaseKeyFor(k) === "DORMANCY" ? inDormancyLayer(e.id) || plannerData.dailyTasks[k]?.[e.id]?.pulled : isScheduled(e, k)) && !plannerData.dailyTasks[k]?.[e.id]?.deleted);
 }
 function voyCabins(k){
   return BOXES.map(b => { const es = voyEntries(b.key, k), n = es.filter(e => plannerData.dailyTasks[k]?.[e.id]?.completed).length;
@@ -7133,7 +7179,8 @@ function voyYear(k){
     const day = plannerData.dailyTasks[d] || {};
     const n = Object.values(day).filter(t => t?.completed && !t.deleted).length;
     if (n) days[d] = n;
-    const need = ess.filter(e => isScheduled(e, d) && !day[e.id]?.deleted);
+    const dorm = phaseKeyFor(d) === "DORMANCY";
+    const need = ess.filter(e => isScheduled(e, d) && !day[e.id]?.deleted && (!dorm || inDormancyLayer(e.id)));
     if (need.length && need.every(e => day[e.id]?.completed)) milestones.push(d);
   });
   const treasures = (plannerData.blt || []).filter(x => x.due).map(x => ({ date: x.due, title: x.text, opened: !!x.done }));
