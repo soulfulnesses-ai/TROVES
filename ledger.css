@@ -31,6 +31,7 @@ html.ledger-open{ overflow:hidden; }
 .ledger-scale, .ledger-flag{ display:flex; gap:2px; }
 .ledger-scale b, .ledger-flag b{ font-weight:400; font-size:14px; min-width:30px; line-height:30px; text-align:center; color:var(--ink-faint); border-radius:15px; border:1px solid transparent; cursor:pointer; }
 .ledger-flag b{ font-size:12px; min-width:42px; } .ledger-scale .on, .ledger-flag .on{ color:var(--ink); border-color:var(--gold); }
+.ledger-rest{ font-size:17px; color:var(--gold); padding-right:10px; }
 .ledger-note{ width:100%; box-sizing:border-box; font:italic 16px 'Amiri',serif; color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--card-line); border-radius:0; padding:6px 0; outline:none; }
 .ledger-note::placeholder{ color:var(--ink-faint); }
 .ledger-chiprow{ padding:5px 0 7px; } .ledger-found{ font-size:12px; line-height:1.6; color:var(--ink-dim); margin:2px 0 4px; }

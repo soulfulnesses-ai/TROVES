@@ -23,7 +23,7 @@
     { key:"creation", name:"Creation", f:[["write", "Writing", "num", "words"], ["code", "Programming", "num", "min"], ["read", "Reading", "num", "pages"]] },
     { key:"life", name:"Life", f:[["home", "Home", "chips"], ["care", "Personal care", "chips"], ["out", "Outings", "chips"]] },
   ];
-  const COLS = [["SL", "Sleep — hours"], ["PR", "Prayer — of 5"], ["QR", "Qur’an — pages"], ["WT", "Water — cups"], ["NT", "Nutrition — of 4"], ["EX", "Exercise — minutes"], ["HL", "Pain 0–5 · • a health event"], ["DR", "Driving — minutes"], ["WR", "Writing — words"], ["CD", "Coding — minutes"], ["RD", "Reading — pages"]];
+  const COLS = [["SL", "Sleep — hours"], ["PR", "Prayer — of 5 · ♡\uFE0E Dormancy"], ["QR", "Qur’an — pages"], ["WT", "Water — cups"], ["NT", "Nutrition — of 4"], ["EX", "Exercise — minutes"], ["HL", "Pain 0–5 · • a health event"], ["DR", "Driving — minutes"], ["WR", "Writing — words"], ["CD", "Coding — minutes"], ["RD", "Reading — pages"]];
 
   // ---------- التقرير الشهري والتقدم التراكمي ----------
   const EVALS = ["Sanctum", "Health", "Nutrition", "Vitality", "Independence", "Creation", "Shelter", "Personal Life"];
@@ -127,9 +127,12 @@
     }
     return null;
   }
+  // أيام Dormancy: لا صلاة فيها، فيظهر قلب مكانها ولا تدخل في معدّل الصلاة
+  const HEART = "♡\uFE0E";
+  const resting = k => (plannerData.phaseOverrides?.[k] || (k < todayDateKey() && plannerData.calendar?.[k]?.phase) || cyclePhaseFor(k)?.key || (k === todayDateKey() ? phaseKeyFor(k) : "")) === "DORMANCY";
   // القيمة النهائية: ما كتبتِه أولًا، ثم ما وُجد في TROVES
-  const val = (k, id) => L.days[k]?.[id] ?? auto(k, id)?.v ?? null;
-  const mark = (k, id) => val(k, id) === null ? auto(k, id)?.mark || "" : "";
+  const val = (k, id) => id === "prayer" && resting(k) ? null : L.days[k]?.[id] ?? auto(k, id)?.v ?? null;
+  const mark = (k, id) => id === "prayer" && resting(k) ? HEART : val(k, id) === null ? auto(k, id)?.mark || "" : "";
   const nutrition = k => { const v = FLAGS.map(f => val(k, f)); return v.some(x => x !== null) ? v.filter(x => x === 1).length : null; };
   const exercise = k => { const v = EX.map(f => val(k, f)).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
   const exMark = k => EX.some(f => mark(k, f)) ? "✓" : "";
@@ -165,6 +168,7 @@
   const isAuto = (k, id) => L.days[k]?.[id] === undefined && !!auto(k, id);
 
   function field(k, [id, label, type, unit]){
+    if (id === "prayer" && resting(k)) return `<div class="ledger-row"><span class="ledger-lb">${label}</span><span class="ledger-rest">${HEART}</span></div>`;
     const v = val(k, id), a = isAuto(k, id), mk = mark(k, id);
     const tag = `<span class="ledger-lb">${label}${a ? `<i class="ledger-src" title="From TROVES">✦${mk ? " " + esc(mk) : ""}</i>` : ""}</span>`;
     if (type === "time") return `<div class="ledger-row">${tag}<span class="ledger-in ${a ? "auto" : ""}"><input inputmode="numeric" data-time="h" value="${v === null ? "" : Math.floor(v / 60)}" placeholder="–" aria-label="Hours"><em>h</em><input inputmode="numeric" data-time="m" value="${v === null ? "" : v % 60}" placeholder="–" aria-label="Minutes"><em>m</em></span></div>`;
