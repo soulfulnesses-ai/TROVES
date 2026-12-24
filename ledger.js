@@ -25,6 +25,30 @@
   ];
   const COLS = [["SL", "Sleep — hours"], ["PR", "Prayer — of 5"], ["QR", "Qur’an — pages"], ["WT", "Water — cups"], ["NT", "Nutrition — of 4"], ["EX", "Exercise — minutes"], ["HL", "Pain 0–5 · • a health event"], ["DR", "Driving — minutes"], ["WR", "Writing — words"], ["CD", "Coding — minutes"], ["RD", "Reading — pages"]];
 
+  // ---------- التقرير الشهري والتقدم التراكمي ----------
+  const EVALS = ["Sanctum", "Health", "Nutrition", "Vitality", "Independence", "Creation", "Shelter", "Personal Life"];
+  const NEXT = [["cont", "Continue"], ["stop", "Stop"], ["start", "Start"], ["main", "Main priority"]];
+  // كل قائمة: عناصر { id, d (تاريخ), t (نص), c (نوع), w (مجموع كلمات الرواية) }
+  const LISTS = {
+    health:["Appointment", "Tests & labs", "Dental", "Health update"],
+    miles:["Driving", "Health", "Novel & Writing", "Programming", "Home", "Learning", "Personal Life"],
+    prog:["Driving", "Novel", "Programming", "Health", "Home"],
+  };
+  const cleanList = (a, kind) => { const seen = new Set(); return (Array.isArray(a) ? a : []).slice(0, 2000).flatMap(x => {
+    if (!x || typeof x.t !== "string" || !isDay(x.d) || !LISTS[kind].includes(x.c)) return [];
+    const id = /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : newId(); if (seen.has(id)) return []; seen.add(id);
+    const o = { id, d:x.d, c:x.c, t:x.t.slice(0, 200) }; if (kind === "prog" && Number.isInteger(x.w) && x.w >= 0 && x.w <= 5e6) o.w = x.w;
+    return o.t.trim() || o.w !== undefined ? [o] : [];
+  }); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const cleanMonth = m => {
+    const o = {};
+    ["pos", "neg"].forEach(s => { for (let i = 0; i < 3; i++) if (typeof m?.[s + i] === "string" && m[s + i].trim()) o[s + i] = m[s + i].slice(0, 140); });
+    NEXT.forEach(([id]) => { if (typeof m?.[id] === "string" && m[id].trim()) o[id] = m[id].slice(0, 140); });
+    EVALS.forEach((_, i) => { const n = m?.["ev" + i]; if (Number.isInteger(n) && n >= 1 && n <= 5) o["ev" + i] = n; });
+    return o;
+  };
+
   // ---------- التخزين المستقل ----------
   const cleanDay = d => {
     const o = {};
@@ -36,8 +60,10 @@
     return o;
   };
   const clean = raw => {
-    const out = { v:1, savedAt: +raw?.savedAt || 0, shut:{}, days:{} };
-    GROUPS.forEach(g => { if (raw?.shut?.[g.key]) out.shut[g.key] = 1; });
+    const out = { v:1, savedAt: +raw?.savedAt || 0, shut:{}, days:{}, months:{} };
+    Object.keys(raw?.shut || {}).forEach(k => { if (/^[a-z-]{1,20}$/.test(k)) out.shut[k] = 1; });
+    Object.entries(raw?.months || {}).forEach(([k, m]) => { if (isDay(k + "-01")) { const c = cleanMonth(m); if (Object.keys(c).length) out.months[k] = c; } });
+    for (const kind in LISTS) out[kind] = cleanList(raw?.[kind], kind);
     Object.entries(raw?.days || {}).forEach(([k, d]) => { if (isDay(k)) { const c = cleanDay(d); if (Object.keys(c).length) out.days[k] = c; } });
     return out;
   };
@@ -158,25 +184,153 @@
   }
   function monthHTML(){
     const today = todayDateKey(), ks = monthDays(month);
-    return `<div class="ledger-nav"><b data-month="-1" role="button" aria-label="Previous month">‹</b><span>${monthName(month)}</span><b data-month="1" role="button" aria-label="Next month" class="${month >= today.slice(0, 7) ? "off" : ""}">›</b></div>
+    return `${monthNav()}
       <div class="ledger-hint">${legend === null ? "Tap a symbol for its meaning · tap a day to edit it" : `<b>${COLS[legend][0]}</b> ${COLS[legend][1]}`}</div>
       <table class="ledger-t"><thead><tr><th></th>${COLS.map((c, i) => `<th class="${legend === i ? "on" : ""}" data-legend="${i}">${c[0]}</th>`).join("")}</tr></thead>
       <tbody>${ks.map(k => `<tr class="${k > today ? "future" : ""} ${k === today ? "now" : ""} ${parseKey(k).getDay() === 6 ? "wk" : ""}" ${k <= today ? `data-open="${k}"` : ""}><th>${+k.slice(8)}</th>${(k > today ? COLS.map(() => "") : cells(k)).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <h3 class="ledger-sub">Month in numbers</h3>
-      <dl class="ledger-n">${numbers(month).map(([n, r]) => `<div><dt>${n}</dt><dd>${r ? `${esc(r[0])}<small>${esc(r[1])}</small>` : "—"}</dd></div>`).join("")}</dl>
+      ${numbersHTML(month)}
       <div class="ledger-hint">Averages count only the days you recorded · ✓ done, without a number</div>
-      <div class="ledger-foot"><span data-copy="1" role="button">Save a copy</span><span data-restore="1" role="button">Restore</span><input type="file" id="ledger-file" accept=".json,application/json" hidden><i id="ledger-msg"></i></div>`;
+      <div class="ledger-foot"><span data-paper="1" role="button">Paper view</span></div>
+      <div class="ledger-foot low"><span data-copy="1" role="button">Save a copy</span><span data-restore="1" role="button">Restore</span><input type="file" id="ledger-file" accept=".json,application/json" hidden><i id="ledger-msg"></i></div>`;
   }
+  // ---------- التقرير الشهري ----------
+  const dm = d => !d ? "" : parseKey(d).toLocaleDateString("en-US", { month:"short", day:"numeric" });
+  const byDate = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0;
+  const inMonth = (kind, ym) => L[kind].filter(x => x.d.startsWith(ym)).sort(byDate);
+  // ما هو مسجّل في TROVES بتاريخ داخل الشهر (قراءة فقط)
+  function foundHealth(ym){
+    const a = [], kinds = { labs:"Tests & labs", appt:"Appointment", eyes:"Appointment" };
+    (plannerData.boards || []).filter(b => b.id === "health").forEach(b => (b.cards || []).forEach(c => (c.entries || []).forEach(e => {
+      if (String(e.date || "").startsWith(ym)) a.push({ d:e.date, c:c.id === "hteeth" ? "Dental" : kinds[c.kind] || "Health update", t:c.name + (e.title ? " · " + e.title : "") });
+    })));
+    return a.filter(x => isDay(x.d)).sort(byDate);
+  }
+  function foundMiles(ym){
+    const [y, m] = ym.split("-").map(Number), md = plannerData.year?.[y]?.months?.[m], a = [];
+    (md?.wins || []).forEach(w => { if (w?.t) a.push({ d:isDay(w.d) ? w.d : "", c:md.title || "Immersion", t:String(w.t) }); });
+    (plannerData.home?.projects || []).forEach(p => { if (p.status === "done" && String(p.finished || "").startsWith(ym) && isDay(p.finished)) a.push({ d:p.finished, c:"Home", t:String(p.name || p.title || "Home project") }); });
+    (plannerData.blt || []).forEach(x => { if (isDay(x.done) && x.done.startsWith(ym) && x.text) a.push({ d:x.done, c:"Before it’s late", t:String(x.text) }); });
+    return a.sort(byDate);
+  }
+  const mv = (ym, id) => L.months[ym]?.[id] ?? null;
+  function setMonth(ym, id, v){
+    const m = L.months[ym] ??= {};
+    if (v === null || v === "") delete m[id]; else m[id] = v;
+    if (!Object.keys(m).length) delete L.months[ym];
+    save();
+  }
+  const sect = (key, name, body, note = "") => `<section class="ledger-g ${L.shut[key] ? "shut" : ""}"><h3 data-shut="${key}" role="button">${name}<em>${note}</em></h3><div>${body}</div></section>`;
+  const numbersHTML = ym => `<dl class="ledger-n">${numbers(ym).map(([n, r]) => `<div><dt>${n}</dt><dd>${r ? `${esc(r[0])}<small>${esc(r[1])}</small>` : "—"}</dd></div>`).join("")}</dl>`;
+  const itemHTML = (kind, x) => `<div class="ledger-item"><span>${dm(x.d)}</span><p dir="auto">${esc(x.t)}${x.w !== undefined ? `<b>${x.w.toLocaleString("en-US")} words in total</b>` : ""}${kind === "prog" ? "" : `<i>${esc(x.c)}</i>`}</p>${x.id ? `<em data-edit="${kind}:${x.id}" role="button">Edit</em>` : `<em class="src">✦</em>`}</div>`;
+  let form = null; // { kind, id, d, c, t, w } — نموذج الإضافة أو التعديل المفتوح
+  function formHTML(){
+    const f = form, novel = f.kind === "prog" && f.c === "Novel";
+    return `<div class="ledger-form">${f.kind === "prog" ? "" : `<div class="ledger-chips">${LISTS[f.kind].map(c => `<b class="${f.c === c ? "on" : ""}" data-fc="${c}" role="button">${c}</b>`).join("")}</div>`}
+      <input class="ledger-note" data-ff="t" dir="auto" maxlength="200" placeholder="${novel ? "What moved forward? (optional)" : "In a few words…"}" value="${esc(f.t)}" aria-label="Text">
+      ${novel ? `<div class="ledger-row"><span class="ledger-lb">Total words so far</span><span class="ledger-in"><input data-ff="w" inputmode="numeric" value="${f.w ?? ""}" placeholder="–" aria-label="Total words"><em>words</em></span></div>` : ""}
+      <div class="ledger-row"><span class="ledger-lb">Date</span><input class="ledger-date" type="date" data-ff="d" value="${f.d}" max="9999-12-31" aria-label="Date"></div>
+      <div class="ledger-acts">${f.id ? `<span data-fdel="1" role="button">Remove</span>` : ""}<span data-fx="1" role="button">Cancel</span><span class="main" data-fok="1" role="button">Save</span></div></div>`;
+  }
+  const listHTML = (kind, items, c) => {
+    const here = form && form.kind === kind && (!c || form.c === c);
+    return items.map(x => here && form.id && form.id === x.id ? formHTML() : itemHTML(kind, x)).join("") + (here && !form.id ? formHTML() : `<div class="ledger-add" data-add="${kind}:${c || ""}" role="button">+ Add</div>`) + (here && form.id && !items.some(x => x.id === form.id) ? formHTML() : "");
+  };
+  const lineHTML = (id, label) => `<label class="ledger-line"><span>${label}</span><input class="ledger-note" dir="auto" data-mt="${id}" maxlength="140" value="${esc(mv(month, id))}" placeholder="…"></label>`;
+  const monthNav = () => `<div class="ledger-nav"><b data-month="-1" role="button" aria-label="Previous month">‹</b><span>${monthName(month)}</span><b data-month="1" role="button" aria-label="Next month" class="${month >= todayDateKey().slice(0, 7) ? "off" : ""}">›</b></div>`;
+  function reportHTML(){
+    return `${monthNav()}<div class="ledger-hint">✦ already in TROVES — everything else is yours to add</div>
+      ${sect("r-num", "Month in numbers", numbersHTML(month) + `<div class="ledger-hint">Averages count only the days you recorded</div>`)}
+      ${sect("r-health", "Health &amp; wellness", listHTML("health", [...foundHealth(month), ...inMonth("health", month)].sort(byDate)))}
+      ${sect("r-miles", "Milestones", listHTML("miles", [...foundMiles(month), ...inMonth("miles", month)].sort(byDate)))}
+      ${sect("r-pos", "Positive progress", [0, 1, 2].map(i => lineHTML("pos" + i, i + 1)).join(""))}
+      ${sect("r-neg", "Challenges &amp; setbacks", [0, 1, 2].map(i => lineHTML("neg" + i, i + 1)).join(""))}
+      ${sect("r-eval", "Monthly evaluation", EVALS.map((n, i) => `<div class="ledger-row"><span class="ledger-lb">${n}</span><span class="ledger-scale">${[1, 2, 3, 4, 5].map(v => `<b class="${mv(month, "ev" + i) === v ? "on" : ""}" data-ev="ev${i}:${v}" role="button">${v}</b>`).join("")}</span></div>`).join(""))}
+      ${sect("r-next", "Next month", NEXT.map(([id, n]) => lineHTML(id, n)).join(""))}
+      <div class="ledger-foot"><span data-paper="1" role="button">Paper view</span></div>`;
+  }
+
+  // ---------- التقدم التراكمي ----------
+  // مجموع الكلمات في نهاية شهر = آخر رقم كتبتِه حتى نهايته
+  const novelAt = ym => L.prog.filter(x => x.c === "Novel" && x.w !== undefined && x.d.slice(0, 7) <= ym).sort(byDate).at(-1)?.w ?? null;
+  function novelMonths(){
+    const ms = [...new Set(L.prog.filter(x => x.c === "Novel" && x.w !== undefined).map(x => x.d.slice(0, 7)))].sort();
+    return ms.map((m, i) => ({ m, w:novelAt(m), diff:i ? novelAt(m) - novelAt(ms[i - 1]) : null }));
+  }
+  const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US");
+  function progressHTML(){
+    const nov = novelMonths();
+    return `<div class="ledger-hint wide">What you have built across the months, kept apart from the daily numbers</div>
+      ${LISTS.prog.map(c => {
+        const items = L.prog.filter(x => x.c === c).sort(byDate).reverse();
+        let body = "", last = "";
+        if (c === "Novel" && nov.length) body += `<table class="ledger-nov"><tr><th>Month</th><th>Total words</th><th>Change</th></tr>${[...nov].reverse().map(r => `<tr><td>${monthName(r.m)}</td><td>${r.w.toLocaleString("en-US")}</td><td>${r.diff === null ? "—" : signed(r.diff)}</td></tr>`).join("")}</table>`;
+        const years = new Set(items.map(x => x.d.slice(0, 4)));
+        body += form && form.kind === "prog" && form.c === c && !form.id ? formHTML() : `<div class="ledger-add" data-add="prog:${c}" role="button">+ Add</div>`;
+        body += items.map(x => { const m = x.d.slice(0, 7), h = m !== last ? `<h4 data-gomonth="${m}" role="button">${monthName(m)}</h4>` : ""; last = m; return h + (form?.id === x.id ? formHTML() : itemHTML("prog", x)); }).join("");
+        return sect("p-" + c.toLowerCase(), c, body, c === "Novel" && nov.length ? nov.at(-1).w.toLocaleString("en-US") + " words" : items.length ? items.length + (items.length > 1 ? " entries" : " entry") : "");
+      }).join("")}`;
+  }
+
+  // ---------- PAPER VIEW: ورقة B5 عرضية (250 × 176 مم) ----------
+  let paperBig = false, back = "month";
+  function paperUnits(){
+    const h = n => `<h5>${n}</h5>`, u = [], add = (name, lines) => lines.forEach((l, i) => u.push((i ? "" : h(name)) + l));
+    const items = a => a.map(x => `<p dir="auto"><i>${dm(x.d)}</i> ${esc(x.t)} <small>${esc(x.c)}</small></p>`);
+    const ns = numbers(month).filter(r => r[1]);
+    if (ns.length) u.push(h("Month in numbers") + `<dl>${ns.map(([n, r]) => `<div><dt>${n}</dt><dd>${esc(r[0])} <small>${esc(r[1])}</small></dd></div>`).join("")}</dl>`);
+    add("Health &amp; wellness", items([...foundHealth(month), ...inMonth("health", month)].sort(byDate)));
+    add("Milestones", items([...foundMiles(month), ...inMonth("miles", month)].sort(byDate)));
+    const txt = s => [0, 1, 2].map(i => mv(month, s + i)).filter(Boolean).map((t, i) => `<p dir="auto">${i + 1}. ${esc(t)}</p>`);
+    add("Positive progress", txt("pos")); add("Challenges &amp; setbacks", txt("neg"));
+    if (EVALS.some((_, i) => mv(month, "ev" + i))) u.push(h("Evaluation") + `<dl>${EVALS.map((n, i) => `<div><dt>${n}</dt><dd>${mv(month, "ev" + i) ?? "—"}</dd></div>`).join("")}</dl>`);
+    add("Next month", NEXT.filter(([id]) => mv(month, id)).map(([id, n]) => `<p dir="auto"><i>${n}</i> ${esc(mv(month, id))}</p>`));
+    const past = monthDays(month).filter(k => k <= todayDateKey()), life = GROUPS.at(-1).f.map(([id, n]) => [n, past.filter(k => L.days[k]?.[id]?.length || auto(k, id)?.list).length]).filter(r => r[1]);
+    const notes = monthDays(month).filter(k => L.days[k]?.note).map(k => `<p dir="auto"><i>${+k.slice(8)}</i> ${esc(L.days[k].note)}</p>`);
+    add("Health notes", notes); if (life.length) u.push(h("Life") + `<dl>${life.map(([n, d]) => `<div><dt>${n}</dt><dd>${d} <small>day${d > 1 ? "s" : ""}</small></dd></div>`).join("")}</dl>`);
+    return u;
+  }
+  function paperHTML(){
+    const today = todayDateKey();
+    return `${monthNav()}<div class="ledger-hint">B5 landscape · tap the page to ${paperBig ? "fit it to the screen" : "enlarge it"}</div>
+      <div class="ledger-desk ${paperBig ? "big" : ""}" data-zoom="1"><div class="ledger-sheets"><div class="ledger-sheet"><div class="ledger-ph"><b>THE LEDGER</b><span>${monthName(month)}</span></div><div class="ledger-pb"><table><thead><tr><th></th>${COLS.map(c => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${monthDays(month).map(k => `<tr class="${parseKey(k).getDay() === 6 ? "wk" : ""}"><th>${+k.slice(8)}</th>${(k > today ? COLS.map(() => "") : cells(k)).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table><div class="ledger-pc"></div></div></div></div></div>
+      <div class="ledger-foot"><span data-print="1" role="button">Print</span><span data-view="${back}" role="button">Back</span></div>`;
+  }
+  // يوزّع التقرير على الورقة، وما زاد ينتقل إلى ورقة ثانية بدل أن يُقصّ
+  function layPaper(o, tight){
+    const wrap = o.querySelector(".ledger-sheets"); wrap.classList.toggle("tight", !!tight); let col = o.querySelector(".ledger-pc"), rest = [];
+    const next = () => {
+      if (rest.length) return rest.shift();
+      const s = document.createElement("div"); s.className = "ledger-sheet";
+      s.innerHTML = `<div class="ledger-ph"><b>THE LEDGER</b><span>${monthName(month)} — continued</span></div><div class="ledger-pb"><div class="ledger-pc"></div><div class="ledger-pc"></div></div>`;
+      wrap.appendChild(s); rest = [...s.querySelectorAll(".ledger-pc")]; return rest.shift();
+    };
+    paperUnits().forEach(html => {
+      const d = document.createElement("div"); d.innerHTML = html; col.appendChild(d);
+      if (col.scrollHeight > col.clientHeight + 1 && col.children.length > 1) { d.remove(); col = next(); col.appendChild(d); }
+    });
+    if (!tight && wrap.children.length > 1) { // سطور أقرب أولًا، علّها تكفي ورقة واحدة
+      [...wrap.children].slice(1).forEach(s => s.remove()); wrap.querySelector(".ledger-pc").innerHTML = "";
+      return layPaper(o, true);
+    }
+    if (!wrap.querySelector(".ledger-pc > div")) wrap.querySelector(".ledger-pc").innerHTML = `<div><p>Your report will settle here as you fill it in.</p></div>`;
+    const desk = o.querySelector(".ledger-desk"), k = paperBig ? 1 : Math.min(1, desk.clientWidth / 945);
+    wrap.style.transform = `scale(${k})`; desk.style.height = wrap.offsetHeight * k + "px";
+  }
+  addEventListener("resize", () => { if (view === "paper") render(); });
+
   function render(){
     let o = document.getElementById("ledger");
-    if (!view) { o?.remove(); document.documentElement.classList.remove("ledger-open"); return; }
+    if (!view) { o?.remove(); document.documentElement.classList.remove("ledger-open", "ledger-paper"); return; }
     if (!o) { o = document.createElement("div"); o.id = "ledger"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "The Ledger"); document.body.appendChild(o); document.documentElement.classList.add("ledger-open"); }
+    document.documentElement.classList.toggle("ledger-paper", view === "paper");
     const y = o.scrollTop;
     o.innerHTML = `<div class="ledger-page" dir="ltr"><div class="ledger-top"><span data-close="1" role="button">‹ INSIGHTS</span></div>
       <header><b>THE LEDGER</b><i>Daily Life Record</i></header>
-      <div class="ledger-tabs"><span class="${view === "day" ? "on" : ""}" data-view="day" role="button">Day</span><span class="${view === "month" ? "on" : ""}" data-view="month" role="button">Month</span></div>
+      <div class="ledger-tabs"><span class="${view === "day" ? "on" : ""}" data-view="day" role="button">Day</span><span class="${view === "month" || (view === "paper" && back === "month") ? "on" : ""}" data-view="month" role="button">Month</span><span class="${view === "report" || (view === "paper" && back === "report") ? "on" : ""}" data-view="report" role="button">Report</span><span class="${view === "progress" ? "on" : ""}" data-view="progress" role="button">Progress</span></div>
       <div id="ledger-warn" class="ledger-warn" ${lastSaveOk ? "hidden" : ""}>This could not be saved on your phone. Save a copy from Month.</div>
-      ${view === "day" ? dayHTML() : monthHTML()}</div>`;
+      ${{ day:dayHTML, month:monthHTML, report:reportHTML, progress:progressHTML, paper:paperHTML }[view]()}</div>`;
+    if (view === "paper") layPaper(o);
     o.scrollTop = y;
     bind(o);
   }
@@ -186,10 +340,10 @@
     const on = (sel, f, ev = "click") => o.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => f(x, e)));
     const k = day, split = s => { const i = s.indexOf(":"); return [s.slice(0, i), s.slice(i + 1)]; };
     const heads = () => GROUPS.forEach(g => { const h = o.querySelector(`[data-head="${g.key}"]`); if (h) h.textContent = headNote(k, g); });
-    on("[data-close]", () => { view = null; render(); });
-    on("[data-view]", x => { view = x.dataset.view; if (view === "month") month = day.slice(0, 7); render(); top(); });
+    on("[data-close]", () => { form = null; view = null; render(); });
+    on("[data-view]", x => { if (view === "day" && x.dataset.view !== "day") month = day.slice(0, 7); view = x.dataset.view; form = null; render(); top(); });
     on("[data-day]", x => { if (x.classList.contains("off")) return; day = shiftKey(day, +x.dataset.day); render(); });
-    on("[data-month]", x => { if (x.classList.contains("off")) return; month = shiftMonth(month, +x.dataset.month); render(); });
+    on("[data-month]", x => { if (x.classList.contains("off")) return; month = shiftMonth(month, +x.dataset.month); form = null; render(); });
     on("[data-legend]", x => { legend = legend === +x.dataset.legend ? null : +x.dataset.legend; render(); });
     on("[data-open]", x => { day = x.dataset.open; view = "day"; render(); top(); });
     on("[data-shut]", x => { const g = x.dataset.shut; if (L.shut[g]) delete L.shut[g]; else L.shut[g] = 1; save(); render(); });
@@ -202,6 +356,26 @@
     on("[data-num]", x => { x.value = val(k, x.dataset.num) ?? ""; }, "blur"); // فارغ = يعود لما وُجد في TROVES
     on("[data-time]", x => { typed(x); const t = digits(x.value); if (t !== x.value) x.value = t; const g = p => o.querySelector(`[data-time="${p}"]`).value; set(k, "sleep", g("h") === "" && g("m") === "" ? null : Math.min(+g("h") * 60 + +g("m"), 1440)); }, "input");
     on("[data-note]", x => set(k, "note", x.value.trim() ? x.value.slice(0, 300) : null), "input");
+    on("[data-mt]", x => setMonth(month, x.dataset.mt, x.value.trim() ? x.value.slice(0, 140) : null), "input");
+    on("[data-ev]", x => { const [id, n] = split(x.dataset.ev); setMonth(month, id, mv(month, id) === +n ? null : +n); render(); });
+    on("[data-gomonth]", x => { month = x.dataset.gomonth; form = null; view = "report"; render(); top(); });
+    on("[data-paper]", () => { back = view === "report" ? "report" : "month"; form = null; view = "paper"; paperBig = false; render(); top(); });
+    on("[data-zoom]", () => { paperBig = !paperBig; render(); });
+    on("[data-print]", () => window.print());
+    // الإضافة والتعديل
+    const focus = () => o.querySelector('[data-ff="t"]')?.focus();
+    on("[data-add]", x => { const [kind, c] = split(x.dataset.add), today = todayDateKey(); form = { kind, c:c || LISTS[kind][0], t:"", d:kind === "prog" || today.startsWith(month) ? today : monthDays(month).at(-1) }; render(); focus(); });
+    on("[data-edit]", x => { const [kind, id] = split(x.dataset.edit), it = L[kind].find(y => y.id === id); if (it) { form = { kind, ...it }; render(); } });
+    on("[data-fc]", x => { form.c = x.dataset.fc; o.querySelectorAll("[data-fc]").forEach(y => y.classList.toggle("on", y === x)); });
+    on("[data-ff]", x => { const f = x.dataset.ff; if (f === "w") { x.value = digits(x.value); form.w = x.value === "" ? undefined : Math.min(+x.value, 5e6); } else form[f] = x.value; }, "input");
+    on("[data-fx]", () => { form = null; render(); });
+    on("[data-fok]", () => {
+      const { kind, id } = form, [it] = cleanList([{ ...form, id:id || newId(), t:form.t.trim() }], kind);
+      if (!it) { o.querySelector(isDay(form.d) ? '[data-ff="t"]' : '[data-ff="d"]').focus(); return; }
+      const i = L[kind].findIndex(y => y.id === it.id); if (i < 0) L[kind].push(it); else L[kind][i] = it;
+      form = null; save(); render();
+    });
+    on("[data-fdel]", x => { if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = "Tap again to remove"; return; } L[form.kind] = L[form.kind].filter(y => y.id !== form.id); form = null; save(); render(); });
     on("[data-copy]", copy);
     on("[data-restore]", () => { const f = o.querySelector("#ledger-file"); f.value = ""; f.click(); });
     on("#ledger-file", x => restore(x.files[0]), "change");
@@ -219,7 +393,9 @@
     if (!r || r.ledger !== 1 || typeof r.days !== "object") { say("Not a Ledger copy"); return; }
     let n = 0; const c = clean(r);
     Object.entries(c.days).forEach(([k, d]) => { const mine = L.days[k] || {}; if (Object.keys(d).some(id => mine[id] === undefined)) n++; L.days[k] = { ...d, ...mine }; });
-    save(); render(); say(n ? `${n} day${n > 1 ? "s" : ""} restored ✓` : "Nothing new in it ✓");
+    Object.entries(c.months).forEach(([k, m]) => { const mine = L.months[k] || {}; if (Object.keys(m).some(id => mine[id] === undefined)) n++; L.months[k] = { ...m, ...mine }; });
+    for (const kind in LISTS) c[kind].forEach(x => { if (!L[kind].some(y => y.id === x.id)) { L[kind].push(x); n++; } });
+    save(); render(); say(n ? `${n} record${n > 1 ? "s" : ""} restored ✓` : "Nothing new in it ✓");
   }
 
   // ملف تنسيق مستقل (لا وسم style داخل الصفحة: فاحص التحديث يقارن الأنماط الداخلية بالنسخة المنشورة)

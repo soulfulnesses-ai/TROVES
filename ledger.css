@@ -48,3 +48,44 @@ html.ledger-open{ overflow:hidden; }
 .ledger-warn{ text-align:center; font-size:12px; border:1px solid var(--gold); border-radius:12px; padding:8px; margin-bottom:10px; }
 .ledger-card{ cursor:pointer; }
 .ledger-card p{ margin:0; font-family:'Amiri',serif; font-size:15px; color:var(--ink-dim); }
+
+/* التقرير والتقدم */
+.ledger-tabs{ gap:18px; } .ledger-tabs span{ letter-spacing:1.8px; }
+.ledger-hint.wide{ margin:4px 0 8px; }
+.ledger-item{ display:flex; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px dotted var(--card-line); }
+.ledger-item > span{ flex:0 0 46px; font-size:11px; color:var(--ink-faint); } .ledger-item p{ flex:1; min-width:0; margin:0; font-family:'Amiri',serif; font-size:16px; line-height:1.4; overflow-wrap:anywhere; }
+.ledger-item p b{ display:block; font:400 12px 'Tajawal',sans-serif; color:var(--gold); } .ledger-item p i{ display:block; font:400 10.5px 'Tajawal',sans-serif; color:var(--ink-faint); }
+.ledger-item > em{ font-style:normal; font-size:11px; color:var(--ink-faint); padding:6px 0 6px 8px; cursor:pointer; } .ledger-item > em.src{ color:var(--gold); cursor:default; }
+.ledger-add{ font-size:12px; color:var(--ink-dim); padding:10px 0; cursor:pointer; }
+.ledger-form{ border:1px solid var(--card-line); border-radius:14px; padding:12px; margin:8px 0; }
+.ledger-date{ font:16px 'Tajawal',sans-serif; color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--card-line); border-radius:0; padding:5px 0; outline:none; color-scheme:light dark; }
+.ledger-acts{ display:flex; justify-content:flex-end; gap:6px; margin-top:8px; } .ledger-acts span{ font-size:12.5px; padding:8px 12px; color:var(--ink-dim); cursor:pointer; } .ledger-acts .main{ color:var(--ink); border:1px solid var(--gold); border-radius:16px; } .ledger-acts [data-fdel]{ margin-right:auto; padding-left:0; } .ledger-acts .sure{ color:var(--gold); }
+.ledger-line{ display:flex; align-items:baseline; gap:10px; } .ledger-line span{ flex:0 0 auto; min-width:14px; font-size:11.5px; color:var(--ink-faint); } .ledger-line .ledger-note{ flex:1; min-width:0; font-style:normal; }
+.ledger-g h4{ font-family:'Amiri',serif; font-weight:400; font-style:italic; font-size:14px; color:var(--ink-dim); margin:10px 0 0; cursor:pointer; }
+.ledger-nov{ width:100%; border-collapse:collapse; font-size:13px; } .ledger-nov th{ font-weight:500; font-size:9.5px; letter-spacing:.8px; color:var(--ink-faint); text-align:right; padding:4px 0; border-bottom:1px solid var(--ink-faint); } .ledger-nov td{ text-align:right; padding:6px 0; border-bottom:1px dotted var(--card-line); } .ledger-nov :first-child{ text-align:left; } .ledger-nov td:first-child{ font-family:'Amiri',serif; font-size:15px; }
+.ledger-foot.low{ margin-top:0; }
+
+/* PAPER VIEW — ورقة B5 عرضية */
+.ledger-desk{ overflow:hidden; margin-top:6px; cursor:pointer; } .ledger-desk.big{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.ledger-sheets{ width:945px; transform-origin:0 0; }
+.ledger-sheet{ box-sizing:border-box; width:945px; height:665px; padding:26px 30px; background:#fcfaf5; color:#16243a; display:flex; flex-direction:column; overflow:hidden; } .ledger-sheet + .ledger-sheet{ margin-top:14px; }
+.ledger-ph{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #16243a; padding-bottom:3px; margin-bottom:6px; font-family:'Amiri',serif; line-height:1.3; } .ledger-ph b{ font-size:17px; letter-spacing:4px; } .ledger-ph span{ font-size:15px; font-style:italic; }
+.ledger-pb{ flex:1; min-height:0; display:flex; gap:24px; }
+.ledger-pb table{ flex:0 0 500px; width:500px; border-collapse:collapse; table-layout:fixed; align-self:flex-start; } .ledger-pb tr{ height:17.6px; border-bottom:1px solid #d9d5ca; } .ledger-pb tr.wk, .ledger-pb thead tr{ border-bottom-color:#16243a; }
+.ledger-pb th, .ledger-pb td{ padding:0; line-height:1; text-align:center; font-size:10.5px; font-weight:400; white-space:nowrap; } .ledger-pb td{ border-left:1px solid #e6e2d8; } .ledger-pb thead th{ font-size:8.5px; font-weight:500; letter-spacing:.8px; } .ledger-pb tbody th{ color:#5b6678; font-size:10px; }
+.ledger-pc{ flex:1 1 0; min-width:0; min-height:0; overflow:hidden; font-size:11px; }
+.ledger-pc h5{ margin:0; padding:7px 0 2px; font-size:8.5px; font-weight:500; letter-spacing:1.8px; text-transform:uppercase; color:#5b6678; border-bottom:1px solid #d9d5ca; } .ledger-pc > div:first-child h5{ padding-top:2px; }
+.ledger-pc p{ margin:0; padding:2px 0; font-family:'Amiri',serif; font-size:12.5px; line-height:1.3; overflow-wrap:anywhere; } .ledger-pc p i{ color:#5b6678; margin-inline-end:4px; } .ledger-pc small{ font:9px 'Tajawal',sans-serif; color:#5b6678; }
+.ledger-pc dl{ margin:0; display:grid; grid-template-columns:1fr 1fr; column-gap:18px; } .ledger-pc dl div{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px dotted #d9d5ca; padding:2px 0; } .ledger-pc dt{ font-family:'Amiri',serif; font-size:12px; line-height:1.3; } .ledger-pc dd{ margin:0; }
+.ledger-sheets.tight .ledger-pc h5{ padding:4px 0 1px; } .ledger-sheets.tight .ledger-pc p{ padding:0; line-height:1.22; font-size:12px; } .ledger-sheets.tight .ledger-pc dl div{ padding:0; } .ledger-sheets.tight .ledger-pc dt{ line-height:1.25; }
+
+/* الطباعة: فقط والسجل مفتوح على صفحة الورق */
+@page ledger-b5{ size:250mm 176mm; margin:0; }
+@media print{
+  html[class].ledger-paper.ledger-open:not(#ledger-x):not(#ledger-y){ overflow:visible; background:#fff !important; } html.ledger-paper body::before, html.ledger-paper body::after{ display:none !important; } html.ledger-paper body{ background:#fff !important; margin:0; padding:0; min-height:0; }
+  html.ledger-paper body > :not(#ledger){ display:none !important; }
+  html.ledger-paper #ledger{ position:static; overflow:visible; background:#fff; }
+  html.ledger-paper .ledger-page{ max-width:none; margin:0; padding:0; } html.ledger-paper .ledger-page > :not(.ledger-desk){ display:none; }
+  html.ledger-paper .ledger-desk{ height:auto !important; overflow:visible; margin:0; } html.ledger-paper .ledger-sheets{ transform:none !important; page:ledger-b5; }
+  html.ledger-paper .ledger-sheet{ width:250mm; height:175.5mm; background:#fff; margin:0; break-inside:avoid; break-after:page; } html.ledger-paper .ledger-sheet:last-child{ break-after:auto; }
+}
