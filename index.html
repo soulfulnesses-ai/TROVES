@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2Cu/NnvvNIz3ZviQZvliYktRVpih+KGT4NaHsWlfWL4=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0O4WV5M5GkcOMLL8pg3TBkF3ZUVBYvYPi9eDPiCF4Y0=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -6420,11 +6420,15 @@ function renderDormancy(){
   }
   el.boxesWrap.classList.add("wf");
   const ap = document.getElementById("anchorPlaque"); // المرساة أولًا، ثم اللوحة تحتها
+  const open = plannerData.ui.dormancyOpen !== false; // لمسة المرساة تطوي اللوحة — حالة مستقلة عن أساسيات بقية الأيام
   if (ap) {
     const c = ap.cloneNode(true); c.removeAttribute("id");
-    c.classList.add("ap-ess"); c.style.cursor = "default";
+    c.removeAttribute("aria-hidden"); c.title = "Berry Winter";
+    c.classList.add("ap-ess"); c.classList.toggle("shut", !open);
+    c.addEventListener("click", () => { plannerData.ui.dormancyOpen = !open; scheduleSave(); updateTasksUI(); });
     el.boxesWrap.appendChild(c);
   }
+  if (!open && ap) return;
   const wrap = document.createElement("div");
   wrap.className = "vv dm";
   el.boxesWrap.appendChild(wrap);
