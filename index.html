@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v3hu3qsqaNyx7dIH4FxCV8MKDZV0vvzkRDwxR5rLUoY=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-woupGE+0DjmiW/vMwEVYj+y6NwamjqJKfmFhqN9kRew=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>𐙚TROVES𐙚</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#181818; --card:#1f1f1f; --card-line:#2c2c2c;
@@ -719,6 +719,26 @@
     box-shadow:0 14px 34px rgba(20,8,40,.35), inset 0 1px 0 rgba(255,255,255,.07);
   }
   html.vv-mode .vv{ display:block; }
+  /* ===== BERRY WINTER — لوحة Dormancy: ساتان برغندي وتاج فضي (نفس بناء AMARANTHINE) ===== */
+  .vv.dm{ display:block; padding:14px 14px 28px; border-color:rgba(226,205,210,.2);
+    --card:#2a070d; --card-line:rgba(226,205,210,.2); --ink:#f6ecee; --ink-dim:#dcc3c8; --ink-faint:#ab868d; --gold:#e6dfe1; --velvet:#a3243a;
+    background:linear-gradient(180deg, rgba(20,2,6,.42) 0%, rgba(20,2,6,.62) 45%, rgba(14,1,4,.82) 100%), url("data:image/jpeg;base64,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") center / cover, #1c0408;
+    box-shadow:0 14px 34px rgba(24,2,8,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+  .dm-crown{ display:block; width:132px; margin:12px auto -2px; filter:drop-shadow(0 2px 5px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(240,230,234,.22)); }
+  .dm .vv-title{ font-family:'Great Vibes','Amiri',cursive; font-weight:400; font-size:44px; line-height:1.15; letter-spacing:1px; margin:0 0 8px; color:#ece7e8; text-shadow:0 1px 0 #6d6467, 0 3px 10px rgba(0,0,0,.65), 0 0 22px rgba(236,226,230,.25); }
+  .dm .vv-quote{ margin-bottom:20px; }
+  .dm-days{ display:flex; justify-content:center; gap:3px; margin:0 0 24px; direction:ltr; }
+  .dm-day{ flex:1 1 0; min-width:0; max-width:48px; cursor:pointer; opacity:.76; transition:opacity .3s, transform .3s; }
+  .dm-day svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .dm-day .dm-tiara{ width:72%; margin:0 auto 2px; }
+  .dm-day b{ display:block; font-size:8px; line-height:1; letter-spacing:.6px; font-weight:700; color:#6e0d1c; background:linear-gradient(180deg,#f7f3f3,#d6cdcf); border-radius:8px; padding:3px 0; margin:0 1px 4px; }
+  .dm-day text{ font-family:'Great Vibes','Amiri',cursive; font-size:21px; fill:#7d0f20; }
+  .dm-day.on{ opacity:1; transform:translateY(-3px); filter:drop-shadow(0 0 9px rgba(246,228,233,.5)); }
+  .dm .vv-tasks{ display:block; max-width:310px; background:linear-gradient(160deg, rgba(52,6,15,.72), rgba(18,2,6,.72)); border-color:rgba(226,205,210,.22); box-shadow:0 10px 30px rgba(8,0,3,.55), inset 0 1px 0 rgba(255,255,255,.07); }
+  .dm .vv-tasks .ess-badge{ background:rgba(255,255,255,.07); border-color:rgba(226,205,210,.2); }
+  .dm-hearts{ display:block; width:118px; margin:0 auto 18px; fill:none; stroke:#e4dadc; stroke-width:1.3; opacity:.75; }
+  .dm .vv-closing{ margin-top:34px; }
+  .dm .vv-world{ color:#f1e4e7; text-shadow:0 0 14px rgba(214,120,140,.4); }
   .vv-edit{ outline:none; border-radius:8px; white-space:pre-wrap; -webkit-user-select:text; user-select:text; }
   .vv-edit:focus{ box-shadow:0 0 0 1px rgba(201,184,234,.35); }
   .vv-title{
@@ -5359,6 +5379,12 @@ const VV_DEFAULT_TEXTS = {
   remBody: "Rest is not a reward. It is part of the journey",
   line: "—— ALL THE TIME IN THE WORLD ——",
   world: "A WORLD OF YOUR OWN",
+  // لوحة Dormancy (تُعدَّل بالكتابة عليها مثل نصوص Velvet Violet)
+  dmTitle: "Berry Winter",
+  dmQuote: "I am becoming the best version of myself",
+  dmRemTitle: "A Gentle Reminder",
+  dmRemBody: "Rest is not a reward. It is part of the journey",
+  dmWorld: "QUEEN",
 };
 let vvOpen = false, vvAnim = false;
 const vvText = k => (plannerData.vv.texts[k] ?? VV_DEFAULT_TEXTS[k]);
@@ -5464,6 +5490,9 @@ function renderVV(){
   vvAnim = false;
   document.getElementById("vvMoon").addEventListener("click", () => { vvOpen = !vvOpen; vvAnim = true; pickingBox.delete("VV"); renderBoxes(); });
 
+  bindVVTexts(wrap);
+}
+function bindVVTexts(wrap){
   wrap.querySelectorAll("[data-vvtext]").forEach(ed => {
     ed.addEventListener("input", () => { plannerData.vv.texts[ed.dataset.vvtext] = ed.innerText.replace(/\n+$/, ""); scheduleSave(); });
     ed.addEventListener("blur", () => {
@@ -6349,37 +6378,57 @@ function collToggle(key, layer, label){
   return { el: t, open };
 }
 
-// واجهة TODAY في Dormancy: لوحة المرساة ثم مهام الطبقة (وما أرجعتِه بنفسك من الصناديق لهذا اليوم)
+// واجهة TODAY في Dormancy: لوحة Berry Winter — التاج، ثم أيام الفترة، ثم مهام الطبقة (وما أرجعتِه بنفسك من الصناديق لهذا اليوم)
+// silver = رقم فريد للتدرّج، لأن اللوحة فيها أكثر من تاج
+function tiaraSVG(cls, id, full){
+  const half = `<path d="M60 47C44 47 27 49 12 54M60 42C45 42 30 44 15 49"/>
+    <path d="M12 54C7 52 5 46 9 43c3-2 7 1 5 4M15 49c-3-9 0-15 5-17 4-1 7 3 4 6-2 2-5 0-4-2M24 45c-2-10 1-19 7-22 5-2 9 3 6 7-2 3-6 1-5-2M36 43c-2-12 2-22 8-26 5-2 9 3 6 7-2 3-6 1-5-2M49 42c-4-7-2-14 3-15 4 0 5 3 8 6M50 14c1-6 5-10 10-11"/>`;
+  const gems = `<circle cx="60" cy="10" r="3.4"/><circle cx="44" cy="13" r="2.3"/><circle cx="30" cy="20" r="2"/><circle cx="19" cy="29" r="1.7"/><circle cx="76" cy="13" r="2.3"/><circle cx="90" cy="20" r="2"/><circle cx="101" cy="29" r="1.7"/><circle cx="60" cy="36" r="3"/>`;
+  return `<svg class="${cls}" viewBox="0 0 120 58" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b9b2b5"/><stop offset=".55" stop-color="#f8f5f6"/><stop offset="1" stop-color="#8f878a"/></linearGradient></defs>
+    <g fill="none" stroke="url(#${id})" stroke-width="${full ? 2 : 3.2}" stroke-linecap="round">${half}<g transform="matrix(-1 0 0 1 120 0)">${half}</g><path d="M60 32c-5-9-14-3-8 4 3 3 6 5 8 7 2-2 5-4 8-7 6-7-3-13-8-4z"/></g>
+    <g fill="#fdfbfc" stroke="#a79fa2" stroke-width=".6">${gems}</g>${full ? `<g fill="none" stroke="#8d8588" stroke-width=".45"><path d="M57.5 10h5M60 7.5v5M57.8 36h4.4M60 33.8v4.4"/></g><g fill="#efeaec">${[-38, -30, -22, -14, -6, 6, 14, 22, 30, 38].map(d => `<circle cx="${60 + d}" cy="${44.6 + d * d * .0042}" r="1.1"/>`).join("")}</g>` : ""}</svg>`;
+}
+const DM_LACE = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * Math.PI * 2; return `<circle cx="${(24 + Math.cos(a) * 19.6).toFixed(1)}" cy="${(24 + Math.sin(a) * 19.6).toFixed(1)}" r="3.1"/>`; }).join("");
+// أيام الفترة التي تضم اليوم المعروض (سبعة أيام على الأكثر في الصف)
+function dormancyDays(k){
+  const step = (d, n) => { const x = parseKey(d); x.setDate(x.getDate() + n); return dateKey(x); };
+  let start = k, before = 0;
+  while (before < 60 && phaseKeyFor(step(start, -1)) === "DORMANCY") { start = step(start, -1); before++; }
+  start = step(start, Math.floor(before / 7) * 7);
+  return Array.from({ length: 7 }, (_, i) => step(start, i)).filter(d => d <= k || phaseKeyFor(d) === "DORMANCY");
+}
 function renderDormancy(){
-  const wrap = el.boxesWrap;
-  wrap.classList.add("wf");
+  const k = getViewingDateKey();
   if (state.velvetOn) { // حجاب Velvet يبقى كما هو
     const veil = document.createElement("div");
     veil.className = "veil" + (state.veilOpen ? " open" : "");
     veil.textContent = "🌂";
     veil.addEventListener("click", () => { state.veilOpen = !state.veilOpen; renderBoxes(); });
-    wrap.appendChild(veil);
+    el.boxesWrap.appendChild(veil);
     if (!state.veilOpen) return;
   }
-  const ap = document.getElementById("anchorPlaque");
-  if (ap) {
-    const c = ap.cloneNode(true); c.removeAttribute("id");
-    c.classList.add("ap-ess"); c.style.cursor = "default";
-    wrap.appendChild(c);
-  }
-  const groups = document.createElement("div");
-  groups.className = "coll-groups";
-  BOXES.forEach(box => {
-    const items = boxEntries(box.key).filter(isEntryVisible);
-    if (!items.length) return;
-    const g = document.createElement("div");
-    g.className = "coll-group";
-    g.style.setProperty("--bx", BOX_COLORS[box.key]);
-    g.innerHTML = `<span class="coll-corner">${escapeHTML(box.name)}</span>`;
-    items.forEach(e => g.appendChild(buildTaskRow(e, { status: essCount(e) })));
-    groups.appendChild(g);
-  });
-  wrap.appendChild(groups);
+  const wrap = document.getElementById("vvWrap");
+  wrap.classList.add("dm");
+  wrap.innerHTML = `
+    ${tiaraSVG("dm-crown", "dmSilver", true)}
+    ${vvEdit("dmTitle", "vv-title")}
+    ${vvEdit("dmQuote", "vv-quote")}
+    <div class="dm-days">${dormancyDays(k).map((d, i) => `<div class="dm-day ${d === k ? "on" : ""}" data-dmday="${escapeHTML(d)}" role="button">
+      ${tiaraSVG("dm-tiara", "dmS" + i, false)}<b>${parseKey(d).toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</b>
+      <svg viewBox="0 0 48 48"><g fill="none" stroke="#f1ebec" stroke-width="1.3">${DM_LACE}</g><circle cx="24" cy="24" r="18" fill="#f4eff0"/><circle cx="24" cy="24" r="16" fill="none" stroke="#cfc4c7" stroke-width=".7"/><text x="24" y="31" text-anchor="middle">${parseKey(d).getDate()}</text></svg></div>`).join("")}</div>
+    <div class="vv-tasks open" id="vvTasks"></div>
+    <div class="vv-closing">
+      <svg class="dm-hearts" viewBox="0 0 118 34" aria-hidden="true">${[0, 1, 2, 3].map(i => `<path transform="translate(${8 + i * 22} 3)" d="M18 27C6 18 2 13 2 8a7.5 7.5 0 0 1 16-2 7.5 7.5 0 0 1 16 2c0 5-4 10-16 19z"/>`).join("")}</svg>
+      ${vvEdit("dmRemTitle", "vv-rem-title")}
+      ${vvEdit("dmRemBody", "vv-rem-body")}
+      ${vvEdit("dmWorld", "vv-world")}
+    </div>`;
+  const tasks = document.getElementById("vvTasks");
+  const items = BOXES.flatMap(box => boxEntries(box.key).filter(isEntryVisible));
+  items.forEach(e => tasks.appendChild(buildTaskRow(e, { status: essCount(e) })));
+  tasks.insertAdjacentHTML("beforeend", `<div class="vv-count">${items.filter(e => peekDayTask(e.id)?.completed).length} من ${items.length}</div>`);
+  wrap.querySelectorAll("[data-dmday]").forEach(x => x.addEventListener("click", () => handleDatePicked(x.dataset.dmday)));
+  bindVVTexts(wrap);
 }
 
 function renderWeeklyFocus(){
@@ -6474,8 +6523,9 @@ function renderBoxes(){ renderBoxesInner(); renderChest(); renderBLT(); }
 function renderBoxesInner(){
   el.boxesWrap.innerHTML = "";
   el.boxesWrap.classList.remove("wf");
-  if (vvActive()) { renderVV(); return; }
+  if (vvActive()) { document.getElementById("vvWrap").classList.remove("dm"); renderVV(); return; }
   document.getElementById("vvWrap").innerHTML = "";
+  document.getElementById("vvWrap").classList.remove("dm");
   if (isDormant()) { renderDormancy(); return; }
   if (weeklyFocusOn()) { renderWeeklyFocus(); return; }
 
