@@ -2,7 +2,7 @@
 <html lang="ar" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fUT9BFEF01dMUbzz8MQNpzaoxI+X8K5i8HCXwUMtKHw=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gZLgXXyWR8f8TJEw5TByj27fExX51ofWeRRy3QAw3N0=' 'sha256-Yh1k//QOrO8y4YjTd3F78ZF26io6q5snFYjUmV7cXtU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <!-- بعد أي تعديل شغّلي tools-csp.py لتحديث البصمات أعلاه، وإلا لن يعمل التطبيق -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -4764,11 +4764,12 @@ el.streakIcon.addEventListener("click", () => {
 });
 
 document.getElementById("exportLink").addEventListener("click", () => {
-  const ta = document.getElementById("exportText");
-  ta.value = JSON.stringify(plannerData, null, 2);
+  // لا نضع البيانات كلها (ومعها الصور) في مربع النص: يتجمّد الآيفون قبل أن تظهر الصفحة
+  const pics = Object.values(plannerData.covers || {}).filter(Boolean).length;
+  document.getElementById("exportText").dir = "rtl";
+  document.getElementById("exportText").value = `نسختك جاهزة، ومعها ${pics} من الصور.\nاضغطي «حفظ كملف»، ثم «حفظ في الملفات».`;
+  setImportStatus("");
   document.getElementById("exportOverlay").classList.add("open");
-  ta.focus();
-  ta.select();
 });
 document.getElementById("exportClose").addEventListener("click", () => {
   document.getElementById("exportOverlay").classList.remove("open");
@@ -4777,22 +4778,15 @@ document.getElementById("exportOverlay").addEventListener("click", (e) => {
   if (e.target.id === "exportOverlay") document.getElementById("exportOverlay").classList.remove("open");
 });
 document.getElementById("exportCopyBtn").addEventListener("click", async () => {
-  const ta = document.getElementById("exportText");
+  const text = JSON.stringify(plannerData, null, 2);
   const btn = document.getElementById("exportCopyBtn");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(ta.value);
-    } else {
-      ta.select();
-      document.execCommand("copy");
-    }
+      await navigator.clipboard.writeText(text);
+    } else throw new Error("no clipboard");
     btn.textContent = "تم النسخ ✓";
     btn.classList.add("copied");
-  } catch (e) {
-    ta.select();
-    try { document.execCommand("copy"); btn.textContent = "تم النسخ ✓"; btn.classList.add("copied"); }
-    catch (e2) { btn.textContent = "حددي النص وانسخيه يدويًا"; }
-  }
+  } catch (e) { btn.textContent = "تعذّر النسخ — استخدمي «حفظ كملف»"; }
   setTimeout(() => { btn.textContent = "نسخ الكل"; btn.classList.remove("copied"); }, 2000);
 });
 
@@ -4905,9 +4899,13 @@ document.getElementById("exportFileBtn").addEventListener("click", async () => {
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: name }); // على الآيفون: «حفظ في الملفات»
+      setImportStatus("تم ✓ تأكدي أن الملف ظهر في «الملفات»");
       return;
     }
-  } catch (e) { if (e && e.name === "AbortError") return; }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    setImportStatus("لم تُفتح نافذة الحفظ. اضغطي «حفظ كملف» مرة أخرى.");
+  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
