@@ -8,6 +8,7 @@ check = "--check" in sys.argv
 bad = 0
 for p in [a for a in sys.argv[1:] if not a.startswith("--")]:
     t = open(p, encoding="utf-8", newline="").read()
+    if "PX_B" in t: print("skip", p, "(built by src/build.py, which writes its own CSP)"); continue
     hs = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'"
                   for s in re.findall(r"<script>(.*?)</script>", t, re.S))
     policy = ("default-src 'none'; script-src 'self' " + hs + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
