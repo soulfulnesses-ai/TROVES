@@ -62,9 +62,8 @@ sub('name:"Wander Day",   line:"Going out · cafés · exploring · little adven
 sub('name:"Velvet Day",','name:"Velvet",')
 sub('const isRestDayKey = k => WEEK_FOCUS','const isRestDayKey = k => !!window.plVelDay?.(k) || WEEK_FOCUS')
 sub('else if (weeklyFocusOn() && isRestDayKey(k)) d.setDate','else if (weeklyFocusOn() && isRestDayKey(k) || phaseKeyFor(k) === "DORMANCY") d.setDate')
-ls('(f, fmt = one) => { const a = col(f);','(f, fmt = one) => { const a = ks.filter(k => !window.plDorm?.(k)).map(f).filter(v => v !== null);')
 exec(open('insb.py').read())
-ls('<tbody>${ks.map((k, r) => `<tr','<tbody>${ks.map((k, r) => k <= today && window.plDorm?.(k) ? `<tr class="dorm ${k === today ? "now" : ""} ${parseKey(k).getDay() === 6 ? "wkend" : ""}" data-open="${k}"><th>${+k.slice(8)}</th><td colspan="${COLS.length}" aria-label="Dormancy">${wqCrown}</td></tr>` : `<tr')
+ls('<tbody>${ks.map((k, r) => `<tr class="','<tbody>${ks.map((k, r) => `<tr class="${k <= today && window.plDorm?.(k) ? "dorm " : ""}')
 assert '</script' not in (L+V)
 
 s=re.sub(r'<link rel="preconnect"[^>]*>\s*','',s);s=re.sub(r'<link href="https://fonts.googleapis[^>]*>','',s)

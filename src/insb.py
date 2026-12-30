@@ -92,3 +92,8 @@ ls('Math.min(id === "water" ? wIn(+t) : +t, lim(id))','Math.min(id === "water" &
 ls('x.dataset.num === "water" ? wOut(w) : w;','x.dataset.num === "water" && !conf.re.water ? wOut(w) : w;')
 ls('const g = p => o.querySelector(`[data-time="${p}"]`).value; set(k, "sleep",','const g = p => x.closest(".ledger-row").querySelector(`[data-time="${p}"]`).value; set(k, x.dataset.tid,')
 ls('${COLS[legend][1]}</span>`}','${COLS[legend][1]}</span>${["weight", "heart"].includes(cids[legend]) ? "" : ` · <u data-ni="col" data-n="${cids[legend]}" role="button">Change</u>`}`}')
+
+# مزامنة: ما يُكتب في السجل يصل إلى TODAY (window.pxLed في plus.js)، وقراءة ما كتبته هي وحدها
+ls('const d = L.days[k] ??= {}; id = sid(id);','const d = L.days[k] ??= {}, id0 = id; id = sid(id);')
+ls('    if (!Object.keys(d).length) delete L.days[k];\n    save();\n','    if (!Object.keys(d).length) delete L.days[k];\n    save(); window.pxLed?.(k, id0, v);\n')
+ls('  window.trovesLedger = {','  window.trovesLedger = {\n    own: (k, id) => mineV(k, id) ?? L.days[k]?.[id], drop(k, id){ const d = L.days[k]; if (!d) return; const x = sid(id); delete d[x in d ? x : id]; if (!Object.keys(d).length) delete L.days[k]; save(); },')
