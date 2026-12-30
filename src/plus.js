@@ -3381,6 +3381,8 @@ rooms~الغرف
 date~التاريخ
 cost~التكلفة
 living spaces~مساحات المعيشة
+violet velvet~المخمل البنفسجي
+violet~مخملي
 `, AR_RAW = AR_HOME + AR_RAW0;
 // التجارب: الاسم ~ الدعوة ~ ما نجرب تغييره ~ القاعدة ~ ما يُلاحظ، بترتيب المكتبة نفسه
 const AR_LIB = `
