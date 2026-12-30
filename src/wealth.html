@@ -83,7 +83,7 @@ details{margin-top:16px;border-top:1px solid var(--line)}summary{min-height:46px
 .sp{display:flex;gap:4px;margin:6px 0 14px}.sp button{flex:1;min-height:48px;font-size:28px;color:#38557a;text-align:center}.sp button.on{color:#f0b978}
 .rt td,.rt th{vertical-align:top}.rt td:nth-child(2),.rt th:nth-child(2){text-align:start;padding-inline-start:8px}.rt small{display:block;color:var(--dim);font-size:13px}.rt tbody{cursor:pointer}.rt .rv td{border-top:0;padding-top:0;color:var(--dim);text-align:start}.rt .st{display:inline-block;line-height:32px}
 .rt .rose,small.rose{color:var(--rose)}
-.line .cat{flex:1;min-width:0;text-align:start;background:none;border:0;padding:4px 0;min-height:44px}.offc{margin-top:14px}.offc summary{min-height:44px;display:flex;align-items:center;color:var(--rose,#e9a9bf)}[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
+.line .cat{flex:1;min-width:0;text-align:start;background:none;border:0;padding:4px 0;min-height:44px}.offc{margin-top:14px}.offc summary{min-height:44px;display:flex;align-items:center;color:var(--rose,#e9a9bf)}.yrn{margin-bottom:10px}.yrn .btn{flex:none;min-height:40px;padding:0 14px;font-size:14px}.yrn b{font-size:20px}.yrt tr[data-act]{cursor:pointer}.yrt td{padding:0;height:46px}.yrt td button{min-height:44px;width:100%;text-align:start}.yrt .now button{color:var(--rose);font-weight:600}.yrt .sum td{font-weight:600}[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
 </style></head><body><main id="app"></main><div id="host"></div><script>
 "use strict";
 const KEY = "troves_wealth_v1", IMG = KEY + "_img", $ = (s, r = document) => r.querySelector(s), app = $("#app"), host = $("#host");
@@ -1360,11 +1360,51 @@ Shown~ظاهرة
 A debt you are paying uses this category~دين تسددينه يستخدم هذه الفئة
 Hidden from the budget~أُخفيت من الميزانية
 The one I prepared~التي جهّزتها
-It is kept until {} starts. Only what you pay in {} is taken from it.~تبقى محفوظة حتى يبدأ {}. ولا يُخصم منها إلا ما تدفعينه في {}.
+It is kept until {} starts. Only what you record for {} is taken from it.~تبقى محفوظة حتى يبدأ {}. ولا يُخصم منها إلا ما تسجّلينه لشهر {}.
 Use the amounts of {}~استخدام مبالغ {}
 Leave the last one empty to use the sum above it.~اتركي الخانة الأخيرة فارغة لتكون مجموع ما فوقها.
 The whole budget~مجموع الميزانية
-Kept as it is. Only what you pay in {} is taken from it.~محفوظة كما هي. ولا يُخصم منها إلا ما تدفعينه في {}.
+Kept as it is. Only what you record for {} is taken from it.~محفوظة كما هي. ولا يُخصم منها إلا ما تسجّلينه لشهر {}.
+Year plan~خطة السنة
+Every month in one place. Prepare, arrange and review whenever you like.~كل الأشهر في مكان واحد. جهّزي ورتّبي وراجعي متى أردتِ.
+Previous year~السنة السابقة
+Next year~السنة القادمة
+Pending~معلّق
+The year~السنة كاملة
+Tap a month to set its budget or add something pending.~اضغطي على أي شهر لتضعي ميزانيته أو تضيفي شيئًا معلّقًا.
+Pending this year~المعلّق في هذه السنة
+Already paid from it~دُفع منها مبكرًا
+Repeat it for the rest of the year~كرّريها لبقية السنة
+Only in months without a budget~في الأشهر التي لا ميزانية لها فقط
+Pending · {}~معلّق · {}
+Write what you plan to buy or prepare. Nothing is taken until you buy it.~اكتبي ما تنوين شراءه أو تجهيزه. لا يُخصم شيء حتى تشتريه.
+Add something pending~إضافة شيء معلّق
+Something pending~شيء معلّق
+For later. Nothing is taken now~لوقت لاحق. لا يُخصم شيء الآن
+Income received for it~الدخل الذي وصل له
+Not taken yet~لم يُخصم بعد
+Left after all of it~المتبقي بعد كل ذلك
+Pending list~القائمة المعلّقة
+Open this month~فتح هذا الشهر
+Open its budget~فتح ميزانيته
+Edit the budget~تعديل الميزانية
+Set the budget~وضع الميزانية
+What is it?~ما هو؟
+A new device, or preparing for a guest~جهاز جديد، أو تجهيز لضيفة
+Expected amount ({}), if any~المبلغ المتوقع ({})، إن وُجد
+In which month~في أي شهر
+Nothing is taken from your money until you buy it.~لا يُخصم من مالكِ شيء حتى تشتريه.
+Pending. Nothing has been taken yet.~معلّق. لم يُخصم شيء بعد.
+Its payment~دفعته
+Edit or move it~تعديل أو نقل
+Pending again~إعادته معلّقًا
+Done, without payment~تم، دون دفع
+I bought it~اشتريته
+Counted in the budget of~تُحسب من ميزانية
+same month~الشهر نفسه
+· for {}~· من ميزانية {}
+Recorded for another month~سُجّل لشهر آخر
+Paid or received before its month~دُفع أو وصل قبل شهره
 Prepare its budget now. Nothing is taken from it before it starts.~جهّزي ميزانيته الآن. لا يُخصم منها شيء قبل أن يبدأ.
 Prepare the budget of {}~تجهيز ميزانية {}
 Its budget is ready~ميزانيته جاهزة
@@ -1724,7 +1764,9 @@ const splits = (t) => {
   t.lines.forEach((l) => o[l.env] = (o[l.env] || 0) + line(l.qty, l.price));
   return Object.entries(o).map(([env2, amount]) => ({ env: env2, amount }));
 };
-const live = (k) => S.tx.filter((t) => !t.void && (!k || t.date.startsWith(k))), inOrder = (a) => a.slice().sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.at - y.at);
+// bm: شهر الميزانية حين تُدفع المشتريات أو يصل الراتب قبل بداية شهره. الحساب ينقص بتاريخ الدفع، والميزانية في شهرها
+const mon = (t) => t.bm || t.date.slice(0, 7), eday = (t) => t.bm && t.bm > t.date.slice(0, 7) ? iso(t.bm, 1) : t.date;
+const live = (k) => S.tx.filter((t) => !t.void && (!k || mon(t) === k)), inOrder = (a) => a.slice().sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.at - y.at);
 const effect = (t, id) => {
   const a = amt(t);
   let n = 0;
@@ -2002,7 +2044,7 @@ function foodParts(t) {
 }
 function food(from, to) {
   const o = { total: 0, cards: Object.fromEntries(Object.keys(CARDS).map((c) => [c, { sum: 0, n: 0, rows: [] }])) };
-  for (const t of inOrder(live().filter((t2) => t2.date >= from && t2.date <= to))) for (const p of foodParts(t)) {
+  for (const t of inOrder(live().filter((t2) => eday(t2) >= from && eday(t2) <= to))) for (const p of foodParts(t)) {
     const c = o.cards[p.card];
     c.sum += p.amount;
     c.rows.push([t, p.amount]);
@@ -2059,7 +2101,7 @@ function worth(u) {
 }
 function worthMonth(k) {
   const b = worth(before(k)), e = worth(iso(k, dim(k))), i = invMonth(k), IN2 = (x) => x.since?.startsWith(k);
-  return { b, e, d: e.net - b.net, inc: income(k), sp: spentAll(k), gain: i.gain, fix: sum(live(k).filter((t) => t.type === "adjust"), amt), add: sum(S.accounts.filter(IN2), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
+  return { b, e, d: e.net - b.net, inc: income(k), sp: spentAll(k), gain: i.gain, early: sum(live().filter((t) => t.bm), (t) => (t.type === "income" ? amt(t) : -amt(t)) * ((t.date.startsWith(k) ? 1 : 0) - (t.bm === k ? 1 : 0))), fix: sum(live(k).filter((t) => t.type === "adjust"), amt), add: sum(S.accounts.filter(IN2), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
 }
 const net_ = (t) => t.type === "expense" ? amt(t) : t.type === "refund" ? -amt(t) : 0, root = (t) => t.refOf ? by(S.tx, t.refOf) || t : t;
 const spends = (k) => live(k).filter((t) => t.type === "expense" || t.type === "refund"), isRec = (t) => !!by(S.recur, root(t).def);
@@ -2070,7 +2112,7 @@ const ENVS = () => [["kitchen", "Kitchen", "prov"], ["personal", "Personal", "pr
 const newMonth = (prov, alloc) => ({ prov, alloc, items: [], due: [], moves: [], roll: {}, notes: {}, closed: false });
 const OFF0 = ["bills", "transport", "family", "debt", "invest"];
 function empty(k) {
-  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true };
+  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true, plans: {}, wish: [] };
 }
 let S = null, IM = {}, kept = true;
 function sound(d, strict) {
@@ -2304,9 +2346,23 @@ function sound(d, strict) {
       for (const [w, x] of Object.entries(m.notes || {})) if (/^\d+$/.test(w)) no[w] = String(x).slice(0, 2e3);
       m.notes = no;
       if (m.names) for (const x in m.names) m.names[x] = String(m.names[x]);
-      if (m.ahead && typeof m.ahead === "object" && !m.closed) m.ahead = { prov: int(m.ahead.prov, 1), alloc: Object.fromEntries(d.envs.filter((e) => e.id in (m.ahead.alloc || {})).map((e) => [e.id, int(m.ahead.alloc[e.id], 1)])) };
-      else delete m.ahead;
+      if (m.ahead && typeof m.ahead === "object" && !m.closed) (d.plans ||= {})[step(k, 1)] ||= m.ahead;
+      delete m.ahead;
     }
+    d.plans = Object.fromEntries(Object.entries(d.plans && typeof d.plans === "object" ? d.plans : {}).filter(([k, p]) => mk(k) && !d.months[k] && p && typeof p === "object").map(([k, p]) => [k, { prov: int(p.prov, 1), alloc: Object.fromEntries(d.envs.filter((e) => e.id in (p.alloc || {})).map((e) => [e.id, int(p.alloc[e.id], 1)])) }]));
+    d.wish = (Array.isArray(d.wish) ? d.wish : []).filter((w, i, z) => w && typeof w === "object" && id(w.id) && mk(w.month) && z.findIndex((x) => x?.id === w.id) === i);
+    d.wish.forEach((w) => {
+      txt(w, "name", "note");
+      w.amount = int(w.amount);
+      w.at = when(w);
+      if (!by(d.envs, w.env)) w.env = "kitchen";
+      if (w.done) w.done = true;
+      else delete w.done;
+    });
+    d.tx.forEach((t) => {
+      if (t.bm !== void 0 && !(mk(t.bm) && day(t.date) && t.bm > t.date.slice(0, 7) && ["expense", "income"].includes(t.type))) delete t.bm;
+      if (t.wish !== void 0 && !id(t.wish)) delete t.wish;
+    });
     if (d.audit !== void 0) {
       const h = { hist: d.audit };
       hist(h);
@@ -2544,7 +2600,7 @@ try {
   kept = false;
 }
 // ميزانيتها شخصية: الفئات التي لا تحتاجها تُخفى ما دامت فارغة، وتعود من «اختيار الفئات»
-const envBusy = (id) => Object.values(S.months).some((m) => m.alloc[id] || m.ahead?.alloc[id]) || S.recur.some((x) => x.env === id && !x.archived) || id === "debt" && S.liabs.some((l) => !l.archived) || S.tx.some((t) => !t.void && uses(t, id));
+const envBusy = (id) => Object.values(S.months).some((m) => m.alloc[id]) || Object.values(S.plans).some((p) => p.alloc[id]) || S.recur.some((x) => x.env === id && !x.archived) || id === "debt" && S.liabs.some((l) => !l.archived) || S.tx.some((t) => !t.void && uses(t, id));
 function slim() {
   if (S.slim || S.sample) return;
   for (const i of OFF0) if (env(i) && !envBusy(i)) env(i).archived = true;
@@ -2554,10 +2610,10 @@ if (S) slim();
 {
   const n = isoOf(/* @__PURE__ */ new Date()).slice(0, 7);
   if (!S) S = empty(n);
-  else if (S.cur < n && JSON.stringify(S) === JSON.stringify(sound(clone(empty(S.cur))))) S = empty(n);
+  else if (S.cur < n && ((f) => f(S) === f(sound(clone(empty(S.cur)))))((o) => JSON.stringify(Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1)))) S = empty(n);
 }
 save();
-const MODS = { treasury: { name: "TREASURY", sub: "Income, accounts and the month’s budget", say: "Everything in its place", tabs: [["over", "Overview"], ["tx", "Transactions"], ["budget", "Budget"], ["acc", "Accounts"], ["inc", "Income"], ["rec", "Recurring"], ["liab", "Liabilities"]], ic: '<path d="M6 16 20 8l14 8M8 16h24M10 19v10M16.700 19v10M23.300 19v10M30 19v10M6 32h28"/>' }, prov: { name: "PROVISIONS", sub: "Home needs and shopping", say: "Enough, gently kept", tabs: [["over", "Overview"], ["food", "Food"], ["lists", "Lists"], ["trips", "Trips"], ["stock", "Inventory"], ["week", "Review"], ["cat", "Catalog"], ["arch", "Archive"]], ic: '<path d="M5 18h30l-3.500 15h-23zM11 18c0-6 4-10 9-10s9 4 9 10M14 22.500v6.500M26 22.500v6.500"/>' }, harbor: { name: "HARBOR", sub: "Savings and goals", say: "Safe until it’s needed", tabs: [["over", "Overview"], ["goals", "Goals"], ["sink", "Sinking funds"], ["em", "Emergency"], ["hist", "History"]], ic: '<path d="M20 9v23M14 15h12M8 23c0 6 5 9 12 9s12-3 12-9M8 23l-2.500 3M8 23l3 2.500M32 23l2.500 3M32 23l-3 2.500"/><circle cx="20" cy="7" r="2"/>' }, orchard: { name: "ORCHARD", sub: "Assets and investments", say: "Planted today, gathered later", tabs: [["over", "Overview"], ["assets", "Assets"], ["act", "Activity"], ["perf", "Performance"]], ic: '<path d="M20 34V20M20 27l-5-4M20 24l5-4"/><path d="M20 6c6 0 11 4 11 9s-4 8-11 8-11-3-11-8 5-9 11-9z"/>' }, insights: { name: "INSIGHTS", sub: "The whole picture, explained", say: "What the records say", tabs: [["snap", "Snapshot"], ["spend", "Spending"], ["inc", "Income"], ["save", "Savings"], ["net", "Net worth"], ["see", "Noticed"]], ic: '<path d="M7 32h26M10 28v-6M17 28V16M24 28v-9M31 28V10"/>' } };
+const MODS = { treasury: { name: "TREASURY", sub: "Income, accounts and the month’s budget", say: "Everything in its place", tabs: [["over", "Overview"], ["tx", "Transactions"], ["budget", "Budget"], ["year", "Year plan"], ["acc", "Accounts"], ["inc", "Income"], ["rec", "Recurring"], ["liab", "Liabilities"]], ic: '<path d="M6 16 20 8l14 8M8 16h24M10 19v10M16.700 19v10M23.300 19v10M30 19v10M6 32h28"/>' }, prov: { name: "PROVISIONS", sub: "Home needs and shopping", say: "Enough, gently kept", tabs: [["over", "Overview"], ["food", "Food"], ["lists", "Lists"], ["trips", "Trips"], ["stock", "Inventory"], ["week", "Review"], ["cat", "Catalog"], ["arch", "Archive"]], ic: '<path d="M5 18h30l-3.500 15h-23zM11 18c0-6 4-10 9-10s9 4 9 10M14 22.500v6.500M26 22.500v6.500"/>' }, harbor: { name: "HARBOR", sub: "Savings and goals", say: "Safe until it’s needed", tabs: [["over", "Overview"], ["goals", "Goals"], ["sink", "Sinking funds"], ["em", "Emergency"], ["hist", "History"]], ic: '<path d="M20 9v23M14 15h12M8 23c0 6 5 9 12 9s12-3 12-9M8 23l-2.500 3M8 23l3 2.500M32 23l2.500 3M32 23l-3 2.500"/><circle cx="20" cy="7" r="2"/>' }, orchard: { name: "ORCHARD", sub: "Assets and investments", say: "Planted today, gathered later", tabs: [["over", "Overview"], ["assets", "Assets"], ["act", "Activity"], ["perf", "Performance"]], ic: '<path d="M20 34V20M20 27l-5-4M20 24l5-4"/><path d="M20 6c6 0 11 4 11 9s-4 8-11 8-11-3-11-8 5-9 11-9z"/>' }, insights: { name: "INSIGHTS", sub: "The whole picture, explained", say: "What the records say", tabs: [["snap", "Snapshot"], ["spend", "Spending"], ["inc", "Income"], ["save", "Savings"], ["net", "Net worth"], ["see", "Noticed"]], ic: '<path d="M7 32h26M10 28v-6M17 28V16M24 28v-9M31 28V10"/>' } };
 const ui = { mod: null, tab: { treasury: "over", prov: "over", harbor: "over", orchard: "over", insights: "snap" }, open: {}, list: "kitchen", filter: "all", week: null, cf: "kitchen", cq: "", fv: "week", fw: null, sf: "need", tf: "all", tq: "", tn: 30, cmp: null, all: {} };
 const icon = (p) => _t`<svg viewBox="0 0 40 40" aria-hidden="true">${p}</svg>`, DOTS = _t`<button class="dots" data-act="menu" aria-label="Options">⋯</button>`;
 const chips = (act, a, on) => _t`<div class="chips">${a.map(([k, t]) => _t`<button class="chip" data-act="${act}" data-f="${esc(k)}" aria-pressed="${on === k}">${t}</button>`).join("")}</div>`;
@@ -2582,7 +2638,7 @@ const upcoming = (k) => M(k).due.filter(open_).sort((a, b) => a.date < b.date ? 
 function txRow(t) {
   const a = amt(t), sg = t.type === "income" || t.type === "refund" ? "+" : t.type === "expense" ? "−" : t.type === "adjust" ? a < 0 ? "−" : "+" : "", ttl = t.payee || t.desc || (t.liab ? by(S.liabs, t.liab).name : TYPE[t.type]);
   const gl = t.goal ? " · " + nm(goal(t.goal).name) : "", what = t.liab ? "Debt payment" : t.type === "transfer" ? _t`Transfer to ${nm(acc(t.to).name)}` : t.type === "expense" ? t.lines ? "Shopping trip" : t.meal ? "Outside meal" : nm(envName(t.env)) : TYPE[t.type];
-  return _t`<button class="line ${t.void ? "gone" : ""}" data-act="tx" data-id="${t.id}"><div>${nm(ttl)}<small>${onDay(t.date)} · ${what} · ${nm(acc(t.acc).name)}${gl}${IM[t.id] ? " · photo" : ""}</small></div><span class="num ${sg === "+" ? "good" : ""}">${sg}${fmt(Math.abs(a))}</span></button>`;
+  return _t`<button class="line ${t.void ? "gone" : ""}" data-act="tx" data-id="${t.id}"><div>${nm(ttl)}<small>${onDay(t.date)} · ${what} · ${nm(acc(t.acc).name)}${gl}${t.bm ? _t` · for ${mName(t.bm, true)}` : ""}${IM[t.id] ? " · photo" : ""}</small></div><span class="num ${sg === "+" ? "good" : ""}">${sg}${fmt(Math.abs(a))}</span></button>`;
 }
 const T = { over() {
   const k = S.cur, on = S.accounts.filter((a) => M(k).closed ? !(a.since > iso(k, 31)) : !a.archived), end = M(k).closed ? iso(k, 31) : null, cash = sum(on.filter(everyday), (a) => balance(a.id, end)), sv = sum(on.filter((a) => a.type === "savings"), (a) => balance(a.id, end)), inc = income(k), sp = spentAll(k), dp = debtPaid(k), sa = saved(k), iv = invested(k), ic = sum(on.filter((a) => a.type === "invest"), (a) => balance(a.id, end)), net = inc - sp - dp - sa - iv, nr = noRole(k), up = upcoming(k);
@@ -2596,6 +2652,12 @@ const T = { over() {
 }, tx() {
   const k = S.cur;
   return _t`<h2>Transactions</h2><p class="sub">One ledger for everything. Shopping trips appear here once, by themselves.</p>${add_("record", "Record something")}<input id="tq" type="search" dir="auto" placeholder="Search ${mName(k, true)}" aria-label="Search transactions" value="${esc(ui.tq)}" style="margin-bottom:12px">${chips("tf", [["all", "All"], ["expense", "Expenses"], ["income", "Income"], ["transfer", "Transfers"], ["refund", "Refunds"], ["invest", "Investments"], ["void", "Removed"]], ui.tf)}<div id="txs">${txRows()}</div>`;
+}, year() {
+  const now = last(), y = ui.yr || (now.slice(5) === "12" ? step(now, 1) : now).slice(0, 4), ks = Array.from({ length: 12 }, (_, i) => `${y}-${p2(i + 1)}`), b = (k) => aheadSum(M(k) || planOf(k) || { prov: 0, alloc: {} }), pd = (k) => sum(waits(k), (w) => w.amount), z = (n) => n ? fmt(n) : _t`<span class="dim">–</span>`, up = ks.flatMap(waits);
+  return _t`<h2>Year plan</h2><p class="sub">Every month in one place. Prepare, arrange and review whenever you like.</p>
+    <section class="card"><div class="row yrn"><button class="btn" data-act="yr" data-y="${y - 1}" aria-label="Previous year">${y - 1}</button><b class="num">${y}</b><button class="btn" data-act="yr" data-y="${+y + 1}" aria-label="Next year">${+y + 1}</button></div>
+    <table class="yrt"><tr><th>Month</th><th>Budget</th><th>Pending</th><th>Paid</th></tr>${ks.map((k) => _t`<tr data-act="plan" data-k="${k}" class="${k === now ? "now" : ""}"><td><button data-act="plan" data-k="${k}">${mName(k, true)}</button></td><td>${z(b(k))}</td><td>${waits(k).length && !pd(k) ? waits(k).length + " •" : z(pd(k))}</td><td>${z(spentAll(k))}</td></tr>`).join("")}<tr class="sum"><td>The year</td><td>${z(sum(ks, b))}</td><td>${z(sum(ks, pd))}</td><td>${z(sum(ks, spentAll))}</td></tr></table><p class="note">Tap a month to set its budget or add something pending.</p></section>
+    ${up.length ? _t`<section class="card"><h3>Pending this year</h3>${up.map((w) => row(nm(w.name), _t`${mName(w.month, true)} · ${nm(envName(w.env))}`, w.amount ? fmt(w.amount) : "›", `data-act="wish" data-id="${w.id}"`)).join("")}</section>` : ""}`;
 }, budget() {
   const k = S.cur, m = M(k), p = pool(k), z = reserve(k), nr = noRole(k), asg = assigned(k) - z, mx = Math.max(p, assigned(k), 1), w = (n) => Math.max(0, n) / mx * 100;
   const er = (e) => {
@@ -2610,7 +2672,7 @@ const T = { over() {
     <section class="card"><div class="row"><span class="dim">Income for the month</span>${sar(p)}</div><div class="alloc" role="img" aria-label="Assigned ${fmt(asg)}, reserve ${fmt(z)}, no role ${fmt(nr)}"><i style="width:${w(asg)}%;background:var(--k)"></i>${z > 0 ? _t`<i class="z" style="width:${w(z)}%"></i>` : ""}${nr > 0 ? _t`<i style="width:${w(nr)}%;background:#f0b978"></i>` : ""}</div>
       ${relSave(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relSave(k))} taken from savings.</p>` : ""}${relInv(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relInv(k))} taken out of investments. It isn’t income.</p>` : ""}<div class="key"><s class="sk"></s><b>Assigned</b>${sar(asg)}</div><div class="key"><s class="sz"></s><b>Reserve</b>${sar(z)}</div>${p ? _t`<div class="key"><s style="background:#f0b978"></s><b>${nr < 0 ? "Over-assigned" : "No role yet"}</b><span class="${nr < 0 ? "warn" : ""}">${sar(Math.abs(nr))}</span></div>` : _t`<p class="note">Record your income for the month when you like, to see what is left without a role.</p>`}${income(k) < p ? _t`<p class="note">${sar(p - income(k))} of this income hasn’t arrived yet.</p>` : ""}
       ${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="setb">Set amounts</button><button class="btn main" data-act="move">Move money</button></div>`}</section>
-    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="cats_" style="margin-bottom:14px">Categories</button>`}${aheadCard()}
+    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="cats_" style="margin-bottom:14px">Categories</button>`}${waitCard(k)}${aheadCard()}
     ${m.moves.length ? _t`<section class="card"><h3>Changes to this budget</h3>${m.moves.slice().reverse().map((x) => row(_t`${place(x.from, k)} → ${place(x.to, k)}`, nm(x.reason), fmt(x.amount))).join("")}</section>` : ""}`;
 }, acc() {
   const g = [["Available", everyday], ["Savings", (a) => a.type === "savings"], ["Investment cash", (a) => a.type === "invest"]], ar = S.accounts.filter((a) => a.archived);
@@ -2647,7 +2709,7 @@ function nextOf(d) {
   return x ? onDay(x) + (x.slice(0, 4) !== today(last()).slice(0, 4) ? " " + x.slice(0, 4) : "") : "not set";
 }
 function txRows() {
-  const q = ui.tq.trim().toLowerCase(), f = ui.tf, a = inOrder(S.tx.filter((t) => t.date.startsWith(S.cur) && !!t.void === (f === "void") && (["all", "void"].includes(f) || t.type === f || f === "invest" && (TRADE.includes(t.type) || invMove(t))) && (!q || [t.payee, t.desc, t.note, t.env && envName(t.env), ...(t.lines || []).map((l) => l.name)].join(" ").toLowerCase().includes(q)))).reverse();
+  const q = ui.tq.trim().toLowerCase(), f = ui.tf, a = inOrder(S.tx.filter((t) => (mon(t) === S.cur || t.date.startsWith(S.cur)) && !!t.void === (f === "void") && (["all", "void"].includes(f) || t.type === f || f === "invest" && (TRADE.includes(t.type) || invMove(t))) && (!q || [t.payee, t.desc, t.note, t.env && envName(t.env), ...(t.lines || []).map((l) => l.name)].join(" ").toLowerCase().includes(q)))).reverse();
   return _t`<section class="card">${cut("tx", a, 25).map(txRow).join("") || empty_(q ? "Nothing matches." : f === "void" ? "Nothing removed." : "Nothing here yet.")}${more("tx", a.length, 25)}</section>`;
 }
 const P = { over() {
@@ -2718,8 +2780,8 @@ const P = { over() {
   }).join("")}</table>${sel.some((k) => !M(k).closed) ? _t`<p class="note">A month in progress will still change.</p>` : ""}</section>` : ""}`;
 } };
 function weekData(k, n) {
-  const m = M(k), [a, b] = weeks(k)[n], from = iso(k, a), to = iso(k, b), inW = trips(k).filter((t) => t.date >= from && t.date <= to), planned = sum(view(m).filter((i) => i.status !== "off"), (i) => occ(i, k).filter((d) => d >= a && d <= b).length * line(i.qty, i.price));
-  const sp = sum(live(k).filter((t) => t.date >= from && t.date <= to), (t) => sum(PROV, (e) => useX(t, e)));
+  const m = M(k), [a, b] = weeks(k)[n], from = iso(k, a), to = iso(k, b), inW = trips(k).filter((t) => eday(t) >= from && eday(t) <= to), planned = sum(view(m).filter((i) => i.status !== "off"), (i) => occ(i, k).filter((d) => d >= a && d <= b).length * line(i.qty, i.price));
+  const sp = sum(live(k).filter((t) => eday(t) >= from && eday(t) <= to), (t) => sum(PROV, (e) => useX(t, e)));
   const next = view(m).filter((i) => stOf(i, k) === "need" && i.times > 0).map((i) => ({ i, d: occ(i, k)[got(k, i.id, to)] })).filter((x) => x.d && x.d <= b + 7).sort((x, y) => x.d - y.d || "ein".indexOf(x.i.prio) - "ein".indexOf(y.i.prio));
   const prices2 = inOrder(inW).flatMap((t) => t.lines.filter((l) => l.itemId).map((l) => ({ l, p: lastPaid(l.itemId, t.date, t.id) }))).filter((x) => x.p), ask2 = [];
   if (isLast(k) && !m.closed) {
@@ -3284,7 +3346,7 @@ const IN = { snap() {
   WHY = [];
   const k = S.cur, ks = upTo(), m = worthMonth(k), w = worth(asOf()), pts = [worth(before(ks[0])).net, ...ks.map((x) => worth(iso(x, dim(x))).net)];
   return _t`<h2>Net Worth</h2><p class="sub">Everything you have, less everything you owe.</p><section class="card"><div class="dim">${locked() ? _t`At the end of ${mName(k, true)}` : "Now"}</div><div class="big">${fmt(w.net)} <span>${CUR}</span></div>${chart(pts, pts.map((x, i) => i === 0 ? "Start" : i === pts.length - 1 ? m3(mName(ks[i - 1], true)) : ""), _t`Net worth from ${fmt(pts[0])} to ${fmt(pts.at(-1))}`)}${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}${row("Savings", "", fmt(w.sav), jump("harbor", "over"))}${row("Investments", "Assets and investment cash", fmt(w.inv), jump("orchard", "over"))}${row("Liabilities", "", fmt(-w.debt), jump("treasury", "liab"))}</section>
-    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.net))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Saving, investing and paying a debt move money from one place to another, so they don’t change net worth by themselves.</p></section>
+    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.net))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.early ? row("Recorded for another month", "Paid or received before its month", sign(m.early)) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Saving, investing and paying a debt move money from one place to another, so they don’t change net worth by themselves.</p></section>
     <section class="card"><h3>By month</h3>${ks.slice().reverse().slice(0, 24).map((x) => {
     const q = worthMonth(x);
     return row(mName(x), _t`Change ${sign(q.d)}`, fmt(q.e.net), `data-act="gom" data-k="${x}"`);
@@ -3689,11 +3751,11 @@ function recordSheet(go_) {
       recordSheet(1);
     } });
   }
-  open("Record something", [["expense", "Expense", "A payment that isn’t a shopping list"], ["trip", "Shopping trip", "Products from your lists"], ["meal", "Outside meal", "A ready meal you bought"], ["income", "Income", "Money that arrived"], ["transfer", "Transfer", "Between your own accounts"], ["refund", "Refund", "Money returned to you"]].map(([w, t, s]) => row(t, s, "›", `data-act="go" data-w="${w}"`)).join(""), "", { go(b) {
-    b.dataset.w === "meal" ? mealForm() : b.dataset.w === "trip" ? tripSheet() : form(b.dataset.w);
+  open("Record something", [["expense", "Expense", "A payment that isn’t a shopping list"], ["trip", "Shopping trip", "Products from your lists"], ["meal", "Outside meal", "A ready meal you bought"], ["income", "Income", "Money that arrived"], ["transfer", "Transfer", "Between your own accounts"], ["refund", "Refund", "Money returned to you"], ["wish", "Something pending", "For later. Nothing is taken now"]].map(([w, t, s]) => row(t, s, "›", `data-act="go" data-w="${w}"`)).join(""), "", { go(b) {
+    b.dataset.w === "wish" ? wishForm(last()) : b.dataset.w === "meal" ? mealForm() : b.dataset.w === "trip" ? tripSheet() : form(b.dataset.w);
   } });
 }
-const FLD = { date: ["Date", (d) => onDay(d)], amount: ["Amount", fmt], acc: ["Account", (a) => acc(a)?.name || "none"], to: ["To", (a) => acc(a)?.name || "none"], env: ["Category", (e) => e ? envName(e) : "none"], payee: ["Place"], desc: ["Description"], note: ["Note"], kind: ["Kind", (k) => KAK[k] || "none"], refOf: ["Original", (r) => {
+const FLD = { bm: ["Budget", (k) => k ? mName(k) : "same month"], date: ["Date", (d) => onDay(d)], amount: ["Amount", fmt], acc: ["Account", (a) => acc(a)?.name || "none"], to: ["To", (a) => acc(a)?.name || "none"], env: ["Category", (e) => e ? envName(e) : "none"], payee: ["Place"], desc: ["Description"], note: ["Note"], kind: ["Kind", (k) => KAK[k] || "none"], refOf: ["Original", (r) => {
   const o = by(S.tx, r);
   return o ? _t`${o.payee || o.desc} ${fmt(amt(o))}` : "none";
 }], src: ["Schedule", (s) => s ? "linked" : "none"], goal: ["Goal", (g) => g ? goal(g)?.name : "none"], forEnv: ["Used for", (e) => e ? envName(e) : "none"], units: ["Quantity", fmtU], fee: ["Fees", fmt], asset: ["Asset", (a) => a ? asset(a)?.name : "none"] };
@@ -3720,7 +3782,7 @@ function form(type, pre = {}, id) {
     b.innerHTML = !mv ? "" : `${fS("fG", mv > 0 ? "Put it toward" : "Take it from", opts([["", _t`No goal (${fmt(freeAmt())})`], ...S.goals.filter((x) => !x.archived || x.id === t.goal).map((x) => [x.id, _t`${x.name} (${fmt(goalAmt(x.id))})`])], g))}${mv < 0 && t.type === "transfer" && !debt && !isInv(val("fO")) ? fS("fY", "It will pay for", opts([["", "Decide later"], ...S.envs.filter((x) => ["prov", "living"].includes(x.group) && (!x.archived || x.id === e)).map((x) => [x.id, x.name])], e)) : ""}`;
   };
   const pot = !old && pre.def && S.goals.find((g) => !g.archived && g.rec === pre.def && goalAmt(g.id) > 0);
-  open(old ? _t`Edit ${debt ? "payment" : TYPE[t.type].toLowerCase()}` : debt ? "Debt payment" : TYPE[t.type], _t`${B[t.type]()}<div id="fGo"></div>${pot && t.type === "expense" ? _t`<div class="line"><div>${sar(goalAmt(pot.id))} is set aside for this<small>In Harbor, ${nm(pot.name)}</small></div>${goalAmt(pot.id) >= t.amount ? _t`<button class="st need" data-act="usePot">Use it</button>` : ""}</div>` : ""}<details ${t.desc || t.note ? "open" : ""}><summary>More details</summary>${fT("fX", "Description", t.desc)}${fT("fO2", "Note", t.note)}${t.type === "expense" ? _t`<span class="fl">This was a</span>${seg("kind", KAK, t.kind)}` : ""}</details>`, mainB("ok", "Save"), { ready() {
+  open(old ? _t`Edit ${debt ? "payment" : TYPE[t.type].toLowerCase()}` : debt ? "Debt payment" : TYPE[t.type], _t`${B[t.type]()}${bmShow(t) ? bmField(t) : ""}<div id="fGo"></div>${pot && t.type === "expense" ? _t`<div class="line"><div>${sar(goalAmt(pot.id))} is set aside for this<small>In Harbor, ${nm(pot.name)}</small></div>${goalAmt(pot.id) >= t.amount ? _t`<button class="st need" data-act="usePot">Use it</button>` : ""}</div>` : ""}<details ${t.desc || t.note ? "open" : ""}><summary>More details</summary>${fT("fX", "Description", t.desc)}${fT("fO2", "Note", t.note)}${bmShow(t) ? "" : bmField(t)}${t.type === "expense" ? _t`<span class="fl">This was a</span>${seg("kind", KAK, t.kind)}` : ""}</details>`, mainB("ok", "Save"), { ready() {
     if (t.refOf && !old) fit();
     gBox(true);
   }, usePot() {
@@ -3752,6 +3814,7 @@ function form(type, pre = {}, id) {
       if (n.amount <= 0) return ask("fA", "Enter an amount");
     }
     if (!okDate(n.date)) return;
+    bmPut(n);
     if (t.type === "expense") {
       n.env = val("fE");
       n.payee = val("fP").trim();
@@ -3772,6 +3835,12 @@ function form(type, pre = {}, id) {
           }
           if (!n.desc) n.desc = s.name;
         }
+      }
+      // راتب وصل قبل شهره: يُربط بموعده القادم حتى لا يُنتظر مرتين
+      if (s && (n.bm || t.bm) && (!old || n.bm !== t.bm || !n.src)) {
+        delete n.src;
+        const free_ = (x) => !settle(x.id).some((y) => y.id !== n.id), d = (n.bm ? S.months[n.bm]?.due || dueOf("inc", s, n.bm) : M(n.date.slice(0, 7)).due).filter((x) => x.def === s.id && free_(x))[0];
+        if (d) n.src = d.id;
       }
     }
     if (t.type === "transfer") {
@@ -3830,7 +3899,7 @@ function form(type, pre = {}, id) {
 function txSheet(id) {
   const t = by(S.tx, id), k = t.date.slice(0, 7), can = !M(k).closed, a = amt(t), o = by(S.tx, t.refOf), rf = live().filter((x) => x.refOf === id), title = t.payee || t.desc || (t.liab ? by(S.liabs, t.liab).name : TYPE[t.type]);
   open(title, _t`<div class="big ${t.void ? "gone" : ""}">${fmt(a)} <span>${CUR}</span></div><p class="dim" style="margin:4px 0 12px">${t.void ? "Removed. Not counted anywhere." : t.liab ? "Debt payment" : TYPE[t.type]}</p>
-    ${row("Date", "", dName(t.date) + ", " + t.date.slice(0, 4))}${row(t.type === "transfer" ? "From" : "Account", "", nm(acc(t.acc).name))}${t.to ? row("To", "", nm(acc(t.to).name)) : ""}${["expense", "refund"].includes(t.type) ? splits(t).map((s) => row(nm(envName(s.env, k)), "Budget category", fmt(s.amount))).join("") : ""}${t.asset ? row("Asset", "In Orchard", nm(asset(t.asset).name)) : ""}${t.units ? `${row("Quantity", "", uName(asset(t.asset), t.units))}${row("Price for each", "Before fees", fmt(perU(t.type === "buy" ? a - t.fee : a + t.fee, t.units)))}${row("Fees", t.type === "buy" ? "Part of what it cost" : "Taken off what you received", fmt(t.fee))}` : ""}${t.type === "sell" && !t.void ? row("Realised", "What you received, less its average cost", res_(hold(t.asset).res[id])) : ""}${t.payee && t.desc ? row("Description", "", nm(t.desc)) : ""}${t.goal ? row(saveMove(t) < 0 ? "Taken from" : "Put toward", "In Harbor", nm(goal(t.goal).name)) : ""}${t.forEnv ? row("It pays for", "Budget category", nm(envName(t.forEnv, k))) : ""}${t.kind ? row("This was a", "", KAK[t.kind]) : ""}${t.note ? row("Note", nm(t.note), "") : ""}${t.src ? row("Settles a scheduled date", "", "✓") : ""}
+    ${row("Date", "", dName(t.date) + ", " + t.date.slice(0, 4))}${t.bm ? row("Counted in the budget of", "", mName(t.bm)) : ""}${row(t.type === "transfer" ? "From" : "Account", "", nm(acc(t.acc).name))}${t.to ? row("To", "", nm(acc(t.to).name)) : ""}${["expense", "refund"].includes(t.type) ? splits(t).map((s) => row(nm(envName(s.env, k)), "Budget category", fmt(s.amount))).join("") : ""}${t.asset ? row("Asset", "In Orchard", nm(asset(t.asset).name)) : ""}${t.units ? `${row("Quantity", "", uName(asset(t.asset), t.units))}${row("Price for each", "Before fees", fmt(perU(t.type === "buy" ? a - t.fee : a + t.fee, t.units)))}${row("Fees", t.type === "buy" ? "Part of what it cost" : "Taken off what you received", fmt(t.fee))}` : ""}${t.type === "sell" && !t.void ? row("Realised", "What you received, less its average cost", res_(hold(t.asset).res[id])) : ""}${t.payee && t.desc ? row("Description", "", nm(t.desc)) : ""}${t.goal ? row(saveMove(t) < 0 ? "Taken from" : "Put toward", "In Harbor", nm(goal(t.goal).name)) : ""}${t.forEnv ? row("It pays for", "Budget category", nm(envName(t.forEnv, k))) : ""}${t.kind ? row("This was a", "", KAK[t.kind]) : ""}${t.note ? row("Note", nm(t.note), "") : ""}${t.src ? row("Settles a scheduled date", "", "✓") : ""}
     ${t.meal ? mealRows(t) : ""}${o ? row("Original expense", _t`${nm(o.payee || o.desc)} · ${onDay(o.date)}`, fmt(amt(o)), `data-act="tx" data-id="${o.id}"`) : ""}${rf.map((x) => row("Refunded", onDay(x.date), fmt(amt(x)), `data-act="tx" data-id="${x.id}"`)).join("")}
     ${t.lines ? btn("openT", _t`See ${t.lines.length} products`, "wide") : ""}${IM[id] ? _t`<img class="ph" src="${IM[id]}" alt="Receipt photo">` : ""}<div class="btns">${t.void ? "" : _t`<button class="btn" data-act="ph">${IM[id] ? "Change photo" : "Add receipt photo"}</button>`}${IM[id] ? btn("noph", "Remove photo") : ""}${t.type === "expense" && !t.void && a > refunded(id) ? btn("ref", "Refund") : ""}</div>${t.meal && !t.void ? _t`<div class="btns">${btn("rate", t.meal.stars ? "Change rating" : "Rate this meal")}${btn("again", "Bought it again")}</div>` : can && !t.void && t.type === "expense" && !t.lines && !t.def ? btn("asMeal", "It was an outside meal", 'wide" style="margin-top:10px') : ""}<input id="pf" type="file" accept="image/*" hidden>${history(t)}${can ? "" : _t`<p class="note">${mName(k)} is archived. To change this, open the month and tap “Edit it”.</p>`}`, !can ? "" : t.void ? mainB("undo", "Restore") : two(btn("del", "Remove"), btn("edit", "Edit", "main")), { tx(b) {
     txSheet(b.dataset.id);
@@ -4174,10 +4243,6 @@ function envHide(id, why2) {
   for (const k of keys()) {
     const m = M(k), n = al(k, id);
     if (m.closed) continue;
-    if (m.ahead?.alloc[id]) {
-      if (PROV.includes(id)) m.ahead.prov = Math.max(0, m.ahead.prov - m.ahead.alloc[id]);
-      delete m.ahead.alloc[id];
-    }
     if (n && !used(k, id)) {
       moveMoney(k, id, "free", n);
       logMove(k, id, "free", n, plainly(() => why2));
@@ -4187,6 +4252,10 @@ function envHide(id, why2) {
 }
 function envDrop(id) {
   envHide(id, "Hidden from the budget");
+  for (const p of Object.values(S.plans)) if (p.alloc[id]) {
+    if (PROV.includes(id)) p.prov = Math.max(0, p.prov - p.alloc[id]);
+    delete p.alloc[id];
+  }
   const rest = clone({ ...S, envs: [] });
   for (const m of Object.values(rest.months)) if (!m.closed && !m.alloc[id]) delete m.alloc[id];
   const inUse = ["kitchen", "personal", "home", "debt", "save", "invest"].includes(id) || JSON.stringify(rest).includes(JSON.stringify(id));
@@ -4237,8 +4306,12 @@ function catEdit(id) {
 // ميزانية الشهر القادم تُجهَّز مبكرًا وتُحفظ في الشهر الحالي (ahead). لا يُخصم منها شيء حتى يبدأ شهرها
 const aheadSum = (p) => p.prov + sum(S.envs.filter((e) => e.group !== "prov"), (e) => p.alloc[e.id] || 0);
 const begun = () => !S.sample && !M(last()).closed && isoOf(/* @__PURE__ */ new Date()).slice(0, 7) > last();
-function aheadSheet() {
-  const k = last(), m = M(k), n = step(k, 1), p = m.ahead || { prov: 0, alloc: {} }, es = kept_(), up = (e) => !e.archived || p.alloc[e.id], o = es.filter((e) => e.group === "prov" && up(e)), rest = es.filter((e) => e.group !== "prov" && up(e)), off = es.filter((e) => !up(e)), f = (x) => x ? raw(x) : "";
+const planOf = (k) => S.plans[k], base_ = (n) => Object.keys(S.plans).filter((k) => k < n).sort().pop() || last(), amts = (k) => planOf(k) || M(k);
+function aheadSheet(n = step(last(), 1)) {
+  const k = base_(n), p = planOf(n) || { prov: 0, alloc: {} }, es = kept_(), up = (e) => !e.archived || p.alloc[e.id], o = es.filter((e) => e.group === "prov" && up(e)), rest = es.filter((e) => e.group !== "prov" && up(e)), off = es.filter((e) => !up(e)), f = (x) => x ? raw(x) : "";
+  const later = [];
+  for (let x = step(n, 1); x.slice(0, 4) === n.slice(0, 4); x = step(x, 1)) if (!planOf(x)) later.push(x);
+  let rep = false;
   const rd = () => {
     const alloc = Object.fromEntries(es.map((e) => [e.id, money(val("n_" + e.id))])), ps = sum(PROV, (i) => alloc[i] || 0), prov = Math.max(ps, money(val("nP")));
     return { prov, alloc, z: prov - ps };
@@ -4248,27 +4321,111 @@ function aheadSheet() {
     $("#nZ").innerHTML = fmt(x.z);
     $("#nS").innerHTML = fmt(aheadSum(x));
   };
-  open(_t`${mName(n, true)} budget`, _t`<p class="dim" style="margin-top:0">It is kept until ${mName(n, true)} starts. Only what you pay in ${mName(n, true)} is taken from it.</p>${btn("fill", _t`Use the amounts of ${mName(k, true)}`, "wide")}${rest.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}<h3 class="part">Provisions</h3>${o.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}${fN("nP", "Provisions, in all", f(p.prov))}<p class="note">Leave the last one empty to use the sum above it.</p>${off.length ? _t`<details class="offc"><summary>Hidden categories</summary><p class="note">Write an amount and it appears in that month.</p>${off.map((e) => fN("n_" + e.id, esc(e.name), "")).join("")}</details>` : ""}`, _t`<div class="row"><span>Reserve</span><b class="num" id="nZ"></b></div><div class="row"><span>The whole budget</span><b class="num" id="nS"></b></div><div class="btns">${m.ahead ? btn("drop", "Remove") : ""}${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, fill() {
-    for (const e of es) $("#n_" + e.id).value = f(al(k, e.id));
-    $("#nP").value = f(m.prov);
+  open(_t`${mName(n, true)} budget`, _t`<p class="dim" style="margin-top:0">It is kept until ${mName(n, true)} starts. Only what you record for ${mName(n, true)} is taken from it.</p>${aheadSum(amts(k)) ? btn("fill", _t`Use the amounts of ${mName(k, true)}`, "wide") : ""}${rest.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}<h3 class="part">Provisions</h3>${o.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}${fN("nP", "Provisions, in all", f(p.prov))}<p class="note">Leave the last one empty to use the sum above it.</p>${off.length ? _t`<details class="offc"><summary>Hidden categories</summary><p class="note">Write an amount and it appears in that month.</p>${off.map((e) => fN("n_" + e.id, esc(e.name), "")).join("")}</details>` : ""}${later.length ? _t`<div class="line"><div>Repeat it for the rest of the year<small>Only in months without a budget</small></div><button class="st" data-act="rep" aria-pressed="false">No</button></div>` : ""}`, _t`<div class="row"><span>Reserve</span><b class="num" id="nZ"></b></div><div class="row"><span>The whole budget</span><b class="num" id="nS"></b></div><div class="btns">${planOf(n) ? btn("drop", "Remove") : ""}${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, rep(b) {
+    rep = !rep;
+    b.setAttribute("aria-pressed", rep);
+    b.classList.toggle("need", rep);
+    b.textContent = _v(rep ? "Yes" : "No");
+  }, fill() {
+    for (const e of es) $("#n_" + e.id).value = f(amts(k).alloc[e.id]);
+    $("#nP").value = f(amts(k).prov);
     calc();
   }, drop(b) {
     if (!sure(b, "Tap again to remove")) return;
-    delete m.ahead;
+    delete S.plans[n];
     shut();
     commit("Removed");
   }, ok() {
     const x = rd();
     if (!aheadSum(x)) return toast("Enter an amount");
-    m.ahead = { prov: x.prov, alloc: Object.fromEntries(Object.entries(x.alloc).filter((y) => y[1])) };
+    for (const m of [n, ...rep ? later : []]) S.plans[m] = { prov: x.prov, alloc: Object.fromEntries(Object.entries(x.alloc).filter((y) => y[1])) };
     shut();
     commit("Budget saved");
   } });
 }
 const aheadCard = () => {
-  const k = last(), m = M(k), n = step(k, 1);
-  if (m.closed || S.cur !== k) return "";
-  return _t`<section class="card"><h3>${mName(n)}</h3>${m.ahead ? `${row("The whole budget", "", fmt(aheadSum(m.ahead)))}${row(envName("kitchen"), "", fmt(m.ahead.alloc.kitchen || 0))}` : ""}<p class="note">${m.ahead ? _t`Kept as it is. Only what you pay in ${mName(n, true)} is taken from it.` : "Prepare its budget now. Nothing is taken from it before it starts."}</p><button class="btn wide" data-act="ahead">${m.ahead ? "Edit" : _t`Prepare the budget of ${mName(n, true)}`}</button></section>`;
+  const k = last(), n = step(k, 1), p = planOf(n);
+  if (M(k).closed || S.cur !== k) return "";
+  return _t`<section class="card"><h3>${mName(n)}</h3>${p ? row("The whole budget", "", fmt(aheadSum(p))) : ""}${spentAll(n) ? row("Already paid from it", "", fmt(spentAll(n))) : ""}<p class="note">${p ? _t`Kept as it is. Only what you record for ${mName(n, true)} is taken from it.` : "Prepare its budget now. Nothing is taken from it before it starts."}</p><div class="btns"><button class="btn" data-act="tab" data-t="year">Year plan</button><button class="btn" data-act="ahead">${p ? "Edit" : _t`Prepare the budget of ${mName(n, true)}`}</button></div></section>`;
+};
+// المشتريات المعلّقة: تُكتب في شهرها ولا يُخصم منها شيء حتى تُشترى. الربط بالدفعة عبر t.wish
+const wishTx = (w) => live().find((t) => t.wish === w.id), wDone = (w) => !!(w.done || wishTx(w)), wishes = (k) => S.wish.filter((w) => w.month === k), waits = (k) => wishes(k).filter((w) => !wDone(w));
+const wishRow = (w) => row(_t`<span class="${wDone(w) ? "dim" : ""}">${nm(w.name)}</span>`, wDone(w) ? "Done" : _t`Pending · ${nm(envName(w.env))}`, w.amount ? fmt(w.amount) : "›", `data-act="wish" data-id="${w.id}"`);
+const waitCard = (k) => {
+  const a = waits(k);
+  return M(k).closed ? "" : _t`<section class="card"><div class="row"><h3>Pending</h3>${a.length ? _t`<span class="dim num">${fmt(sum(a, (w) => w.amount))}</span>` : ""}</div>${a.map(wishRow).join("") || _t`<p class="note" style="margin-top:0">Write what you plan to buy or prepare. Nothing is taken until you buy it.</p>`}<button class="btn wide" style="margin-top:12px" data-act="addw" data-k="${k}">Add something pending</button></section>`;
+};
+function planSheet(k) {
+  const o = M(k), b = aheadSum(o || planOf(k) || { prov: 0, alloc: {} }), a = wishes(k), pend = sum(waits(k), (w) => w.amount), inc = income(k), sp = spentAll(k);
+  open(mName(k), _t`${row("The whole budget", "", b ? fmt(b) : "–")}${inc ? row("Income received for it", "", fmt(inc)) : ""}${row("Paid", "", fmt(sp))}${row("Pending", "Not taken yet", fmt(pend))}${b ? row(_t`<b>Left after all of it</b>`, "", _t`<b class="${b - sp - pend < 0 ? "warn" : ""}">${fmt(b - sp - pend)}</b>`) : ""}${a.length ? _t`<h3 class="part">Pending list</h3>${a.sort((x, y) => wDone(x) - wDone(y) || x.at - y.at).map(wishRow).join("")}` : ""}`, o?.closed ? mainB("see", "Open this month") : two(btn("bud", o ? "Open its budget" : b ? "Edit the budget" : "Set the budget"), btn("add", "Add something pending", "main")), { see() {
+    seeMonth(k);
+  }, bud() {
+    o ? seeMonth(k) : aheadSheet(k);
+  }, add() {
+    wishForm(k);
+  }, wish(x) {
+    wishSheet(x.dataset.id);
+  } });
+}
+function seeMonth(k) {
+  S.cur = k;
+  ui.week = ui.fw = null;
+  save();
+  shut();
+  goTab("treasury", "budget");
+}
+function wishForm(k, id) {
+  const o = by(S.wish, id), w = o ? clone(o) : { id: uid(), month: k, name: "", amount: 0, env: ["personal", "home"].find(shows) || "kitchen", note: "" }, ms = [];
+  for (let x = M(last()).closed ? step(last(), 1) : last(), i = 0; i < 24; i++, x = step(x, 1)) ms.push(x);
+  if (!ms.includes(w.month)) ms.unshift(w.month);
+  open(o ? "Edit" : "Something pending", _t`${fT("wN", "What is it?", w.name, "A new device, or preparing for a guest")}${fN("wA", _t`Expected amount (${CUR}), if any`, w.amount ? raw(w.amount) : "")}${fS("wM", "In which month", opts(ms.map((x) => [x, mName(x)]), w.month))}${fS("wE", "Category", opts(kept_().filter((e) => ["prov", "living"].includes(e.group)).map((e) => [e.id, e.name]), w.env))}${fT("wO", "Note", w.note)}<p class="note">Nothing is taken from your money until you buy it.</p>`, mainB("ok", "Save"), { ok() {
+    w.name = val("wN").trim();
+    if (!w.name) return ask("wN", "Give it a name");
+    w.amount = money(val("wA"));
+    w.month = val("wM");
+    w.env = val("wE");
+    w.note = val("wO").trim();
+    if (o) Object.assign(o, w);
+    else S.wish.push({ ...w, at: Date.now() });
+    save();
+    render(true);
+    planSheet(w.month);
+    toast("Saved");
+  } });
+}
+function wishSheet(id) {
+  const w = by(S.wish, id), t = wishTx(w), d = wDone(w);
+  open(w.name, _t`${w.amount ? _t`<div class="big">${fmt(w.amount)} <span>${CUR}</span></div>` : ""}<p class="dim" style="margin:4px 0 12px">${d ? "Done" : "Pending. Nothing has been taken yet."}</p>${row("Month", "", mName(w.month))}${row("Category", "", nm(envName(w.env)))}${w.note ? row("Note", nm(w.note), "") : ""}${t ? row("Its payment", onDay(t.date), fmt(amt(t)), `data-act="tx" data-id="${t.id}"`) : ""}${t ? "" : _t`<div class="btns">${btn("edit", "Edit or move it")}${btn("tick", d ? "Pending again" : "Done, without payment")}</div>`}`, two(btn("del", "Delete"), d ? "" : btn("buy", "I bought it", "main")), { tx(b) {
+    txSheet(b.dataset.id);
+  }, edit() {
+    wishForm(w.month, id);
+  }, tick() {
+    if (d) delete w.done;
+    else w.done = true;
+    save();
+    render(true);
+    planSheet(w.month);
+  }, buy() {
+    if (!S.accounts.some((a) => !a.archived && a.type !== "invest")) return recordSheet();
+    if (begun()) return recordSheet();
+    form("expense", { wish: id, env: w.env, amount: w.amount, desc: w.name, ...w.month > last() ? { bm: w.month } : {} });
+  }, del(b) {
+    if (!sure(b, "Tap again to delete")) return;
+    const m = w.month;
+    S.wish = S.wish.filter((x) => x.id !== id);
+    save();
+    render(true);
+    planSheet(m);
+    toast("Deleted");
+  } });
+}
+// «تُحسب من ميزانية»: الشهر المفتوح أو القادم. يظهر مباشرة آخر الشهر، وداخل التفاصيل في بقيته
+const bmShow = (t) => !!t.bm || +isoOf(/* @__PURE__ */ new Date()).slice(8) >= 25, bmCan = (t) => ["expense", "income"].includes(t.type) && !t.meal && t.date.slice(0, 7) === last();
+const bmField = (t) => bmCan(t) ? fS("fB", "Counted in the budget of", opts([.../* @__PURE__ */ new Set([last(), step(last(), 1), ...t.bm ? [t.bm] : []])].sort().map((k) => [k, mName(k)]), t.bm || last())) : "";
+const bmPut = (n) => {
+  const v = $("#fB") ? val("fB") : n.bm;
+  if (v && v > n.date.slice(0, 7)) n.bm = v;
+  else delete n.bm;
 };
 function moveSheet(from = "reserve", to) {
   const k = S.cur, es = S.envs.filter((e) => !e.archived), have = (id) => id === "free" ? Math.max(0, noRole(k)) : id === "reserve" ? Math.max(0, reserve(k)) : Math.max(0, Math.min(al(k, id), left(k, id))), o = (v) => opts([["free", _t`No role yet (${fmt(have("free"))})`], ["reserve", _t`Reserve (${fmt(have("reserve"))})`], ...es.map((e) => [e.id, _t`${e.name} (${fmt(left(k, e.id))} left)`])], v);
@@ -4399,21 +4556,21 @@ function archiveAgain() {
 }
 function monthSheet() {
   const l = last();
-  open("Months", (M(l).closed ? "" : row(mName(step(l, 1)), M(l).ahead ? "Its budget is ready" : "Prepare its budget", "›", 'data-act="ahead"')) + keys().reverse().map((k) => row(mName(k), M(k).closed ? "Archived" : "In progress", k === S.cur ? "✓" : "›", `data-act="gom" data-k="${k}"`)).join("") + (S.audit?.length ? row("Review log", "Changes to archived months", S.audit.length + " ›", 'data-act="log"') : ""), M(l).closed ? "" : mainB("fin", _t`Finish ${mName(l, true)} and start ${mName(step(l, 1), true)}`), { gom(b) {
+  open("Months", (M(l).closed ? "" : row(mName(step(l, 1)), planOf(step(l, 1)) ? "Its budget is ready" : "Prepare its budget", "›", 'data-act="ahead"')) + keys().reverse().map((k) => row(mName(k), M(k).closed ? "Archived" : "In progress", k === S.cur ? "✓" : "›", `data-act="gom" data-k="${k}"`)).join("") + (S.audit?.length ? row("Review log", "Changes to archived months", S.audit.length + " ›", 'data-act="log"') : ""), M(l).closed ? "" : mainB("fin", _t`Finish ${mName(l, true)} and start ${mName(step(l, 1), true)}`), { gom(b) {
     shut();
     A.gom(b);
-  }, log: auditSheet, ahead: aheadSheet, fin: closeSheet });
+  }, log: auditSheet, ahead: () => aheadSheet(), fin: closeSheet });
 }
 function closeSheet() {
   const k = last(), m = M(k), n = step(k, 1), act = S.catalog.filter((p) => !p.archived), es = S.envs.filter((e) => left(k, e.id)), un = m.due.filter(open_), on = Object.fromEntries(es.map((e) => [e.id, e.roll && left(k, e.id) > 0]));
-  open(_t`Start ${mName(n)}?`, _t`<p style="margin-top:0">${mName(k)} goes to the archive with its own budget, prices and records. ${mName(n, true)} starts with ${act.length} active products at their current prices.</p>${un.length ? _t`<p class="note">${un.length} open ${un.length === 1 ? "date moves" : "dates move"} with you: ${un.slice(0, 4).map((e) => nm(e.name)).join(", ")}${un.length > 4 ? _t` and ${un.length - 4} more` : ""}.</p>` : ""}<span class="fl">Budget for ${mName(n, true)}</span>${seg("bud", { ...m.ahead ? { ahead: "The one I prepared" } : {}, same: "Same amounts", zero: "Start from zero" }, m.ahead ? "ahead" : "same")}${es.length ? _t`<h3 class="part">What’s left in each category</h3><p class="dim" style="margin:-6px 0 6px;font-size:14px">Carry it into ${mName(n, true)}, or let it go back to your available money.</p>${es.map((e) => row(nm(e.name), left(k, e.id) < 0 ? "Overspent" : "Left", _t`<span class="${left(k, e.id) < 0 ? "warn" : ""}">${fmt(left(k, e.id))}</span>`, "", "sw").replace(/<\/div>$/, _t`<button class="st ${on[e.id] ? "need" : ""}" data-act="car" data-id="${e.id}" aria-pressed="${on[e.id]}">${on[e.id] ? "Carry" : "Let go"}</button></div>`)).join("")}` : ""}`, mainB("go", _t`Start ${mName(n, true)}`), { car(b) {
+  open(_t`Start ${mName(n)}?`, _t`<p style="margin-top:0">${mName(k)} goes to the archive with its own budget, prices and records. ${mName(n, true)} starts with ${act.length} active products at their current prices.</p>${un.length ? _t`<p class="note">${un.length} open ${un.length === 1 ? "date moves" : "dates move"} with you: ${un.slice(0, 4).map((e) => nm(e.name)).join(", ")}${un.length > 4 ? _t` and ${un.length - 4} more` : ""}.</p>` : ""}<span class="fl">Budget for ${mName(n, true)}</span>${seg("bud", { ...planOf(n) ? { ahead: "The one I prepared" } : {}, same: "Same amounts", zero: "Start from zero" }, planOf(n) ? "ahead" : "same")}${es.length ? _t`<h3 class="part">What’s left in each category</h3><p class="dim" style="margin:-6px 0 6px;font-size:14px">Carry it into ${mName(n, true)}, or let it go back to your available money.</p>${es.map((e) => row(nm(e.name), left(k, e.id) < 0 ? "Overspent" : "Left", _t`<span class="${left(k, e.id) < 0 ? "warn" : ""}">${fmt(left(k, e.id))}</span>`, "", "sw").replace(/<\/div>$/, _t`<button class="st ${on[e.id] ? "need" : ""}" data-act="car" data-id="${e.id}" aria-pressed="${on[e.id]}">${on[e.id] ? "Carry" : "Let go"}</button></div>`)).join("")}` : ""}`, mainB("go", _t`Start ${mName(n, true)}`), { car(b) {
     const i = b.dataset.id;
     on[i] = !on[i];
     b.setAttribute("aria-pressed", on[i]);
     b.classList.toggle("need", on[i]);
     b.textContent = _v(on[i] ? "Carry" : "Let go");
   }, go() {
-    const bud = picked("bud"), same = bud === "same", pre = bud === "ahead" && m.ahead, on_ = (a) => Object.fromEntries(Object.entries(a).filter(([i]) => env(i) && !env(i).gone));
+    const bud = picked("bud"), same = bud === "same", pre = bud === "ahead" && planOf(n), on_ = (a) => Object.fromEntries(Object.entries(a).filter(([i]) => env(i) && !env(i).gone));
     const plan = pre ? on_(pre.alloc) : null;
     view(m).forEach((i, x2) => {
       m.items[x2].snap ||= snapOf(i);
@@ -4423,7 +4580,8 @@ function closeSheet() {
     m.foodMap = clone(S.food.map);
     m.closed = true;
     const x = newMonth(pre ? pre.prov : same ? m.prov : 0, pre ? plan : same ? clone(m.alloc) : {});
-    delete m.ahead;
+    delete S.plans[n];
+    for (const w of S.wish) if (w.month <= k && !wDone(w)) w.month = n;
     x.items = act.map(entry);
     x.due = [...un.map((e) => ({ ...clone(e), late: true })), ...defs().filter(([, d]) => !d.archived).flatMap(([a, d]) => dueOf(a, d, n))];
     S.months[n] = x;
@@ -4608,7 +4766,7 @@ function tripSheet(id, first) {
     });
   };
   const foot = _t`<div class="row"><span>Total<br><span class="dim" id="tD" style="font-size:13.5px"></span></span><b class="num" id="tS" style="font:700 26px Amiri,serif"></b></div>${ro ? "" : _t`<div class="btns">${btn("saveT", "Save trip", "main")}</div>`}`;
-  const main = () => open(o ? "Shopping trip" : "New shopping trip", _t`<fieldset ${ro ? "disabled" : ""}><div class="g2">${fD("tA", "Date", t.date)}${fT("tW", "Where", t.payee, "Store")}</div>${fS("tC", "Paid from", accs(t.acc, (a) => everyday(a) || a.id === t.acc))}${ro ? "" : _t`<div class="btns" style="margin-bottom:14px"><button type="button" class="btn" data-act="pick">From catalog</button><button type="button" class="btn" data-act="free">New product</button></div>`}${t.lines.map((l, n) => _t`<div class="tl"><div class="row"><b>${nm(l.name)}</b>${ro ? "" : _t`<button type="button" class="rm" data-act="rm" data-n="${n}" aria-label="Remove ${esc(l.name)}">Remove</button>`}</div><div class="dim" style="font-size:13.5px">${listed(l) ? _t`Planned ${am(l.planQty, l.unit)} × ${fmt(l.planPrice)}` : _t`Not in the plan · ${AREAS[l.list][0]}${l.make ? " · will be saved in the catalog" : ""}`}</div><div class="g3"><label><span>Amount (${nm(l.unit)})</span><input inputmode="decimal" data-l="${n}" data-f="qty" value="${l.qty}"></label><label><span>Price for one</span><input inputmode="decimal" data-l="${n}" data-f="price" value="${raw(l.price)}"></label><b class="num" data-lt="${n}"></b></div></div>`).join("") || empty_("Add what you bought.")}</fieldset>`, foot, H);
+  const main = () => open(o ? "Shopping trip" : "New shopping trip", _t`<fieldset ${ro ? "disabled" : ""}><div class="g2">${fD("tA", "Date", t.date)}${fT("tW", "Where", t.payee, "Store")}</div>${fS("tC", "Paid from", accs(t.acc, (a) => everyday(a) || a.id === t.acc))}${bmField(t)}${ro ? "" : _t`<div class="btns" style="margin-bottom:14px"><button type="button" class="btn" data-act="pick">From catalog</button><button type="button" class="btn" data-act="free">New product</button></div>`}${t.lines.map((l, n) => _t`<div class="tl"><div class="row"><b>${nm(l.name)}</b>${ro ? "" : _t`<button type="button" class="rm" data-act="rm" data-n="${n}" aria-label="Remove ${esc(l.name)}">Remove</button>`}</div><div class="dim" style="font-size:13.5px">${listed(l) ? _t`Planned ${am(l.planQty, l.unit)} × ${fmt(l.planPrice)}` : _t`Not in the plan · ${AREAS[l.list][0]}${l.make ? " · will be saved in the catalog" : ""}`}</div><div class="g3"><label><span>Amount (${nm(l.unit)})</span><input inputmode="decimal" data-l="${n}" data-f="qty" value="${l.qty}"></label><label><span>Price for one</span><input inputmode="decimal" data-l="${n}" data-f="price" value="${raw(l.price)}"></label><b class="num" data-lt="${n}"></b></div></div>`).join("") || empty_("Add what you bought.")}</fieldset>`, foot, H);
   const v = view(m), pool_ = [...v.filter((i) => i.status !== "off").map((i) => [i, lineOf, _t`${esc(i.cat)} · ${ST[stOf(i, k)]}`]), ...S.catalog.filter((p) => !p.archived && !v.some((i) => i.id === p.id && i.status !== "off")).map((p) => [p, extraOf, _t`${esc(p.cat)} · Not in the plan`])];
   const picks = () => {
     const q = find.trim().toLowerCase();
@@ -4627,6 +4785,10 @@ function tripSheet(id, first) {
       total();
     }
   }, change(e) {
+    if (e.target.id === "fB") {
+      t.bm = e.target.value;
+      dirty = true;
+    }
     if (e.target.id === "tC") {
       t.acc = e.target.value;
       dirty = true;
@@ -4672,6 +4834,7 @@ function tripSheet(id, first) {
     if (!t.lines.length) return toast("Add at least one product");
     if (t.lines.some((l) => !l.qty)) return toast("Every product needs an amount");
     if (o && refunded(o.id) > lsum(t.lines)) return toast(_t`${fmt(refunded(o.id))} of this was refunded. The total can’t be lower.`);
+    if (t.bm && t.bm <= t.date.slice(0, 7)) delete t.bm;
     t.payee = t.payee.trim();
     t.lines.filter((l) => l.make).forEach((l) => {
       delete l.make;
@@ -4688,7 +4851,8 @@ function tripSheet(id, first) {
       if (t.lines.some((l) => l.itemId === i.id) && !had2.has(i.id) && i.status !== "off") i.status = "auto";
     });
     if (o) {
-      const w = plainly(() => [diff(o, t, { date: FLD.date, acc: FLD.acc, payee: FLD.payee }), amt(o) !== amt(t) ? _t`Total: ${fmt(amt(o))} → ${fmt(amt(t))}` : "", JSON.stringify(o.lines) !== JSON.stringify(t.lines) ? _t`Products before: ${o.lines.map((l) => _t`${l.name} ${qf(l.qty)} × ${fmt(l.price)}`).join(", ")}` : ""].filter(Boolean).join("; "));
+      const w = plainly(() => [diff(o, t, { date: FLD.date, bm: FLD.bm, acc: FLD.acc, payee: FLD.payee }), amt(o) !== amt(t) ? _t`Total: ${fmt(amt(o))} → ${fmt(amt(t))}` : "", JSON.stringify(o.lines) !== JSON.stringify(t.lines) ? _t`Products before: ${o.lines.map((l) => _t`${l.name} ${qf(l.qty)} × ${fmt(l.price)}`).join(", ")}` : ""].filter(Boolean).join("; "));
+      if (!t.bm) delete o.bm;
       Object.assign(o, t);
       if (w) note(o, w);
     } else S.tx.push({ ...t, at: Date.now(), hist: [] });
@@ -4832,7 +4996,10 @@ const A = { home() {
 }, tab(b) {
   ui.tab[ui.mod] = b.dataset.t;
   render();
-}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: aheadSheet, begin: closeSheet, cats_: catSheet, months: monthSheet, record: () => recordSheet(), gom(b) {
+}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: () => aheadSheet(), plan: (b) => planSheet(b.dataset.k), wish: (b) => wishSheet(b.dataset.id), addw: (b) => wishForm(b.dataset.k), yr(b) {
+  ui.yr = b.dataset.y;
+  render(true);
+}, begin: closeSheet, cats_: catSheet, months: monthSheet, record: () => recordSheet(), gom(b) {
   S.cur = b.dataset.k;
   ui.week = ui.fw = null;
   save();
