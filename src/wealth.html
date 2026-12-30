@@ -443,6 +443,8 @@ Nothing written.~لم يُكتب شيء.
 What went well? What would you change?~ما الذي سار جيدًا؟ وما الذي تودين تغييره؟
 A thought for next week~فكرة للأسبوع القادم
 Weekly Review~المراجعة الأسبوعية
+Every seven days from the 1st of {}.~كل سبعة أيام من أول {}.
+The share of {} days, from {} a week.~حصة {} أيام، من {} في الأسبوع.
 Sunday to Saturday, inside {}.~من الأحد إلى السبت، ضمن {}.
 Prices since last time~الأسعار منذ آخر مرة
 Archived {}~المؤرشف {}
@@ -1671,11 +1673,13 @@ function today(k = S.cur) {
   if (n.slice(0, 7) > k) return iso(k, dim(k));
   return S.tx.filter((t) => !t.void && t.date.startsWith(k)).map((t) => t.date).sort().pop() || iso(k, 1);
 }
+// أسابيع الشهر من هذا اليوم: ١–٧، ٨–١٤، ١٥–٢١، ٢٢–٢٨، ٢٩ إلى آخره. ما قبله يبقى من الأحد كما حُفظ
+const MW0 = "2027-01-01";
 const weeks = (k) => {
-  const n = dim(k), [y, m] = ym(k), w = [];
+  const n = dim(k), [y, m] = ym(k), w = [], mw = iso(k, 1) >= MW0;
   let a = 1;
   while (a <= n) {
-    const b = Math.min(n, a + 6 - new Date(y, m - 1, a).getDay());
+    const b = Math.min(n, a + 6 - (mw ? 0 : new Date(y, m - 1, a).getDay()));
     w.push([a, b]);
     a = b + 1;
   }
@@ -1934,10 +1938,13 @@ const FOOD0 = () => ({ weekly: [{ from: "", amount: 0 }], map: {}, dorm: [], pla
 const addD = (d, n) => {
   const [y, m, x] = ym(d);
   return isoOf(new Date(y, m - 1, x + n));
-}, wkOf = (d) => addD(d, -dt(d).getDay()), wkEnd = (w) => addD(w, 6), weekBud = (w) => S.food.weekly.filter((x) => x.from <= w).pop().amount, yearBud = (w) => weekBud(w) * 52, monthBud = (k) => Math.round(yearBud(wkOf(iso(k, dim(k)))) / 12);
+}, wkOf = (d) => d >= MW0 ? iso(d.slice(0, 7), Math.floor((+d.slice(8) - 1) / 7) * 7 + 1) : addD(d, -dt(d).getDay()), wkEnd = (w) => {
+  const e = addD(w, 6);
+  return w < MW0 ? e < MW0 ? e : addD(MW0, -1) : e.slice(0, 7) === w.slice(0, 7) ? e : iso(w.slice(0, 7), dim(w.slice(0, 7)));
+}, wkLen = (w) => w < MW0 ? 7 : gap(w, wkEnd(w)) + 1, weekAmt = (w) => Math.round(weekBud(w) * wkLen(w) / 7), weekBud = (w) => S.food.weekly.filter((x) => x.from <= w).pop().amount, yearBud = (w) => weekBud(w) * 52, monthBud = (k) => Math.round(yearBud(wkOf(iso(k, dim(k)))) / 12);
 const wksIn = (k) => {
   const o = [];
-  for (let w = wkOf(iso(k, 1)); w <= iso(k, dim(k)); w = addD(w, 7)) o.push(w);
+  for (let w = wkOf(iso(k, 1)); w <= iso(k, dim(k)); w = addD(wkEnd(w), 1)) o.push(w);
   return o;
 };
 const catCard = (cat, k) => {
@@ -2003,10 +2010,12 @@ function listPlan(key, card) {
   const week = key.length > 7, ks = week ? [.../* @__PURE__ */ new Set([key.slice(0, 7), wkEnd(key).slice(0, 7)])].filter((k) => S.months[k]) : [key];
   return sum(ks, (k) => sum(view(M(k)).filter((i) => i.status !== "off" && envOf(i.list) === "kitchen" && catCard(i.cat, k) === card), (i) => week ? occ(i, k).filter((d) => iso(k, d) >= key && iso(k, d) <= wkEnd(key)).length * line(i.qty, i.price) : cost(i)));
 }
+// خطة كُتبت سابقًا لأسبوع يبدأ بالأحد تُقرأ للأسبوع الذي يقع فيه ذلك الأحد
+const planKey = (w) => S.food.plans[w] || w.length < 8 || w < MW0 ? w : Object.keys(S.food.plans).find((x) => x.length > 7 && x > w && x <= wkEnd(w)) || w;
 function cardPlan(key, card) {
-  const p = S.food.plans[key];
+  const p = S.food.plans[planKey(key)];
   if (p && card in p) return p[card];
-  if (["prepared", "extras"].includes(card)) return key.length > 7 ? 0 : sum(wksIn(key).filter((w) => w.startsWith(key)), (w) => S.food.plans[w]?.[card] || 0);
+  if (["prepared", "extras"].includes(card)) return key.length > 7 ? 0 : sum(wksIn(key).filter((w) => w.startsWith(key)), (w) => S.food.plans[planKey(w)]?.[card] || 0);
   return listPlan(key, card);
 }
 const mealsIn = (from, to) => inOrder(live().filter((t) => t.meal && t.date >= from && t.date <= to)), mealNet = (t) => amt(t) - refunded(t.id), sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -2168,7 +2177,7 @@ function sound(d, strict) {
       fd.dorm = Object.entries(fd.weeks || {}).filter(([w, x]) => day(w) && x === "rest").map(([start]) => ({ start, days: 7 }));
       delete fd.weeks;
     }
-    const card = (x) => x === "none" || Object.hasOwn(CARDS, x), wk = (x) => day(x) && wkOf(x) === x;
+    const card = (x) => x === "none" || Object.hasOwn(CARDS, x), wk = (x) => day(x);
     if (!need(fd && Array.isArray(fd.weekly) && fd.weekly.length && fd.map && Array.isArray(fd.dorm) && fd.plans)) return null;
     fd.weekly = fd.weekly.map((x) => ({ from: x.from === "" || need(wk(x.from)) ? x.from : "", amount: int(x.amount) })).sort((a, b) => a.from < b.from ? -1 : 1);
     need(fd.weekly[0].from === "");
@@ -2645,7 +2654,7 @@ const P = { over() {
   ui.week = n;
   const w = weekData(k, n), mo = m3(mName(k, true)), lf = w.planned - w.sp, vis = cut("wk", w.next, 8), late = vis.filter((x) => x.d <= w.b), soon = vis.filter((x) => x.d > w.b), ch = w.prices.filter((x) => x.l.price !== x.p.price), same = w.prices.length - ch.length;
   const ln = (x) => row(nm(x.i.name), _t`${am(x.i.qty, x.i.unit)} · ${PR[x.i.prio]}`, fmt(line(x.i.qty, x.i.price)));
-  return _t`<h2>Weekly Review</h2><p class="sub">Sunday to Saturday, inside ${mName(k, true)}.</p>${chips("week", W.map((x, i) => [String(i), _t`${mo} ${x[0] === x[1] ? x[0] : `${x[0]}–${x[1]}`}`]), String(n))}<section class="card"><div class="stats" style="margin:0"><div class="nb"><small>Planned</small><b class="num">${fmt(w.planned)}</b></div><div class="nb"><small>Spent</small><b class="num">${fmt(w.sp)}</b></div><div class="nb"><small>${lf < 0 ? "Over" : "Left"}</small><b class="num ${lf < 0 ? "warn" : ""}">${fmt(Math.abs(lf))}</b></div></div></section>
+  return _t`<h2>Weekly Review</h2><p class="sub">${iso(k, 1) >= MW0 ? _t`Every seven days from the 1st of ${mName(k, true)}.` : _t`Sunday to Saturday, inside ${mName(k, true)}.`}</p>${chips("week", W.map((x, i) => [String(i), _t`${mo} ${x[0] === x[1] ? x[0] : `${x[0]}–${x[1]}`}`]), String(n))}<section class="card"><div class="stats" style="margin:0"><div class="nb"><small>Planned</small><b class="num">${fmt(w.planned)}</b></div><div class="nb"><small>Spent</small><b class="num">${fmt(w.sp)}</b></div><div class="nb"><small>${lf < 0 ? "Over" : "Left"}</small><b class="num ${lf < 0 ? "warn" : ""}">${fmt(Math.abs(lf))}</b></div></div></section>
     ${w.ask.length ? _t`<section class="card"><h3>To decide</h3>${w.ask.map(([t, a]) => _t`<button class="line" ${a}><div>${t}</div><span class="dim">›</span></button>`).join("")}</section>` : ""}
     <section class="card"><h3>Coming up</h3>${late.length ? _t`<div class="dim">Due by the end of this week</div>${late.map(ln).join("")}` : ""}${soon.length ? _t`<div class="dim" style="margin-top:12px">Next week</div>${soon.map(ln).join("")}` : ""}${w.next.length ? _t`${more("wk", w.next.length, 8)}<p class="note">About ${sar(sum(w.next, (x) => line(x.i.qty, x.i.price)))} in all.</p>${locked() ? "" : _t`<button class="btn wide" style="margin-top:12px" data-act="tripfrom">Start a trip with these</button>`}` : empty_("Nothing due.")}</section>
     <section class="card"><h3>Prices since last time</h3>${ch.map(({ l, p }) => {
@@ -3301,8 +3310,8 @@ function cardsHTML(f, key, bud, word) {
   }).join("")}</div>`;
 }
 const FV = { week() {
-  const w = fweek(), f = foodW(w), b = weekBud(w), l = b - f.total, t = today(last()), e = wkEnd(w), days = t < w ? 0 : t >= e ? 7 : gap(w, t) + 1, ds = dormIn(w, e), rest = ds.length > 0, x0 = ds[0], full = rest && x0.start <= w && dormEnd(x0) >= e;
-  return _t`${chips("fw", wksIn(S.cur).map((x) => [x, wkName(x)]), w)}<section class="card"><div class="row"><h3 style="margin:0">Weekly Food Budget</h3><button class="st" data-act="fbud">Edit</button></div><div class="big">${fmt(b)} <span>${CUR}</span></div><div class="stats"><div><small>Actual spending</small><b class="num">${fmt(f.total)}</b></div><div><small>${l < 0 ? "Over" : "Remaining"}</small><b class="num ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</b></div><div><small>Daily average</small><b class="num">${days ? fmt(Math.round(f.total / days)) : "–"}</b></div></div><span class="meter" style="margin-top:14px"><i class="${l < 0 ? "o" : ""}" style="width:${b ? Math.max(0, Math.min(100, f.total / b * 100)) : 0}%"></i></span><p class="note" style="margin-top:4px">Food only, for the home. The daily average${days && days < 7 ? _t`, over ${days} ${days === 1 ? "day" : "days"},` : ""} is for information, not a limit.</p>
+  const w = fweek(), f = foodW(w), b = weekAmt(w), l = b - f.total, t = today(last()), e = wkEnd(w), days = t < w ? 0 : t >= e ? wkLen(w) : gap(w, t) + 1, ds = dormIn(w, e), rest = ds.length > 0, x0 = ds[0], full = rest && x0.start <= w && dormEnd(x0) >= e;
+  return _t`${chips("fw", wksIn(S.cur).map((x) => [x, wkName(x)]), w)}<section class="card"><div class="row"><h3 style="margin:0">Weekly Food Budget</h3><button class="st" data-act="fbud">Edit</button></div><div class="big">${fmt(b)} <span>${CUR}</span></div><div class="stats"><div><small>Actual spending</small><b class="num">${fmt(f.total)}</b></div><div><small>${l < 0 ? "Over" : "Remaining"}</small><b class="num ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</b></div><div><small>Daily average</small><b class="num">${days ? fmt(Math.round(f.total / days)) : "–"}</b></div></div><span class="meter" style="margin-top:14px"><i class="${l < 0 ? "o" : ""}" style="width:${b ? Math.max(0, Math.min(100, f.total / b * 100)) : 0}%"></i></span><p class="note" style="margin-top:4px">Food only, for the home. The daily average${days && days < 7 ? _t`, over ${days} ${days === 1 ? "day" : "days"},` : ""} is for information, not a limit.</p>${b !== weekBud(w) ? _t`<p class="note" style="margin-top:4px">The share of ${wkLen(w)} days, from ${fmt(weekBud(w))} a week.</p>` : ""}
       <button class="wkt ${rest ? "r" : ""}" data-act="dorm">${icon(rest ? BERRY : POT)}<span><b>${rest ? "Strawberry Week" : "Cooking week"}</b><small>${rest ? _t`${ds.map((x) => rng(x.start, dormEnd(x))).join(", ")}, your Dormancy days${full ? "" : `. ${fmt(sum(ds, (x) => food(x.start < w ? w : x.start, dormEnd(x) > e ? e : dormEnd(x)).total))} of this week was spent in them`}` : "No Dormancy days in this week"}</small></span></button></section>
     ${add_("meal", "Record an outside meal")}<div class="row" style="margin:6px 0 10px"><h2 style="margin:0">Food Cards</h2>${locked() ? "" : _t`<button class="st" data-act="fplan" data-k="${w}">Plan this week</button>`}</div>${cardsHTML(f, w, b, "week’s")}<p class="note">The cards sort what you bought. They add up to the week’s ${sar(f.total)} and are not limits.</p>`;
 }, month() {
@@ -3341,8 +3350,8 @@ P.food = () => `${chips("fv", [["week", "Week"], ["month", "Month"], ["log", "Me
 {
   const base = P.over;
   P.over = () => {
-    const w = fweek(), f = foodW(w), l = weekBud(w) - f.total;
-    return base() + _t`<section class="card"><h3>Food, ${wkName(w)}</h3>${row(l < 0 ? "Over the weekly food budget" : "Left of the weekly food budget", _t`${fmt(f.total)} of ${fmt(weekBud(w))} · ${mealsN(f.cards.prepared.n)} outside`, _t`<span class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</span>`, 'data-act="tab" data-t="food"')}</section>`;
+    const w = fweek(), f = foodW(w), l = weekAmt(w) - f.total;
+    return base() + _t`<section class="card"><h3>Food, ${wkName(w)}</h3>${row(l < 0 ? "Over the weekly food budget" : "Left of the weekly food budget", _t`${fmt(f.total)} of ${fmt(weekAmt(w))} · ${mealsN(f.cards.prepared.n)} outside`, _t`<span class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</span>`, 'data-act="tab" data-t="food"')}</section>`;
   };
 }
 const uniq = (a) => a.slice().reverse().filter((t, i, z) => z.findIndex((x) => sameName(x.desc, t.desc) && sameName(x.payee, t.payee)) === i);
@@ -3367,7 +3376,7 @@ function mealList(w, v, k) {
 }
 function cardSheet(c, key) {
   const week = key.length > 7, f = week ? foodW(key) : foodM(key), x = f.cards[c], p = cardPlan(key, c), k = week ? S.cur : key, cs = S.cats.kitchen.filter((s) => catCard(s, k) === c);
-  open(CARDS[c][0], _t`<p class="dim" style="margin-top:0">${week ? wkName(key) : mName(key)}</p>${row("Planned", S.food.plans[key]?.[c] !== void 0 ? "You typed it" : p ? ["prepared", "extras"].includes(c) ? "From your weekly plans" : "From your shopping list" : "No plan, and none is needed", p ? fmt(p) : "–")}${row("Spent", _t`${x.n} ${x.n === 1 ? "purchase" : "purchases"} · ${pc(x.sum, f.total)} of food spending`, fmt(x.sum))}${p ? row(_t`<b>Left</b>`, _t`${pc(x.sum, p)} used`, _t`<b class="${p < x.sum ? "warn" : ""}">${fmt(p - x.sum)}</b>`) : ""}${cs.length ? row("Sections", cs.map(nm).join(", "), "Edit", 'data-act="map"') : ""}
+  open(CARDS[c][0], _t`<p class="dim" style="margin-top:0">${week ? wkName(key) : mName(key)}</p>${row("Planned", S.food.plans[planKey(key)]?.[c] !== void 0 ? "You typed it" : p ? ["prepared", "extras"].includes(c) ? "From your weekly plans" : "From your shopping list" : "No plan, and none is needed", p ? fmt(p) : "–")}${row("Spent", _t`${x.n} ${x.n === 1 ? "purchase" : "purchases"} · ${pc(x.sum, f.total)} of food spending`, fmt(x.sum))}${p ? row(_t`<b>Left</b>`, _t`${pc(x.sum, p)} used`, _t`<b class="${p < x.sum ? "warn" : ""}">${fmt(p - x.sum)}</b>`) : ""}${cs.length ? row("Sections", cs.map(nm).join(", "), "Edit", 'data-act="map"') : ""}
     <h3 class="part">Records</h3>${x.rows.slice().reverse().map(([t, n]) => _t`<div class="line"><button class="lt" data-act="tx" data-id="${t.id}">${nm(t.meal ? t.desc : t.payee || t.desc || TYPE[t.type])}<small>${onDay(t.date)}${t.lines && n !== amt(t) ? _t` · part of ${fmt(amt(t))}` : t.type === "refund" ? " · refund" : t.meal ? " · " + nm(t.payee) : ""}</small></button><span class="num">${fmt(n)}</span>${!t.meal && !t.lines && !t.refOf && !M(t.date.slice(0, 7)).closed ? _t`<button class="st" data-act="mvc" data-id="${t.id}">Move</button>` : ""}</div>`).join("") || empty_("Nothing bought yet.")}`, c === "prepared" && !locked() ? mainB("meal", "Record an outside meal") : "", { tx(b) {
     txSheet(b.dataset.id);
   }, meal() {
@@ -3396,7 +3405,7 @@ function mapSheet() {
 }
 function foodBudget() {
   let w0 = wkOf(today(last()));
-  if (M(w0.slice(0, 7))?.closed) w0 = addD(w0, 7);
+  if (M(w0.slice(0, 7))?.closed) w0 = addD(wkEnd(w0), 1);
   open("Weekly food budget", _t`${fN("bW", _t`For one week (${CUR})`, raw(weekBud(w0)))}<div id="bO"></div><p class="note">From the week of ${onDay(w0)} on. Earlier weeks keep theirs. Food only: no cleaning, personal or other home needs. Your Treasury budget doesn’t change.</p>`, mainB("ok", "Save"), { ready() {
     this.input();
   }, input() {
@@ -3414,7 +3423,7 @@ function foodBudget() {
 }
 function foodPlan(key) {
   if (key.length > 7 ? locked() : M(key).closed) return;
-  const week = key.length > 7, b = week ? weekBud(key) : monthBud(key), P_ = S.food.plans[key] || {}, cs = Object.keys(CARDS), v = () => sum(cs, (c) => /\d/.test(val("pl_" + c)) ? money(val("pl_" + c)) : P0(c)), P0 = (c) => ["prepared", "extras"].includes(c) ? week ? 0 : sum(wksIn(key).filter((w) => w.startsWith(key)), (w) => S.food.plans[w]?.[c] || 0) : listPlan(key, c);
+  const week = key.length > 7, b = week ? weekAmt(key) : monthBud(key), P_ = S.food.plans[planKey(key)] || {}, cs = Object.keys(CARDS), v = () => sum(cs, (c) => /\d/.test(val("pl_" + c)) ? money(val("pl_" + c)) : P0(c)), P0 = (c) => ["prepared", "extras"].includes(c) ? week ? 0 : sum(wksIn(key).filter((w) => w.startsWith(key)), (w) => S.food.plans[planKey(w)]?.[c] || 0) : listPlan(key, c);
   open(week ? _t`Plan ${wkName(key)}` : _t`Plan ${mName(key, true)}`, _t`<p class="dim" style="margin-top:0">Optional. Share the budget as this ${week ? "week" : "month"} needs. An empty field follows your shopping list.</p>${cs.map((c) => fI("pl_" + c, CARDS[c][0], c in P_ ? P_[c] ? raw(P_[c]) : "0" : "", _t`inputmode="decimal" placeholder="${fmt(P0(c))}"`)).join("")}<div class="line"><div>Planned in all<small>Food budget ${fmt(b)}</small></div><b class="num" id="pS"></b></div>`, mainB("ok", "Save"), { ready() {
     this.input();
   }, input() {
@@ -3427,6 +3436,7 @@ function foodPlan(key) {
       const mo = key.slice(0, 7), z = Object.fromEntries(["prepared", "extras"].map((c) => [c, cardPlan(mo, c)]));
       S.food.plans[mo] = { ...z, ...S.food.plans[mo] };
     }
+    if (planKey(key) !== key) delete S.food.plans[planKey(key)];
     if (Object.keys(n).length) S.food.plans[key] = n;
     else delete S.food.plans[key];
     shut();
@@ -4879,12 +4889,12 @@ window.trovesFood = { take(j) {
 }, read(d) {
   const N = (t) => t.payee || t.desc || "", C = (f2) => Object.entries(f2.cards).map(([c, v]) => [CARDS[c][0], v.sum]), W = (w2) => {
     const f2 = foodW(w2);
-    return { a: w2, b: wkEnd(w2), bud: weekBud(w2), tot: f2.total, c: C(f2) };
+    return { a: w2, b: wkEnd(w2), bud: weekAmt(w2), tot: f2.total, c: C(f2) };
   }, Q = (k2) => {
     const f2 = foodM(k2);
     return { k: k2, bud: monthBud(k2), tot: f2.total, c: C(f2) };
   }, w = wkOf(d), k = d.slice(0, 7), f = foodM(k);
-  return { sample: !!S.sample, w: W(w), m: Q(k), ws: [5, 4, 3, 2, 1, 0].map((i) => W(addD(w, -7 * i))), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
+  return { sample: !!S.sample, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
 }, open() {
   if (!sheet) goTab("prov", "food");
 } };

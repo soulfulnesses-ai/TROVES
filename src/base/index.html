@@ -2741,22 +2741,30 @@ const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 let viewingDate = null;
 function getViewingDateKey(){ return viewingDate || todayDateKey(); }
 
+const MONTH_WEEKS_FROM = "2027-01-01";
 function getWeekStart(date){
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - d.getDay()); // الأحد بداية الأسبوع
+  // أسابيع الشهر: ١–٧، ٨–١٤، ١٥–٢١، ٢٢–٢٨، ٢٩ إلى آخره
+  if (dateKey(d) >= MONTH_WEEKS_FROM) d.setDate(Math.floor((d.getDate() - 1) / 7) * 7 + 1);
+  else d.setDate(d.getDate() - d.getDay()); // ما قبلها يبقى من الأحد كما كان
   return dateKey(d);
 }
 
+// أيام الأسبوع، ولا يعبر إلى الشهر التالي
 function getWeekDates(weekStartStr){
   const dates = [];
-  const d = parseKey(weekStartStr);
+  const d = parseKey(weekStartStr), stop = weekStartStr >= MONTH_WEEKS_FROM ? weekStartStr.slice(0, 7) + "-31" : MONTH_WEEKS_FROM;
   for (let i = 0; i < 7; i++) {
-    dates.push(dateKey(d));
+    const k = dateKey(d);
+    if (stop === MONTH_WEEKS_FROM ? k >= stop : k > stop) break;
+    dates.push(k);
     d.setDate(d.getDate() + 1);
   }
   return dates;
 }
+const weekStep = (ws, n) => { const l = getWeekDates(ws), d = parseKey(n < 0 ? ws : l[l.length - 1]); d.setDate(d.getDate() + (n < 0 ? -1 : 1)); return getWeekStart(d); };
+const weekName = ws => { const l = getWeekDates(ws), f = k => parseKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" }); return `${f(l[0])} – ${f(l[l.length - 1])}`; };
 
 function getWeekNumber(date){
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -2795,7 +2803,7 @@ function checkWeeklyReset(){
   if (plannerData.currentWeekStart !== currentStart) {
     const stats = computeWeekStats(plannerData.currentWeekStart);
     plannerData.weekHistory.unshift({
-      weekLabel: `Week ${getWeekNumber(parseKey(plannerData.currentWeekStart))}`,
+      weekLabel: plannerData.currentWeekStart >= MONTH_WEEKS_FROM ? weekName(plannerData.currentWeekStart) : `Week ${getWeekNumber(parseKey(plannerData.currentWeekStart))}`,
       weekStart: plannerData.currentWeekStart,
       ...stats,
       review: { ...plannerData.weeklyReview }
@@ -3426,21 +3434,22 @@ function renderPrayerSummary(){
 
   const weekStart = plannerData.currentWeekStart || getWeekStart(new Date());
   const stats = computeWeekStats(weekStart);
-  const pct35 = n => Math.round((n / 35) * 100);
+  const nDays = getWeekDates(weekStart).length, nPr = nDays * 5;
+  const pct35 = n => Math.round((n / nPr) * 100);
 
   panel.innerHTML = `
     <div class="prayer-stats-grid">
-      <div class="prayer-stat"><div class="num">${stats.onTime} / 35</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
-      <div class="prayer-stat"><div class="num">${stats.delayed} / 35</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
-      <div class="prayer-stat"><div class="num">${stats.missed} / 35</div><div class="lbl">SLEEP · ${pct35(stats.missed)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.onTime} / ${nPr}</div><div class="lbl">ON TIME · ${pct35(stats.onTime)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.delayed} / ${nPr}</div><div class="lbl">DELAYED · ${pct35(stats.delayed)}%</div></div>
+      <div class="prayer-stat"><div class="num">${stats.missed} / ${nPr}</div><div class="lbl">SLEEP · ${pct35(stats.missed)}%</div></div>
     </div>
     <div class="prayer-progress-track"><div class="prayer-progress-fill" style="width:${pct35(stats.onTime)}%"></div></div>
-    <div class="prayer-progress-label">Overall · ${stats.onTime} / 35 on time · ${pct35(stats.onTime)}%</div>
+    <div class="prayer-progress-label">Overall · ${stats.onTime} / ${nPr} on time · ${pct35(stats.onTime)}%</div>
 
     <div class="summary-label">Sunnah</div>
     <div class="sunnah-stats">
       <div class="prayer-stat"><div class="num">${stats.sunnahRakahs}</div><div class="lbl">RAWATIB RAK'AHS</div></div>
-      <div class="prayer-stat"><div class="num">${stats.palaceDays} / 7</div><div class="lbl">HOME IN HEAVEN</div></div>
+      <div class="prayer-stat"><div class="num">${stats.palaceDays} / ${nDays}</div><div class="lbl">HOME IN HEAVEN</div></div>
       <div class="prayer-stat"><div class="num">${stats.witrNights}</div><div class="lbl">WITR NIGHTS</div></div>
     </div>
 
@@ -3460,12 +3469,12 @@ function renderPrayerSummary(){
     if (plannerData.weekHistory.length === 0) {
       list.innerHTML = `<div class="box-empty">No history yet.</div>`;
     } else {
-      list.innerHTML = plannerData.weekHistory.slice(0, 20).map(w => `
+      list.innerHTML = plannerData.weekHistory.slice(0, 20).map(w => { const n = /^\d{4}-\d\d-\d\d$/.test(w.weekStart) ? getWeekDates(w.weekStart).length : 7; return `
         <div class="prayer-history-item">
           <span>${escapeHTML(w.weekLabel)}</span>
-          <span>On Time ${escapeHTML(w.onTime)}/35${w.sunnahRakahs !== undefined ? ` · Rawatib ${escapeHTML(w.sunnahRakahs)} · Home ${escapeHTML(w.palaceDays)}/7` : ""}</span>
+          <span>On Time ${escapeHTML(w.onTime)}/${n * 5}${w.sunnahRakahs !== undefined ? ` · Rawatib ${escapeHTML(w.sunnahRakahs)} · Home ${escapeHTML(w.palaceDays)}/${n}` : ""}</span>
         </div>
-      `).join("");
+      `; }).join("");
     }
   }
 }
@@ -3668,7 +3677,7 @@ function renderSleepHistory(){
   wrap.innerHTML = `
     <div class="sleep-week-nav">
       <span class="sleep-nav-btn" data-wk="-7">‹</span>
-      <span class="sleep-week-label">${sleepWeek === curWeek ? "This week · " : ""}${fmtD(dates[0])} – ${fmtD(dates[6])}</span>
+      <span class="sleep-week-label">${sleepWeek === curWeek ? "This week · " : ""}${fmtD(dates[0])} – ${fmtD(dates[dates.length - 1])}</span>
       <span class="sleep-nav-btn ${sleepWeek >= curWeek ? 'disabled' : ''}" data-wk="7">›</span>
     </div>
     <div class="sleep-avg">
@@ -3682,7 +3691,7 @@ function renderSleepHistory(){
           <div class="sleep-bar-val">${m !== null ? fmtSleep(m, true) : ""}</div>
           <div class="sleep-bar-track"><div class="sleep-bar" style="height:${m !== null ? Math.max(4, Math.round(m / scale * 100)) : 0}%"></div></div>
           <div class="sleep-bar-q">${q}</div>
-          <div class="sleep-bar-day">${"SMTWTFS"[i]}</div>
+          <div class="sleep-bar-day">${"SMTWTFS"[parseKey(d).getDay()]}</div>
         </div>`;
       }).join("")}
     </div>
@@ -3691,7 +3700,7 @@ function renderSleepHistory(){
     </div>`;
 
   wrap.querySelectorAll("[data-wk]").forEach(b => b.addEventListener("click", () => {
-    sleepWeek = shiftKey(sleepWeek, parseInt(b.dataset.wk, 10));
+    sleepWeek = weekStep(sleepWeek, +b.dataset.wk);
     renderSleepHistory();
   }));
   wrap.querySelectorAll(".sleep-bar-col").forEach(c => c.addEventListener("click", () => setSleepDate(c.dataset.date)));
@@ -5016,14 +5025,12 @@ function renderStreakIcon(){
 function computeWeeklySummary(){
   const totals = {};
   BOXES.forEach(b => { totals[b.key] = 0; });
-  const d = new Date();
-  for (let i = 0; i < 7; i++) {
-    const day = plannerData.calendar[dateKey(d)];
+  getWeekDates(getWeekStart(new Date())).forEach(k => {
+    const day = plannerData.calendar[k];
     if (day && day.boxCounts) {
       BOXES.forEach(b => { totals[b.key] += (day.boxCounts[b.key] || 0); });
     }
-    d.setDate(d.getDate() - 1);
-  }
+  });
   const withData = BOXES.map(b => ({ name: b.name, key: b.key, count: totals[b.key] })).filter(e => e.count > 0);
   if (withData.length < 2) return null;
   const sorted = [...withData].sort((a, b) => b.count - a.count);
@@ -8468,9 +8475,7 @@ function renderInsights(){
   const b = document.getElementById("insightsBody");
   if (!b) return;
   const today = todayDateKey();
-  // الأسبوع من الأحد إلى السبت
-  const sunday = shiftKey(today, -parseKey(today).getDay());
-  const days = Array.from({ length: 7 }, (_, i) => shiftKey(sunday, i));
+  const days = getWeekDates(getWeekStart(new Date()));
   const letter = k => "SMTWTFS"[parseKey(k).getDay()];
   const cards = [];
   // كل عمود يوم قابل للضغط لتسجيل ذلك اليوم نفسه (لا يُحسب على اليوم الحالي)
