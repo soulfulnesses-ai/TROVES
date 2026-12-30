@@ -62,3 +62,33 @@ ls('    show: () => {','    base: { ...BASE, evals:EVALS, prog:LISTS.prog, chips
 import re as _re
 assert L.count('"wk"')==2
 L=L.replace('"wk"','"wkend"');L=_re.sub(r'\.wk\b|(?<=tr\.)wk\b','.wkend',L)
+
+# طريقة التسجيل بيدها: لأي فئة نعم أو لا، أو رقم، أو وقت، أو من ٠ إلى ٥. القيم الجديدة في خانة منفصلة (sid)، والقديمة لا تُمس
+ls('foods:FLAGS, moves:[]','re:{}, foods:FLAGS, moves:[]')
+ls('  const val = (k, id) => id === "prayer" && resting(k) ? null : L.days[k]?.[id] ?? auto(k, id)?.v ?? null;\n  const mark = (k, id) => id === "prayer" && resting(k) ? HEART : val(k, id) === null ? auto(k, id)?.mark || "" : "";',
+"""  const sid = id => conf.re[id]?.sid || id, mineV = (k, id) => L.days[k]?.[sid(id)];
+  const val0 = (k, id) => L.days[k]?.[id] ?? auto(k, id)?.v ?? null, some0 = (k, id) => { const o = val0(k, id), a = o === null ? auto(k, id) : null; return typeof o === "number" ? o > 0 : !!(o?.length || a?.mark || a?.list?.length); };
+  const val = (k, id) => { if (id === "prayer" && resting(k)) return null; const r = conf.re[id]; if (!r?.sid) return val0(k, id); const x = mineV(k, id); if (x !== undefined) return x; const o = val0(k, id); return r.t === "flag" ? some0(k, id) ? 1 : typeof o === "number" ? 0 : null : r.t === "num" && r.b === "scale" ? o : null; };
+  const mark = (k, id) => id === "prayer" && resting(k) ? HEART : val(k, id) !== null ? "" : conf.re[id]?.sid ? some0(k, id) ? "✓" : "" : auto(k, id)?.mark || "";""")
+ls('[...EX, ...conf.moves].map(f => val(k, f))','[...EX.filter(f => !conf.re[f]?.sid), ...conf.moves].map(f => val(k, f))')
+ls('EX.some(f => mark(k, f)) ? "✓" : ""','EX.some(f => mark(k, f) || conf.re[f]?.sid && val(k, f) > 0) ? "✓" : ""')
+ls('if (id === "sleep") return s ? hm(s) : ""; if (id === "water")','if (id === "sleep" && !conf.re.sleep) return s ? hm(s) : ""; if (t === "flag" && id === "nutrition") return nutrition(k) > 0 ? "✓" : nutrition(k) === 0 ? "–" : ""; if (t === "flag" && id === "exercise") return ex || exMark(k) ? "✓" : ex === 0 ? "–" : ""; if (id === "water" && !conf.re.water)')
+ls('`${val(k, "pain") ?? ""}${ev ? "•" : ""}`; if (id === "weight")','`${conf.types.pain === "flag" ? val(k, "pain") ? "✓" : "" : val(k, "pain") ?? ""}${ev ? "•" : ""}`; if (id === "weight")')
+ls('t === "flag" ? v === 1 ? "✓" : v === 0 ? "–" : "" : n(id); };','t === "flag" ? v === 1 ? "✓" : v === 0 ? "–" : mark(k, id) === HEART ? HEART : "" : t === "time" && v !== null ? hm(v) : n(id); };')
+ls('    const d = L.days[k] ??= {};\n','    const d = L.days[k] ??= {}; id = sid(id);\n')
+ls('    return [["Average sleep"','''    const stat = (id, n, t, u) => { const a = col(v(id)), y = a.filter(x => x > 0).length, s = sum(a); return [n, t === "flag" ? y ? [y, y > 1 ? "days" : "day"] : null : t === "scale" ? avg(v(id)) : t === "time" ? a.length ? [`${Math.floor(s / 60)}h ${String(s % 60).padStart(2, "0")}m`, `${a.length} day${a.length > 1 ? "s" : ""}`] : null : tot(id, u)]; }, IDS = ["sleep", "prayer", "quran", "water", "", "", "", "drive", "", "write", "code", "read", "pain"], nameOf = id => { for (const g of GROUPS) for (const f of g.f) if (f[0] === id) return f; return [id, conf.re[id].n, "", conf.re[id].u]; };
+    return [["Average sleep"''')
+ls('["Average pain", avg(v("pain"))]].filter((_, i) => on[i])','["Average pain", avg(v("pain"))]].map((r, i) => i === 8 && conf.re.drive ? null : conf.re[IDS[i]] ? stat(IDS[i], lbH(IDS[i], nameOf(IDS[i])[1]), conf.re[IDS[i]].t, nameOf(IDS[i])[3]) : r).filter((r, i) => r && on[i])')
+i=L.index('conf.own.map(([id, n, t, u]) => {');j=L.index('return [lbH(id, n), t === "num" ? tot(id, u) : y ? [y, y > 1 ? "days" : "day"] : null]; })',i)
+L=L[:i]+'conf.own.map(([id, n, t, u]) => stat(id, lbH(id, n), t, u))'+L[j+len('return [lbH(id, n), t === "num" ? tot(id, u) : y ? [y, y > 1 ? "days" : "day"] : null]; })'):]
+ls('L.days[k]?.[id] === undefined && !!auto(k, id)','mineV(k, id) === undefined && !!auto(k, id)')
+ls('<input inputmode="numeric" data-time="h" value','<input inputmode="numeric" data-time="h" data-tid="${id}" value')
+ls('<input inputmode="numeric" data-time="m" value','<input inputmode="numeric" data-time="m" data-tid="${id}" value')
+ls('const wt = id === "water"; if (wt)','const wt = id === "water" && !conf.re.water; if (wt)')
+ls('inputmode="${wt || mineId.test(id) ?','inputmode="${wt || mineId.test(sid(id)) ?')
+L=L.replace('L.days[k]?.[id] === +n ? null : +n','mineV(k, id) === +n ? null : +n');assert L.count('mineV(k, id) === +n ? null : +n')==2
+ls('if (id === "water" || mineId.test(id)) {','if (id === "water" || mineId.test(sid(id))) {')
+ls('Math.min(id === "water" ? wIn(+t) : +t, lim(id))','Math.min(id === "water" && !conf.re.water ? wIn(+t) : +t, lim(sid(id)))')
+ls('x.dataset.num === "water" ? wOut(w) : w;','x.dataset.num === "water" && !conf.re.water ? wOut(w) : w;')
+ls('const g = p => o.querySelector(`[data-time="${p}"]`).value; set(k, "sleep",','const g = p => x.closest(".ledger-row").querySelector(`[data-time="${p}"]`).value; set(k, x.dataset.tid,')
+ls('${COLS[legend][1]}</span>`}','${COLS[legend][1]}</span>${["weight", "heart"].includes(cids[legend]) ? "" : ` · <u data-ni="col" data-n="${cids[legend]}" role="button">Change</u>`}`}')
