@@ -83,7 +83,7 @@ details{margin-top:16px;border-top:1px solid var(--line)}summary{min-height:46px
 .sp{display:flex;gap:4px;margin:6px 0 14px}.sp button{flex:1;min-height:48px;font-size:28px;color:#38557a;text-align:center}.sp button.on{color:#f0b978}
 .rt td,.rt th{vertical-align:top}.rt td:nth-child(2),.rt th:nth-child(2){text-align:start;padding-inline-start:8px}.rt small{display:block;color:var(--dim);font-size:13px}.rt tbody{cursor:pointer}.rt .rv td{border-top:0;padding-top:0;color:var(--dim);text-align:start}.rt .st{display:inline-block;line-height:32px}
 .rt .rose,small.rose{color:var(--rose)}
-[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
+.line .cat{flex:1;min-width:0;text-align:start;background:none;border:0;padding:4px 0;min-height:44px}.offc{margin-top:14px}.offc summary{min-height:44px;display:flex;align-items:center;color:var(--rose,#e9a9bf)}[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
 </style></head><body><main id="app"></main><div id="host"></div><script>
 "use strict";
 const KEY = "troves_wealth_v1", IMG = KEY + "_img", $ = (s, r = document) => r.querySelector(s), app = $("#app"), host = $("#host");
@@ -1345,8 +1345,16 @@ Finish {} and start {}~إنهاء {} وبدء {}
 Start {}?~بدء {}؟
 Begin it~ابدئيه
 Record your income for the month when you like, to see what is left without a role.~سجّلي دخل الشهر متى أردتِ، لتعرفي ما بقي منه بلا دور.
-Choose categories~اختيار الفئات
-Your budget shows only what you choose. What you hide keeps its records and can come back at any time.~تظهر في ميزانيتكِ الفئات التي تختارينها فقط. وما تخفينه تبقى سجلاته، ويعود متى أردتِ.
+Categories~الفئات
+Show what you need this month and hide it when you don’t. Every category stays here with its records.~أظهري ما تحتاجينه هذا الشهر، وأخفيه حين لا تحتاجينه. كل الفئات تبقى هنا بسجلاتها.
+Rename or delete~تغيير الاسم أو الحذف
+The Kitchen page uses this category, so you can rename it but not delete it.~صفحة KITCHEN تستخدم هذه الفئة، فيمكنكِ تغيير اسمها دون حذفها.
+Deleting removes it from the list. What you already recorded in it stays in its month.~الحذف يزيلها من القائمة. وما سجّلتِه فيها يبقى في شهره.
+Clothes, perfume, books~ملابس، عطور، كتب
+You can add several at once, with a comma between them.~يمكنكِ إضافة أكثر من فئة معًا، وبينها فاصلة.
+Tap again to delete~اضغطي مرة أخرى للحذف
+Hidden categories~الفئات المخفية
+Write an amount and it appears in that month.~اكتبي مبلغًا فتظهر في ذلك الشهر.
 Hidden~مخفية
 Shown~ظاهرة
 A debt you are paying uses this category~دين تسددينه يستخدم هذه الفئة
@@ -1354,7 +1362,7 @@ Hidden from the budget~أُخفيت من الميزانية
 The one I prepared~التي جهّزتها
 It is kept until {} starts. Only what you pay in {} is taken from it.~تبقى محفوظة حتى يبدأ {}. ولا يُخصم منها إلا ما تدفعينه في {}.
 Use the amounts of {}~استخدام مبالغ {}
-Leave the last one empty to use the sum of the three.~اتركي الخانة الأخيرة فارغة لتكون مجموع الثلاثة.
+Leave the last one empty to use the sum above it.~اتركي الخانة الأخيرة فارغة لتكون مجموع ما فوقها.
 The whole budget~مجموع الميزانية
 Kept as it is. Only what you pay in {} is taken from it.~محفوظة كما هي. ولا يُخصم منها إلا ما تدفعينه في {}.
 Prepare its budget now. Nothing is taken from it before it starts.~جهّزي ميزانيته الآن. لا يُخصم منها شيء قبل أن يبدأ.
@@ -2119,6 +2127,8 @@ function sound(d, strict) {
       need(GROUPS[e.group]);
       e.roll = !!e.roll;
       e.archived = !!e.archived;
+      if (e.gone) e.gone = e.archived = true;
+      else delete e.gone;
     });
     need(["kitchen", "personal", "home", "debt", "save"].every((x) => by(d.envs, x)));
     if (!by(d.envs, "invest")) d.envs.push({ id: "invest", name: "Investing", group: "invest", roll: false, archived: false });
@@ -2600,7 +2610,7 @@ const T = { over() {
     <section class="card"><div class="row"><span class="dim">Income for the month</span>${sar(p)}</div><div class="alloc" role="img" aria-label="Assigned ${fmt(asg)}, reserve ${fmt(z)}, no role ${fmt(nr)}"><i style="width:${w(asg)}%;background:var(--k)"></i>${z > 0 ? _t`<i class="z" style="width:${w(z)}%"></i>` : ""}${nr > 0 ? _t`<i style="width:${w(nr)}%;background:#f0b978"></i>` : ""}</div>
       ${relSave(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relSave(k))} taken from savings.</p>` : ""}${relInv(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relInv(k))} taken out of investments. It isn’t income.</p>` : ""}<div class="key"><s class="sk"></s><b>Assigned</b>${sar(asg)}</div><div class="key"><s class="sz"></s><b>Reserve</b>${sar(z)}</div>${p ? _t`<div class="key"><s style="background:#f0b978"></s><b>${nr < 0 ? "Over-assigned" : "No role yet"}</b><span class="${nr < 0 ? "warn" : ""}">${sar(Math.abs(nr))}</span></div>` : _t`<p class="note">Record your income for the month when you like, to see what is left without a role.</p>`}${income(k) < p ? _t`<p class="note">${sar(p - income(k))} of this income hasn’t arrived yet.</p>` : ""}
       ${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="setb">Set amounts</button><button class="btn main" data-act="move">Move money</button></div>`}</section>
-    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="cats_" style="margin-bottom:14px">Choose categories</button>`}${aheadCard()}
+    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="cats_" style="margin-bottom:14px">Categories</button>`}${aheadCard()}
     ${m.moves.length ? _t`<section class="card"><h3>Changes to this budget</h3>${m.moves.slice().reverse().map((x) => row(_t`${place(x.from, k)} → ${place(x.to, k)}`, nm(x.reason), fmt(x.amount))).join("")}</section>` : ""}`;
 }, acc() {
   const g = [["Available", everyday], ["Savings", (a) => a.type === "savings"], ["Investment cash", (a) => a.type === "invest"]], ar = S.accounts.filter((a) => a.archived);
@@ -3649,6 +3659,7 @@ const accs = (v, f = () => true) => opts(S.accounts.filter((a) => (!a.archived |
   };
   return live().filter((t) => t.type === "expense" && ok(t.acc)).sort((x, y) => y.at - x.at)[0]?.acc || S.accounts.find((a) => ok(a.id))?.id || S.accounts.find((a) => !a.archived && a.type !== "invest")?.id;
 }, spendAccs = (v) => accs(v, (a) => a.type !== "invest" || a.id === v);
+const shows = (id) => env(id) && !env(id).archived;
 const envOpts = (v) => {
   const k = M().closed ? last() : S.cur;
   return opts(S.envs.filter((e) => ["prov", "living"].includes(e.group) && (!e.archived || e.id === v)).map((e) => [e.id, _t`${e.name} (${fmt(left(k, e.id))} left)`]), v);
@@ -3691,7 +3702,7 @@ function form(type, pre = {}, id) {
   let warned = false;
   if (!t.acc) return recordSheet();
   const canRef = live().filter((x) => x.type === "expense" && (amt(x) - refunded(x.id) > 0 || x.id === t.refOf)), orig = () => by(S.tx, val("fR")), roomR = (o) => amt(o) - refunded(o.id) + (old?.refOf === o.id ? amt(old) : 0), srcs = S.sources.filter((s) => !s.archived || s.id === t.def);
-  const B = { expense: () => _t`${fN("fA", _t`Amount (${CUR})`, raw(t.amount))}${fS("fE", "Category", envOpts(t.env || "home"))}${fT("fP", "Store or place", t.payee)}<div class="g2">${fD("fD", "Date", t.date)}${fS("fC", "Paid from", spendAccs(t.acc))}</div>`, income: () => _t`${fN("fA", _t`Amount received (${CUR})`, raw(t.amount))}${fS("fS", "Source", opts([["", "Something else"], ...srcs.map((s) => [s.id, s.name])], t.def || ""))}<div class="g2">${fD("fD", "Received on", t.date)}${fS("fC", "Into", accs(t.acc))}</div>`, transfer: () => _t`${fN("fA", _t`Amount (${CUR})`, raw(t.amount))}${debt ? _t`<p class="note">Toward ${nm(by(S.liabs, t.liab).name)}. ${sar(remaining(by(S.liabs, t.liab)) + (old && !old.void ? amt(old) : 0))} remaining before this payment.</p><div class="g2">${fS("fC", "Paid from", spendAccs(t.acc))}` : _t`<div class="g2">${fS("fC", "From", accs(t.acc))}${fS("fO", "To", accs(t.to || S.accounts.find((a) => !a.archived && a.id !== t.acc)?.id))}`}</div>${fD("fD", "Date", t.date)}${debt ? "" : _t`<p class="note">Moving your own money is never counted as income or spending.</p>`}`, refund: () => _t`${fS("fR", "Original expense", opts([["", "Not listed"], ...inOrder(canRef).reverse().slice(0, 60).map((x) => [x.id, _t`${onDay(x.date)}, ${x.payee || x.desc || TYPE.expense}, ${fmt(roomR(x))}`])], t.refOf || ""))}${fN("fA", _t`Amount returned (${CUR})`, raw(t.amount))}${fS("fE", "Category", envOpts(t.env || "home"))}<div class="g2">${fD("fD", "Date", t.date)}${fS("fC", "Into", spendAccs(t.acc))}</div><p class="note">A refund lowers spending in its category. The original record stays as it was.</p>`, adjust: () => _t`<p class="note" style="margin-top:0">A balance correction. To change it, remove it and correct the balance again.</p>${fD("fD", "Date", t.date)}` };
+  const B = { expense: () => _t`${fN("fA", _t`Amount (${CUR})`, raw(t.amount))}${fS("fE", "Category", envOpts(t.env || (env("home").archived ? "kitchen" : "home")))}${fT("fP", "Store or place", t.payee)}<div class="g2">${fD("fD", "Date", t.date)}${fS("fC", "Paid from", spendAccs(t.acc))}</div>`, income: () => _t`${fN("fA", _t`Amount received (${CUR})`, raw(t.amount))}${fS("fS", "Source", opts([["", "Something else"], ...srcs.map((s) => [s.id, s.name])], t.def || ""))}<div class="g2">${fD("fD", "Received on", t.date)}${fS("fC", "Into", accs(t.acc))}</div>`, transfer: () => _t`${fN("fA", _t`Amount (${CUR})`, raw(t.amount))}${debt ? _t`<p class="note">Toward ${nm(by(S.liabs, t.liab).name)}. ${sar(remaining(by(S.liabs, t.liab)) + (old && !old.void ? amt(old) : 0))} remaining before this payment.</p><div class="g2">${fS("fC", "Paid from", spendAccs(t.acc))}` : _t`<div class="g2">${fS("fC", "From", accs(t.acc))}${fS("fO", "To", accs(t.to || S.accounts.find((a) => !a.archived && a.id !== t.acc)?.id))}`}</div>${fD("fD", "Date", t.date)}${debt ? "" : _t`<p class="note">Moving your own money is never counted as income or spending.</p>`}`, refund: () => _t`${fS("fR", "Original expense", opts([["", "Not listed"], ...inOrder(canRef).reverse().slice(0, 60).map((x) => [x.id, _t`${onDay(x.date)}, ${x.payee || x.desc || TYPE.expense}, ${fmt(roomR(x))}`])], t.refOf || ""))}${fN("fA", _t`Amount returned (${CUR})`, raw(t.amount))}${fS("fE", "Category", envOpts(t.env || (env("home").archived ? "kitchen" : "home")))}<div class="g2">${fD("fD", "Date", t.date)}${fS("fC", "Into", spendAccs(t.acc))}</div><p class="note">A refund lowers spending in its category. The original record stays as it was.</p>`, adjust: () => _t`<p class="note" style="margin-top:0">A balance correction. To change it, remove it and correct the balance again.</p>${fD("fD", "Date", t.date)}` };
   const fit = () => {
     const o = orig();
     if (!o) return;
@@ -3971,7 +3982,7 @@ function srcSheet(id) {
   } });
 }
 function recSheet(id) {
-  const o = by(S.recur, id), r = o ? clone(o) : { id: uid(), name: "", kind: env("bills")?.archived ? "sub" : "bill", amount: 0, freq: "monthly", start: iso(last(), 1), env: env("bills")?.archived ? "subs" : "bills", acc: firstAcc(), reviewed: "", archived: false }, h = live().filter((t) => t.def === r.id);
+  const o = by(S.recur, id), r = o ? clone(o) : { id: uid(), name: "", kind: shows("bills") ? "bill" : "sub", amount: 0, freq: "monthly", start: iso(last(), 1), env: ["bills", "subs", "home"].find(shows) || "kitchen", acc: firstAcc(), reviewed: "", archived: false }, h = live().filter((t) => t.def === r.id);
   open(o ? r.name : "New recurring payment", _t`${fT("sN", "Name", r.name)}<div class="g2">${fN("sA", _t`Amount (${CUR})`, raw(r.amount))}${fS("sK", "Type", opts(Object.entries(RKIND), r.kind))}</div>${freqF(r, "First due date")}${fS("sE", "Budget category", envOpts(r.env))}${fS("sC", "Usually paid from", spendAccs(r.acc))}${o ? _t`${schedNote}<div class="line"><div>${r.reviewed ? _t`Last reviewed ${onDay(r.reviewed)} ${r.reviewed.slice(0, 4)}` : "Not reviewed yet"}<small>Do you still need it?</small></div><button class="st need" data-act="rev">Still need it</button></div>` : ""}${h.length ? _t`<h3 class="part">Payments</h3>${inOrder(h).reverse().slice(0, 12).map(txRow).join("")}` : ""}`, two(o ? btn("arc", r.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { tx(b) {
     txSheet(b.dataset.id);
   }, rev() {
@@ -4048,6 +4059,7 @@ function liabForm(id) {
     else {
       S.liabs.push({ ...l, ...late_() });
       env("debt").archived = false;
+      delete env("debt").gone;
       redue("liab", l);
     }
     shut();
@@ -4155,34 +4167,80 @@ function setBudget(only) {
     commit("Budget saved");
   } });
 }
-function catSheet() {
-  open("Choose categories", _t`<p class="dim" style="margin-top:0">Your budget shows only what you choose. What you hide keeps its records and can come back at any time.</p>${S.envs.filter((e) => e.group !== "prov").map((e) => row(nm(e.name), "", _t`<button class="st ${e.archived ? "" : "need"}" data-act="tog" data-id="${e.id}" aria-pressed="${!e.archived}">${e.archived ? "Hidden" : "Shown"}</button>`)).join("")}`, mainB("newenv", "New category"), { tog(b) {
-    const id = b.dataset.id, e = env(id);
-    if (!e.archived && S.recur.some((x) => x.env === id && !x.archived)) return toast("A recurring payment uses this category");
-    if (!e.archived && id === "debt" && S.liabs.some((l) => !l.archived)) return toast("A debt you are paying uses this category");
-    if (!e.archived) for (const k of keys()) {
-      const m = M(k), n = al(k, id);
-      if (m.closed) continue;
-      if (m.ahead) delete m.ahead.alloc[id];
-      if (n && !used(k, id)) {
-        moveMoney(k, id, "free", n);
-        logMove(k, id, "free", n, plainly(() => "Hidden from the budget"));
-      }
+// الفئات كلها تبقى في القائمة، وتظهر في الشهر بحسب الحاجة. المحذوفة التي لها سجلات تبقى لسجلاتها فقط (gone)
+const kept_ = () => S.envs.filter((e) => !e.gone), shownName = (e) => String(_v(e.name)), envSame = (n, not) => S.envs.find((e) => e.id !== not && [e.name, shownName(e)].some((x) => x.trim().toLowerCase() === n.trim().toLowerCase()));
+const envHeld = (id) => S.recur.some((x) => x.env === id && !x.archived) ? "A recurring payment uses this category" : id === "debt" && S.liabs.some((l) => !l.archived) ? "A debt you are paying uses this category" : "";
+function envHide(id, why2) {
+  for (const k of keys()) {
+    const m = M(k), n = al(k, id);
+    if (m.closed) continue;
+    if (m.ahead?.alloc[id]) {
+      if (PROV.includes(id)) m.ahead.prov = Math.max(0, m.ahead.prov - m.ahead.alloc[id]);
+      delete m.ahead.alloc[id];
     }
-    e.archived = !e.archived;
+    if (n && !used(k, id)) {
+      moveMoney(k, id, "free", n);
+      logMove(k, id, "free", n, plainly(() => why2));
+    }
+  }
+  env(id).archived = true;
+}
+function envDrop(id) {
+  envHide(id, "Hidden from the budget");
+  const rest = clone({ ...S, envs: [] });
+  for (const m of Object.values(rest.months)) if (!m.closed && !m.alloc[id]) delete m.alloc[id];
+  const inUse = ["kitchen", "personal", "home", "debt", "save", "invest"].includes(id) || JSON.stringify(rest).includes(JSON.stringify(id));
+  if (inUse) env(id).gone = true;
+  else {
+    for (const m of Object.values(S.months)) delete m.alloc[id];
+    S.envs = S.envs.filter((e) => e.id !== id);
+  }
+}
+function catSheet() {
+  open("Categories", _t`<p class="dim" style="margin-top:0">Show what you need this month and hide it when you don’t. Every category stays here with its records.</p>${kept_().map((e) => _t`<div class="line"><button class="cat" data-act="cat" data-id="${e.id}">${nm(e.name)}<small>Rename or delete</small></button>${e.id === "kitchen" ? "" : _t`<button class="st ${e.archived ? "" : "need"}" data-act="tog" data-id="${e.id}" aria-pressed="${!e.archived}">${e.archived ? "Hidden" : "Shown"}</button>`}</div>`).join("")}`, mainB("newenv", "New category"), { cat(b) {
+    catEdit(b.dataset.id);
+  }, tog(b) {
+    const id = b.dataset.id, e = env(id), y = $(".sbody").scrollTop, h = envHeld(id);
+    if (!e.archived && h) return toast(h);
+    if (e.archived) e.archived = false;
+    else envHide(id, "Hidden from the budget");
     S.slim = true;
     save();
     render(true);
     catSheet();
+    $(".sbody").scrollTop = y;
   }, newenv: newEnv });
+}
+function catEdit(id) {
+  const e = env(id), was = shownName(e);
+  open("Category", _t`${fT("eN", "Name", was)}${id === "kitchen" ? _t`<p class="note">The Kitchen page uses this category, so you can rename it but not delete it.</p>` : _t`<p class="note">Deleting removes it from the list. What you already recorded in it stays in its month.</p>`}`, two(id === "kitchen" ? "" : btn("del", "Delete"), btn("ok", "Save", "main")), { ok() {
+    const n = val("eN").trim();
+    if (!n) return ask("eN", "Give it a name");
+    if (envSame(n, id)) return toast("This category already exists");
+    if (n !== was) e.name = n;
+    save();
+    render(true);
+    catSheet();
+    toast("Saved. Archived months keep the old name.");
+  }, del(b) {
+    const h = envHeld(id);
+    if (h) return toast(h);
+    if (!sure(b, "Tap again to delete")) return;
+    envDrop(id);
+    S.slim = true;
+    save();
+    render(true);
+    catSheet();
+    toast("Deleted");
+  } });
 }
 // ميزانية الشهر القادم تُجهَّز مبكرًا وتُحفظ في الشهر الحالي (ahead). لا يُخصم منها شيء حتى يبدأ شهرها
 const aheadSum = (p) => p.prov + sum(S.envs.filter((e) => e.group !== "prov"), (e) => p.alloc[e.id] || 0);
 const begun = () => !S.sample && !M(last()).closed && isoOf(/* @__PURE__ */ new Date()).slice(0, 7) > last();
 function aheadSheet() {
-  const k = last(), m = M(k), n = step(k, 1), p = m.ahead || { prov: 0, alloc: {} }, es = S.envs.filter((e) => !e.archived), o = es.filter((e) => e.group === "prov"), rest = es.filter((e) => e.group !== "prov"), f = (x) => x ? raw(x) : "";
+  const k = last(), m = M(k), n = step(k, 1), p = m.ahead || { prov: 0, alloc: {} }, es = kept_(), up = (e) => !e.archived || p.alloc[e.id], o = es.filter((e) => e.group === "prov" && up(e)), rest = es.filter((e) => e.group !== "prov" && up(e)), off = es.filter((e) => !up(e)), f = (x) => x ? raw(x) : "";
   const rd = () => {
-    const alloc = Object.fromEntries(es.map((e) => [e.id, money(val("n_" + e.id))])), ps = sum(o, (e) => alloc[e.id]), prov = Math.max(ps, money(val("nP")));
+    const alloc = Object.fromEntries(es.map((e) => [e.id, money(val("n_" + e.id))])), ps = sum(PROV, (i) => alloc[i] || 0), prov = Math.max(ps, money(val("nP")));
     return { prov, alloc, z: prov - ps };
   };
   const calc = () => {
@@ -4190,7 +4248,7 @@ function aheadSheet() {
     $("#nZ").innerHTML = fmt(x.z);
     $("#nS").innerHTML = fmt(aheadSum(x));
   };
-  open(_t`${mName(n, true)} budget`, _t`<p class="dim" style="margin-top:0">It is kept until ${mName(n, true)} starts. Only what you pay in ${mName(n, true)} is taken from it.</p>${btn("fill", _t`Use the amounts of ${mName(k, true)}`, "wide")}${rest.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}<h3 class="part">Provisions</h3>${o.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}${fN("nP", "Provisions, in all", f(p.prov))}<p class="note">Leave the last one empty to use the sum of the three.</p>`, _t`<div class="row"><span>Reserve</span><b class="num" id="nZ"></b></div><div class="row"><span>The whole budget</span><b class="num" id="nS"></b></div><div class="btns">${m.ahead ? btn("drop", "Remove") : ""}${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, fill() {
+  open(_t`${mName(n, true)} budget`, _t`<p class="dim" style="margin-top:0">It is kept until ${mName(n, true)} starts. Only what you pay in ${mName(n, true)} is taken from it.</p>${btn("fill", _t`Use the amounts of ${mName(k, true)}`, "wide")}${rest.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}<h3 class="part">Provisions</h3>${o.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}${fN("nP", "Provisions, in all", f(p.prov))}<p class="note">Leave the last one empty to use the sum above it.</p>${off.length ? _t`<details class="offc"><summary>Hidden categories</summary><p class="note">Write an amount and it appears in that month.</p>${off.map((e) => fN("n_" + e.id, esc(e.name), "")).join("")}</details>` : ""}`, _t`<div class="row"><span>Reserve</span><b class="num" id="nZ"></b></div><div class="row"><span>The whole budget</span><b class="num" id="nS"></b></div><div class="btns">${m.ahead ? btn("drop", "Remove") : ""}${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, fill() {
     for (const e of es) $("#n_" + e.id).value = f(al(k, e.id));
     $("#nP").value = f(m.prov);
     calc();
@@ -4227,12 +4285,12 @@ function moveSheet(from = "reserve", to) {
   } });
 }
 function envSheet(id) {
-  const k = S.cur, e = env(id), a = al(k, id), c = carry(k, id), u = used(k, id), h = live(k).filter((t) => uses(t, id)), ex = expected(k, id), core = ["prov", "debt", "save", "invest"].includes(e.group);
+  const k = S.cur, e = env(id), a = al(k, id), c = carry(k, id), u = used(k, id), h = live(k).filter((t) => uses(t, id)), ex = expected(k, id);
   open(envName(id, k), _t`${row("Assigned", "", fmt(a))}${c ? row("Carried from last month", "", fmt(c)) : ""}${fund(k, id) ? row(id === "save" ? "From investments" : "Paid from savings", "", fmt(fund(k, id))) : ""}${row(e.group === "save" ? "Moved to savings" : e.group === "invest" ? "Moved to investments" : "Used", "", fmt(u))}${row(_t`<b>Left</b>`, "", _t`<b class="${left(k, id) < 0 ? "warn" : ""}">${fmt(left(k, id))}</b>`)}${row("Expected by month end", "What’s used, plus what is still due or planned", fmt(ex))}<div class="line"><div>Carry what’s left into next month<small>You can still choose when a month ends</small></div><button class="st ${e.roll ? "need" : ""}" data-act="roll" aria-pressed="${e.roll}">${e.roll ? "Yes" : "No"}</button></div>
     <h3 class="part">Records behind this figure</h3>${inOrder(h).reverse().map((t) => {
     const x = uses(t, id);
     return row(nm(t.payee || t.desc || TYPE[t.type]), onDay(t.date) + (t.type === "refund" ? " · refund" : ""), fmt(x), `data-act="tx" data-id="${t.id}"`);
-  }).join("") || empty_("Nothing yet this month.")}`, two(btn("ren", "Rename"), locked() ? "" : btn("mv", "Move money", "main")), { tx(b) {
+  }).join("") || empty_("Nothing yet this month.")}`, two(btn("ren", "Rename or delete"), locked() ? "" : btn("mv", "Move money", "main")), { tx(b) {
     txSheet(b.dataset.id);
   }, roll() {
     e.roll = !e.roll;
@@ -4241,29 +4299,30 @@ function envSheet(id) {
   }, mv() {
     moveSheet(left(k, id) < 0 ? "reserve" : id, left(k, id) < 0 ? id : "reserve");
   }, ren() {
-    open("Category", fT("eN", "Name", e.name), two(core ? "" : btn("arc", e.archived ? "Restore" : "Archive"), btn("ok", "Save", "main")), { ok() {
-      const n = val("eN").trim();
-      if (!n) return ask("eN", "Give it a name");
-      e.name = n;
-      shut();
-      commit("Saved. Archived months keep the old name.");
-    }, arc() {
-      if (!e.archived && S.recur.some((r) => r.env === id && !r.archived)) return toast("A recurring payment uses this category");
-      if (!e.archived && al(last(), id)) return toast("Move its money first");
-      e.archived = !e.archived;
-      shut();
-      commit(e.archived ? "Archived" : "Restored");
-    } });
+    catEdit(id);
   } });
 }
 function newEnv() {
-  open("New category", fT("eN", "Name", "", "Education, for example"), mainB("ok", "Add"), { ok() {
-    const n = val("eN").trim();
-    if (!n) return ask("eN", "Give it a name");
-    if (S.envs.some((e) => e.name.toLowerCase() === n.toLowerCase())) return toast("This category already exists");
-    S.envs.push({ id: uid(), name: n, group: "living", roll: false, archived: false });
-    shut();
-    commit("Added. Give it an amount when you’re ready.");
+  open("New category", _t`${fT("eN", "Name", "", "Clothes, perfume, books")}<p class="note">You can add several at once, with a comma between them.</p>`, mainB("ok", "Add"), { ok() {
+    const ns = [...new Set(val("eN").split(/[,،\n]/).map((x) => x.trim().slice(0, 60)).filter(Boolean))];
+    if (!ns.length) return ask("eN", "Give it a name");
+    let c = 0;
+    for (const n of ns) {
+      const o = envSame(n);
+      if (o && !o.gone && !o.archived) continue;
+      if (o) {
+        if (o.gone) o.name = n;
+        delete o.gone;
+        o.archived = false;
+      } else S.envs.push({ id: uid(), name: n, group: "living", roll: false, archived: false });
+      c++;
+    }
+    if (!c) return toast("This category already exists");
+    S.slim = true;
+    save();
+    render(true);
+    catSheet();
+    toast("Added. Give it an amount when you’re ready.");
   } });
 }
 const LAB = ["Net worth", "Cash and everyday accounts", "Savings", "Investments", "Debt", "Cost of investments", "Realised result", "Income", "Spent"];
@@ -4354,7 +4413,8 @@ function closeSheet() {
     b.classList.toggle("need", on[i]);
     b.textContent = _v(on[i] ? "Carry" : "Let go");
   }, go() {
-    const bud = picked("bud"), same = bud === "same", pre = bud === "ahead" && m.ahead, on_ = (a) => Object.fromEntries(Object.entries(a).filter(([i]) => !env(i)?.archived));
+    const bud = picked("bud"), same = bud === "same", pre = bud === "ahead" && m.ahead, on_ = (a) => Object.fromEntries(Object.entries(a).filter(([i]) => env(i) && !env(i).gone));
+    const plan = pre ? on_(pre.alloc) : null;
     view(m).forEach((i, x2) => {
       m.items[x2].snap ||= snapOf(i);
     });
@@ -4362,12 +4422,17 @@ function closeSheet() {
     m.roll = Object.fromEntries(Object.entries(on).filter((x2) => x2[1]));
     m.foodMap = clone(S.food.map);
     m.closed = true;
-    const x = newMonth(pre ? pre.prov : same ? m.prov : 0, pre ? on_(pre.alloc) : same ? clone(m.alloc) : {});
+    const x = newMonth(pre ? pre.prov : same ? m.prov : 0, pre ? plan : same ? clone(m.alloc) : {});
     delete m.ahead;
     x.items = act.map(entry);
     x.due = [...un.map((e) => ({ ...clone(e), late: true })), ...defs().filter(([, d]) => !d.archived).flatMap(([a, d]) => dueOf(a, d, n))];
     S.months[n] = x;
     S.cur = n;
+    // ما جهّزته للشهر يظهر فيه، وفئة لم تضع لها مبلغًا تبقى في القائمة مخفية
+    if (plan) for (const e of kept_()) {
+      if (plan[e.id]) e.archived = false;
+      else if (e.group === "living" && !envHeld(e.id)) e.archived = true;
+    }
     ui.week = ui.fw = null;
     ui.cmp = null;
     shut();
