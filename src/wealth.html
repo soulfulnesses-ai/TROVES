@@ -83,7 +83,7 @@ details{margin-top:16px;border-top:1px solid var(--line)}summary{min-height:46px
 .sp{display:flex;gap:4px;margin:6px 0 14px}.sp button{flex:1;min-height:48px;font-size:28px;color:#38557a;text-align:center}.sp button.on{color:#f0b978}
 .rt td,.rt th{vertical-align:top}.rt td:nth-child(2),.rt th:nth-child(2){text-align:start;padding-inline-start:8px}.rt small{display:block;color:var(--dim);font-size:13px}.rt tbody{cursor:pointer}.rt .rv td{border-top:0;padding-top:0;color:var(--dim);text-align:start}.rt .st{display:inline-block;line-height:32px}
 .rt .rose,small.rose{color:var(--rose)}
-[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
+[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
 </style></head><body><main id="app"></main><div id="host"></div><script>
 "use strict";
 const KEY = "troves_wealth_v1", IMG = KEY + "_img", $ = (s, r = document) => r.querySelector(s), app = $("#app"), host = $("#host");
@@ -589,6 +589,7 @@ You already have an emergency fund~لديكِ صندوق طوارئ بالفعل
 Another fund already covers this payment~صندوق آخر يغطي هذه الدفعة بالفعل
 Target~المستهدف
 Saved~المدخر
+Saved.~حُفظ
 Added. Put money in when you’re ready.~أُضيف. ضعي فيه المال حين تكونين مستعدة.
 Free {} and archive~تحرير {} ثم الأرشفة
 Tap again~اضغطي مرة أخرى
@@ -1342,6 +1343,21 @@ Months~الأشهر
 Changes to archived months~التغييرات على الأشهر المؤرشفة
 Finish {} and start {}~إنهاء {} وبدء {}
 Start {}?~بدء {}؟
+Begin it~ابدئيه
+The one I prepared~التي جهّزتها
+It is kept until {} starts. Only what you pay in {} is taken from it.~تبقى محفوظة حتى يبدأ {}. ولا يُخصم منها إلا ما تدفعينه في {}.
+Use the amounts of {}~استخدام مبالغ {}
+Leave the last one empty to use the sum of the three.~اتركي الخانة الأخيرة فارغة لتكون مجموع الثلاثة.
+The whole budget~مجموع الميزانية
+Kept as it is. Only what you pay in {} is taken from it.~محفوظة كما هي. ولا يُخصم منها إلا ما تدفعينه في {}.
+Prepare its budget now. Nothing is taken from it before it starts.~جهّزي ميزانيته الآن. لا يُخصم منها شيء قبل أن يبدأ.
+Prepare the budget of {}~تجهيز ميزانية {}
+Its budget is ready~ميزانيته جاهزة
+Prepare its budget~تجهيز ميزانيته
+{} has begun~بدأ {}
+{} has begun. Start it, so it has its own budget and records.~بدأ {}. ابدئيه هنا لتكون له ميزانيته وسجلاته.
+Start it first, so what you pay is taken from its own budget.~ابدئيه أولًا، ليُخصم ما تدفعينه من ميزانيته.
+This belongs to {}~هذه الدفعة تخص {}
 date moves~موعد ينتقل
 dates move~مواعيد تنتقل
 {} open {} with you: {}{}.~{} {} معكِ وما زال مفتوحًا: {}{}.
@@ -2270,6 +2286,8 @@ function sound(d, strict) {
       for (const [w, x] of Object.entries(m.notes || {})) if (/^\d+$/.test(w)) no[w] = String(x).slice(0, 2e3);
       m.notes = no;
       if (m.names) for (const x in m.names) m.names[x] = String(m.names[x]);
+      if (m.ahead && typeof m.ahead === "object" && !m.closed) m.ahead = { prov: int(m.ahead.prov, 1), alloc: Object.fromEntries(d.envs.filter((e) => e.id in (m.ahead.alloc || {})).map((e) => [e.id, int(m.ahead.alloc[e.id], 1)])) };
+      else delete m.ahead;
     }
     if (d.audit !== void 0) {
       const h = { hist: d.audit };
@@ -2566,7 +2584,7 @@ const T = { over() {
     <section class="card"><div class="row"><span class="dim">Income for the month</span>${sar(p)}</div><div class="alloc" role="img" aria-label="Assigned ${fmt(asg)}, reserve ${fmt(z)}, no role ${fmt(nr)}"><i style="width:${w(asg)}%;background:var(--k)"></i>${z > 0 ? _t`<i class="z" style="width:${w(z)}%"></i>` : ""}${nr > 0 ? _t`<i style="width:${w(nr)}%;background:#f0b978"></i>` : ""}</div>
       ${relSave(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relSave(k))} taken from savings.</p>` : ""}${relInv(k) ? _t`<p class="note" style="margin-top:0">Includes ${sar(relInv(k))} taken out of investments. It isn’t income.</p>` : ""}<div class="key"><s class="sk"></s><b>Assigned</b>${sar(asg)}</div><div class="key"><s class="sz"></s><b>Reserve</b>${sar(z)}</div><div class="key"><s style="background:#f0b978"></s><b>${nr < 0 ? "Over-assigned" : "No role yet"}</b><span class="${nr < 0 ? "warn" : ""}">${sar(Math.abs(nr))}</span></div>${income(k) < p ? _t`<p class="note">${sar(p - income(k))} of this income hasn’t arrived yet.</p>` : ""}
       ${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="setb">Set amounts</button><button class="btn main" data-act="move">Move money</button></div>`}</section>
-    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="newenv" style="margin-bottom:14px">New category</button>`}
+    ${Object.keys(GROUPS).map(gr).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="newenv" style="margin-bottom:14px">New category</button>`}${aheadCard()}
     ${m.moves.length ? _t`<section class="card"><h3>Changes to this budget</h3>${m.moves.slice().reverse().map((x) => row(_t`${place(x.from, k)} → ${place(x.to, k)}`, nm(x.reason), fmt(x.amount))).join("")}</section>` : ""}`;
 }, acc() {
   const g = [["Available", everyday], ["Savings", (a) => a.type === "savings"], ["Investment cash", (a) => a.type === "invest"]], ar = S.accounts.filter((a) => a.archived);
@@ -2729,7 +2747,7 @@ function render(keep) {
   if (keep) scrollTo(0, y);
   else if (n && scrollY > n.offsetTop) scrollTo(0, n.offsetTop);
 }
-const bars = () => `${unseen() ? _t`<div class="banner"><span>${hurt === "all" ? "Your saved records couldn’t be read. What you see here are examples. The original text was not deleted." : "Some saved records couldn’t be read. The original text was not deleted."}</span><button data-act="hurt">What to do</button></div>` : ""}${kept || stuck ? "" : had ? _t`<div class="banner"><span>There’s no room left, so this device can’t keep changes made now. They’re gone when you close it.</span><button data-act="room">What to do</button></div>` : _t`<div class="banner"><span>This device can’t keep changes. Use ⋯ to save a copy before closing.</span></div>`}${locked() ? _t`<div class="banner"><span>${mName(S.cur, true)} is archived, for viewing only.</span><button data-act="reopen">Edit it</button></div>` : isLast(S.cur) ? "" : _t`<div class="banner"><span>${mName(S.cur, true)} is open for editing.</span><button data-act="again_">Archive again</button></div>`}`;
+const bars = () => `${unseen() ? _t`<div class="banner"><span>${hurt === "all" ? "Your saved records couldn’t be read. What you see here are examples. The original text was not deleted." : "Some saved records couldn’t be read. The original text was not deleted."}</span><button data-act="hurt">What to do</button></div>` : ""}${kept || stuck ? "" : had ? _t`<div class="banner"><span>There’s no room left, so this device can’t keep changes made now. They’re gone when you close it.</span><button data-act="room">What to do</button></div>` : _t`<div class="banner"><span>This device can’t keep changes. Use ⋯ to save a copy before closing.</span></div>`}${begun() ? _t`<div class="banner"><span>${mName(step(last(), 1), true)} has begun. Start it, so it has its own budget and records.</span><button data-act="begin">Begin it</button></div>` : ""}${locked() ? _t`<div class="banner"><span>${mName(S.cur, true)} is archived, for viewing only.</span><button data-act="reopen">Edit it</button></div>` : isLast(S.cur) ? "" : _t`<div class="banner"><span>${mName(S.cur, true)} is open for editing.</span><button data-act="again_">Archive again</button></div>`}`;
 const said = (r, msg) => r === "clash" ? clashSheet() : r ? msg && toast(msg) : had ? toast(stuck ? "Not kept. Open “What to do” above first." : "No room left. This is on screen only, until you close the page.") : msg && toast(_t`${msg.replace(/\.$/, "")}. Only until you close this page.`);
 const commit = (msg) => {
   const r = save();
@@ -2743,7 +2761,7 @@ function toast(t) {
   const e = document.createElement("div");
   e.className = "toast";
   e.setAttribute("role", "status");
-  e.textContent = _v(t);
+  e.textContent = _v(t === "Saved" ? "Saved." : t);
   document.body.append(e);
   clearTimeout(tt);
   tt = setTimeout(() => e.remove(), 3200);
@@ -3633,10 +3651,16 @@ function recs(title, list, foot = "") {
     txSheet(b.dataset.id);
   } });
 }
-function recordSheet() {
+function recordSheet(go_) {
   if (!S.accounts.some((a) => !a.archived && a.type !== "invest")) {
     toast("First, add a place where you keep money");
     return accForm();
+  }
+  if (begun() && !go_) {
+    const n = step(last(), 1);
+    return open(_t`${mName(n, true)} has begun`, _t`<p style="margin-top:0">Start it first, so what you pay is taken from its own budget.</p>${btn("old", _t`This belongs to ${mName(last(), true)}`, "wide")}`, mainB("go", _t`Start ${mName(n, true)}`), { go: closeSheet, old() {
+      recordSheet(1);
+    } });
   }
   open("Record something", [["expense", "Expense", "A payment that isn’t a shopping list"], ["trip", "Shopping trip", "Products from your lists"], ["meal", "Outside meal", "A ready meal you bought"], ["income", "Income", "Money that arrived"], ["transfer", "Transfer", "Between your own accounts"], ["refund", "Refund", "Money returned to you"]].map(([w, t, s]) => row(t, s, "›", `data-act="go" data-w="${w}"`)).join(""), "", { go(b) {
     b.dataset.w === "meal" ? mealForm() : b.dataset.w === "trip" ? tripSheet() : form(b.dataset.w);
@@ -4113,6 +4137,42 @@ function setBudget(only) {
     commit("Budget saved");
   } });
 }
+// ميزانية الشهر القادم تُجهَّز مبكرًا وتُحفظ في الشهر الحالي (ahead). لا يُخصم منها شيء حتى يبدأ شهرها
+const aheadSum = (p) => p.prov + sum(S.envs.filter((e) => e.group !== "prov"), (e) => p.alloc[e.id] || 0);
+const begun = () => !S.sample && !M(last()).closed && isoOf(/* @__PURE__ */ new Date()).slice(0, 7) > last();
+function aheadSheet() {
+  const k = last(), m = M(k), n = step(k, 1), p = m.ahead || { prov: 0, alloc: {} }, es = S.envs.filter((e) => !e.archived), o = es.filter((e) => e.group === "prov"), rest = es.filter((e) => e.group !== "prov"), f = (x) => x ? raw(x) : "";
+  const rd = () => {
+    const alloc = Object.fromEntries(es.map((e) => [e.id, money(val("n_" + e.id))])), ps = sum(o, (e) => alloc[e.id]), prov = Math.max(ps, money(val("nP")));
+    return { prov, alloc, z: prov - ps };
+  };
+  const calc = () => {
+    const x = rd();
+    $("#nZ").innerHTML = fmt(x.z);
+    $("#nS").innerHTML = fmt(aheadSum(x));
+  };
+  open(_t`${mName(n, true)} budget`, _t`<p class="dim" style="margin-top:0">It is kept until ${mName(n, true)} starts. Only what you pay in ${mName(n, true)} is taken from it.</p>${btn("fill", _t`Use the amounts of ${mName(k, true)}`, "wide")}${rest.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}<h3 class="part">Provisions</h3>${o.map((e) => fN("n_" + e.id, esc(e.name), f(p.alloc[e.id]))).join("")}${fN("nP", "Provisions, in all", f(p.prov))}<p class="note">Leave the last one empty to use the sum of the three.</p>`, _t`<div class="row"><span>Reserve</span><b class="num" id="nZ"></b></div><div class="row"><span>The whole budget</span><b class="num" id="nS"></b></div><div class="btns">${m.ahead ? btn("drop", "Remove") : ""}${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, fill() {
+    for (const e of es) $("#n_" + e.id).value = f(al(k, e.id));
+    $("#nP").value = f(m.prov);
+    calc();
+  }, drop(b) {
+    if (!sure(b, "Tap again to remove")) return;
+    delete m.ahead;
+    shut();
+    commit("Removed");
+  }, ok() {
+    const x = rd();
+    if (!aheadSum(x)) return toast("Enter an amount");
+    m.ahead = { prov: x.prov, alloc: Object.fromEntries(Object.entries(x.alloc).filter((y) => y[1])) };
+    shut();
+    commit("Budget saved");
+  } });
+}
+const aheadCard = () => {
+  const k = last(), m = M(k), n = step(k, 1);
+  if (m.closed || S.cur !== k) return "";
+  return _t`<section class="card"><h3>${mName(n)}</h3>${m.ahead ? `${row("The whole budget", "", fmt(aheadSum(m.ahead)))}${row(envName("kitchen"), "", fmt(m.ahead.alloc.kitchen || 0))}` : ""}<p class="note">${m.ahead ? _t`Kept as it is. Only what you pay in ${mName(n, true)} is taken from it.` : "Prepare its budget now. Nothing is taken from it before it starts."}</p><button class="btn wide" data-act="ahead">${m.ahead ? "Edit" : _t`Prepare the budget of ${mName(n, true)}`}</button></section>`;
+};
 function moveSheet(from = "reserve", to) {
   const k = S.cur, es = S.envs.filter((e) => !e.archived), have = (id) => id === "free" ? Math.max(0, noRole(k)) : id === "reserve" ? Math.max(0, reserve(k)) : Math.max(0, Math.min(al(k, id), left(k, id))), o = (v) => opts([["free", _t`No role yet (${fmt(have("free"))})`], ["reserve", _t`Reserve (${fmt(have("reserve"))})`], ...es.map((e) => [e.id, _t`${e.name} (${fmt(left(k, e.id))} left)`])], v);
   open("Move money", _t`${fS("mF", "From", o(from))}${fS("mT", "To", o(to || "home"))}${fN("mA", _t`Amount (${CUR})`, "")}${fT("mW", "Reason", "", "Why this month needs it")}<p class="note">This changes the plan only. No money leaves your accounts.</p>`, mainB("ok", "Move"), { ok() {
@@ -4241,21 +4301,21 @@ function archiveAgain() {
 }
 function monthSheet() {
   const l = last();
-  open("Months", keys().reverse().map((k) => row(mName(k), M(k).closed ? "Archived" : "In progress", k === S.cur ? "✓" : "›", `data-act="gom" data-k="${k}"`)).join("") + (S.audit?.length ? row("Review log", "Changes to archived months", S.audit.length + " ›", 'data-act="log"') : ""), M(l).closed ? "" : mainB("fin", _t`Finish ${mName(l, true)} and start ${mName(step(l, 1), true)}`), { gom(b) {
+  open("Months", (M(l).closed ? "" : row(mName(step(l, 1)), M(l).ahead ? "Its budget is ready" : "Prepare its budget", "›", 'data-act="ahead"')) + keys().reverse().map((k) => row(mName(k), M(k).closed ? "Archived" : "In progress", k === S.cur ? "✓" : "›", `data-act="gom" data-k="${k}"`)).join("") + (S.audit?.length ? row("Review log", "Changes to archived months", S.audit.length + " ›", 'data-act="log"') : ""), M(l).closed ? "" : mainB("fin", _t`Finish ${mName(l, true)} and start ${mName(step(l, 1), true)}`), { gom(b) {
     shut();
     A.gom(b);
-  }, log: auditSheet, fin: closeSheet });
+  }, log: auditSheet, ahead: aheadSheet, fin: closeSheet });
 }
 function closeSheet() {
   const k = last(), m = M(k), n = step(k, 1), act = S.catalog.filter((p) => !p.archived), es = S.envs.filter((e) => left(k, e.id)), un = m.due.filter(open_), on = Object.fromEntries(es.map((e) => [e.id, e.roll && left(k, e.id) > 0]));
-  open(_t`Start ${mName(n)}?`, _t`<p style="margin-top:0">${mName(k)} goes to the archive with its own budget, prices and records. ${mName(n, true)} starts with ${act.length} active products at their current prices.</p>${un.length ? _t`<p class="note">${un.length} open ${un.length === 1 ? "date moves" : "dates move"} with you: ${un.slice(0, 4).map((e) => nm(e.name)).join(", ")}${un.length > 4 ? _t` and ${un.length - 4} more` : ""}.</p>` : ""}<span class="fl">Budget for ${mName(n, true)}</span>${seg("bud", { same: "Same amounts", zero: "Start from zero" }, "same")}${es.length ? _t`<h3 class="part">What’s left in each category</h3><p class="dim" style="margin:-6px 0 6px;font-size:14px">Carry it into ${mName(n, true)}, or let it go back to your available money.</p>${es.map((e) => row(nm(e.name), left(k, e.id) < 0 ? "Overspent" : "Left", _t`<span class="${left(k, e.id) < 0 ? "warn" : ""}">${fmt(left(k, e.id))}</span>`, "", "sw").replace(/<\/div>$/, _t`<button class="st ${on[e.id] ? "need" : ""}" data-act="car" data-id="${e.id}" aria-pressed="${on[e.id]}">${on[e.id] ? "Carry" : "Let go"}</button></div>`)).join("")}` : ""}`, mainB("go", _t`Start ${mName(n, true)}`), { car(b) {
+  open(_t`Start ${mName(n)}?`, _t`<p style="margin-top:0">${mName(k)} goes to the archive with its own budget, prices and records. ${mName(n, true)} starts with ${act.length} active products at their current prices.</p>${un.length ? _t`<p class="note">${un.length} open ${un.length === 1 ? "date moves" : "dates move"} with you: ${un.slice(0, 4).map((e) => nm(e.name)).join(", ")}${un.length > 4 ? _t` and ${un.length - 4} more` : ""}.</p>` : ""}<span class="fl">Budget for ${mName(n, true)}</span>${seg("bud", { ...m.ahead ? { ahead: "The one I prepared" } : {}, same: "Same amounts", zero: "Start from zero" }, m.ahead ? "ahead" : "same")}${es.length ? _t`<h3 class="part">What’s left in each category</h3><p class="dim" style="margin:-6px 0 6px;font-size:14px">Carry it into ${mName(n, true)}, or let it go back to your available money.</p>${es.map((e) => row(nm(e.name), left(k, e.id) < 0 ? "Overspent" : "Left", _t`<span class="${left(k, e.id) < 0 ? "warn" : ""}">${fmt(left(k, e.id))}</span>`, "", "sw").replace(/<\/div>$/, _t`<button class="st ${on[e.id] ? "need" : ""}" data-act="car" data-id="${e.id}" aria-pressed="${on[e.id]}">${on[e.id] ? "Carry" : "Let go"}</button></div>`)).join("")}` : ""}`, mainB("go", _t`Start ${mName(n, true)}`), { car(b) {
     const i = b.dataset.id;
     on[i] = !on[i];
     b.setAttribute("aria-pressed", on[i]);
     b.classList.toggle("need", on[i]);
     b.textContent = _v(on[i] ? "Carry" : "Let go");
   }, go() {
-    const same = picked("bud") === "same";
+    const bud = picked("bud"), same = bud === "same", pre = bud === "ahead" && m.ahead, on_ = (a) => Object.fromEntries(Object.entries(a).filter(([i]) => !env(i)?.archived));
     view(m).forEach((i, x2) => {
       m.items[x2].snap ||= snapOf(i);
     });
@@ -4263,7 +4323,8 @@ function closeSheet() {
     m.roll = Object.fromEntries(Object.entries(on).filter((x2) => x2[1]));
     m.foodMap = clone(S.food.map);
     m.closed = true;
-    const x = newMonth(same ? m.prov : 0, same ? clone(m.alloc) : {});
+    const x = newMonth(pre ? pre.prov : same ? m.prov : 0, pre ? on_(pre.alloc) : same ? clone(m.alloc) : {});
+    delete m.ahead;
     x.items = act.map(entry);
     x.due = [...un.map((e) => ({ ...clone(e), late: true })), ...defs().filter(([, d]) => !d.archived).flatMap(([a, d]) => dueOf(a, d, n))];
     S.months[n] = x;
@@ -4667,7 +4728,7 @@ const A = { home() {
 }, tab(b) {
   ui.tab[ui.mod] = b.dataset.t;
   render();
-}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, months: monthSheet, record: recordSheet, gom(b) {
+}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: aheadSheet, begin: closeSheet, months: monthSheet, record: () => recordSheet(), gom(b) {
   S.cur = b.dataset.k;
   ui.week = ui.fw = null;
   save();
