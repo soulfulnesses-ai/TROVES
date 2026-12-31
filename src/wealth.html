@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>WEALTH</title><style>/*FONTS*/:root{--bg:#0a1a2f;--card:#10243e;--line:#1c3a5e;--ink:#eaf1f8;--dim:#a9bdd4;--rose:#e8a9c1;--k:#4f97d8;--p:#d4709a;--warn:#f0b978;--good:#8fd0b4;--sheet:#0f2139}
+<title>WEALTH</title><style>/*FONTS*/:root{--bg:#0a1a2f;--card:#10243e;--line:#1c3a5e;--ink:#eaf1f8;--dim:#a9bdd4;--rose:#e8a9c1;--k:#c98a2e;--p:#d4709a;--warn:#f0b978;--good:#8fd0b4;--sheet:var(--card);--hi:color-mix(in srgb,var(--ink) 15%,var(--card));--lo:color-mix(in srgb,var(--ink) 6%,var(--card));--hl:color-mix(in srgb,var(--ink) 36%,var(--card));--fa:color-mix(in srgb,var(--ink) 52%,var(--card));--fi:color-mix(in srgb,var(--bg) 78%,var(--card))}html.lite{--warn:#8a5208;--good:#1f6b50}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:400 15px/1.5 Tajawal,sans-serif;background:radial-gradient(120% 60% at 50% 0%,#13305a 0%,#0a1a2f 60%) fixed;min-height:100vh}
+html.in,html.in body{background:transparent}body{margin:0;color:var(--ink);font:400 15px/1.5 Tajawal,sans-serif;min-height:100vh}
 main{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
@@ -14,7 +14,7 @@ bdi{unicode-bidi:isolate}
 .hero{text-align:center;margin:2px 0 14px}.hero svg{width:44px;height:44px;fill:none;stroke:var(--dim);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 .hero small{display:block;letter-spacing:.32em;font-size:12px;color:var(--dim);margin:2px 0 0 .32em}
 .hero h1{font:italic 400 27px/1.3 Amiri,serif;margin:4px 0 0}
-nav{position:sticky;top:0;z-index:5;margin:0 -16px 16px;padding:env(safe-area-inset-top) 10px 0;background:rgba(10,26,47,.94);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:5;margin:0 -16px 16px;padding:env(safe-area-inset-top) 10px 0;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}nav button{min-height:46px;padding:2px 6px 0;font-size:14px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
 nav button[aria-current]{color:var(--ink);border-color:var(--rose);font-weight:500}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
@@ -25,67 +25,67 @@ h2{font:700 21px/1.3 Amiri,serif;margin:0}h3{font:700 18px/1.3 Amiri,serif;margi
 .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stats div{border-top:1px solid var(--line);padding-top:8px;min-width:0}.stats small{display:block;color:var(--dim);font-size:13px}.stats b{font:700 21px Amiri,serif;font-variant-numeric:lining-nums}
 .alloc{display:flex;gap:2px;height:14px;margin:18px 0 12px}.alloc i{display:block;border-radius:4px;overflow:hidden;min-width:3px}.alloc i u{display:block;height:100%}
-.alloc .k{background:rgba(79,151,216,.28)}.alloc .k u{background:var(--k)}.alloc .p{background:rgba(212,112,154,.28)}.alloc .p u{background:var(--p)}.alloc .z{border:1px dashed #6d87a6}
+.alloc .k{background:color-mix(in srgb,var(--k) 28%,transparent)}.alloc .k u{background:var(--k)}.alloc .p{background:rgba(212,112,154,.28)}.alloc .p u{background:var(--p)}.alloc .z{border:1px dashed var(--fa)}
 .key{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}.key:first-of-type{border-top:0}
-.key s{width:12px;height:12px;border-radius:4px}.key .sk{background:var(--k)}.key .sp{background:var(--p)}.key .sz{border:1px dashed #a9bdd4}.key small{grid-column:2/4;color:var(--dim);font-size:13.5px}
+.key s{width:12px;height:12px;border-radius:4px}.key .sk{background:var(--k)}.key .sp{background:var(--p)}.key .sz{border:1px dashed var(--dim)}.key small{grid-column:2/4;color:var(--dim);font-size:13.5px}
 .pair{padding:10px 0;border-top:1px solid var(--line)}.pair:first-of-type{border-top:0}
-.bars{position:relative;margin:7px 0 6px}.bar{height:8px;border-radius:0 4px 4px 0;margin-bottom:2px}.bar.pl{background:none;border:1px solid #7f9aba}.bar.k{background:var(--k)}.bar.p{background:var(--p)}
+.bars{position:relative;margin:7px 0 6px}.bar{height:8px;border-radius:0 4px 4px 0;margin-bottom:2px}.bar.pl{background:none;border:1px solid var(--fa)}.bar.k{background:var(--k)}.bar.p{background:var(--p)}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--dim);margin-bottom:6px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:18px;height:8px;border-radius:0 4px 4px 0}
 .note{font-size:14px;color:var(--dim);margin:10px 0 0}.warn{color:var(--warn)}.good{color:var(--good)}
-.btn{min-height:46px;border-radius:14px;border:1px solid var(--line);padding:0 16px;text-align:center;font-weight:500;background:#142c4a}.btn.main{background:#e8a9c1;border-color:#e8a9c1;color:#2a1020}.btn.wide{display:block;width:100%}.btn.sure{background:#7a2f3b;border-color:#a5495a;color:#fff}
+.btn{min-height:46px;border-radius:14px;border:1px solid var(--line);padding:0 16px;text-align:center;font-weight:500;background:var(--lo)}.btn.main{background:var(--rose);border-color:var(--rose);color:var(--card)}.btn.wide{display:block;width:100%}.btn.sure{background:#7a2f3b;border-color:#a5495a;color:#fff}
 .btns{display:flex;gap:10px;margin-top:14px}.btns .btn{flex:1}
-.gvn{margin-bottom:12px}.gvn .btn{min-width:46px}.gvn .btn:disabled{opacity:.3}.gvd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}.gvd button{display:grid;justify-items:center;gap:3px;padding:7px 0 5px;min-height:48px;border-radius:14px;border:1px solid transparent;color:var(--dim);font-size:12.500px}.gvd i{width:17px;height:17px;border-radius:50%;border:1px solid rgba(169,189,212,.28)}.gvd .p i,.gvp i{border:0;background:radial-gradient(circle at 35% 30%,#fff,#f3e3ea 38%,#d9b6c8 78%,#b891ab);box-shadow:0 0 9px rgba(243,214,228,.5)}.gvd .p{color:var(--ink)}.gvd .now span{color:var(--rose);font-weight:700}.gvd [aria-pressed=true]{border-color:var(--rose);background:rgba(232,169,193,.1)}.gvd :disabled{opacity:.35}.gvq{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}.gvp{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.gvp i{width:8px;height:8px;border-radius:50%;box-shadow:none}
+.gvn{margin-bottom:12px}.gvn .btn{min-width:46px}.gvn .btn:disabled{opacity:.3}.gvd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}.gvd button{display:grid;justify-items:center;gap:3px;padding:7px 0 5px;min-height:48px;border-radius:14px;border:1px solid transparent;color:var(--dim);font-size:12.500px}.gvd i{width:17px;height:17px;border-radius:50%;border:1px solid rgba(169,189,212,.28)}.gvd .p i,.gvp i{border:0;background:radial-gradient(circle at 35% 30%,#fff,#f3e3ea 38%,#d9b6c8 78%,#b891ab);box-shadow:0 0 9px rgba(243,214,228,.5)}.gvd .p{color:var(--ink)}.gvd .now span{color:var(--rose);font-weight:700}.gvd [aria-pressed=true]{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 12%,transparent)}.gvd :disabled{opacity:.35}.gvq{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}.gvp{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.gvp i{width:8px;height:8px;border-radius:50%;box-shadow:none}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;font-size:14px;flex:none}.chip[aria-pressed=true]{background:#1b3a60;color:var(--ink);border-color:#3b679b}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;font-size:14px;flex:none}.chip[aria-pressed=true]{background:var(--hi);color:var(--ink);border-color:var(--hl)}
 .sec{padding:0;overflow:hidden}.sech{display:flex;width:100%;align-items:center;gap:10px;padding:14px 16px;min-height:56px}.sech b{font:700 18px Amiri,serif;flex:1}.sech span{font-size:14px;color:var(--dim)}.sech i{font-style:normal;color:var(--dim);transition:transform .15s}.sech[aria-expanded=true] i{transform:rotate(90deg)}
 .item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-top:1px solid var(--line);padding:11px 16px}.item .go{display:block;width:100%;min-height:44px}.item .n{font-size:16px;font-weight:500;overflow-wrap:anywhere}.item small{display:block;font-size:13.5px;color:var(--dim)}.item .t{font:700 18px Amiri,serif;font-variant-numeric:lining-nums;text-align:end}
 .item.off .n,.item.off .t{color:var(--dim);text-decoration:line-through;font-weight:400}
-.st{min-height:34px;padding:0 11px;border-radius:17px;border:1px solid var(--line);font-size:13px;color:var(--dim);white-space:nowrap}.st.need{border-color:#3b679b;color:var(--ink)}.st.done{color:var(--good);border-color:#336a5c}
+.st{min-height:34px;padding:0 11px;border-radius:17px;border:1px solid var(--line);font-size:13px;color:var(--dim);white-space:nowrap}.st.need{border-color:var(--hl);color:var(--ink)}.st.done{color:var(--good);border-color:#336a5c}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .tag{font-size:12.5px;color:var(--dim)}.tag.pr-e{color:var(--rose)}.tag.low{color:var(--warn)}
 .add{display:block;width:100%;border-top:1px dashed var(--line);padding:0 16px;min-height:48px;color:var(--rose);font-size:14.5px}
 .line{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.line:first-of-type{border-top:0}.line>div{flex:1;min-width:0;overflow-wrap:anywhere}.line small{display:block;color:var(--dim);font-size:13.5px}
 .trip{display:block;width:100%}.ring{position:relative;width:min(100%,250px);margin:4px auto 6px}.ring svg{display:block;width:100%}.ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font:700 42px/1.1 Amiri,serif;font-variant-numeric:lining-nums}.ring small{font-size:14px;color:var(--dim)}.pic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,transparent)}.pic svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.potc{display:flex;width:100%;align-items:center;gap:14px;text-align:start}.pt{flex:1;min-width:0;display:block}.pt b{font:700 19px/1.3 Amiri,serif;overflow-wrap:anywhere}.pt .num{font-size:17px;font-weight:500}.pt small{color:var(--dim);font-size:13.500px;font-weight:400}.pot1{text-align:center}.pot1 .pic{margin:0 auto 6px;width:58px;height:58px}.pot1 h2{margin-bottom:8px}.pot1 .stats{text-align:center}.empty{color:var(--dim);text-align:center;padding:14px 6px;margin:0}
-.seg{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden}.seg button{flex:1;min-height:44px;text-align:center;font-size:14px;color:var(--dim)}.seg button+button{border-inline-start:1px solid var(--line)}.seg button[aria-pressed=true]{background:#1f4370;color:var(--ink);font-weight:500}.seg.s{border-radius:12px}.seg.s button{min-height:40px;padding:0 10px;font-size:13.5px}
+.seg{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden}.seg button{flex:1;min-height:44px;text-align:center;font-size:14px;color:var(--dim)}.seg button+button{border-inline-start:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hi);color:var(--ink);font-weight:500}.seg.s{border-radius:12px}.seg.s button{min-height:40px;padding:0 10px;font-size:13.5px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:400;color:var(--dim);font-size:13px;text-align:end;padding:4px 0 8px}th:first-child,td:first-child{text-align:start}td{padding:9px 0;border-top:1px solid var(--line);text-align:end;font-variant-numeric:tabular-nums}td+td,th+th{padding-inline-start:8px}tr.sum td{font-weight:700}
 .scrim{position:fixed;inset:0;background:rgba(3,10,20,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
 .shead{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 6px 18px}.shead h2{min-width:0}.x{width:44px;height:44px;text-align:center;font-size:18px;color:var(--dim);flex:none}
 .sbody{overflow-y:auto;padding:4px 18px 18px;-webkit-overflow-scrolling:touch}.sfoot{border-top:1px solid var(--line);padding:12px 18px calc(14px + env(safe-area-inset-bottom))}.sfoot .btns{margin-top:10px}
 label.f{display:block;margin-top:14px}label.f>span,.fl{display:block;font-size:13.5px;color:var(--dim);margin-bottom:5px}.fl{margin-top:14px}
-input,select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0a1a2f;padding:0 12px;font-size:16px;appearance:none;-webkit-appearance:none}select{background-image:linear-gradient(45deg,transparent 50%,#a9bdd4 50%),linear-gradient(-45deg,transparent 50%,#a9bdd4 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat;padding-inline-end:30px}
-input::placeholder{color:#7f9aba}input[type=date]{color-scheme:dark}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.calc{background:#0a1a2f;border-radius:14px;padding:12px 14px;margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.calc b{font:700 24px Amiri,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+input,select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--fi);padding:0 12px;font-size:16px;appearance:none;-webkit-appearance:none}select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(-45deg,transparent 50%,var(--dim) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat;padding-inline-end:30px}
+input::placeholder{color:var(--fa)}input[type=date]{color-scheme:dark}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.calc{background:var(--fi);border-radius:14px;padding:12px 14px;margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.calc b{font:700 24px Amiri,serif;font-variant-numeric:lining-nums;white-space:nowrap}
 .tl{padding:12px 0;border-top:1px solid var(--line)}.tl .g3{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:6px}.tl .g3 span{font-size:13px;color:var(--dim);display:block;margin-bottom:3px}.tl .g3 b{min-width:62px;text-align:end;line-height:46px}.rm{min-height:36px;color:var(--dim);font-size:13.5px;padding:0 2px}
-.pick{display:flex;width:100%;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line);padding:6px 0}.pick i{width:24px;height:24px;border:1px solid #6d87a6;border-radius:8px;flex:none;text-align:center;line-height:23px;font-style:normal;font-size:14px}.pick[aria-pressed=true] i{background:var(--rose);border-color:var(--rose);color:#2a1020}.pick span{flex:1;min-width:0}.pick small{display:block;color:var(--dim);font-size:13px}
-.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#eaf1f8;color:#0a1a2f;border-radius:14px;padding:11px 16px;font-size:14.5px;max-width:calc(100vw - 32px);width:max-content;text-align:center}
-.banner{border:1px dashed #3b679b;border-radius:14px;padding:10px 14px;font-size:14px;color:var(--dim);margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between}.banner button{color:var(--rose);min-height:44px;white-space:nowrap}
+.pick{display:flex;width:100%;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line);padding:6px 0}.pick i{width:24px;height:24px;border:1px solid var(--fa);border-radius:8px;flex:none;text-align:center;line-height:23px;font-style:normal;font-size:14px}.pick[aria-pressed=true] i{background:var(--rose);border-color:var(--rose);color:var(--card)}.pick span{flex:1;min-width:0}.pick small{display:block;color:var(--dim);font-size:13px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14.5px;max-width:calc(100vw - 32px);width:max-content;text-align:center}
+.banner{border:1px dashed var(--hl);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--dim);margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between}.banner button{color:var(--rose);min-height:44px;white-space:nowrap}
 .back{letter-spacing:.18em;font-size:13px}.wh{margin:18px 0 26px}
 .board{display:block;position:relative;width:100%;text-align:center;padding:24px 40px}.board b{display:block;font:700 20px/1.3 Amiri,serif;letter-spacing:.2em;margin-inline-end:-.2em}.board em{display:block;font:italic 400 17px/1.5 Amiri,serif;color:var(--dim)}.board>span{display:block;margin-top:8px;font-size:14.5px;color:var(--ink)}.board i{position:absolute;right:18px;top:50%;margin-top:-14px;font-style:normal;font-size:20px;color:var(--dim)}.later{background:none;border-style:dashed;padding:16px 40px}.later b{font-size:16px;color:var(--dim)}.later em{font-size:15px}.board.later>span{color:var(--dim);font-size:13.5px;margin-top:4px}
 .part{border-top:1px solid var(--line);margin:20px 0 6px;padding-top:16px}.paid{min-height:46px;display:flex;align-items:center;gap:8px;border-top:0}.paid b{font:700 21px Amiri,serif;font-variant-numeric:lining-nums}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-:root{--h:#a98a2c}fieldset{border:0;padding:0;margin:0;min-width:0}.sh{background:var(--h)}.bar.h{background:var(--h)}.alloc .h{background:rgba(169,138,44,.28)}.alloc .h u{background:var(--h)}
+:root{--h:#8b78dd}fieldset{border:0;padding:0;margin:0;min-width:0}.sh{background:var(--h)}.bar.h{background:var(--h)}.alloc .h{background:rgba(139,120,221,.3)}.alloc .h u{background:var(--h)}
 .ex{text-align:center;font-size:13px;color:var(--dim);margin:-4px 0 14px}
-.mod{display:flex;width:100%;align-items:center;gap:14px;padding:16px;text-align:start}.mod svg{width:34px;height:34px;flex:none;fill:none;stroke:#c9d6ea;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.mod span{flex:1;min-width:0}.mod b{display:block;font:700 18px/1.3 Amiri,serif;letter-spacing:.16em}.mod em{display:block;font:italic 400 16px/1.4 Amiri,serif;color:var(--dim)}.mod small{display:block;font-size:14px;margin-top:3px}.mod i{font-style:normal;color:var(--dim);font-size:20px}.mod.later small{color:var(--dim)}.mod.later{padding:16px}.mod.later b{color:var(--ink);font-size:18px}
+.mod{display:flex;width:100%;align-items:center;gap:14px;padding:16px;text-align:start}.mod svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--dim);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.mod span{flex:1;min-width:0}.mod b{display:block;font:700 18px/1.3 Amiri,serif;letter-spacing:.16em}.mod em{display:block;font:italic 400 16px/1.4 Amiri,serif;color:var(--dim)}.mod small{display:block;font-size:14px;margin-top:3px}.mod i{font-style:normal;color:var(--dim);font-size:20px}.mod.later small{color:var(--dim)}.mod.later{padding:16px}.mod.later b{color:var(--ink);font-size:18px}
 button.line,button.envr,button.key{width:100%;text-align:start}.line .lt{flex:1;min-width:0;min-height:44px;overflow-wrap:anywhere}.line .rt{white-space:normal;text-align:end;max-width:58%;overflow-wrap:anywhere;flex:none}.ok{color:var(--good);width:26px;text-align:center}.gone{opacity:.62}.gone .num,.big.gone{text-decoration:line-through}
-.envr{display:block;padding:11px 0;border-top:1px solid var(--line)}h3+.envr,.row+.envr{border-top:0}.envr small{display:block;color:var(--dim);font-size:13.5px}.meter{display:block;height:6px;border-radius:3px;background:#1a3557;margin:7px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--k);border-radius:3px}.meter i.o{background:var(--warn)}
+.envr{display:block;padding:11px 0;border-top:1px solid var(--line)}h3+.envr,.row+.envr{border-top:0}.envr small{display:block;color:var(--dim);font-size:13.5px}.meter{display:block;height:6px;border-radius:3px;background:var(--hi);margin:7px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--rose);border-radius:3px}.meter i.o{background:var(--warn)}
 .nb{border:0!important;padding:0!important}.alert{border-color:#8a6a3f}.stp{display:flex;align-items:center;gap:2px;flex:none}.stp button{width:44px;height:44px;border:1px solid var(--line);border-radius:14px;text-align:center;font-size:20px}.stp button:disabled{opacity:.35}.stp b{min-width:52px;text-align:center;font-weight:500;line-height:1.15}.stp b small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
-textarea{width:100%;font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:12px;background:#0a1a2f;padding:10px 12px;resize:vertical}textarea::placeholder{color:#7f9aba}textarea:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+textarea{width:100%;font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--fi);padding:10px 12px;resize:vertical}textarea::placeholder{color:var(--fa)}textarea:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 details{margin-top:16px;border-top:1px solid var(--line)}summary{min-height:46px;display:flex;align-items:center;color:var(--rose);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.ph{display:block;max-width:100%;border-radius:14px;margin-top:14px}
-.ch{display:block;width:100%;margin-top:16px}.ch text{fill:#a9bdd4;font:11px Tajawal,sans-serif}.sech b small{display:block;font:400 13px Tajawal,sans-serif;color:var(--dim)}.sfoot .row+.row{margin-top:4px}.sw .st{flex:none}.sbody>.line:first-child,.sbody .big+.line{border-top:0}
+.ch{display:block;width:100%;margin-top:16px}.ch text{fill:var(--dim);font:11px Tajawal,sans-serif}.sech b small{display:block;font:400 13px Tajawal,sans-serif;color:var(--dim)}.sfoot .row+.row{margin-top:4px}.sw .st{flex:none}.sbody>.line:first-child,.sbody .big+.line{border-top:0}
 .g2 .seg button{font-size:13px}.banner i{font-style:normal;color:var(--dim)}button.banner{width:100%;color:var(--ink)}.f .fl{margin-top:0;margin-bottom:5px}.seg button{line-height:1.25;padding:4px}.x{flex:none}
-.lg{display:flex;gap:18px;color:var(--dim);font-size:14px;margin-top:6px}.lg span{display:flex;align-items:center;gap:7px}.lg i{width:18px;border-top:2px solid #4f97d8}.lg i.d{border-top:2px dashed #a9bdd4}
+.lg{display:flex;gap:18px;color:var(--dim);font-size:14px;margin-top:6px}.lg span{display:flex;align-items:center;gap:7px}.lg i{width:18px;border-top:2px solid var(--rose)}.lg i.d{border-top:2px dashed var(--dim)}
 .fc{display:block;width:100%;text-align:start;margin-bottom:12px}.fh{display:flex;align-items:center;gap:12px}.fh svg{width:38px;height:38px;flex:none;color:var(--rose)}.fh>span{flex:1;min-width:0}.fh b{display:block;font:700 19px/1.3 Amiri,serif}.fh small{display:block;color:var(--dim);font-size:13.5px}.fh i{color:var(--dim);font-style:normal}
 .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.fg small{display:block;color:var(--dim);font-size:13px}.fg b{font-weight:500;font-size:17px}
 .fh svg,.wkt svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.wkt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;min-height:56px}.wkt svg{width:32px;height:32px;flex:none;color:var(--dim)}.wkt b{display:block;font-weight:500}.wkt small{display:block;color:var(--dim);font-size:13.5px}.wkt.r{border-color:#8a5a70;background:rgba(232,169,193,.08)}.wkt.r svg{color:var(--rose)}
-.st.rose{border-color:#8a5a70;color:var(--rose)}
-.stars{color:#f0b978;letter-spacing:1px;font-size:14px;white-space:nowrap}.stars i{color:#38557a;font-style:normal}
-.sp{display:flex;gap:4px;margin:6px 0 14px}.sp button{flex:1;min-height:48px;font-size:28px;color:#38557a;text-align:center}.sp button.on{color:#f0b978}
+.wkt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;min-height:56px}.wkt svg{width:32px;height:32px;flex:none;color:var(--dim)}.wkt b{display:block;font-weight:500}.wkt small{display:block;color:var(--dim);font-size:13.5px}.wkt.r{border-color:color-mix(in srgb,var(--rose) 55%,var(--card));background:color-mix(in srgb,var(--rose) 9%,transparent)}.wkt.r svg{color:var(--rose)}
+.st.rose{border-color:color-mix(in srgb,var(--rose) 55%,var(--card));color:var(--rose)}
+.stars{color:var(--warn);letter-spacing:1px;font-size:14px;white-space:nowrap}.stars i{color:var(--hl);font-style:normal}
+.sp{display:flex;gap:4px;margin:6px 0 14px}.sp button{flex:1;min-height:48px;font-size:28px;color:var(--hl);text-align:center}.sp button.on{color:var(--warn)}
 .rt td,.rt th{vertical-align:top}.rt td:nth-child(2),.rt th:nth-child(2){text-align:start;padding-inline-start:8px}.rt small{display:block;color:var(--dim);font-size:13px}.rt tbody{cursor:pointer}.rt .rv td{border-top:0;padding-top:0;color:var(--dim);text-align:start}.rt .st{display:inline-block;line-height:32px}
 .rt .rose,small.rose{color:var(--rose)}
 .line .cat{flex:1;min-width:0;text-align:start;background:none;border:0;padding:4px 0;min-height:44px}.offc{margin-top:14px}.offc summary{min-height:44px;display:flex;align-items:center;color:var(--rose,#e9a9bf)}.yrn{margin-bottom:10px}.yrn .btn{flex:none;min-height:40px;padding:0 14px;font-size:14px}.yrn b{font-size:20px}.yrt tr[data-act]{cursor:pointer}.yrt td{padding:0;height:46px}.yrt td button{min-height:44px;width:100%;text-align:start}.yrt .now button{color:var(--rose);font-weight:600}.yrt .sum td{font-weight:600}[dir=rtl] select{background-position:left 11px center,left 17px center}[dir=rtl] .shead{padding:12px 18px 6px 8px}[dir=rtl] .num,[dir=rtl] input[inputmode]{unicode-bidi:isolate}[dir=rtl] :is(b,h2,h3,small,em,button,th){letter-spacing:0}
-</style></head><body><main id="app"></main><div id="host"></div><script>
+.hero.w svg{stroke:var(--c,var(--dim))}.hero.w h1{font:700 27px/1.3 Amiri,serif}.sech em{font-style:normal;font-size:13px;color:var(--dim);display:block}.wsec{margin:22px 4px 10px}.item .n+small{margin-top:1px}</style></head><body><main id="app"></main><div id="host"></div><script>
 "use strict";
 const KEY = "troves_wealth_v1", IMG = KEY + "_img", $ = (s, r = document) => r.querySelector(s), app = $("#app"), host = $("#host");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1748,6 +1748,20 @@ over~زيادة
 {} planned~المخطط {}
 Shopping trips~رحلات التسوق
 {}: {} of {}~{}: {} من {}
+Products and prices~المنتجات وأسعارها
+Every product, and what you last paid~كل منتج، وآخر ما دفعتِه فيه
+What belongs to the kitchen~ما يخص المطبخ
+What belongs to {}~ما يخص {}
+{} planned of {}~المخطط {} من {}
+Everyday clothes~ملابس يومية
+Clothes for occasions~ملابس المناسبات
+Appliances~أجهزة منزلية
+Furniture~أثاث
+Cleaning tools~أدوات التنظيف
++ Record a purchase~+ تسجيل شراء
+What did you buy?~ماذا اشتريتِ؟
+Store (optional)~المتجر (اختياري)
+Its rooms and its care~غرفه والعناية به
 Products before~المنتجات من قبل
 `;
 // صيغ محفوظة بالإنجليزية في السجل: تُترجم عند العرض وحده
@@ -2726,7 +2740,18 @@ function affl() {
   if (!e.gone) e.archived = false;
   S.affl = true;
 }
-if (S) slim(), affl();
+// لوحة البيت: اسمها الافتراضي HOME، وأقسامها تتسع للأجهزة والأثاث وأدوات التنظيف. مرة واحدة، والأشهر المؤرشفة كما هي
+const ONCE = ["Appliances", "Furniture", "Cleaning tools"];
+function homed() {
+  if (S.homed) return;
+  const e = env("home");
+  if (["Home & other", "المنزل وغيره"].includes(e.name) && !S.envs.some((x) => x.name.trim().toUpperCase() === "HOME")) e.name = "HOME";
+  if (!e.gone) e.archived = false;
+  if (!S.cats.cleaning.includes(ONCE[2])) S.cats.cleaning.unshift(ONCE[2]);
+  for (const c of [ONCE[0], ONCE[1]]) if (!S.cats.household.includes(c)) S.cats.household.push(c);
+  S.homed = true;
+}
+if (S) slim(), affl(), homed();
 {
   const n = isoOf(/* @__PURE__ */ new Date()).slice(0, 7);
   if (!S) S = empty(n);
@@ -2746,7 +2771,7 @@ const add_ = (act, t) => locked() ? "" : _t`<button class="btn main wide" data-a
 function wealthHome() {
   const k = S.cur, cash = sum(S.accounts.filter((a) => !a.archived && everyday(a)), (a) => balance(a.id)), pl = M(k).prov + sum(PROV, (e) => carry(k, e) + fund(k, e)) - sum(PROV, (e) => used(k, e));
   const live_ = { treasury: _t`${sar(cash)} available`, prov: pl < 0 ? _t`<span class="warn">${fmt(-pl)} ${CUR} over in ${mName(k, true)}</span>` : _t`${sar(pl)} left in ${mName(k, true)}`, harbor: _t`${sar(saveTotal())} saved`, orchard: _t`${sar(port().all)}, by your latest values`, insights: _t`${sar(worth().net)} net worth`, charity: _t`${sar(giveSum(dayNow().slice(0, 7)))} given in ${mName(dayNow().slice(0, 7), true)}` };
-  return _t`<div class="top"><button class="month" data-act="months"><b>${mName(k)}</b> ›</button>${DOTS}</div><header class="hero">${icon('<path d="M8 17V14a12 6 0 0 1 24 0v3M6 17h28v15H6zM14 9.500V32M26 9.500V32"/><path d="M20 26.500c-2.600-1.700-3.600-2.900-3.600-4.200a1.800 1.800 0 0 1 3.600-.6 1.800 1.800 0 0 1 3.600.6c0 1.300-1 2.500-3.600 4.200z" stroke="#e8a9c1"/>')}<small>WEALTH</small><h1>Every coin, gently placed</h1></header>
+  return _t`<div class="top"><button class="month" data-act="months"><b>${mName(k)}</b> ›</button>${DOTS}</div><header class="hero">${icon('<path d="M8 17V14a12 6 0 0 1 24 0v3M6 17h28v15H6zM14 9.500V32M26 9.500V32"/><path d="M20 26.500c-2.600-1.700-3.600-2.900-3.600-4.200a1.800 1.800 0 0 1 3.600-.6 1.800 1.800 0 0 1 3.600.6c0 1.300-1 2.500-3.600 4.200z" stroke="var(--rose)"/>')}<small>WEALTH</small><h1>Every coin, gently placed</h1></header>
   <button class="btn main wide" data-act="record" style="margin-bottom:10px">Record something</button>${charityBtn()}${backCard()}
   ${Object.entries(MODS).map(([m, x]) => _t`<button class="card mod" data-act="mod" data-m="${m}">${icon(x.ic)}<span><b>${x.name}</b><em>${x.sub}</em><small>${live_[m]}</small></span><i aria-hidden="true">›</i></button>`).join("")}`;
 }
@@ -2833,8 +2858,8 @@ function txRows() {
   const q = ui.tq.trim().toLowerCase(), f = ui.tf, a = inOrder(S.tx.filter((t) => (mon(t) === S.cur || t.date.startsWith(S.cur)) && !!t.void === (f === "void") && (["all", "void"].includes(f) || t.type === f || f === "invest" && (TRADE.includes(t.type) || invMove(t))) && (!q || [t.payee, t.desc, t.note, t.env && envName(t.env), ...(t.lines || []).map((l) => l.name)].join(" ").toLowerCase().includes(q)))).reverse();
   return _t`<section class="card">${cut("tx", a, 25).map(txRow).join("") || empty_(q ? "Nothing matches." : f === "void" ? "Nothing removed." : "Nothing here yet.")}${more("tx", a.length, 25)}</section>`;
 }
-const POTC = ["#4f97d8", "#d4709a", "#b98a1f", "#8b78dd", "#2fa57f", "#c9693f"], potC = (id) => POTC[PROV.indexOf(id)] || "#7f9aba";
-const POTI = { kitchen: '<path d="M8 18h24v9a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM5 18h30M15 13q-2-2 0-4.500t0-3.500M24 13q-2-2 0-4.500t0-3.500"/>', personal: '<path d="M20 35V22M20 29c-5 0-8.500-2.500-9.500-7 5 0 8.500 2 9.500 7zM20 29c5 0 8.500-2.500 9.500-7-5 0-8.500 2-9.500 7z"/><path d="M20 22c-6-1.500-8.500-6-7.500-12 2.500.8 4 1.800 5 3.500 0-3.500.8-6 2.500-8.500 1.700 2.500 2.500 5 2.500 8.500 1-1.700 2.500-2.700 5-3.500 1 6-1.500 10.500-7.500 12z"/>', home: '<path d="M6 19 20 7l14 12M10 16v17h20V16M17 33v-9h6v9"/>' }, potIc = (id) => _t`<span class="pic" style="--c:${potC(id)}">${icon(POTI[id] || '<path d="M20 6l12 7v14l-12 7-12-7V13zM8 13l12 7 12-7M20 20v14"/>')}</span>`;
+const POTC = ["var(--k)", "var(--p)", "var(--h)", "#2f9e80", "#4f97d8", "#c9693f"], potC = (id) => POTC[PROV.indexOf(id)] || "var(--fa)";
+const POTX = '<path d="M20 6l12 7v14l-12 7-12-7V13zM8 13l12 7 12-7M20 20v14"/>', POTI = { kitchen: '<path d="M8 18h24v9a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM5 18h30M15 13q-2-2 0-4.500t0-3.500M24 13q-2-2 0-4.500t0-3.500"/>', personal: '<path d="M20 35V22M20 29c-5 0-8.500-2.500-9.500-7 5 0 8.500 2 9.500 7zM20 29c5 0 8.500-2.500 9.500-7-5 0-8.500 2-9.500 7z"/><path d="M20 22c-6-1.500-8.500-6-7.500-12 2.500.8 4 1.800 5 3.500 0-3.500.8-6 2.500-8.500 1.700 2.500 2.500 5 2.500 8.500 1-1.700 2.500-2.700 5-3.500 1 6-1.500 10.500-7.500 12z"/>', home: '<path d="M6 19 20 7l14 12M10 16v17h20V16M17 33v-9h6v9"/>' }, potIc = (id) => _t`<span class="pic" style="--c:${potC(id)}">${icon(POTI[id] || POTX)}</span>`;
 // لوحة تظهر ما دامت ظاهرة أو لها مبلغ أو سجل في هذا الشهر
 const pots = (k) => PROV.filter((i) => env(i) && inMonth(k, env(i)) && (i !== "home" || !env(i).archived || al(k, i) || used(k, i)));
 const potBar = (u, a, c) => _t`<span class="meter"><i style="width:${a > 0 ? Math.max(u > 0 ? 2 : 0, Math.min(100, u / a * 100)) : u > 0 ? 100 : 0}%;background:${c}"></i></span>`;
@@ -2848,16 +2873,33 @@ function potRing(k, sh, tot, sp) {
     at += v[i] / all * len;
     return s;
   }).join("");
-  return _t`<div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="${sh.map((e) => _t`${envName(e, k)} ${fmt(avail(k, e))}`).join(", ")}, reserve ${fmt(z)}"><g fill="none" stroke-width="13" transform="rotate(-90 100 100)">${a}${z ? arc(z, "#a9bdd4", 0.22) : ""}</g></svg><div><small>${l < 0 ? "Over" : "Left"}</small><b class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</b><small>of ${sar(tot)}</small></div></div>`;
+  return _t`<div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="${sh.map((e) => _t`${envName(e, k)} ${fmt(avail(k, e))}`).join(", ")}, reserve ${fmt(z)}"><g fill="none" stroke-width="13" transform="rotate(-90 100 100)">${a}${z ? arc(z, "var(--dim)", 0.3) : ""}</g></svg><div><small>${l < 0 ? "Over" : "Left"}</small><b class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</b><small>of ${sar(tot)}</small></div></div>`;
 }
+const areasOf = (e) => Object.keys(AREAS).filter((a) => envOf(a) === e), world = () => ui.w && env(ui.w) && PROV.includes(ui.w) ? ui.w : "", inW = (e) => !world() || world() === e;
+// قسم واحد بدل خيارين: كل أقسام العالم المفتوح في قائمة واحدة
+const secN = (a, c) => a !== "clothing" ? c : c === "Everyday" ? "Everyday clothes" : c === "Occasions" ? "Clothes for occasions" : c;
+const secOpts = (a0, c0) => opts(areasOf(world()).flatMap((a) => [.../* @__PURE__ */ new Set([...S.cats[a], ...a === a0 && c0 ? [c0] : []])].map((c) => [a + "|" + c, secN(a, c)])), a0 + "|" + c0);
 function potPage(id) {
-  const k = S.cur, a = avail(k, id), u = used(k, id), l = a - u, ex = expected(k, id), c = carry(k, id) + fund(k, id), h = inOrder(live(k).filter((t) => uses(t, id))).reverse(), pl = plan(k, id), n = nm(envName(id, k)), go = (t, s, at) => row(t, s, "›", at), w = fweek();
-  const cats = id !== "kitchen" ? [] : S.cats.kitchen.concat([...new Set(view(M(k)).filter((i) => i.list === "kitchen").map((i) => i.cat))].filter((x) => !S.cats.kitchen.includes(x))).map((x) => [x, plan(k, 0, "kitchen", x), lsum(tl(k, (y) => y.list === "kitchen" && y.cat === x))]).filter((x) => x[1] || x[2]);
+  const k = S.cur, a = avail(k, id), u = used(k, id), l = a - u, ex = expected(k, id), c = carry(k, id) + fund(k, id), h = inOrder(live(k).filter((t) => uses(t, id))).reverse(), go = (t, s, at) => row(t, s, "›", at), w = fweek();
   const out = (t, s, to) => parent !== window && parent.trovesGo ? go(t, s, `data-act="potout" data-f="${to}"`) : "";
-  return _t`<button class="month back" data-act="pot" data-f="">‹ <span>All boards</span></button><section class="card pot1" style="--c:${potC(id)}">${potIc(id)}<h2>${n}</h2><div class="big ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))} <span>${CUR} ${l < 0 ? "over" : "left"}</span></div>${potBar(u, a, potC(id))}<div class="stats"><div><small>Its amount</small><b class="num">${fmt(a)}</b></div><div><small>Spent</small><b class="num">${fmt(u)}</b></div><div><small>Expected by month end</small><b class="num ${ex > a ? "warn" : ""}">${fmt(ex)}</b></div></div>${c ? _t`<p class="note">Includes ${fmt(c)} carried in or taken from savings.</p>` : ""}${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="potset" data-f="${id}">Change the amount</button><button class="btn main" data-act="potrec" data-f="${id}">Record a payment</button></div>`}</section>
-    ${id === "kitchen" ? _t`<section class="card">${out("KITCHEN", "Recipes, the week and the kitchen’s care", "kitchen")}${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="kitchen"')}${go("Shopping trips", "What you bought, trip by trip", 'data-act="tab" data-t="trips"')}${go("Food", _t`${wkName(w)}: ${fmt(foodW(w).total)} of ${fmt(weekAmt(w))}`, 'data-act="tab" data-t="food"')}${go("Inventory", "What is at home", 'data-act="tab" data-t="stock"')}</section>` : id === "personal" ? _t`<section class="card">${out("AFFLORA", "What I own, and what I wish for", "afflora")}${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="personal"')}</section>` : id === "home" ? _t`<section class="card">${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="home"')}</section>` : ""}
-    <section class="card"><h3>What was spent from it</h3>${cut("pot" + id, h, 8).map((t) => row(nm(t.payee || t.desc || TYPE[t.type]), onDay(t.date) + (t.type === "refund" ? " · refund" : ""), fmt(uses(t, id)), `data-act="tx" data-id="${t.id}"`)).join("") || empty_("Nothing yet this month.")}${more("pot" + id, h.length, 8)}</section>
-    ${cats.length ? _t`<section class="card"><h3>Kitchen by section</h3><table><tr><th>Section</th><th>Planned</th><th>Spent</th><th>Difference</th></tr>${cats.map((x) => _t`<tr><td>${nm(x[0])}</td><td>${fmt(x[1])}</td><td>${fmt(x[2])}</td><td class="${x[1] < x[2] ? "warn" : ""}">${fmt(x[1] - x[2])}</td></tr>`).join("")}</table></section>` : ""}${locked() ? "" : _t`<button class="btn wide" data-act="env" data-id="${id}">More about this board</button>`}`;
+  return _t`<section class="card pot1" style="--c:${potC(id)}"><div class="big ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))} <span>${CUR} ${l < 0 ? "over" : "left"}</span></div>${potBar(u, a, potC(id))}<div class="stats"><div><small>Its amount</small><b class="num">${fmt(a)}</b></div><div><small>Spent</small><b class="num">${fmt(u)}</b></div><div><small>Expected by month end</small><b class="num ${ex > a ? "warn" : ""}">${fmt(ex)}</b></div></div>${c ? _t`<p class="note">Includes ${fmt(c)} carried in or taken from savings.</p>` : ""}${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="potset" data-f="${id}">Change the amount</button><button class="btn main" data-act="potrec" data-f="${id}">Record a payment</button></div>`}</section>
+    ${areasOf(id).length ? secList(id) : ""}
+    <section class="card">${id === "kitchen" ? out("KITCHEN", "Recipes, the week and the kitchen’s care", "kitchen") + go("Food", _t`${wkName(w)}: ${fmt(foodW(w).total)} of ${fmt(weekAmt(w))}`, 'data-act="tab" data-t="food"') : id === "personal" ? out("AFFLORA", "What I own, and what I wish for", "afflora") : id === "home" ? out("HOME", "Its rooms and its care", "home") : ""}${areasOf(id).length ? go("Shopping trips", "What you bought, trip by trip", 'data-act="tab" data-t="trips"') + go("Inventory", "What is at home", 'data-act="tab" data-t="stock"') + go("Products and prices", "Every product, and what you last paid", 'data-act="tab" data-t="cat"') : ""}${locked() ? "" : go("More about this board", "", `data-act="env" data-id="${id}"`)}</section>
+    <section class="card"><h3>What was spent from it</h3>${cut("pot" + id, h, 8).map((t) => row(nm(t.payee || t.desc || (t.lines ? t.lines.map((x) => x.name).join("، ").slice(0, 80) : TYPE[t.type])), onDay(t.date) + (t.type === "refund" ? " · refund" : ""), fmt(uses(t, id)), `data-act="tx" data-id="${t.id}"`)).join("") || empty_("Nothing yet this month.")}${more("pot" + id, h.length, 8)}</section>`;
+}
+function secList(e) {
+  const k = S.cur, m = M(), all = view(m).filter((i) => envOf(i.list) === e), f = ui.filter, p = plan(k, e), cnt = (s) => all.filter((i) => stOf(i) === s).length;
+  const it = (i) => {
+    const st = stOf(i), n = got(k, i.id);
+    return _t`<div class="item ${st === "off" ? "off" : ""}"><button class="go" data-act="item" data-id="${i.id}"><span class="n">${nm(i.name)}</span><small>${am(i.qty, i.unit)} × ${fmt(i.price)} ${CUR}</small><small>${i.rhythm === "month" ? "Once a month" : _t`${i.rhythm === "own" ? "" : rhName(i.rhythm) + ", "}${i.times} ${i.times === 1 ? "time" : "times"} a month`}${n ? _t` · bought ${n}` : ""}</small><span class="tag pr-${i.prio}">${PR[i.prio]}</span></button><div class="side"><span class="t num">${fmt(cost(i))}</span><button class="st ${st}" data-act="status" data-id="${i.id}" ${locked() ? "disabled" : ""} aria-label="${esc(i.name)}: ${ST[st]}. Change status">${ST[st]}</button></div></div>`;
+  };
+  const secs = areasOf(e).flatMap((a) => [...S.cats[a], ...new Set([...all.filter((i) => i.list === a), ...tl(k, (l) => l.list === a)].filter((i) => !S.cats[a].includes(i.cat)).map((i) => i.cat))].map((c) => [a, c]));
+  return _t`<div class="row wsec"><h2>${e === "kitchen" ? "What belongs to the kitchen" : _t`What belongs to ${nm(envName(e, k))}`}</h2><button class="st" data-act="cats" data-f="${e}">Edit</button></div>${all.length ? _t`<p class="sub" style="margin:0 4px 12px">${fmt(p)} planned of ${fmt(avail(k, e))}</p>` + chips("filter", [["all", _t`All ${all.length}`], ["need", _t`To buy ${cnt("need")}`], ["done", _t`Bought ${cnt("done")}`], ["off", _t`Not this month ${cnt("off")}`]], f) : ""}${secs.map(([a, c]) => {
+    const its = all.filter((i) => i.list === a && i.cat === c), sh = its.filter((i) => f === "all" || stOf(i) === f), got_ = tl(k, (l) => l.list === a && l.cat === c), xs = f === "all" || f === "done" ? got_.filter((l) => !inPlan(m, l.itemId)) : [], sp = lsum(got_), pl_ = plan(k, 0, a, c);
+    if (f !== "all" && !sh.length && !xs.length) return "";
+    const key = "l" + a + c, op = f !== "all" || !!ui.open[key];
+    return _t`<section class="card sec"><button class="sech" data-act="fold" data-k="${esc(key)}" aria-expanded="${!!op}"><b>${nm(secN(a, c))}</b><span class="num ${sp > pl_ && pl_ ? "warn" : ""}">${sp && pl_ ? _t`${fmt(sp)} of ${fmt(pl_)}` : sp || pl_ ? fmt(sp || pl_) : ""}</span><i>›</i></button>${op ? sh.map(it).join("") + xs.map((l) => _t`<div class="item"><div><span class="n">${nm(l.name)}</span><small>${onDay(l.date)} · Bought</small></div><div class="side"><span class="t num">${fmt(line(l.qty, l.price))}</span></div></div>`).join("") + (locked() ? "" : ONCE.includes(c) ? _t`<button class="add" data-act="buyto" data-list="${a}" data-cat="${esc(c)}">+ Record a purchase</button>` : _t`<button class="add" data-act="addto" data-list="${a}" data-cat="${esc(c)}">+ Add to ${nm(secN(a, c))}</button>`) : ""}</section>`;
+  }).join("") || empty_("Nothing here.")}`;
 }
 // مبلغ لوحة واحدة: يُؤخذ من غير المقسّم أولًا، وما زاد عنه يكبر به مجموع الشهر
 function potSheet(id) {
@@ -2908,41 +2950,30 @@ function newPot() {
   } });
 }
 const P = { over() {
-  if (ui.pot && env(ui.pot) && PROV.includes(ui.pot)) return potPage(ui.pot);
+  if (world()) return potPage(world());
   const k = S.cur, m = M(k), z = reserve(k), sh = pots(k), cin = sum(PROV, (e) => carry(k, e) + fund(k, e)), sp = sum(PROV, (e) => used(k, e)), tot = m.prov + cin;
   return _t`<section class="card pmon">${tot || sp ? _t`${potRing(k, sh, tot, sp)}<div class="stats"><div><small>The month’s budget</small><b class="num">${fmt(tot)}</b></div><div><small>Spent</small><b class="num">${fmt(sp)}</b></div><div><small>Not divided yet</small><b class="num ${z < 0 ? "warn" : ""}">${fmt(z)}</b></div></div>${z < 0 ? _t`<p class="note warn">You assigned ${sar(-z)} more than the Provisions budget.</p>` : ""}${cin ? _t`<p class="note">Includes ${fmt(cin)} carried in or taken from savings.</p>` : ""}` : _t`<p class="empty">Write the month’s budget, then give each board its share.</p>`}${locked() ? "" : _t`<button class="btn main wide" style="margin-top:14px" data-act="setb" data-g="prov">Divide the budget</button>`}</section>
     ${sh.map((e) => {
     const a = avail(k, e), u = used(k, e), l = a - u;
     return _t`<button class="card potc" data-act="pot" data-f="${e}" style="--c:${potC(e)}">${potIc(e)}<span class="pt"><span class="row"><b>${nm(envName(e, k))}</b><span class="num ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))} <small>${l < 0 ? "over" : "left"}</small></span></span>${potBar(u, a, potC(e))}<small>${fmt(u)} of ${fmt(a)}</small></span></button>`;
-  }).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="newpot">+ New board</button>`}`;
+  }).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="newpot">+ New board</button>`}<section class="card" style="margin-top:14px">${row("Weekly Review", "", "›", 'data-act="tab" data-t="week"')}${row("Monthly Archive", "", "›", 'data-act="tab" data-t="arch"')}</section>`;
 }, lists() {
-  const k = S.cur, m = M(), e = ui.list, all = view(m).filter((i) => envOf(i.list) === e), f = ui.filter, p = plan(k, e), g = avail(k, e) - p, cnt = (s) => all.filter((i) => stOf(i) === s).length;
-  const it = (i) => {
-    const st = stOf(i), n = got(k, i.id);
-    return _t`<div class="item ${st === "off" ? "off" : ""}"><button class="go" data-act="item" data-id="${i.id}"><span class="n">${nm(i.name)}</span><small>${am(i.qty, i.unit)} × ${fmt(i.price)} ${CUR}</small><small>${i.rhythm === "month" ? "Once a month" : _t`${i.rhythm === "own" ? "" : rhName(i.rhythm) + ", "}${i.times} ${i.times === 1 ? "time" : "times"} a month`}${n ? _t` · bought ${n}` : ""}</small><span class="tag pr-${i.prio}">${PR[i.prio]}</span></button><div class="side"><span class="t num">${fmt(cost(i))}</span><button class="st ${st}" data-act="status" data-id="${i.id}" ${locked() ? "disabled" : ""} aria-label="${esc(i.name)}: ${ST[st]}. Change status">${ST[st]}</button></div></div>`;
-  };
-  const secs = Object.keys(AREAS).filter((a) => envOf(a) === e).flatMap((a) => [...S.cats[a], ...new Set(all.filter((i) => i.list === a && !S.cats[a].includes(i.cat)).map((i) => i.cat))].map((c) => [a, c])), first = secs.find(([a, c]) => all.some((i) => i.list === a && i.cat === c));
-  return _t`<div class="seg" style="margin-bottom:16px">${PROV0.map((x) => _t`<button data-act="list" data-f="${x}" aria-pressed="${x === e}">${nm(envName(x, k))}</button>`).join("")}</div><section class="card"><div class="row"><span class="dim">Planned for ${mName(k, true)}</span><span class="dim">of ${fmt(avail(k, e))}</span></div><div class="big">${fmt(p)} <span>${CUR}</span></div><p class="note">${g ? _t`This list is ${delta(g, "under its budget", "over its budget")}.` : "This list matches its budget."} Spent so far: ${fmt(used(k, e))}.</p></section>
-    ${chips("filter", [["all", _t`All ${all.length}`], ["need", _t`To buy ${cnt("need")}`], ["done", _t`Bought ${cnt("done")}`], ["off", _t`Not this month ${cnt("off")}`]], f)}${secs.map(([a, c]) => {
-    const its = all.filter((i) => i.list === a && i.cat === c), sh = its.filter((i) => f === "all" || stOf(i) === f);
-    if (f !== "all" && !sh.length) return "";
-    const key = "l" + a + c, op = f !== "all" || (key in ui.open ? ui.open[key] : first && first[0] === a && first[1] === c);
-    return _t`<section class="card sec"><button class="sech" data-act="fold" data-k="${esc(key)}" aria-expanded="${!!op}"><b>${nm(c)}${a === "kitchen" || c === AREAS[a][0] ? "" : _t`<small>${AREAS[a][0]}</small>`}</b><span class="num">${fmt(plan(k, 0, a, c))} ${CUR}</span><i>›</i></button>${op ? sh.map(it).join("") + (locked() ? "" : _t`<button class="add" data-act="addto" data-list="${a}" data-cat="${esc(c)}">+ Add to ${nm(c)}</button>`) : ""}</section>`;
-  }).join("") || empty_("Nothing here.")}<button class="btn wide" data-act="cats" data-f="${e}">Edit sections</button>`;
+  ui.w = ui.list;
+  return potPage(ui.w);
 }, trips() {
-  const k = S.cur, ts = inOrder(trips(k)).reverse(), its = view(M()).filter((i) => got(k, i.id)), un = tl(k, (l) => !inPlan(M(), l.itemId)), oth = live(k).filter((t) => !t.lines && PROV.includes(t.env) && ["expense", "refund"].includes(t.type));
+  const k = S.cur, W = world(), ts = inOrder(trips(k)).filter((t) => !W || t.lines.some((l) => envOf(l.list) === W)).reverse(), its = view(M()).filter((i) => inW(envOf(i.list)) && got(k, i.id)), un = tl(k, (l) => inW(envOf(l.list)) && !inPlan(M(), l.itemId)), oth = live(k).filter((t) => !t.lines && PROV.includes(t.env) && inW(t.env) && ["expense", "refund"].includes(t.type));
   const card = (t) => {
-    const pl = t.lines.filter(listed), x = t.lines.filter((l) => !listed(l)), d = lsum(pl) - sum(pl, (l) => line(l.planQty, l.planPrice));
-    return _t`<button class="card trip" data-act="trip" data-id="${t.id}"><div class="row"><h3 style="margin:0">${nm(t.payee || "Shopping trip")}</h3><b class="num" style="font:700 21px Amiri,serif">${fmt(amt(t))} <span class="cur">${CUR}</span></b></div><div class="dim">${dName(t.date)} · ${t.lines.length} ${t.lines.length === 1 ? "product" : "products"} · ${nm(acc(t.acc).name)}</div><p class="note">${pl.length ? _t`From your list: ${!d ? "the same as planned" : d > 0 ? _t`<span class="warn">${fmt(d)} more than planned</span>` : _t`<span class="good">${fmt(-d)} less than planned</span>`}` : "Nothing from your list"}${x.length ? _t`<br>Not in the plan: ${x.map((l) => nm(l.name)).join(", ")} (${fmt(lsum(x))})` : ""}</p></button>`;
+    const ln = t.lines.filter((l) => inW(envOf(l.list))), pl = ln.filter(listed), x = ln.filter((l) => !listed(l)), d = lsum(pl) - sum(pl, (l) => line(l.planQty, l.planPrice));
+    return _t`<button class="card trip" data-act="trip" data-id="${t.id}"><div class="row"><h3 style="margin:0">${nm(t.payee || "Shopping trip")}</h3><b class="num" style="font:700 21px Amiri,serif">${fmt(lsum(ln))} <span class="cur">${CUR}</span></b></div><div class="dim">${dName(t.date)} · ${ln.length} ${ln.length === 1 ? "product" : "products"} · ${nm(acc(t.acc).name)}</div><p class="note">${pl.length ? _t`From your list: ${!d ? "the same as planned" : d > 0 ? _t`<span class="warn">${fmt(d)} more than planned</span>` : _t`<span class="good">${fmt(-d)} less than planned</span>`}` : "Nothing from your list"}${x.length ? _t`<br>Not in the plan: ${x.map((l) => nm(l.name)).join(", ")} (${fmt(lsum(x))})` : ""}</p></button>`;
   };
-  return _t`<h2>Shopping Trips</h2><p class="sub">Each trip is recorded once, and also appears in Treasury.</p>${add_("trip", "New shopping trip")}${ts.map(card).join("") || _t`<section class="card">${empty_("No trips yet this month.")}</section>`}${oth.length ? _t`<section class="card"><h3>Also in these budgets</h3>${oth.map(txRow).join("")}</section>` : ""}
+  return _t`${world() ? "" : _t`<h2>Shopping Trips</h2>`}<p class="sub">Each trip is recorded once, and also appears in Treasury.</p>${add_("trip", "New shopping trip")}${ts.map(card).join("") || _t`<section class="card">${empty_("No trips yet this month.")}</section>`}${oth.length ? _t`<section class="card"><h3>Also in these budgets</h3>${oth.map(txRow).join("")}</section>` : ""}
     ${its.length ? _t`<section class="card"><h3>Your list and what you bought</h3><table><tr><th>Product</th><th>Planned price</th><th>Paid price</th><th>Spent</th></tr>${cut("cmp", its, 8).map((i) => {
     const ls = tl(k, (l) => l.itemId === i.id), q = sum(ls, (l) => Math.round(l.qty * 1e3)), s = lsum(ls), av = q ? Math.round(s * 1e3 / q) : 0;
     return _t`<tr><td>${nm(i.name)}<div class="dim" style="font-size:13px">${qf(q / 1e3)} of ${am(i.qty * i.times, i.unit)}</div></td><td>${fmt(i.price)}</td><td class="${av > i.price ? "warn" : ""}">${fmt(av)}</td><td>${fmt(s)}</td></tr>`;
   }).join("")}</table>${more("cmp", its.length, 8)}${un.length ? _t`<p class="note">Not in the plan: ${sar(lsum(un))}</p>` : ""}</section>` : ""}`;
 }, stock() {
-  const all = S.catalog.filter((p) => !p.archived).map((p) => ({ p, s: stockOf(p.id) })), f = ui.sf, F = { need: (x) => !["ok", "none"].includes(x.s.s), fresh: (x) => x.p.inv.kind === "fresh" && x.s.s !== "none", store: (x) => x.p.inv.kind === "store" && x.s.s !== "none", none: (x) => x.s.s === "none" }, ord = ["out", "low", "re", "old", "soon", "ok", "none"], a = all.filter(F[f]).sort((x, y) => ord.indexOf(x.s.s) - ord.indexOf(y.s.s));
-  return _t`<h2>Home Inventory</h2><p class="sub">Shopping adds to it. Tap − when you use something.</p>${chips("sf", [["need", _t`Needs attention ${all.filter(F.need).length}`], ["fresh", _t`Fresh ${all.filter(F.fresh).length}`], ["store", _t`Long-lasting ${all.filter(F.store).length}`], ["none", _t`Not counted ${all.filter(F.none).length}`]], f)}<section class="card">${cut("st" + f, a, 15).map(({ p, s }) => _t`<div class="line"><button class="lt" data-act="inv" data-id="${p.id}">${nm(p.name)}<small><span class="${BUY.includes(s.s) || s.s === "old" ? "warn" : ""}">${SK[s.s]}</span>${s.last ? _t` · bought ${onDay(s.last)}` : ""}</small></button><span class="stp"><button data-act="less" data-id="${p.id}" aria-label="Use some ${esc(p.name)}" ${s.q <= 0 ? "disabled" : ""}>−</button><b class="num">${qf(s.q)}<small>${nm(p.unit)}</small></b><button data-act="plus1" data-id="${p.id}" aria-label="Add ${esc(p.name)}">+</button></span></div>`).join("") || empty_(f === "need" ? "Nothing needs attention." : "Nothing here.")}${more("st" + f, a.length, 15)}</section><p class="note">Fresh food is followed by how long it keeps. Long-lasting supplies are followed by quantity.</p>`;
+  const all = S.catalog.filter((p) => !p.archived && inW(envOf(p.list))).map((p) => ({ p, s: stockOf(p.id) })), f = ui.sf, F = { need: (x) => !["ok", "none"].includes(x.s.s), fresh: (x) => x.p.inv.kind === "fresh" && x.s.s !== "none", store: (x) => x.p.inv.kind === "store" && x.s.s !== "none", none: (x) => x.s.s === "none" }, ord = ["out", "low", "re", "old", "soon", "ok", "none"], a = all.filter(F[f]).sort((x, y) => ord.indexOf(x.s.s) - ord.indexOf(y.s.s));
+  return _t`${world() ? "" : _t`<h2>Home Inventory</h2>`}<p class="sub">Shopping adds to it. Tap − when you use something.</p>${chips("sf", [["need", _t`Needs attention ${all.filter(F.need).length}`], ["fresh", _t`Fresh ${all.filter(F.fresh).length}`], ["store", _t`Long-lasting ${all.filter(F.store).length}`], ["none", _t`Not counted ${all.filter(F.none).length}`]], f)}<section class="card">${cut("st" + f, a, 15).map(({ p, s }) => _t`<div class="line"><button class="lt" data-act="inv" data-id="${p.id}">${nm(p.name)}<small><span class="${BUY.includes(s.s) || s.s === "old" ? "warn" : ""}">${SK[s.s]}</span>${s.last ? _t` · bought ${onDay(s.last)}` : ""}</small></button><span class="stp"><button data-act="less" data-id="${p.id}" aria-label="Use some ${esc(p.name)}" ${s.q <= 0 ? "disabled" : ""}>−</button><b class="num">${qf(s.q)}<small>${nm(p.unit)}</small></b><button data-act="plus1" data-id="${p.id}" aria-label="Add ${esc(p.name)}">+</button></span></div>`).join("") || empty_(f === "need" ? "Nothing needs attention." : "Nothing here.")}${more("st" + f, a.length, 15)}</section><p class="note">Fresh food is followed by how long it keeps. Long-lasting supplies are followed by quantity.</p>`;
 }, week() {
   const k = S.cur, W = weeks(k), day = +today().slice(8);
   let n = ui.week ?? W.findIndex((w2) => day >= w2[0] && day <= w2[1]);
@@ -2959,8 +2990,9 @@ const P = { over() {
   }).join("")}${w.prices.length ? same ? _t`<p class="note">${same} ${same === 1 ? "price" : "prices"} stayed the same.</p>` : "" : empty_("Nothing bought this week has an earlier price.")}</section>
     <section class="card"><h3>A thought for next week</h3>${locked() ? _t`<p dir="auto" class="note" style="margin:0">${M().notes[n] ? nm(M().notes[n]) : "Nothing written."}</p>` : _t`<textarea id="wn" dir="auto" rows="3" maxlength="2000" placeholder="What went well? What would you change?" aria-label="A thought for next week">${esc(M().notes[n] || "")}</textarea>`}</section>`;
 }, cat() {
-  const n = (f) => S.catalog.filter((p) => f === "arch" ? p.archived : !p.archived && p.list === f).length;
-  return _t`<h2>Master Catalog</h2><p class="sub">Every product stays here, month after month. The price shown is your current price for planning.</p><button class="btn main wide" data-act="newprod" style="margin-bottom:14px">New product</button><input id="cq" type="search" dir="auto" placeholder="Search the catalog" aria-label="Search the catalog" value="${esc(ui.cq)}" style="margin-bottom:12px">${chips("cf", [...Object.entries(AREAS).map(([a, x]) => [a, _t`${x[0]} ${n(a)}`]), ["arch", _t`Archived ${n("arch")}`]], ui.cf)}<div id="crows">${catRows()}</div>`;
+  const W = world(), n = (f) => S.catalog.filter((p) => inW(envOf(p.list)) && (f === "arch" ? p.archived : !p.archived && (f === "all" || p.list === f))).length;
+  if (W ? !["all", "arch"].includes(ui.cf) : ui.cf === "all") ui.cf = W ? "all" : "kitchen";
+  return _t`${world() ? "" : _t`<h2>Master Catalog</h2>`}<p class="sub">Every product stays here, month after month. The price shown is your current price for planning.</p><button class="btn main wide" data-act="newprod" style="margin-bottom:14px">New product</button><input id="cq" type="search" dir="auto" placeholder="Search the catalog" aria-label="Search the catalog" value="${esc(ui.cq)}" style="margin-bottom:12px">${chips("cf", [...W ? [["all", _t`All ${n("all")}`]] : Object.entries(AREAS).map(([a, x]) => [a, _t`${x[0]} ${n(a)}`]), ["arch", _t`Archived ${n("arch")}`]], ui.cf)}<div id="crows">${catRows()}</div>`;
 }, arch() {
   const ks = keys(), sel = (ui.cmp || ks.slice(-3)).filter((k) => S.months[k]).sort(), mx = Math.max(1, ...ks.map((k) => sum(PROV, (e) => Math.max(0, used(k, e))))), rows = [["Planned", (k) => sum(PROV, (e) => plan(k, e))], ["Spent", (k) => sum(PROV, (e) => used(k, e)), 1], ...PROV.map((e) => [envName(e), (k) => used(k, e)]), ...S.cats.kitchen.map((c) => [c, (k) => lsum(tl(k, (l) => l.list === "kitchen" && l.cat === c))])];
   return _t`<h2>Monthly Archive</h2><p class="sub">Each month keeps its own budget, plan, prices and trips.</p><section class="card"><div class="legend">${PROV.filter((e) => ks.some((k) => used(k, e))).map((e) => _t`<span><i style="background:${potC(e)}"></i>${nm(envName(e))}</span>`).join("")}</div>${ks.slice().reverse().map((k) => _t`<div class="pair"><div class="row"><b>${mName(k)}${k === S.cur ? _t` <span class="tag">· open now</span>` : ""}</b>${sar(sum(PROV, (e) => used(k, e)))}</div><div class="bars" style="display:flex;gap:2px">${PROV.map((e) => used(k, e) > 0 ? _t`<div class="bar" style="background:${potC(e)};width:${used(k, e) / mx * 100}%"></div>` : "").join("")}</div><div class="row"><span class="dim" style="font-size:14px">${M(k).closed ? "Archived" : "In progress"}</span>${k === S.cur ? "" : _t`<button class="st" data-act="gom" data-k="${k}">Open</button>`}</div></div>`).join("")}</section>
@@ -2988,7 +3020,7 @@ function weekData(k, n) {
   return { m, a, b, planned, sp, next, prices: prices2, ask: ask2 };
 }
 function catRows() {
-  const q = ui.cq.trim().toLowerCase(), f = ui.cf, ps = S.catalog.filter((p) => q ? p.name.toLowerCase().includes(q) : f === "arch" ? p.archived : !p.archived && p.list === f), r = (p) => {
+  const q = ui.cq.trim().toLowerCase(), f = ui.cf, ps = S.catalog.filter((p) => inW(envOf(p.list)) && (q ? p.name.toLowerCase().includes(q) : f === "arch" ? p.archived : !p.archived && (f === "all" || p.list === f))), r = (p) => {
     const l = lastPaid(p.id);
     return _t`<div class="item"><button class="go" data-act="prod" data-id="${p.id}"><span class="n">${nm(p.name)}</span><small>${l ? _t`Last paid ${fmt(l.price)} on ${onDay(l.date)}` : "Not bought yet"}</small>${p.archived ? _t`<span class="tag">Archived</span>` : inPlan(M(), p.id) ? "" : _t`<span class="tag">Not in ${mName(S.cur, true)}</span>`}</button><div class="side"><span class="t num">${fmt(p.price)}</span><span class="tag">${CUR} per ${nm(p.unit)}</span></div></div>`;
   };
@@ -3004,10 +3036,11 @@ function catRows() {
 }
 const chart = (v, l, a, w) => {
   const z = [...v, ...w || []], hi = Math.max(...z), lo = Math.min(...z), pd = (hi - lo) * 0.12 || Math.abs(hi) * 0.05 || 1, mx = hi + pd, mn = lo - pd, X = (i) => 8 + i * 304 / (v.length - 1), Y = (n) => 88 - (n - mn) / (mx - mn) * 74, e = v.length - 1;
-  return _t`<svg class="ch" viewBox="0 0 320 112" role="img" aria-label="${a}"><path d="M8 90H312" stroke="#1c3a5e"/>${w ? _t`<path d="M${w.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="#a9bdd4" stroke-width="2" stroke-dasharray="4 4"/>` : ""}<path d="M${v.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="#4f97d8" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(e)}" cy="${Y(v[e])}" r="4.500" fill="#4f97d8" stroke="#10243e" stroke-width="2"/>${l.map((t, i) => t ? _t`<text x="${X(i)}" y="107" text-anchor="${i === 0 ? "start" : i === e ? "end" : "middle"}">${t}</text>` : "").join("")}</svg>`;
+  return _t`<svg class="ch" viewBox="0 0 320 112" role="img" aria-label="${a}"><path d="M8 90H312" stroke="var(--line)"/>${w ? _t`<path d="M${w.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="4 4"/>` : ""}<path d="M${v.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(e)}" cy="${Y(v[e])}" r="4.500" fill="var(--rose)" stroke="var(--card)" stroke-width="2"/>${l.map((t, i) => t ? _t`<text x="${X(i)}" y="107" text-anchor="${i === 0 ? "start" : i === e ? "end" : "middle"}">${t}</text>` : "").join("")}</svg>`;
 };
 function render(keep) {
   affl();
+  homed();
   provs();
   const y = scrollY, x = $("nav")?.scrollLeft || 0, mod = MODS[ui.mod];
   if (!mod) {
@@ -3015,9 +3048,14 @@ function render(keep) {
     if (keep) scrollTo(0, y);
     return;
   }
-  const tab = ui.tab[ui.mod];
-  app.innerHTML = _t`<div class="top"><button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>${DOTS}</div><header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>${ui.mod === "charity" ? "" : _t`<button class="month" data-act="months"><b>${mName(S.cur)}</b> ›</button>`}</header>
-  <nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>${bars()}<div id="page">${{ treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH }[ui.mod][tab]()}</div>`;
+  if (ui.mod !== "prov") ui.w = "";
+  else if (ui.tab.prov === "lists") ui.w = ui.list, ui.tab.prov = "over";
+  else if (["week", "arch"].includes(ui.tab.prov)) ui.w = "";
+  else if (ui.tab.prov === "food") ui.w = "kitchen";
+  const tab = ui.tab[ui.mod], W = ui.mod === "prov" ? world() : "", sub = W && tab !== "over" ? { food: "Food", trips: "Shopping Trips", stock: "Home Inventory", cat: "Products and prices" }[tab] : "";
+  ui.pot = W && !sub ? W : "";
+  app.innerHTML = _t`<div class="top">${ui.mod !== "prov" || !W && tab === "over" ? _t`<button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>` : sub ? _t`<button class="month back" data-act="pot" data-f="${W}">‹ ${nm(envName(W, S.cur))}</button>` : _t`<button class="month back" data-act="pot" data-f="">‹ PROVISIONS</button>`}${DOTS}</div>${W ? _t`<header class="hero w" style="--c:${potC(W)}">${icon(POTI[W] || POTX)}<h1>${sub ? _v(sub) : nm(envName(W, S.cur))}</h1>` : _t`<header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>`}${ui.mod === "charity" ? "" : _t`<button class="month" data-act="months"><b>${mName(S.cur)}</b> ›</button>`}</header>
+  ${ui.mod === "prov" ? "" : _t`<nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}${bars()}<div id="page">${{ treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH }[ui.mod][tab]()}</div>`;
   const n = $("nav");
   if (n) {
     n.scrollLeft = x;
@@ -5054,8 +5092,9 @@ function itemSheet(id) {
 function prodSheet(id, list = "kitchen", cat) {
   const k = S.cur, o = prod(id), p = o ? clone(o) : { id: uid(), list, cat: cat || S.cats[list][0] || "Other", name: "", unit: "piece", price: 0, qty: 1, times: 1, rhythm: "month", prio: "i", store: "", archived: false }, mo = mName(k, true), can = !locked(), here = o && inPlan(M(), p.id), bs = buys(p.id), av = avgPaid(p.id);
   let warned = false;
+  const one = areasOf(world()).includes(p.list), sec = () => one ? val("iS").split("|") : [val("iL"), val("iG")];
   const cats = (l) => opts([.../* @__PURE__ */ new Set([...S.cats[l], ...l === p.list ? [p.cat] : []])].map((c) => [c, c]), p.cat);
-  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list))}${fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS, p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
+  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${one ? fS("iS", "Section", secOpts(p.list, p.cat)) : fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list)) + fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS, p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
     if (e.target.id === "iL") $("#iG").innerHTML = cats(e.target.value);
   }, tx(b) {
     txSheet(b.dataset.id);
@@ -5076,7 +5115,7 @@ function prodSheet(id, list = "kitchen", cat) {
       return toast(_t`${tw.name} is already in the catalog${tw.archived ? ", archived" : ""}. Tap Save again to keep both.`);
     }
     const now = !o && can && picked("now") === "yes";
-    Object.assign(p, { name, list: val("iL"), cat: val("iG") || "Other", unit: val("iU"), store: val("iW").trim(), price: money(val("iP")) }, useVals());
+    Object.assign(p, { name, list: sec()[0], cat: sec()[1] || "Other", unit: val("iU"), store: val("iW").trim(), price: money(val("iP")) }, useVals());
     if (o) Object.assign(o, p);
     else {
       p.inv = invFor(p);
@@ -5102,7 +5141,7 @@ function addSheet(list, cat) {
 }
 function catsSheet(e) {
   const as = Object.keys(AREAS).filter((a) => envOf(a) === e);
-  open("Edit sections", as.map((a) => _t`${as.length > 1 ? _t`<h3 class="part">${AREAS[a][0]}</h3>` : ""}${S.cats[a].map((c, n) => _t`<div class="line"><div>${nm(c)}<small>${S.catalog.filter((p) => p.list === a && p.cat === c).length} products</small></div><button class="st" data-act="ren" data-a="${a}" data-n="${n}">Edit</button></div>`).join("")}<button class="add" data-act="ren" data-a="${a}">+ New section</button>`).join(""), "", { ren(b) {
+  open("Edit sections", as.map((a) => _t`${""}${S.cats[a].map((c, n) => _t`<div class="line"><div>${nm(c)}<small>${S.catalog.filter((p) => p.list === a && p.cat === c).length} products</small></div><button class="st" data-act="ren" data-a="${a}" data-n="${n}">Edit</button></div>`).join("")}`).join("") + _t`<button class="add" data-act="ren" data-a="${as[0]}">+ New section</button>`, "", { ren(b) {
     const a = b.dataset.a, n = b.dataset.n, c = n === void 0 ? "" : S.cats[a][n];
     open(c ? "Edit section" : "New section", fT("cN", "Name", c), two(c ? btn("del", "Delete") : "", btn("ok", "Save", "main")), { ok() {
       const v = val("cN").trim().slice(0, 60);
@@ -5170,10 +5209,10 @@ function tripSheet(id, first) {
   };
   const foot = _t`<div class="row"><span>Total<br><span class="dim" id="tD" style="font-size:13.5px"></span></span><b class="num" id="tS" style="font:700 26px Amiri,serif"></b></div>${ro ? "" : _t`<div class="btns">${btn("saveT", "Save trip", "main")}</div>`}`;
   const main = () => open(o ? "Shopping trip" : "New shopping trip", _t`<fieldset ${ro ? "disabled" : ""}><div class="g2">${fD("tA", "Date", t.date)}${fT("tW", "Where", t.payee, "Store")}</div>${fS("tC", "Paid from", accs(t.acc, (a) => everyday(a) || a.id === t.acc))}${bmField(t)}${ro ? "" : _t`<div class="btns" style="margin-bottom:14px"><button type="button" class="btn" data-act="pick">From catalog</button><button type="button" class="btn" data-act="free">New product</button></div>`}${t.lines.map((l, n) => _t`<div class="tl"><div class="row"><b>${nm(l.name)}</b>${ro ? "" : _t`<button type="button" class="rm" data-act="rm" data-n="${n}" aria-label="Remove ${esc(l.name)}">Remove</button>`}</div><div class="dim" style="font-size:13.5px">${listed(l) ? _t`Planned ${am(l.planQty, l.unit)} × ${fmt(l.planPrice)}` : _t`Not in the plan · ${AREAS[l.list][0]}${l.make ? " · will be saved in the catalog" : ""}`}</div><div class="g3"><label><span>Amount (${nm(l.unit)})</span><input inputmode="decimal" data-l="${n}" data-f="qty" value="${l.qty}"></label><label><span>Price for one</span><input inputmode="decimal" data-l="${n}" data-f="price" value="${raw(l.price)}"></label><b class="num" data-lt="${n}"></b></div></div>`).join("") || empty_("Add what you bought.")}</fieldset>`, foot, H);
-  const v = view(m), pool_ = [...v.filter((i) => i.status !== "off").map((i) => [i, lineOf, _t`${esc(i.cat)} · ${ST[stOf(i, k)]}`]), ...S.catalog.filter((p) => !p.archived && !v.some((i) => i.id === p.id && i.status !== "off")).map((p) => [p, extraOf, _t`${esc(p.cat)} · Not in the plan`])];
+  const own = (i) => inW(envOf(i.list)), v = view(m), pool_ = [...v.filter((i) => i.status !== "off").map((i) => [i, lineOf, _t`${esc(i.cat)} · ${ST[stOf(i, k)]}`]), ...S.catalog.filter((p) => !p.archived && !v.some((i) => i.id === p.id && i.status !== "off")).map((p) => [p, extraOf, _t`${esc(p.cat)} · Not in the plan`])];
   const picks = () => {
     const q = find.trim().toLowerCase();
-    return pool_.filter(([i]) => i.name.toLowerCase().includes(q)).map(([i, , s]) => {
+    return pool_.filter(([i]) => q ? i.name.toLowerCase().includes(q) : own(i)).map(([i, , s]) => {
       const on = t.lines.some((l) => l.itemId === i.id);
       return _t`<button class="pick" data-act="tog" data-id="${i.id}" aria-pressed="${on}"><i>${on ? "✓" : ""}</i><span>${nm(i.name)}<small>${s}</small></span><span class="num dim" style="flex:none">${am(i.qty, i.unit)}</span></button>`;
     }).join("") || empty_("No product with this name.");
@@ -5222,13 +5261,13 @@ function tripSheet(id, first) {
       $("i", b).textContent = on ? "✓" : "";
     } });
   }, free() {
-    const cs = (a) => opts(S.cats[a].map((c) => [c, c]));
-    open("New product", _t`${fT("fN", "Name", "")}<div class="g2">${fS("fL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), "kitchen"))}${fS("fG", "Section", cs("kitchen"))}${fN("fQ", "Amount", "1")}${fS("fU", "Unit", opts(UNITS.map((u) => [u, u]), "piece"))}</div>${fN("fZ", "Price for one unit", "")}<span class="fl">Keep it in the Master Catalog</span>${seg("keep", { yes: "Yes", no: "This trip only" }, "yes")}<p class="note">Kept products are copied into new months. You can archive them later.</p>`, mainB("okF", "Add to trip"), { x: main, change(e) {
+    const cs = (a) => opts(S.cats[a].map((c) => [c, c])), a1 = areasOf(world())[0], one = !!a1;
+    open("New product", _t`${fT("fN", "Name", "")}<div class="g2">${one ? fS("fS", "Section", secOpts(a1, S.cats[a1][0])) : fS("fL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), "kitchen")) + fS("fG", "Section", cs("kitchen"))}${fN("fQ", "Amount", "1")}${fS("fU", "Unit", opts(UNITS.map((u) => [u, u]), "piece"))}</div>${fN("fZ", "Price for one unit", "")}<span class="fl">Keep it in the Master Catalog</span>${seg("keep", { yes: "Yes", no: "This trip only" }, "yes")}<p class="note">Kept products are copied into new months. You can archive them later.</p>`, mainB("okF", "Add to trip"), { x: main, change(e) {
       if (e.target.id === "fL") $("#fG").innerHTML = cs(e.target.value);
     }, okF() {
-      const name = val("fN").trim(), a = val("fL");
+      const name = val("fN").trim(), [a, g] = one ? val("fS").split("|") : [val("fL"), val("fG")];
       if (!name) return ask("fN", "Give it a name");
-      t.lines.push({ itemId: null, name, list: a, env: envOf(a), cat: val("fG"), unit: val("fU"), qty: num(val("fQ")), price: money(val("fZ")), planQty: 0, planPrice: 0, ...picked("keep") === "yes" ? { make: true } : {} });
+      t.lines.push({ itemId: null, name, list: a, env: envOf(a), cat: g, unit: val("fU"), qty: num(val("fQ")), price: money(val("fZ")), planQty: 0, planPrice: 0, ...picked("keep") === "yes" ? { make: true } : {} });
       dirty = true;
       main();
     } });
@@ -5385,16 +5424,17 @@ const restart = (t) => {
 const flip = (f, v) => {
   ui[f] = v;
   render(true);
-}, goTab = (m, t) => {
+}, goTab = (m, t, w = t === "over" ? "" : ui.w) => {
   ui.pot = "";
+  ui.w = w;
   ui.mod = m;
   ui.tab[m] = t;
   render();
   scrollTo(0, 0);
 };
 const A = { pot(b) {
-  goTab("prov", "over");
-  ui.pot = b.dataset.f;
+  ui.filter = "all";
+  goTab("prov", "over", b.dataset.f);
   render();
   scrollTo(0, 0);
 }, potset: (b) => potSheet(b.dataset.f), newpot: () => newPot(), potrec(b) {
@@ -5405,12 +5445,13 @@ const A = { pot(b) {
   } catch (e) {
   }
 }, home() {
-  ui.pot = "";
+  ui.pot = ui.w = "";
   ui.mod = null;
   render();
   scrollTo(0, 0);
 }, mod(b) {
-  ui.pot = "";
+  ui.pot = ui.w = "";
+  if (b.dataset.m === "prov") ui.tab.prov = "over";
   ui.mod = b.dataset.m;
   render();
   scrollTo(0, 0);
@@ -5570,12 +5611,14 @@ const A = { pot(b) {
   goTab(b.dataset.m, b.dataset.t);
 }, item(b) {
   itemSheet(b.dataset.id);
+}, buyto(b) {
+  buySheet(b.dataset.list, b.dataset.cat);
 }, addto(b) {
   addSheet(b.dataset.list, b.dataset.cat);
 }, prod(b) {
   prodSheet(b.dataset.id);
 }, newprod() {
-  prodSheet(null, AREAS[ui.cf] ? ui.cf : "kitchen");
+  prodSheet(null, AREAS[ui.cf] ? ui.cf : areasOf(world())[0] || "kitchen");
 }, cats(b) {
   catsSheet(b.dataset.f);
 }, inv(b) {
@@ -5660,7 +5703,89 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
-window.trovesFood = { take(j) {
+const spendOk = () => S.accounts.some((a) => !a.archived && everyday(a)), quickWhy = (d) => S.sample ? "sample" : sheet ? "busy" : !spendOk() ? "acc" : begun() ? "month" : !S.months[d.slice(0, 7)] ? "none" : M(d.slice(0, 7)).closed ? "shut" : "";
+const quickAcc = () => {
+  const l = inOrder(live().filter((t) => t.type === "expense" && acc(t.acc) && !acc(t.acc).archived && everyday(acc(t.acc)))).pop();
+  return l ? l.acc : firstAcc();
+};
+function quickTx(o) {
+  const t = { id: o.id, type: "expense", date: o.d, acc: o.acc || quickAcc(), payee: o.s || "", desc: "", note: "" };
+  if (!o.list) return { ...t, env: o.env, amount: o.amount, desc: o.n || "" };
+  const p = o.n && S.catalog.find((x) => x.list === o.list && !x.archived && x.name.trim().toLowerCase() === o.n.toLowerCase()), i = p && view(M(o.d.slice(0, 7))).find((x) => x.id === p.id && x.status !== "off");
+  return { ...t, lines: [{ ...i ? lineOf(i) : p ? extraOf(p) : { itemId: null, name: o.n || o.cat, list: o.list, env: envOf(o.list), cat: o.cat, unit: "piece", planQty: 0, planPrice: 0 }, qty: 1, price: o.amount }] };
+}
+function buySheet(list, cat) {
+  const k = openMonth();
+  if (!spendOk() || begun()) return recordSheet();
+  open(cat, _t`${fT("bN", "What did you buy?", "")}${fN("bA", _t`Amount (${CUR})`, "")}${fD("bD", "Date", today(k))}${fT("bS", "Store (optional)", "")}${fS("bC", "Paid from", accs(quickAcc(), (a) => everyday(a)))}`, mainB("ok", "Save"), { ok() {
+    const n = val("bN").trim().slice(0, 120), a = money(val("bA")), d = val("bD");
+    if (!n) return ask("bN", "Give it a name");
+    if (a <= 0) return ask("bA", "Enter an amount");
+    if (!okDate(d)) return;
+    const t = quickTx({ id: uid(), n, amount: a, d, s: val("bS").trim(), acc: val("bC"), list, cat });
+    guard(t, () => {
+      S.tx.push({ ...t, at: Date.now(), hist: [] });
+      ui.open["l" + list + cat] = true;
+      shut();
+      commit("Recorded");
+    });
+  } });
+}
+// بعد الإضافة: حُفظت، أو تنتظر جوابها، أو لم يتسع التخزين
+const quickEnd = (id, put) => {
+  if (!put) return sheet ? "ask" : "none";
+  const r = save();
+  if (r !== true) {
+    S.tx = S.tx.filter((x) => x.id !== id);
+    if (S.gave) S.gave = S.gave.filter((x) => x.id !== id);
+    render(true);
+    return "full";
+  }
+  render(true);
+  return "ok";
+};
+window.trovesTone = (v, lite) => {
+  const e = document.documentElement;
+  Object.entries(v).forEach(([k, x]) => e.style.setProperty(k, x));
+  e.classList.add("in");
+  e.classList.toggle("lite", !!lite);
+};
+window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) => [a, c])), add(o) {
+  sync();
+  const w = quickWhy(o.d);
+  if (w) return w;
+  if (by(S.tx, o.id)) return "ok";
+  const t = quickTx(o);
+  let put = false;
+  guard(t, () => {
+    S.tx.push({ ...t, at: Date.now() + seq++ / 1e3, hist: [] });
+    put = true;
+    if (sheet) shut(), commit("Recorded");
+  });
+  return quickEnd(t.id, put);
+}, give(d, n) {
+  sync();
+  const e = giveWhy(d) === "before" ? S.sample ? "sample" : sheet ? "busy" : "" : quickWhy(d);
+  if (e) return { r: e };
+  let id = "";
+  giveNow(d, n, {}, (i) => {
+    id = i;
+    if (sheet) shut(), commit("Recorded. May it be accepted");
+  });
+  const r = quickEnd(id, !!id);
+  return { r, id: r === "ok" ? id : "" };
+}, gave: (d) => ({ sum: sum(gives(d), giveNet), n: gives(d).length, day: dailyOk() ? S.daily.amount : 0 }), has: (id) => !!by(live(), id), undo(id) {
+  if (sheet) return "busy";
+  const t = by(live(), id), g = by(S.gave || [], id);
+  if (t && M(mon(t))?.closed) return "shut";
+  if (t) t.void = true, note(t, "Removed");
+  else if (g) S.gave = S.gave.filter((x) => x !== g);
+  save();
+  render(true);
+  return "ok";
+}, begin() {
+  if (!sheet && begun()) closeSheet();
+}, wait: () => !!sheet, take(j) {
   let d = null;
   try {
     d = sound(j.wealth, true);
@@ -5681,12 +5806,12 @@ window.trovesFood = { take(j) {
     const f2 = foodM(k2);
     return { k: k2, bud: monthBud(k2), tot: f2.total, c: C(f2) };
   }, w = wkOf(d), k = d.slice(0, 7), f = foodM(k);
-  return { sample: !!S.sample, kit: S.months[k] ? { k, bud: avail(k, "kitchen"), tot: used(k, "kitchen"), shut: !!M(k).closed } : null, aff: S.months[k] ? { bud: avail(k, "personal"), tot: used(k, "personal"), n: envName("personal", k) } : null, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
+  return { sample: !!S.sample, kit: S.months[k] ? { k, bud: avail(k, "kitchen"), tot: used(k, "kitchen"), shut: !!M(k).closed } : null, aff: S.months[k] ? { bud: avail(k, "personal"), tot: used(k, "personal"), n: envName("personal", k) } : null, home: S.months[k] ? { bud: avail(k, "home"), tot: used(k, "home") } : null, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
 }, open(t = "food", o = {}) {
   if (sheet) return;
   if (o.k && S.months[o.k]) S.cur = o.k;
   if (o.fv && FV[o.fv]) ui.fv = o.fv;
-  if (o.kit) Object.assign(ui, { list: "kitchen", cf: "kitchen", filter: "all" });
+  if (o.kit) Object.assign(ui, { list: "kitchen", cf: "all", filter: "all", w: "kitchen" });
   goTab("prov", P[t] ? t : "food");
   if (o.pot && t === "over") A.pot({ dataset: { f: o.pot } });
   if (o.edit && !locked()) potSheet(o.pot || "kitchen");
@@ -5705,4 +5830,8 @@ window.trovesFood = { take(j) {
   return "form";
 } };
 render();
+try {
+  parent !== window && parent.trovesToneNow?.();
+} catch (e) {
+}
 </script></body></html>
