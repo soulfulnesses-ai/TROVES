@@ -3232,6 +3232,13 @@ const chart = (v, l, a, w) => {
   const z = [...v, ...w || []], hi = Math.max(...z), lo = Math.min(...z), pd = (hi - lo) * 0.12 || Math.abs(hi) * 0.05 || 1, mx = hi + pd, mn = lo - pd, X = (i) => 8 + i * 304 / (v.length - 1), Y = (n) => 88 - (n - mn) / (mx - mn) * 74, e = v.length - 1;
   return _t`<svg class="ch" viewBox="0 0 320 112" role="img" aria-label="${a}"><path d="M8 90H312" stroke="var(--line)"/>${w ? _t`<path d="M${w.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="4 4"/>` : ""}<path d="M${v.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(e)}" cy="${Y(v[e])}" r="4.500" fill="var(--rose)" stroke="var(--card)" stroke-width="2"/>${l.map((t, i) => t ? _t`<text x="${X(i)}" y="107" text-anchor="${i === 0 ? "start" : i === e ? "end" : "middle"}">${t}</text>` : "").join("")}</svg>`;
 };
+const cameFrom = () => {
+  try {
+    return parent !== window && parent.trovesFrom?.() || "";
+  } catch (e) {
+    return "";
+  }
+};
 function render(keep) {
   affl();
   homed();
@@ -3248,7 +3255,7 @@ function render(keep) {
   else if (ui.tab.prov === "food") ui.w = "kitchen";
   const tab = ui.tab[ui.mod], W = ui.mod === "prov" ? world() : "", sub = W && tab !== "over" ? { food: "Food", trips: "Shopping Trips", stock: INVN[W] || "Inventory", cat: "Products and prices" }[tab] : "";
   ui.pot = W && !sub ? W : "";
-  app.innerHTML = _t`<div class="top">${ui.mod !== "prov" || !W && tab === "over" ? _t`<button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>` : sub ? _t`<button class="month back" data-act="pot" data-f="${W}">‹ ${nm(envName(W, S.cur))}</button>` : _t`<button class="month back" data-act="pot" data-f="">‹ PROVISIONS</button>`}${DOTS}</div>${W ? _t`<header class="hero w" style="--c:${potC(W)}">${icon(POTI[W] || POTX)}<h1>${sub ? _v(sub) : nm(envName(W, S.cur))}</h1>` : _t`<header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>`}${ui.mod === "charity" ? "" : _t`<button class="month" data-act="months"><b>${mName(ui.mod === "treasury" && ["over", "tx", "budget"].includes(tab) ? TM() : S.cur)}</b> ›</button>`}</header>
+  app.innerHTML = _t`<div class="top">${ui.mod !== "prov" || !W && tab === "over" ? _t`<button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>` : sub ? _t`<button class="month back" data-act="pot" data-f="${W}">‹ ${cameFrom() ? "Budget" : nm(envName(W, S.cur))}</button>` : cameFrom() ? "<span></span>" : _t`<button class="month back" data-act="pot" data-f="">‹ PROVISIONS</button>`}${DOTS}</div>${W ? _t`<header class="hero w" style="--c:${potC(W)}">${icon(POTI[W] || POTX)}<h1>${sub ? _v(sub) : nm(envName(W, S.cur))}</h1>` : _t`<header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>`}${ui.mod === "charity" ? "" : _t`<button class="month" data-act="months"><b>${mName(ui.mod === "treasury" && ["over", "tx", "budget"].includes(tab) ? TM() : S.cur)}</b> ›</button>`}</header>
   ${ui.mod === "prov" ? "" : _t`<nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}${bars()}<div id="page">${{ treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH }[ui.mod][tab]()}</div>`;
   const n = $("nav");
   if (n) {
@@ -6079,7 +6086,7 @@ window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) =
   if (begun()) return recordSheet(), "month";
   form("expense", { id: o.id, amount: o.amount || 0, desc: o.n || "", payee: o.s || "", env: shows(o.env) ? o.env : shows("personal") ? "personal" : "" });
   return "form";
-}, busy: () => !!sheet, close: () => sheet && shut(), show(id) {
+}, redraw: () => sheet || render(true), busy: () => !!sheet, close: () => sheet && shut(), show(id) {
   if (sheet) return "busy";
   if (!by(S.tx, id)) return "none";
   goTab("treasury", "tx");
