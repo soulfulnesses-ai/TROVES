@@ -3055,8 +3055,8 @@ function budCut(k, id) {
 function amountSheet(k = TM(), id = "") {
   const ks = [k, ...[...keys().filter((x) => !M(x).closed), ...after_()].filter((x) => x !== k)].sort(), es = kept_().filter((e) => e.group === "prov" || e.group === "living" || planBox(k).alloc[e.id] || e.id === id), can = spendOk();
   const rd = () => {
-    const k2 = val("aK"), e = val("aE"), h = picked("how"), n = money(val("aA")), p = planBox(k2), was = e ? p.alloc[e] || 0 : aheadSum(p), to = h === "add" ? was + n : h === "sub" ? was - n : n, pv = PROV.includes(e), z = Math.max(0, p.prov - provIn(p)), d = to - was, prov = !e ? p.prov + d : pv ? p.prov + Math.max(0, d - z) : p.prov;
-    return { k: k2, e, h, n, was, to, d, prov, pv, all: aheadSum(p) + (!e ? d : pv ? prov - p.prov : d), typed: /\d/.test(plain(val("aA"))) };
+    const k2 = val("aK"), e = val("aE"), h = picked("how"), n = money(val("aA")), p = planBox(k2), was = e ? p.alloc[e] || 0 : aheadSum(p), to = h === "add" ? was + n : h === "sub" ? was - n : n, pv = PROV.includes(e), z = Math.max(0, p.prov - provIn(p)), d = to - was, prov = !e ? p.prov + d : pv ? p.prov + Math.max(0, d - z) : p.prov - Math.min(d, z);
+    return { k: k2, e, h, n, was, to, d, prov, pv, all: aheadSum(p) + (!e ? d : pv ? prov - p.prov : d + prov - p.prov), typed: /\d/.test(plain(val("aA"))) };
   }, calc = () => {
     const r = rd(), y = $("#aY");
     $("#aN").innerHTML = _t`<b>${fmt(Math.max(0, r.to))}</b>`;
@@ -6298,8 +6298,79 @@ window.trovesTone = (v, lite) => {
   e.classList.add("in");
   e.classList.toggle("lite", !!lite);
 };
-const one_ = (t) => t.type === "expense" && !t.meal && !t.goal && !t.liab && !t.src && !refunded(t.id) && (!t.lines || t.lines.length === 1 && t.lines[0].qty === 1);
-window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) => [a, c])), add(o) {
+// ORBIT في AFFLORA: الاشتراكات هي نفسها «الدفعات المتكررة» هنا، تُقرأ وتُعدَّل من مكانها هناك بلا نسخة ثانية
+const isSub = (r) => !r.gone && !r.archived && (r.kind === "sub" || r.env === "subs");
+const subDue = (r) => {
+  const e = M(last()).due.filter((x) => x.def === r.id && open_(x)).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  if (e) return [e.id, e.date];
+  const d = nextDate(r);
+  return d ? [`${r.id}_${d.replace(/-/g, "")}`, d] : ["", ""];
+};
+const orbit = { list() {
+  const k = dayNow().slice(0, 7), ks = [k, step(k, 1), step(k, 2)].filter((x) => !M(x)?.closed), T = (x) => {
+    const p = planBox(x), a = M(x) ? avail(x, "subs") : p.alloc.subs || 0;
+    return { k: x, n: mName(x), a, own: p.alloc.subs || 0, u: used(x, "subs"), z: Math.max(0, p.prov - provIn(p)) };
+  };
+  return { sample: !!S.sample, m: ks.map(T), l: S.recur.filter(isSub).map((r) => {
+    const p = live().filter((t) => t.def === r.id && t.type === "expense").sort((a, b) => a.date < b.date ? 1 : -1)[0];
+    return { id: r.id, n: r.name, a: r.amount, f: r.freq, d: subDue(r)[1], paid: p?.date || "" };
+  }).sort((a, b) => (a.d || "9") < (b.d || "9") ? -1 : 1) };
+}, save(o) {
+  if (S.sample) return "sample";
+  if (sheet) return "busy";
+  let r = by(S.recur, o.id);
+  const e = env("subs");
+  e.archived = false;
+  delete e.gone;
+  if (r) {
+    if (o.d !== subDue(r)[1]) r.start = o.d;
+    Object.assign(r, { name: o.n, amount: o.a, freq: o.f });
+    if (!r.start) r.start = o.d;
+  } else S.recur.push(r = { id: uid(), name: o.n, kind: "sub", amount: o.a, freq: o.f, start: o.d, env: "subs", acc: spendOk() ? quickAcc() : "", reviewed: "", archived: false });
+  redue("rec", r);
+  const s = save();
+  render(true);
+  return s === true ? "ok" : "full";
+}, drop(id, back) {
+  const r = by(S.recur, id);
+  if (!r || sheet) return "busy";
+  if (back) delete r.gone, r.archived = false;
+  else r.gone = today(openMonth()), r.archived = true;
+  redue("rec", r);
+  const s = save();
+  render(true);
+  return s === true ? "ok" : "full";
+}, pay(o) {
+  sync();
+  const x = quickWhy(o.d), r = by(S.recur, o.id);
+  if (x) return x;
+  const [src] = subDue(r);
+  const t = { id: o.tx, type: "expense", date: o.d, acc: r.acc && !acc(r.acc)?.archived && everyday(acc(r.acc)) ? r.acc : quickAcc(), env: r.env, amount: o.a, payee: r.name, desc: "", note: "", def: r.id, kind: "need", ...src ? { src } : {} };
+  let put = false;
+  guard(t, () => {
+    S.tx.push({ ...t, at: Date.now() + seq++ / 1e3, hist: [] });
+    put = true;
+    if (sheet) shut(), commit("Recorded");
+  });
+  return quickEnd(t.id, put);
+}, allot(k, n) {
+  if (S.sample) return "sample";
+  if (sheet) return "busy";
+  const m = M(k);
+  if (m?.closed) return "shut";
+  const p = m || (S.plans[k] = clone(planBox(k))), d = n - (p.alloc.subs || 0), x = Math.min(d, Math.max(0, p.prov - provIn(p))), y = plainly(() => "Set by hand");
+  p.prov -= x;
+  if (n) p.alloc.subs = n, env("subs").archived = false;
+  else delete p.alloc.subs;
+  if (m && x) logMove(k, x > 0 ? "reserve" : "free", x > 0 ? "free" : "reserve", Math.abs(x), y);
+  if (m && d) logMove(k, d > 0 ? "free" : "subs", d > 0 ? "subs" : "free", Math.abs(d), y);
+  if (!m && !aheadSum(p)) delete S.plans[k];
+  const s = save();
+  render(true);
+  return s === true ? "ok" : "full";
+} };
+const one_ = (t) => t.type === "expense" && !t.meal && !t.goal && !t.liab && !refunded(t.id) && (!t.lines || t.lines.length === 1 && t.lines[0].qty === 1);
+window.trovesFood = { orbit, secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) => [a, c])), add(o) {
   sync();
   const w = quickWhy(o.d);
   if (w) return w;
@@ -6352,7 +6423,7 @@ window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) =
   note(t, "Restored");
   save();
   render(true);
-}, spent: (e) => inOrder(keys().filter((k) => !M(k).closed).flatMap((k) => live(k).filter((t) => uses(t, e) && !M(t.date.slice(0, 7))?.closed))).reverse().map((t) => ({ id: t.id, d: t.date, a: uses(t, e), n: t.payee || t.desc || (t.lines ? t.lines.map((l) => l.name).join("، ").slice(0, 80) : ""), c: t.lines?.length === 1 ? t.lines[0].cat : "", hid: !!t.hid, one: one_(t) })), edit(id, a, n) {
+}, spent: (e) => inOrder(live().filter((t) => uses(t, e) && !M(mon(t))?.closed && !M(t.date.slice(0, 7))?.closed)).reverse().map((t) => ({ id: t.id, d: t.date, a: uses(t, e), n: t.payee || t.desc || (t.lines ? t.lines.map((l) => l.name).join("، ").slice(0, 80) : ""), c: t.lines?.length === 1 ? t.lines[0].cat : "", hid: !!t.hid, one: one_(t) })), edit(id, a, n) {
   if (sheet) return "busy";
   const t = by(live(), id);
   if (!t || !one_(t) || M(mon(t))?.closed || M(t.date.slice(0, 7))?.closed) return "held";
