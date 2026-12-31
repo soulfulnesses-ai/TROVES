@@ -97,3 +97,10 @@ ls('${COLS[legend][1]}</span>`}','${COLS[legend][1]}</span>${["weight", "heart"]
 ls('const d = L.days[k] ??= {}; id = sid(id);','const d = L.days[k] ??= {}, id0 = id; id = sid(id);')
 ls('    if (!Object.keys(d).length) delete L.days[k];\n    save();\n','    if (!Object.keys(d).length) delete L.days[k];\n    save(); window.pxLed?.(k, id0, v);\n')
 ls('  window.trovesLedger = {','  window.trovesLedger = {\n    own: (k, id) => mineV(k, id) ?? L.days[k]?.[id], drop(k, id){ const d = L.days[k]; if (!d) return; const x = sid(id); delete d[x in d ? x : id]; if (!Object.keys(d).length) delete L.days[k]; save(); },')
+
+# LIFE IN MOTION: الدفتر يقرأ منه وقت العرض، ولا يُكتب فيه شيء
+ls('  function auto(k, id){','  const auto = (k, id) => { const a = auto0(k, id); return window.lmMix ? window.lmMix(k, id, a) : a; };\n  function auto0(k, id){')
+ls('!["walk", "resist", "cycle"].some(x => auto(k, x))','!["walk", "resist", "cycle"].some(x => auto0(k, x))')
+ls('if (x !== undefined) return x; const o = val0(k, id);','if (x !== undefined) return x; const lt = r.t === "time" ? window.lmTime?.(k, id) : null; if (lt) return lt; const o = val0(k, id);')
+ls('(window.pxLedger?.(k, id))}</span>`;','(window.lmMix?.(k, id, null) || window.pxLedger?.(k, id))}</span>`;')
+ls('  window.trovesLedger = {','  window.trovesLedger = {\n    read: (k, id) => ({ v:val(k, id), m:mark(k, id), l:!!(L.days[k]?.[id]?.length || auto(k, id)?.list?.length) }), at: () => ({ day, month }),')
