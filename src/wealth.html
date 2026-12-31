@@ -1408,6 +1408,32 @@ For whom, or its intention (optional)~لمن، أو بأي نيّة (اختيا�
 Choose today or an earlier day~اختاري اليوم أو يومًا سابقًا
 Choose a day before WEALTH began~اختاري يومًا قبل بداية WEALTH
 Recorded. May it be accepted~سُجّلت، تقبّل الله منكِ
+Before anything is taken~قبل أن يُخصم شيء
+{} holds {}, and {} of it is for {}. Where does this {} come from?~في {} الآن {}، منها {} لشهر {}. من أين هذه الـ {}؟
+{}’s own money. Leave {} as it is~من مال {}، ولا يُمسّ {}
+{}’s budget~من ميزانية {}
+The money in {} is {}’s~ما في {} هو مال {}
+{}’s own money is remembered for the rest of the month. {}’s budget is asked about every time.~إن اخترتِ مال {} فلن أسألكِ ثانية هذا الشهر. أما ميزانية {} فأسألكِ عنها كل مرة.
+from {}’s own money~من مال {}
+{}’s own money~مال {}
+Take it from {}~خصمه من {}
+It wasn’t from {}~لم يكن من {}
+Not taken from the account~لم يُخصم من الحساب
+Taken from the account~خُصم من الحساب
+Paid from money not kept in the account~دُفع من مال خارج الحساب
+{}’s money is {}, and {} is left. Did {}’s payments take from it?~مال {} هو {}، والباقي {}. هل نقص بسبب مدفوعات {}؟
+Return it to {}~إرجاعه إلى {}
+These were paid in {} and taken from the account. Leave “Return” on what was {}’s own money.~دُفعت في {} وخُصمت من الحساب. اتركي «يرجع» على ما كان من مال {}.
+Return~يرجع
+Leave~يبقى
+Returns to the account~يعود إلى الحساب
+{} is archived and stays as it is. One correction is added to {}.~{} مؤرشف ويبقى كما هو. يُضاف تصحيح واحد في {}.
+They stay recorded in {}. Only the account changes.~تبقى مسجّلة في {}. الحساب وحده يتغير.
+They were from this account~كانت من هذا الحساب
+Return it~إرجاعه
+Returned~رجع المبلغ
+{}’s payments were from its own money~مدفوعات {} كانت من ماله
+Choose at least one~اختاري واحدة على الأقل
 Remove today’s~حذف صدقة اليوم
 This month is archived~هذا الشهر مؤرشف
 Ready. Tap the button when you give.~جاهزة. اضغطي الزر حين تتصدقين.
@@ -1813,6 +1839,7 @@ const splits = (t) => {
 const mon = (t) => t.bm || t.date.slice(0, 7), eday = (t) => t.bm && t.bm > t.date.slice(0, 7) ? iso(t.bm, 1) : t.date;
 const live = (k) => S.tx.filter((t) => !t.void && (!k || mon(t) === k)), inOrder = (a) => a.slice().sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.at - y.at);
 const effect = (t, id) => {
+  if (t.out) return 0; // دُفع من مال شهره الذي لم يُسجَّل في الحساب: يُحسب في مصروف الشهر ولا ينقص الحساب
   const a = amt(t);
   let n = 0;
   if (t.acc === id) n += t.type === "income" || t.type === "refund" || t.type === "adjust" || t.type === "sell" ? a : -a;
@@ -2146,7 +2173,7 @@ function worth(u) {
 }
 function worthMonth(k) {
   const b = worth(before(k)), e = worth(iso(k, dim(k))), i = invMonth(k), IN2 = (x) => x.since?.startsWith(k);
-  return { b, e, d: e.net - b.net, inc: income(k), sp: spentAll(k), gain: i.gain, early: sum(live().filter((t) => t.bm), (t) => (t.type === "income" ? amt(t) : -amt(t)) * ((t.date.startsWith(k) ? 1 : 0) - (t.bm === k ? 1 : 0))), fix: sum(live(k).filter((t) => t.type === "adjust"), amt), add: sum(S.accounts.filter(IN2), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
+  return { b, e, d: e.net - b.net, inc: income(k), sp: spentAll(k), gain: i.gain, early: sum(live().filter((t) => t.bm), (t) => (t.type === "income" ? amt(t) : -amt(t)) * ((t.date.startsWith(k) ? 1 : 0) - (t.bm === k ? 1 : 0))), own: sum(live(k).filter((t) => t.out), amt), fix: sum(live(k).filter((t) => t.type === "adjust"), amt), add: sum(S.accounts.filter(IN2), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
 }
 const net_ = (t) => t.type === "expense" ? amt(t) : t.type === "refund" ? -amt(t) : 0, root = (t) => t.refOf ? by(S.tx, t.refOf) || t : t;
 const spends = (k) => live(k).filter((t) => t.type === "expense" || t.type === "refund"), isRec = (t) => !!by(S.recur, root(t).def);
@@ -2157,7 +2184,7 @@ const ENVS = () => [["kitchen", "Kitchen", "prov"], ["personal", "Personal", "pr
 const newMonth = (prov, alloc) => ({ prov, alloc, items: [], due: [], moves: [], roll: {}, notes: {}, closed: false });
 const OFF0 = ["bills", "transport", "family", "debt", "invest"];
 function empty(k) {
-  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true, plans: {}, wish: [], gave: [] };
+  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true, plans: {}, wish: [], gave: [], own: {} };
 }
 let S = null, IM = {}, kept = true;
 function sound(d, strict) {
@@ -2398,6 +2425,7 @@ function sound(d, strict) {
     d.wish = (Array.isArray(d.wish) ? d.wish : []).filter((w, i, z) => w && typeof w === "object" && id(w.id) && mk(w.month) && z.findIndex((x) => x?.id === w.id) === i);
     if (d.daily && typeof d.daily === "object" && int(d.daily.amount) > 0 && by(d.envs, d.daily.env) && by(d.accounts, d.daily.acc)) d.daily = { env: d.daily.env, acc: d.daily.acc, amount: int(d.daily.amount) };
     else delete d.daily;
+    d.own = Object.fromEntries(Object.entries(d.own && typeof d.own === "object" && !Array.isArray(d.own) ? d.own : {}).filter(([k, v]) => mk(k) && ["out", "acc", "seen"].includes(v)));
     // صدقات قبل أن تبدأ حسابات WEALTH: تُحفظ للذكرى ولا تمس المال
     d.gave = (Array.isArray(d.gave) ? d.gave : []).filter((x) => x && typeof x === "object" && day(x.date) && int(x.amount) > 0).map((x) => ({ id: typeof x.id === "string" && x.id ? x.id.slice(0, 40) : uid(), date: x.date, amount: int(x.amount), desc: String(x.desc || "").slice(0, 120), payee: String(x.payee || "").slice(0, 120), at: Number(x.at) || 0 }));
     d.tx.forEach((t) => {
@@ -2413,6 +2441,7 @@ function sound(d, strict) {
     });
     d.tx.forEach((t) => {
       if (t.bm !== void 0 && !(mk(t.bm) && day(t.date) && t.bm > t.date.slice(0, 7) && ["expense", "income"].includes(t.type))) delete t.bm;
+      if (t.out !== void 0 && !(t.out === true && t.type === "expense")) delete t.out;
       if (t.wish !== void 0 && !id(t.wish)) delete t.wish;
     });
     if (d.audit !== void 0) {
@@ -2678,7 +2707,7 @@ function wealthHome() {
   const k = S.cur, cash = sum(S.accounts.filter((a) => !a.archived && everyday(a)), (a) => balance(a.id)), pl = M(k).prov + sum(PROV, (e) => carry(k, e) + fund(k, e)) - sum(PROV, (e) => used(k, e));
   const live_ = { treasury: _t`${sar(cash)} available`, prov: pl < 0 ? _t`<span class="warn">${fmt(-pl)} ${CUR} over in ${mName(k, true)}</span>` : _t`${sar(pl)} left in ${mName(k, true)}`, harbor: _t`${sar(saveTotal())} saved`, orchard: _t`${sar(port().all)}, by your latest values`, insights: _t`${sar(worth().net)} net worth`, charity: _t`${sar(giveSum(dayNow().slice(0, 7)))} given in ${mName(dayNow().slice(0, 7), true)}` };
   return _t`<div class="top"><button class="month" data-act="months"><b>${mName(k)}</b> ›</button>${DOTS}</div><header class="hero">${icon('<path d="M8 17V14a12 6 0 0 1 24 0v3M6 17h28v15H6zM14 9.500V32M26 9.500V32"/><path d="M20 26.500c-2.600-1.700-3.600-2.900-3.600-4.200a1.800 1.800 0 0 1 3.600-.6 1.800 1.800 0 0 1 3.600.6c0 1.300-1 2.500-3.600 4.200z" stroke="#e8a9c1"/>')}<small>WEALTH</small><h1>Every coin, gently placed</h1></header>
-  <button class="btn main wide" data-act="record" style="margin-bottom:10px">Record something</button>${charityBtn()}
+  <button class="btn main wide" data-act="record" style="margin-bottom:10px">Record something</button>${charityBtn()}${backCard()}
   ${Object.entries(MODS).map(([m, x]) => _t`<button class="card mod" data-act="mod" data-m="${m}">${icon(x.ic)}<span><b>${x.name}</b><em>${x.sub}</em><small>${live_[m]}</small></span><i aria-hidden="true">›</i></button>`).join("")}`;
 }
 function dueLine(e, k) {
@@ -2690,7 +2719,7 @@ const upcoming = (k) => M(k).due.filter(open_).sort((a, b) => a.date < b.date ? 
 function txRow(t) {
   const a = amt(t), sg = t.type === "income" || t.type === "refund" ? "+" : t.type === "expense" ? "−" : t.type === "adjust" ? a < 0 ? "−" : "+" : "", ttl = t.payee || t.desc || (t.liab ? by(S.liabs, t.liab).name : TYPE[t.type]);
   const gl = t.goal ? " · " + nm(goal(t.goal).name) : "", what = t.liab ? "Debt payment" : t.type === "transfer" ? _t`Transfer to ${nm(acc(t.to).name)}` : t.type === "expense" ? t.lines ? "Shopping trip" : t.meal ? "Outside meal" : nm(envName(t.env)) : TYPE[t.type];
-  return _t`<button class="line ${t.void ? "gone" : ""}" data-act="tx" data-id="${t.id}"><div>${nm(ttl)}<small>${onDay(t.date)} · ${what} · ${nm(acc(t.acc).name)}${gl}${t.bm ? _t` · for ${mName(t.bm, true)}` : ""}${IM[t.id] ? " · photo" : ""}</small></div><span class="num ${sg === "+" ? "good" : ""}">${sg}${fmt(Math.abs(a))}</span></button>`;
+  return _t`<button class="line ${t.void ? "gone" : ""}" data-act="tx" data-id="${t.id}"><div>${nm(ttl)}<small>${onDay(t.date)} · ${what} · ${t.out ? _t`from ${mName(mon(t), true)}’s own money` : nm(acc(t.acc).name)}${gl}${t.bm ? _t` · for ${mName(t.bm, true)}` : ""}${IM[t.id] ? " · photo" : ""}</small></div><span class="num ${sg === "+" ? "good" : ""}">${sg}${fmt(Math.abs(a))}</span></button>`;
 }
 const T = { over() {
   const k = S.cur, on = S.accounts.filter((a) => M(k).closed ? !(a.since > iso(k, 31)) : !a.archived), end = M(k).closed ? iso(k, 31) : null, cash = sum(on.filter(everyday), (a) => balance(a.id, end)), sv = sum(on.filter((a) => a.type === "savings"), (a) => balance(a.id, end)), inc = income(k), sp = spentAll(k), dp = debtPaid(k), sa = saved(k), iv = invested(k), ic = sum(on.filter((a) => a.type === "invest"), (a) => balance(a.id, end)), net = inc - sp - dp - sa - iv, nr = noRole(k), up = upcoming(k);
@@ -3398,7 +3427,7 @@ const IN = { snap() {
   WHY = [];
   const k = S.cur, ks = upTo(), m = worthMonth(k), w = worth(asOf()), pts = [worth(before(ks[0])).net, ...ks.map((x) => worth(iso(x, dim(x))).net)];
   return _t`<h2>Net Worth</h2><p class="sub">Everything you have, less everything you owe.</p><section class="card"><div class="dim">${locked() ? _t`At the end of ${mName(k, true)}` : "Now"}</div><div class="big">${fmt(w.net)} <span>${CUR}</span></div>${chart(pts, pts.map((x, i) => i === 0 ? "Start" : i === pts.length - 1 ? m3(mName(ks[i - 1], true)) : ""), _t`Net worth from ${fmt(pts[0])} to ${fmt(pts.at(-1))}`)}${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}${row("Savings", "", fmt(w.sav), jump("harbor", "over"))}${row("Investments", "Assets and investment cash", fmt(w.inv), jump("orchard", "over"))}${row("Liabilities", "", fmt(-w.debt), jump("treasury", "liab"))}</section>
-    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.net))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.early ? row("Recorded for another month", "Paid or received before its month", sign(m.early)) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Saving, investing and paying a debt move money from one place to another, so they don’t change net worth by themselves.</p></section>
+    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.net))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.early ? row("Recorded for another month", "Paid or received before its month", sign(m.early)) : ""}${m.own ? row("Paid from money not kept in the account", "", sign(m.own)) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Saving, investing and paying a debt move money from one place to another, so they don’t change net worth by themselves.</p></section>
     <section class="card"><h3>By month</h3>${ks.slice().reverse().slice(0, 24).map((x) => {
     const q = worthMonth(x);
     return row(mName(x), _t`Change ${sign(q.d)}`, fmt(q.e.net), `data-act="gom" data-k="${x}"`);
@@ -3719,6 +3748,7 @@ function mealForm(id, pre = {}) {
       warned = true;
       return toast(same ? "The same meal is already recorded. Tap Save again to keep both." : "Treasury already has this amount. Tap “Use it” to link it, or Save again for a separate meal.");
     }
+    const fin = () => {
     if (old) {
       const fl = (q) => ({ ...q, ...Object.fromEntries(Object.entries(q.meal || {}).map(([a, b]) => ["m_" + a, b])) }), w = [link ? "Marked as an outside meal" : "", diff(fl(old), fl(n), { ...FLD, payee: ["Restaurant"], desc: ["Meal"], ...link ? {} : { m_type: ["Type", (y) => MEAL[y]], m_price: ["Price", fmt], m_delivery: ["Delivery", fmt], m_discount: ["Discount", fmt], m_people: ["People", (y) => y || "none"], m_stars: ["Rating", (y) => y || "none"] } })].filter(Boolean).join("; ");
       Object.keys(old).forEach((f) => delete old[f]);
@@ -3728,6 +3758,8 @@ function mealForm(id, pre = {}) {
     shut();
     commit(old ? link ? "Linked. It’s counted once." : "Saved. The change is in its history." : "Meal saved");
     if (more_ && !sheet) mealForm(null, { payee: n.payee, date: n.date, acc: n.acc, meal: { type: x.type, people: x.people } });
+    };
+    old ? fin() : guard(n, fin);
   } });
 }
 let sheet = null, back = null;
@@ -3934,6 +3966,7 @@ function form(type, pre = {}, id) {
       warned = true;
       return toast("The same record already exists. Tap Save again to keep both.");
     }
+    const fin = () => {
     if (old) {
       const w = diff(old, n, FLD);
       if (w) {
@@ -3946,14 +3979,16 @@ function form(type, pre = {}, id) {
     if (lb) redue("liab", lb);
     shut();
     commit(old ? "Saved. The change is in its history." : { expense: "Expense saved", income: "Income saved", transfer: debt ? "Payment saved" : "Transfer saved", refund: "Refund saved" }[t.type]);
+    };
+    old ? fin() : guard(n, fin);
   } });
 }
 function txSheet(id) {
   const t = by(S.tx, id), k = t.date.slice(0, 7), can = !M(k).closed, a = amt(t), o = by(S.tx, t.refOf), rf = live().filter((x) => x.refOf === id), title = t.payee || t.desc || (t.liab ? by(S.liabs, t.liab).name : TYPE[t.type]);
   open(title, _t`<div class="big ${t.void ? "gone" : ""}">${fmt(a)} <span>${CUR}</span></div><p class="dim" style="margin:4px 0 12px">${t.void ? "Removed. Not counted anywhere." : t.liab ? "Debt payment" : TYPE[t.type]}</p>
-    ${row("Date", "", dName(t.date) + ", " + t.date.slice(0, 4))}${t.bm ? row("Counted in the budget of", "", mName(t.bm)) : ""}${row(t.type === "transfer" ? "From" : "Account", "", nm(acc(t.acc).name))}${t.to ? row("To", "", nm(acc(t.to).name)) : ""}${["expense", "refund"].includes(t.type) ? splits(t).map((s) => row(nm(envName(s.env, k)), "Budget category", fmt(s.amount))).join("") : ""}${t.asset ? row("Asset", "In Orchard", nm(asset(t.asset).name)) : ""}${t.units ? `${row("Quantity", "", uName(asset(t.asset), t.units))}${row("Price for each", "Before fees", fmt(perU(t.type === "buy" ? a - t.fee : a + t.fee, t.units)))}${row("Fees", t.type === "buy" ? "Part of what it cost" : "Taken off what you received", fmt(t.fee))}` : ""}${t.type === "sell" && !t.void ? row("Realised", "What you received, less its average cost", res_(hold(t.asset).res[id])) : ""}${t.payee && t.desc ? row("Description", "", nm(t.desc)) : ""}${t.goal ? row(saveMove(t) < 0 ? "Taken from" : "Put toward", "In Harbor", nm(goal(t.goal).name)) : ""}${t.forEnv ? row("It pays for", "Budget category", nm(envName(t.forEnv, k))) : ""}${t.kind ? row("This was a", "", KAK[t.kind]) : ""}${t.note ? row("Note", nm(t.note), "") : ""}${t.src ? row("Settles a scheduled date", "", "✓") : ""}
+    ${row("Date", "", dName(t.date) + ", " + t.date.slice(0, 4))}${t.bm ? row("Counted in the budget of", "", mName(t.bm)) : ""}${t.out ? row("Paid from", "", _t`${mName(mon(t), true)}’s own money`) : row(t.type === "transfer" ? "From" : "Account", "", nm(acc(t.acc).name))}${t.to ? row("To", "", nm(acc(t.to).name)) : ""}${["expense", "refund"].includes(t.type) ? splits(t).map((s) => row(nm(envName(s.env, k)), "Budget category", fmt(s.amount))).join("") : ""}${t.asset ? row("Asset", "In Orchard", nm(asset(t.asset).name)) : ""}${t.units ? `${row("Quantity", "", uName(asset(t.asset), t.units))}${row("Price for each", "Before fees", fmt(perU(t.type === "buy" ? a - t.fee : a + t.fee, t.units)))}${row("Fees", t.type === "buy" ? "Part of what it cost" : "Taken off what you received", fmt(t.fee))}` : ""}${t.type === "sell" && !t.void ? row("Realised", "What you received, less its average cost", res_(hold(t.asset).res[id])) : ""}${t.payee && t.desc ? row("Description", "", nm(t.desc)) : ""}${t.goal ? row(saveMove(t) < 0 ? "Taken from" : "Put toward", "In Harbor", nm(goal(t.goal).name)) : ""}${t.forEnv ? row("It pays for", "Budget category", nm(envName(t.forEnv, k))) : ""}${t.kind ? row("This was a", "", KAK[t.kind]) : ""}${t.note ? row("Note", nm(t.note), "") : ""}${t.src ? row("Settles a scheduled date", "", "✓") : ""}
     ${t.meal ? mealRows(t) : ""}${o ? row("Original expense", _t`${nm(o.payee || o.desc)} · ${onDay(o.date)}`, fmt(amt(o)), `data-act="tx" data-id="${o.id}"`) : ""}${rf.map((x) => row("Refunded", onDay(x.date), fmt(amt(x)), `data-act="tx" data-id="${x.id}"`)).join("")}
-    ${t.lines ? btn("openT", _t`See ${t.lines.length} products`, "wide") : ""}${IM[id] ? _t`<img class="ph" src="${IM[id]}" alt="Receipt photo">` : ""}<div class="btns">${t.void ? "" : _t`<button class="btn" data-act="ph">${IM[id] ? "Change photo" : "Add receipt photo"}</button>`}${IM[id] ? btn("noph", "Remove photo") : ""}${t.type === "expense" && !t.void && a > refunded(id) ? btn("ref", "Refund") : ""}</div>${t.meal && !t.void ? _t`<div class="btns">${btn("rate", t.meal.stars ? "Change rating" : "Rate this meal")}${btn("again", "Bought it again")}</div>` : can && !t.void && t.type === "expense" && !t.lines && !t.def ? btn("asMeal", "It was an outside meal", 'wide" style="margin-top:10px') : ""}<input id="pf" type="file" accept="image/*" hidden>${history(t)}${can ? "" : _t`<p class="note">${mName(k)} is archived. To change this, open the month and tap “Edit it”.</p>`}`, !can ? "" : t.void ? mainB("undo", "Restore") : two(btn("del", "Remove"), btn("edit", "Edit", "main")), { tx(b) {
+    ${t.lines ? btn("openT", _t`See ${t.lines.length} products`, "wide") : ""}${IM[id] ? _t`<img class="ph" src="${IM[id]}" alt="Receipt photo">` : ""}<div class="btns">${t.void ? "" : _t`<button class="btn" data-act="ph">${IM[id] ? "Change photo" : "Add receipt photo"}</button>`}${IM[id] ? btn("noph", "Remove photo") : ""}${t.type === "expense" && !t.void && a > refunded(id) ? btn("ref", "Refund") : ""}</div>${can && t.type === "expense" && !t.void && !t.bm && !t.goal && everyday(acc(t.acc)) ? btn("outT", t.out ? _t`Take it from ${nm(acc(t.acc).name)}` : _t`It wasn’t from ${nm(acc(t.acc).name)}`, 'wide" style="margin-top:10px') : ""}${t.meal && !t.void ? _t`<div class="btns">${btn("rate", t.meal.stars ? "Change rating" : "Rate this meal")}${btn("again", "Bought it again")}</div>` : can && !t.void && t.type === "expense" && !t.lines && !t.def ? btn("asMeal", "It was an outside meal", 'wide" style="margin-top:10px') : ""}<input id="pf" type="file" accept="image/*" hidden>${history(t)}${can ? "" : _t`<p class="note">${mName(k)} is archived. To change this, open the month and tap “Edit it”.</p>`}`, !can ? "" : t.void ? mainB("undo", "Restore") : two(btn("del", "Remove"), btn("edit", "Edit", "main")), { tx(b) {
     txSheet(b.dataset.id);
   }, openT() {
     tripSheet(id);
@@ -3963,6 +3998,11 @@ function txSheet(id) {
     mealForm(null, { payee: t.payee, desc: t.desc, acc: t.acc, meal: { ...t.meal, delivery: 0, discount: 0, stars: 0, review: "" } });
   }, asMeal() {
     mealForm(id);
+  }, outT() {
+    if (t.out) delete t.out;
+    else t.out = true;
+    note(t, t.out ? "Not taken from the account" : "Taken from the account");
+    if (commit("Saved") !== "clash") txSheet(id);
   }, edit() {
     t.lines ? tripSheet(id) : t.meal ? mealForm(id) : TRADE.includes(t.type) ? tradeForm(t.type, t.asset, id) : form(t.type, {}, id);
   }, ref() {
@@ -4443,15 +4483,15 @@ const giveWhy = (d) => {
   const k = d.slice(0, 7);
   return S.months[k] ? M(k).closed ? "shut" : "" : k > last() ? "new" : "before";
 };
-function giveNow(d, amount, x = {}) {
+function giveNow(d, amount, x = {}, done) {
   const w = giveWhy(d);
   if (w === "before") {
     const g = { id: uid(), date: d, amount, desc: x.desc || "", payee: x.payee || "", at: Date.now() + seq++ / 1e3 };
     (S.gave ||= []).push(g);
-    return g.id;
+    return done(g.id);
   }
-  if (w === "shut") return giveOpen(d), "";
-  if (w || !S.accounts.some((a) => !a.archived && a.type !== "invest")) return recordSheet(), "";
+  if (w === "shut") return giveOpen(d);
+  if (w || !S.accounts.some((a) => !a.archived && a.type !== "invest")) return recordSheet();
   let e = giveEnv();
   if (!e) {
     const o = envSame("Charity");
@@ -4462,8 +4502,10 @@ function giveNow(d, amount, x = {}) {
     e = envSame("Charity").id;
   }
   const t = { id: uid(), type: "expense", date: d, acc: x.acc || giveAcc(), env: e, amount, desc: x.desc || env(e).name, payee: x.payee || "", note: "", daily: d, at: Date.now() + seq++ / 1e3, hist: [] };
-  S.tx.push(t);
-  return t.id;
+  guard(t, () => {
+    S.tx.push(t);
+    done(t.id);
+  });
 }
 function giveOpen(d) {
   const k = d.slice(0, 7);
@@ -4473,6 +4515,78 @@ function giveOpen(d) {
     A.reopen();
   } });
 }
+// مال الشهر القادم لا يُمسّ قبل سؤالها: قبل أول مصروف يقتطع منه يظهر سؤال واحد، وجوابها يُحفظ لشهره
+const cashNow = () => sum(S.accounts.filter((a) => !a.archived && everyday(a)), (a) => balance(a.id)), heldFor = (n) => {
+  const p = M(n) || planOf(n);
+  return Math.max(0, Math.max(p ? aheadSum(p) : 0, income(n)) - spentAll(n));
+}, ownSet = (k, v) => S.own = { ...S.own, [k]: v };
+function guard(t, go) {
+  const k = mon(t), n = k === last() ? step(k, 1) : last(), a = acc(t.acc), td = dayNow();
+  if (t.type !== "expense" || t.bm || t.goal || !a || !everyday(a) || k > last()) return go();
+  const near = k < last() || td.slice(0, 7) > k || +td.slice(8) >= 25, held = heldFor(n), cash = cashNow(), was = S.own?.[k];
+  if (!near || !held || cash <= 0 || cash - amt(t) >= held || was === "acc") return go();
+  if (was === "out") {
+    t.out = true;
+    return go();
+  }
+  const mk_ = mName(k, true), mn = mName(n, true);
+  open("Before anything is taken", _t`<p style="margin-top:0">${nm(a.name)} holds ${sar(cash)}, and ${sar(held)} of it is for ${mn}. Where does this ${sar(amt(t))} come from?</p>${btn("own", _t`${mk_}’s own money. Leave ${mn} as it is`, "main wide")}${t.meal ? "" : btn("next", _t`${mn}’s budget`, 'wide" style="margin-top:10px')}${btn("acc", _t`The money in ${nm(a.name)} is ${mk_}’s`, 'wide" style="margin-top:10px')}<p class="note">${mk_}’s own money is remembered for the rest of the month. ${mn}’s budget is asked about every time.</p>`, "", { own() {
+    ownSet(k, "out");
+    t.out = true;
+    shut();
+    go();
+  }, next() {
+    t.bm = n;
+    shut();
+    go();
+  }, acc() {
+    ownSet(k, "acc");
+    shut();
+    go();
+  } });
+}
+// ما دُفع قبل هذا السؤال ونقص من مال الشهر القادم: يعود بلمسة، وبموافقتها
+const backOf = () => {
+  const l = last(), td = dayNow(), prev_ = step(l, -1), k = !M(l).closed && +td.slice(8) <= 10 && td.slice(0, 7) === l && M(prev_) ? prev_ : l, n = step(k, 1);
+  if (S.own?.[k] || k === l && (M(l).closed || !(td.slice(0, 7) > k || +td.slice(8) >= 25))) return null;
+  const a = live(k).filter((t) => t.type === "expense" && !t.out && !t.bm && !t.goal && everyday(acc(t.acc)) && !refunded(t.id)), held = heldFor(n), cash = cashNow();
+  return a.length && held && cash > 0 && cash < held ? { k, n, a, held, cash } : null;
+};
+const backCard = () => {
+  const b = backOf();
+  return b ? _t`<button class="banner" data-act="back"><span>${mName(b.n, true)}’s money is ${sar(b.held)}, and ${sar(b.cash)} is left. Did ${mName(b.k, true)}’s payments take from it?</span><i>›</i></button>` : "";
+};
+function backSheet() {
+  const b = backOf();
+  if (!b) return;
+  const off = {}, mk_ = mName(b.k, true), mn = mName(b.n, true), pick_ = () => b.a.filter((t) => !off[t.id]), calc = () => $("#bT").innerHTML = fmt(sum(pick_(), amt));
+  open(_t`Return it to ${mn}`, _t`<p style="margin-top:0">These were paid in ${mk_} and taken from the account. Leave “Return” on what was ${mk_}’s own money.</p>${inOrder(b.a).reverse().map((t) => _t`<div class="line"><div>${nm(t.payee || t.desc || TYPE[t.type])}<small>${onDay(t.date)} · ${fmt(amt(t))}</small></div><button class="st need" data-act="tg" data-id="${t.id}" aria-pressed="true">Return</button></div>`).join("")}<div class="row" style="margin-top:12px"><span>Returns to the account</span><b class="num" id="bT"></b></div>${M(b.k).closed ? _t`<p class="note">${mk_} is archived and stays as it is. One correction is added to ${mn}.</p>` : _t`<p class="note">They stay recorded in ${mk_}. Only the account changes.</p>`}`, two(btn("no", "They were from this account"), btn("ok", "Return it", "main")), { ready: calc, tg(x) {
+    const i = x.dataset.id;
+    off[i] = !off[i];
+    x.setAttribute("aria-pressed", !off[i]);
+    x.classList.toggle("need", !off[i]);
+    x.textContent = _v(off[i] ? "Leave" : "Return");
+    calc();
+  }, no() {
+    ownSet(b.k, "seen");
+    shut();
+    commit("Saved");
+  }, ok() {
+    const a = pick_();
+    if (!a.length) return toast("Choose at least one");
+    if (M(b.k).closed) {
+      const by_ = {};
+      a.forEach((t) => by_[t.acc] = (by_[t.acc] || 0) + amt(t));
+      for (const [i, x] of Object.entries(by_)) S.tx.push({ id: uid(), at: Date.now() + seq++ / 1e3, type: "adjust", date: today(last()), amount: x, acc: i, desc: plainly(() => _t`${mName(b.k, true)}’s payments were from its own money`), payee: "", note: "", hist: [] });
+    } else a.forEach((t) => {
+      t.out = true;
+      note(t, "Not taken from the account");
+    });
+    ownSet(b.k, "out");
+    shut();
+    commit("Returned");
+  } });
+}
 const charityBtn = () => {
   const n = sum(gives(dayNow()), giveNet);
   return _t`<button class="btn wide" data-act="daily" style="margin-bottom:18px">${n ? _t`Today’s charity ✓ ${fmt(n)}` : dailyOk() ? _t`Today’s charity · ${fmt(S.daily.amount)}` : "Today’s charity"}</button>`;
@@ -4480,8 +4594,10 @@ const charityBtn = () => {
 function dailyTap() {
   if (!S.accounts.some((a) => !a.archived && everyday(a)) || begun()) return recordSheet();
   if (!dailyOk()) return dailySheet();
-  const id = giveNow(dayNow(), S.daily.amount);
-  if (id) ui.gl = id, commit("Today’s charity is recorded");
+  giveNow(dayNow(), S.daily.amount, {}, (id) => {
+    ui.gl = id;
+    commit("Today’s charity is recorded");
+  });
 }
 function dailySheet() {
   const c = dailyOk() ? S.daily : null, es = kept_().filter((e) => ["prov", "living"].includes(e.group)), had = env(giveEnv());
@@ -4545,15 +4661,15 @@ function giveForm(d, id) {
     if (o) {
       if (giveWhy(n) !== "before") return ask("gD", "Choose a day before WEALTH began");
       Object.assign(o, { amount: a, date: n, desc: x.desc, payee: x.payee });
-    } else {
-      const i = giveNow(n, a, x);
-      if (!i) return;
-      ui.gl = i;
     }
-    ui.gd = n;
-    ui.gk = "";
-    shut();
-    commit("Saved");
+    const fin = (i) => {
+      ui.gl = i || "";
+      ui.gd = n;
+      ui.gk = "";
+      shut();
+      commit("Saved");
+    };
+    o ? fin() : giveNow(n, a, x, fin);
   } });
 }
 function wishForm(k, id, ev) {
@@ -5018,6 +5134,7 @@ function tripSheet(id, first) {
     if (o && refunded(o.id) > lsum(t.lines)) return toast(_t`${fmt(refunded(o.id))} of this was refunded. The total can’t be lower.`);
     if (t.bm && t.bm <= t.date.slice(0, 7)) delete t.bm;
     t.payee = t.payee.trim();
+    const fin = () => {
     t.lines.filter((l) => l.make).forEach((l) => {
       delete l.make;
       let p = S.catalog.find((x) => x.list === l.list && x.name.trim().toLowerCase() === l.name.toLowerCase());
@@ -5040,6 +5157,8 @@ function tripSheet(id, first) {
     } else S.tx.push({ ...t, at: Date.now(), hist: [] });
     shut();
     commit(o ? "Trip updated everywhere" : "Trip saved. Budget, account and inventory are updated.");
+    };
+    o ? fin() : guard(t, fin);
   } };
   main();
 }
@@ -5178,7 +5297,7 @@ const A = { home() {
 }, tab(b) {
   ui.tab[ui.mod] = b.dataset.t;
   render();
-}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: () => aheadSheet(), daily: dailyTap, gset: dailySheet, gday(b) {
+}, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: () => aheadSheet(), daily: dailyTap, back: backSheet, gset: dailySheet, gday(b) {
   ui.gd = b.dataset.d;
   ui.gk = ui.gl = "";
   render(true);
@@ -5188,10 +5307,10 @@ const A = { home() {
   ui.gk = k === giveDay().slice(0, 7) ? "" : k;
   render(true);
 }, gadd(b) {
-  const i = giveNow(b.dataset.d, +b.dataset.n);
-  if (!i) return;
-  ui.gl = i;
-  commit("Recorded. May it be accepted");
+  giveNow(b.dataset.d, +b.dataset.n, {}, (i) => {
+    ui.gl = i;
+    commit("Recorded. May it be accepted");
+  });
 }, gundo() {
   const t = by(S.tx, ui.gl), m = by(S.gave || [], ui.gl);
   if (t && !M(t.date.slice(0, 7)).closed) {
