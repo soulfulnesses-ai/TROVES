@@ -5568,6 +5568,19 @@ window.trovesFood = { take(j) {
   if (o.kit) Object.assign(ui, { list: "kitchen", cf: "kitchen", filter: "all" });
   goTab("prov", P[t] ? t : "food");
   if (o.edit && !locked()) setBudget(true);
+}, buy(o) {
+  if (sheet) return "busy";
+  if (S.sample) return "sample";
+  goTab("treasury", "tx");
+  if (begun()) return recordSheet(), "month";
+  form("expense", { id: o.id, amount: o.amount || 0, desc: o.n || "", payee: o.s || "", env: shows(o.env) ? o.env : shows("personal") ? "personal" : "" });
+  return "form";
+}, busy: () => !!sheet, close: () => sheet && shut(), show(id) {
+  if (sheet) return "busy";
+  if (!by(S.tx, id)) return "none";
+  goTab("treasury", "tx");
+  txSheet(id);
+  return "form";
 } };
 render();
 </script></body></html>
