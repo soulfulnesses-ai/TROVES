@@ -45,7 +45,7 @@ h2{font:700 21px/1.3 Amiri,serif;margin:0}h3{font:700 18px/1.3 Amiri,serif;margi
 .tag{font-size:12.5px;color:var(--dim)}.tag.pr-e{color:var(--rose)}.tag.low{color:var(--warn)}
 .add{display:block;width:100%;border-top:1px dashed var(--line);padding:0 16px;min-height:48px;color:var(--rose);font-size:14.5px}
 .line{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px}.line:first-of-type{border-top:0}.line>div{flex:1;min-width:0;overflow-wrap:anywhere}.line small{display:block;color:var(--dim);font-size:13.5px}
-.trip{display:block;width:100%}.empty{color:var(--dim);text-align:center;padding:14px 6px;margin:0}
+.trip{display:block;width:100%}.ring{position:relative;width:min(100%,250px);margin:4px auto 6px}.ring svg{display:block;width:100%}.ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font:700 42px/1.1 Amiri,serif;font-variant-numeric:lining-nums}.ring small{font-size:14px;color:var(--dim)}.pic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,transparent)}.pic svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.potc{display:flex;width:100%;align-items:center;gap:14px;text-align:start}.pt{flex:1;min-width:0;display:block}.pt b{font:700 19px/1.3 Amiri,serif;overflow-wrap:anywhere}.pt .num{font-size:17px;font-weight:500}.pt small{color:var(--dim);font-size:13.500px;font-weight:400}.pot1{text-align:center}.pot1 .pic{margin:0 auto 6px;width:58px;height:58px}.pot1 h2{margin-bottom:8px}.pot1 .stats{text-align:center}.empty{color:var(--dim);text-align:center;padding:14px 6px;margin:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden}.seg button{flex:1;min-height:44px;text-align:center;font-size:14px;color:var(--dim)}.seg button+button{border-inline-start:1px solid var(--line)}.seg button[aria-pressed=true]{background:#1f4370;color:var(--ink);font-weight:500}.seg.s{border-radius:12px}.seg.s button{min-height:40px;padding:0 10px;font-size:13.5px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:400;color:var(--dim);font-size:13px;text-align:end;padding:4px 0 8px}th:first-child,td:first-child{text-align:start}td{padding:9px 0;border-top:1px solid var(--line);text-align:end;font-variant-numeric:tabular-nums}td+td,th+th{padding-inline-start:8px}tr.sum td{font-weight:700}
 .scrim{position:fixed;inset:0;background:rgba(3,10,20,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -1717,6 +1717,37 @@ Deleting {}, which opened with {}.~حذف {}، وكان رصيده الافتت�
 {} archived again, no total changed~أُعيدت أرشفة {}، ولم يتغير أي مجموع
 {} archived again~أُعيدت أرشفة {}
 {} archived again. {}~أُعيدت أرشفة {}. {}
+AFFLORA~AFFLORA
+All boards~كل اللوحات
+Its amount~مبلغها
+Its amount in {} ({})~مبلغها في {} ({})
+Its amount in {} ({}), if you like~مبلغها في {} ({})، إن أحببتِ
+Change the amount~تعديل المبلغ
+Record a payment~تسجيل مصروف
+Recipes, the week and the kitchen’s care~الوصفات والأسبوع والعناية بالمطبخ
+Shopping list~قائمة المشتريات
+What you bought, trip by trip~ما اشتريتِه، رحلة بعد رحلة
+What is at home~ما هو موجود في البيت
+What I own, and what I wish for~ما أملكه، وما أتمناه
+What was spent from it~ما صُرف منها
+More about this board~المزيد عن هذه اللوحة
+The month’s budget~ميزانية الشهر
+Not divided yet~لم يُقسّم بعد
+Set by hand~حُدد يدويًا
+New board~لوحة جديدة
++ New board~+ لوحة جديدة
+Gifts, study, travel~هدايا، دراسة، سفر
+This board already exists~هذه اللوحة موجودة
+This name is already a category in the monthly budget. Choose another.~هذا الاسم فئة موجودة في الميزانية الشهرية. اختاري اسمًا آخر.
+Write the month’s budget, then give each board its share.~اكتبي ميزانية الشهر، ثم أعطي كل لوحة نصيبها.
+Divide the budget~تقسيم الميزانية
+The budget of {} ({})~ميزانية {} ({})
+Your boards need {} more than the month’s budget~لوحاتكِ تحتاج {} زيادة على ميزانية الشهر
+left~متبقية
+over~زيادة
+{} planned~المخطط {}
+Shopping trips~رحلات التسوق
+{}: {} of {}~{}: {} من {}
 Products before~المنتجات من قبل
 `;
 // صيغ محفوظة بالإنجليزية في السجل: تُترجم عند العرض وحده
@@ -1774,7 +1805,7 @@ const fmt = (n) => {
 };
 const raw = (n) => n ? String(n / 100) : "", sar = (n) => _t`<span class="num">${fmt(n)} <span class="cur">${CUR}</span></span>`, qf = (n) => String(Math.round(n * 1e3) / 1e3);
 const AREAS = { kitchen: ["Kitchen", "kitchen"], personal: ["Personal Care", "personal"], beauty: ["Beauty", "personal"], clothing: ["Clothing", "personal"], household: ["Household Supplies", "home"], cleaning: ["Cleaning", "home"], other: ["Other Needs", "home"] };
-const PROV = ["kitchen", "personal", "home"], envOf = (a) => AREAS[a][1];
+const PROV = ["kitchen", "personal", "home"], PROV0 = PROV.slice(), provs = () => PROV.splice(0, PROV.length, ...PROV0, ...S.envs.filter((e) => e.group === "prov" && !PROV0.includes(e.id)).map((e) => e.id)), envOf = (a) => AREAS[a][1];
 const GROUPS = { prov: "Provisions", living: "Living", debt: "Debt payments", save: "Savings", invest: "Investing" };
 const RH = [["twice", "Twice a week", 8], ["weekly", "Weekly", 4], ["two", "Every 2 weeks", 2], ["month", "Once a month", 1], ["own", "My own count", null]];
 const PR = { e: "Essential", i: "Important", n: "Nice to have" }, ST = { need: "To buy", done: "Bought", off: "Not this month" };
@@ -2180,11 +2211,11 @@ const spends = (k) => live(k).filter((t) => t.type === "expense" || t.type === "
 const outside = (k) => sum(tl(k, (l) => !listed(l)), (l) => line(l.qty, l.price)), spentTo = (k, e, day) => sum(live(k).filter((t) => t.date <= iso(k, Math.min(day, dim(k)))), (t) => useX(t, e));
 const spendEnvs = (k) => S.envs.filter((e) => ["prov", "living"].includes(e.group)).map((e) => [e, used(k, e.id)]);
 const CATS = { kitchen: ["Vegetables", "Fruits", "Meat & Poultry", "Fish & Seafood", "Dairy & Eggs", "Pantry", "Spices & Condiments", "Drinks"], personal: ["Skin & Body", "Hygiene", "Health"], beauty: ["Hair", "Makeup & Fragrance"], clothing: ["Everyday", "Occasions"], household: ["Paper & Bags", "Home Basics"], cleaning: ["Laundry", "Surfaces"], other: ["Other"] };
-const ENVS = () => [["kitchen", "Kitchen", "prov"], ["personal", "Personal", "prov"], ["home", "Home & other", "prov"], ["bills", "Housing & bills", "living"], ["subs", "Subscriptions", "living"], ["transport", "Transport", "living", true], ["family", "Family & gifts", "living"], ["debt", "Debt payments", "debt"], ["save", "Savings", "save"]].map(([id, name, group, roll]) => ({ id, name, group, roll: !!roll, archived: false }));
+const ENVS = () => [["kitchen", "Kitchen", "prov"], ["personal", "AFFLORA", "prov"], ["home", "Home & other", "prov"], ["bills", "Housing & bills", "living"], ["subs", "Subscriptions", "living"], ["transport", "Transport", "living", true], ["family", "Family & gifts", "living"], ["debt", "Debt payments", "debt"], ["save", "Savings", "save"]].map(([id, name, group, roll]) => ({ id, name, group, roll: !!roll, archived: false }));
 const newMonth = (prov, alloc) => ({ prov, alloc, items: [], due: [], moves: [], roll: {}, notes: {}, closed: false });
 const OFF0 = ["bills", "transport", "family", "debt", "invest"];
 function empty(k) {
-  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true, plans: {}, wish: [], gave: [], own: {} };
+  return { v: 3, cur: k, sample: false, cats: clone(CATS), envs: [...ENVS(), { id: "invest", name: "Investing", group: "invest", roll: false, archived: false }].map((e) => ({ ...e, archived: OFF0.includes(e.id) })), accounts: [], sources: [], recur: [], liabs: [], catalog: [], stock: [], tx: [], goals: [], marks: [], assets: [], vals: [], food: FOOD0(), months: { [k]: newMonth(0, {}) }, slim: true, affl: true, plans: {}, wish: [], gave: [], own: {} };
 }
 let S = null, IM = {}, kept = true;
 function sound(d, strict) {
@@ -2687,12 +2718,21 @@ function slim() {
   for (const i of OFF0) if (env(i) && !envBusy(i)) env(i).archived = true;
   S.slim = true;
 }
-if (S) slim();
+// فئة «الشخصي» هي لوحة AFFLORA: اسمها الافتراضي يصير AFFLORA مرة واحدة، والأشهر المؤرشفة تبقى باسمها
+function affl() {
+  if (S.affl) return;
+  const e = env("personal");
+  if (["Personal", "الشخصي"].includes(e.name) && !S.envs.some((x) => x.name.trim().toUpperCase() === "AFFLORA")) e.name = "AFFLORA";
+  if (!e.gone) e.archived = false;
+  S.affl = true;
+}
+if (S) slim(), affl();
 {
   const n = isoOf(/* @__PURE__ */ new Date()).slice(0, 7);
   if (!S) S = empty(n);
   else if (S.cur < n && ((f) => f(S) === f(sound(clone(empty(S.cur)))))((o) => JSON.stringify(Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1)))) S = empty(n);
 }
+provs();
 save();
 const MODS = { treasury: { name: "TREASURY", sub: "Income, accounts and the month’s budget", say: "Everything in its place", tabs: [["over", "Overview"], ["tx", "Transactions"], ["budget", "Budget"], ["year", "Year plan"], ["acc", "Accounts"], ["inc", "Income"], ["rec", "Recurring"], ["liab", "Liabilities"]], ic: '<path d="M6 16 20 8l14 8M8 16h24M10 19v10M16.700 19v10M23.300 19v10M30 19v10M6 32h28"/>' }, prov: { name: "PROVISIONS", sub: "Home needs and shopping", say: "Enough, gently kept", tabs: [["over", "Overview"], ["food", "Food"], ["lists", "Lists"], ["trips", "Trips"], ["stock", "Inventory"], ["week", "Review"], ["cat", "Catalog"], ["arch", "Archive"]], ic: '<path d="M5 18h30l-3.500 15h-23zM11 18c0-6 4-10 9-10s9 4 9 10M14 22.500v6.500M26 22.500v6.500"/>' }, harbor: { name: "HARBOR", sub: "Savings and goals", say: "Safe until it’s needed", tabs: [["over", "Overview"], ["goals", "Goals"], ["sink", "Sinking funds"], ["em", "Emergency"], ["hist", "History"]], ic: '<path d="M20 9v23M14 15h12M8 23c0 6 5 9 12 9s12-3 12-9M8 23l-2.500 3M8 23l3 2.500M32 23l2.500 3M32 23l-3 2.500"/><circle cx="20" cy="7" r="2"/>' }, orchard: { name: "ORCHARD", sub: "Assets and investments", say: "Planted today, gathered later", tabs: [["over", "Overview"], ["assets", "Assets"], ["act", "Activity"], ["perf", "Performance"]], ic: '<path d="M20 34V20M20 27l-5-4M20 24l5-4"/><path d="M20 6c6 0 11 4 11 9s-4 8-11 8-11-3-11-8 5-9 11-9z"/>' }, insights: { name: "INSIGHTS", sub: "The whole picture, explained", say: "What the records say", tabs: [["snap", "Snapshot"], ["spend", "Spending"], ["inc", "Income"], ["save", "Savings"], ["net", "Net worth"], ["see", "Noticed"]], ic: '<path d="M7 32h26M10 28v-6M17 28V16M24 28v-9M31 28V10"/>' }, charity: { name: "CHARITY", sub: "What you give, day by day", say: "Given quietly, kept gently", tabs: [["days", "Days"], ["yr", "Year by year"], ["next", "Intentions"]], ic: '<path d="M6 25c3-2.500 6-2.500 9 0l4 2.500h5c2 0 2 3 0 3h-7M24 28.500l7-4c2-1.200 4 1 2.300 2.800L25 34H12l-6-2.500"/><circle cx="21" cy="13" r="5.500"/><path d="M18.500 12c.3-1.300 1.200-2 2.500-2.200"/>' } };
 const ui = { mod: null, tab: { treasury: "over", prov: "over", harbor: "over", orchard: "over", insights: "snap", charity: "days" }, open: {}, list: "kitchen", filter: "all", week: null, cf: "kitchen", cq: "", fv: "week", fw: null, sf: "need", tf: "all", tq: "", tn: 30, cmp: null, all: {} };
@@ -2793,19 +2833,88 @@ function txRows() {
   const q = ui.tq.trim().toLowerCase(), f = ui.tf, a = inOrder(S.tx.filter((t) => (mon(t) === S.cur || t.date.startsWith(S.cur)) && !!t.void === (f === "void") && (["all", "void"].includes(f) || t.type === f || f === "invest" && (TRADE.includes(t.type) || invMove(t))) && (!q || [t.payee, t.desc, t.note, t.env && envName(t.env), ...(t.lines || []).map((l) => l.name)].join(" ").toLowerCase().includes(q)))).reverse();
   return _t`<section class="card">${cut("tx", a, 25).map(txRow).join("") || empty_(q ? "Nothing matches." : f === "void" ? "Nothing removed." : "Nothing here yet.")}${more("tx", a.length, 25)}</section>`;
 }
+const POTC = ["#4f97d8", "#d4709a", "#b98a1f", "#8b78dd", "#2fa57f", "#c9693f"], potC = (id) => POTC[PROV.indexOf(id)] || "#7f9aba";
+const POTI = { kitchen: '<path d="M8 18h24v9a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM5 18h30M15 13q-2-2 0-4.500t0-3.500M24 13q-2-2 0-4.500t0-3.500"/>', personal: '<path d="M20 35V22M20 29c-5 0-8.500-2.500-9.500-7 5 0 8.500 2 9.500 7zM20 29c5 0 8.500-2.500 9.500-7-5 0-8.500 2-9.500 7z"/><path d="M20 22c-6-1.500-8.500-6-7.500-12 2.500.8 4 1.800 5 3.500 0-3.500.8-6 2.500-8.500 1.700 2.500 2.500 5 2.500 8.500 1-1.700 2.500-2.700 5-3.500 1 6-1.500 10.500-7.500 12z"/>', home: '<path d="M6 19 20 7l14 12M10 16v17h20V16M17 33v-9h6v9"/>' }, potIc = (id) => _t`<span class="pic" style="--c:${potC(id)}">${icon(POTI[id] || '<path d="M20 6l12 7v14l-12 7-12-7V13zM8 13l12 7 12-7M20 20v14"/>')}</span>`;
+// لوحة تظهر ما دامت ظاهرة أو لها مبلغ أو سجل في هذا الشهر
+const pots = (k) => PROV.filter((i) => env(i) && inMonth(k, env(i)) && (i !== "home" || !env(i).archived || al(k, i) || used(k, i)));
+const potBar = (u, a, c) => _t`<span class="meter"><i style="width:${a > 0 ? Math.max(u > 0 ? 2 : 0, Math.min(100, u / a * 100)) : u > 0 ? 100 : 0}%;background:${c}"></i></span>`;
+function potRing(k, sh, tot, sp) {
+  const z = Math.max(0, reserve(k)), v = sh.map((e) => Math.max(0, avail(k, e))), all = Math.max(1, sum(v) + z), len = 2 * Math.PI * 82, g = v.filter(Boolean).length + (z ? 1 : 0) > 1 ? 3 : 0, l = tot - sp;
+  let at = 0;
+  const arc = (n, c, o, f = 1) => _t`<circle cx="100" cy="100" r="82" stroke="${c}" stroke-opacity="${o}" stroke-dasharray="${Math.max(0.01, (n / all * len - g) * f)} ${len}" stroke-dashoffset="${-at}"/>`;
+  const a = sh.map((e, i) => {
+    if (!v[i]) return "";
+    const u = Math.max(0, Math.min(1, used(k, e) / v[i])), s = arc(v[i], potC(e), 0.32) + (u ? arc(v[i], potC(e), 1, u) : "");
+    at += v[i] / all * len;
+    return s;
+  }).join("");
+  return _t`<div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="${sh.map((e) => _t`${envName(e, k)} ${fmt(avail(k, e))}`).join(", ")}, reserve ${fmt(z)}"><g fill="none" stroke-width="13" transform="rotate(-90 100 100)">${a}${z ? arc(z, "#a9bdd4", 0.22) : ""}</g></svg><div><small>${l < 0 ? "Over" : "Left"}</small><b class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</b><small>of ${sar(tot)}</small></div></div>`;
+}
+function potPage(id) {
+  const k = S.cur, a = avail(k, id), u = used(k, id), l = a - u, ex = expected(k, id), c = carry(k, id) + fund(k, id), h = inOrder(live(k).filter((t) => uses(t, id))).reverse(), pl = plan(k, id), n = nm(envName(id, k)), go = (t, s, at) => row(t, s, "›", at), w = fweek();
+  const cats = id !== "kitchen" ? [] : S.cats.kitchen.concat([...new Set(view(M(k)).filter((i) => i.list === "kitchen").map((i) => i.cat))].filter((x) => !S.cats.kitchen.includes(x))).map((x) => [x, plan(k, 0, "kitchen", x), lsum(tl(k, (y) => y.list === "kitchen" && y.cat === x))]).filter((x) => x[1] || x[2]);
+  const out = (t, s, to) => parent !== window && parent.trovesGo ? go(t, s, `data-act="potout" data-f="${to}"`) : "";
+  return _t`<button class="month back" data-act="pot" data-f="">‹ <span>All boards</span></button><section class="card pot1" style="--c:${potC(id)}">${potIc(id)}<h2>${n}</h2><div class="big ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))} <span>${CUR} ${l < 0 ? "over" : "left"}</span></div>${potBar(u, a, potC(id))}<div class="stats"><div><small>Its amount</small><b class="num">${fmt(a)}</b></div><div><small>Spent</small><b class="num">${fmt(u)}</b></div><div><small>Expected by month end</small><b class="num ${ex > a ? "warn" : ""}">${fmt(ex)}</b></div></div>${c ? _t`<p class="note">Includes ${fmt(c)} carried in or taken from savings.</p>` : ""}${locked() ? "" : _t`<div class="btns"><button class="btn" data-act="potset" data-f="${id}">Change the amount</button><button class="btn main" data-act="potrec" data-f="${id}">Record a payment</button></div>`}</section>
+    ${id === "kitchen" ? _t`<section class="card">${out("KITCHEN", "Recipes, the week and the kitchen’s care", "kitchen")}${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="kitchen"')}${go("Shopping trips", "What you bought, trip by trip", 'data-act="tab" data-t="trips"')}${go("Food", _t`${wkName(w)}: ${fmt(foodW(w).total)} of ${fmt(weekAmt(w))}`, 'data-act="tab" data-t="food"')}${go("Inventory", "What is at home", 'data-act="tab" data-t="stock"')}</section>` : id === "personal" ? _t`<section class="card">${out("AFFLORA", "What I own, and what I wish for", "afflora")}${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="personal"')}</section>` : id === "home" ? _t`<section class="card">${go("Shopping list", _t`${fmt(pl)} planned`, 'data-act="golist" data-f="home"')}</section>` : ""}
+    <section class="card"><h3>What was spent from it</h3>${cut("pot" + id, h, 8).map((t) => row(nm(t.payee || t.desc || TYPE[t.type]), onDay(t.date) + (t.type === "refund" ? " · refund" : ""), fmt(uses(t, id)), `data-act="tx" data-id="${t.id}"`)).join("") || empty_("Nothing yet this month.")}${more("pot" + id, h.length, 8)}</section>
+    ${cats.length ? _t`<section class="card"><h3>Kitchen by section</h3><table><tr><th>Section</th><th>Planned</th><th>Spent</th><th>Difference</th></tr>${cats.map((x) => _t`<tr><td>${nm(x[0])}</td><td>${fmt(x[1])}</td><td>${fmt(x[2])}</td><td class="${x[1] < x[2] ? "warn" : ""}">${fmt(x[1] - x[2])}</td></tr>`).join("")}</table></section>` : ""}${locked() ? "" : _t`<button class="btn wide" data-act="env" data-id="${id}">More about this board</button>`}`;
+}
+// مبلغ لوحة واحدة: يُؤخذ من غير المقسّم أولًا، وما زاد عنه يكبر به مجموع الشهر
+function potSheet(id) {
+  const k = S.cur, m = M(k), o = al(k, id), z = Math.max(0, reserve(k)), rd = () => {
+    const v = money(val("b_" + id)), d = v - o;
+    return { v, d, up: Math.max(0, d - z) };
+  }, calc = () => {
+    const r = rd();
+    $("#pZ").innerHTML = fmt(reserve(k) - r.d + r.up);
+    $("#pT").innerHTML = fmt(m.prov + r.up);
+  };
+  open(envName(id, k), fN("b_" + id, _t`Its amount in ${mName(k, true)} (${CUR})`, raw(o)), _t`<div class="row"><span>The month’s budget</span><b class="num" id="pT"></b></div><div class="row"><span>Not divided yet</span><b class="num" id="pZ"></b></div>${mainB("ok", "Save")}`, { ready: calc, input: calc, ok() {
+    const r = rd(), y = plainly(() => "Set by hand");
+    if (!r.d) return shut();
+    if (r.up) {
+      m.prov += r.up;
+      logMove(k, "free", "reserve", r.up, y);
+    }
+    m.alloc[id] = r.v;
+    logMove(k, r.d > 0 ? "reserve" : id, r.d > 0 ? id : "reserve", Math.abs(r.d), y);
+    if (r.v) env(id).archived = false;
+    shut();
+    commit("Budget saved");
+  } });
+}
+function newPot() {
+  open("New board", _t`${fT("eN", "Name", "", "Gifts, study, travel")}${fN("eA", _t`Its amount in ${mName(S.cur, true)} (${CUR}), if you like`, "")}`, mainB("ok", "Add"), { ok() {
+    const n = val("eN").trim().slice(0, 60), v = money(val("eA")), k = S.cur, o = envSame(n);
+    if (!n) return ask("eN", "Give it a name");
+    if (o && o.group !== "prov") return toast("This name is already a category in the monthly budget. Choose another.");
+    if (o && !o.gone && !o.archived) return toast("This board already exists");
+    const e = o || { id: uid(), name: n, group: "prov", roll: false, archived: false };
+    if (o) {
+      if (o.gone) o.name = n;
+      delete o.gone;
+      o.archived = false;
+    } else S.envs.push(e);
+    S.slim = true;
+    provs();
+    if (v) {
+      const up = Math.max(0, v - al(k, e.id) - Math.max(0, reserve(k)));
+      M(k).prov += up;
+      M(k).alloc[e.id] = v;
+      logMove(k, up ? "free" : "reserve", e.id, v, plainly(() => "Set by hand"));
+    }
+    shut();
+    commit("Added");
+  } });
+}
 const P = { over() {
-  const k = S.cur, m = M(k), z = reserve(k), cin = sum(PROV, (e) => carry(k, e) + fund(k, e)), sp = sum(PROV, (e) => used(k, e)), tot = m.prov + cin, sh = PROV.filter((e) => al(k, e) || used(k, e) || plan(k, e)), w = (v) => Math.max(0, v) / Math.max(tot, sum(sh, (e) => avail(k, e)), 1) * 100, C = { kitchen: "k", personal: "p", home: "h" }, mx = Math.max(1, ...sh.flatMap((e) => [plan(k, e), used(k, e)]));
-  const warn = sh.flatMap((e) => {
-    const l = left(k, e), ex = expected(k, e), n = envName(e, k);
-    return l < 0 ? [_t`${nm(n)} is ${sar(-l)} over its budget.`] : ex > avail(k, e) ? [_t`${nm(n)} is expected to reach ${sar(ex)}, ${sar(ex - avail(k, e))} over its budget.`] : used(k, e) >= avail(k, e) * 0.85 && avail(k, e) ? [_t`${nm(n)} has used most of its budget.`] : [];
-  });
-  if (z < 0) warn.push(_t`You assigned ${sar(-z)} more than the Provisions budget.`);
-  const exT = sum(sh, (e) => expected(k, e)), cats = S.cats.kitchen.concat([...new Set(view(m).filter((i) => i.list === "kitchen").map((i) => i.cat))].filter((c) => !S.cats.kitchen.includes(c))).map((c) => [c, plan(k, 0, "kitchen", c), lsum(tl(k, (l) => l.list === "kitchen" && l.cat === c))]).filter((x) => x[1] || x[2]), pT = sum(sh, (e) => plan(k, e));
-  return _t`${warn.length ? _t`<section class="card alert"><h3>Worth a look</h3>${warn.map((t) => _t`<p class="note" style="margin-top:6px">${t}</p>`).join("")}</section>` : ""}<section class="card"><div class="row"><span class="dim">Provisions budget</span>${locked() ? "" : _t`<button class="st" data-act="setb" data-g="prov">Edit</button>`}</div><div class="big">${fmt(tot)} <span>${CUR}</span></div>${cin ? _t`<p class="note" style="margin:0">Includes ${fmt(cin)} carried in or taken from savings.</p>` : ""}<div class="stats"><div><small>Spent</small><b class="num">${fmt(sp)}</b></div><div><small>Left</small><b class="num ${tot < sp ? "warn" : ""}">${fmt(tot - sp)}</b></div><div><small>In reserve</small><b class="num ${z < 0 ? "warn" : ""}">${fmt(z)}</b></div></div>
-      <div class="alloc" role="img" aria-label="${sh.map((e) => _t`${envName(e, k)} ${fmt(avail(k, e))}`).join(", ")}, reserve ${fmt(z)}">${sh.filter((e) => avail(k, e) > 0).map((e) => _t`<i class="${C[e]}" style="width:${w(avail(k, e))}%"><u style="width:${Math.max(0, Math.min(100, used(k, e) / avail(k, e) * 100))}%"></u></i>`).join("")}${z > 0 ? _t`<i class="z" style="width:${w(z)}%"></i>` : ""}</div>
-      ${sh.map((e) => _t`<button class="key" data-act="golist" data-f="${e}"><s class="s${C[e]}"></s><b>${nm(envName(e, k))}</b>${sar(avail(k, e))}<small>${fmt(used(k, e))} spent · ${over(left(k, e))}</small></button>`).join("")}<div class="key"><s class="sz"></s><b>Reserve</b>${sar(z)}<small>Not assigned to anything yet</small></div></section>
-    <section class="card"><h3>Planned and actual</h3>${sh.map((e) => _t`<div class="pair"><div class="row"><b>${nm(envName(e, k))}</b><span class="num dim">${fmt(plan(k, e))} planned · ${fmt(used(k, e))} spent</span></div><div class="bars"><div class="bar pl" style="width:${plan(k, e) / mx * 100}%"></div><div class="bar ${C[e]}" style="width:${Math.max(0, used(k, e)) / mx * 100}%"></div></div></div>`).join("")}<table><tr><td>Planned from your lists</td><td>${sar(pT)}</td></tr><tr><td>Spent so far</td><td>${sar(sp)}</td></tr><tr class="sum"><td>Difference</td><td>${delta(pT - sp, "less", "more")}</td></tr>${m.closed ? "" : _t`<tr><td>Expected by month end</td><td>${sar(exT)}</td></tr>`}</table>${m.closed ? "" : _t`<p class="note">Expected is what you’ve spent plus the purchases still on your lists.</p>`}</section>
-    <section class="card"><h3>Kitchen by section</h3>${cats.length ? _t`<table><tr><th>Section</th><th>Planned</th><th>Spent</th><th>Difference</th></tr>${cats.map((c) => _t`<tr><td>${nm(c[0])}</td><td>${fmt(c[1])}</td><td>${fmt(c[2])}</td><td class="${c[1] < c[2] ? "warn" : ""}">${fmt(c[1] - c[2])}</td></tr>`).join("")}</table>` : empty_("Add products to your kitchen list to see them here.")}</section>`;
+  if (ui.pot && env(ui.pot) && PROV.includes(ui.pot)) return potPage(ui.pot);
+  const k = S.cur, m = M(k), z = reserve(k), sh = pots(k), cin = sum(PROV, (e) => carry(k, e) + fund(k, e)), sp = sum(PROV, (e) => used(k, e)), tot = m.prov + cin;
+  return _t`<section class="card pmon">${tot || sp ? _t`${potRing(k, sh, tot, sp)}<div class="stats"><div><small>The month’s budget</small><b class="num">${fmt(tot)}</b></div><div><small>Spent</small><b class="num">${fmt(sp)}</b></div><div><small>Not divided yet</small><b class="num ${z < 0 ? "warn" : ""}">${fmt(z)}</b></div></div>${z < 0 ? _t`<p class="note warn">You assigned ${sar(-z)} more than the Provisions budget.</p>` : ""}${cin ? _t`<p class="note">Includes ${fmt(cin)} carried in or taken from savings.</p>` : ""}` : _t`<p class="empty">Write the month’s budget, then give each board its share.</p>`}${locked() ? "" : _t`<button class="btn main wide" style="margin-top:14px" data-act="setb" data-g="prov">Divide the budget</button>`}</section>
+    ${sh.map((e) => {
+    const a = avail(k, e), u = used(k, e), l = a - u;
+    return _t`<button class="card potc" data-act="pot" data-f="${e}" style="--c:${potC(e)}">${potIc(e)}<span class="pt"><span class="row"><b>${nm(envName(e, k))}</b><span class="num ${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))} <small>${l < 0 ? "over" : "left"}</small></span></span>${potBar(u, a, potC(e))}<small>${fmt(u)} of ${fmt(a)}</small></span></button>`;
+  }).join("")}${locked() ? "" : _t`<button class="btn wide" data-act="newpot">+ New board</button>`}`;
 }, lists() {
   const k = S.cur, m = M(), e = ui.list, all = view(m).filter((i) => envOf(i.list) === e), f = ui.filter, p = plan(k, e), g = avail(k, e) - p, cnt = (s) => all.filter((i) => stOf(i) === s).length;
   const it = (i) => {
@@ -2813,7 +2922,7 @@ const P = { over() {
     return _t`<div class="item ${st === "off" ? "off" : ""}"><button class="go" data-act="item" data-id="${i.id}"><span class="n">${nm(i.name)}</span><small>${am(i.qty, i.unit)} × ${fmt(i.price)} ${CUR}</small><small>${i.rhythm === "month" ? "Once a month" : _t`${i.rhythm === "own" ? "" : rhName(i.rhythm) + ", "}${i.times} ${i.times === 1 ? "time" : "times"} a month`}${n ? _t` · bought ${n}` : ""}</small><span class="tag pr-${i.prio}">${PR[i.prio]}</span></button><div class="side"><span class="t num">${fmt(cost(i))}</span><button class="st ${st}" data-act="status" data-id="${i.id}" ${locked() ? "disabled" : ""} aria-label="${esc(i.name)}: ${ST[st]}. Change status">${ST[st]}</button></div></div>`;
   };
   const secs = Object.keys(AREAS).filter((a) => envOf(a) === e).flatMap((a) => [...S.cats[a], ...new Set(all.filter((i) => i.list === a && !S.cats[a].includes(i.cat)).map((i) => i.cat))].map((c) => [a, c])), first = secs.find(([a, c]) => all.some((i) => i.list === a && i.cat === c));
-  return _t`<div class="seg" style="margin-bottom:16px">${PROV.map((x) => _t`<button data-act="list" data-f="${x}" aria-pressed="${x === e}">${nm(envName(x, k))}</button>`).join("")}</div><section class="card"><div class="row"><span class="dim">Planned for ${mName(k, true)}</span><span class="dim">of ${fmt(avail(k, e))}</span></div><div class="big">${fmt(p)} <span>${CUR}</span></div><p class="note">${g ? _t`This list is ${delta(g, "under its budget", "over its budget")}.` : "This list matches its budget."} Spent so far: ${fmt(used(k, e))}.</p></section>
+  return _t`<div class="seg" style="margin-bottom:16px">${PROV0.map((x) => _t`<button data-act="list" data-f="${x}" aria-pressed="${x === e}">${nm(envName(x, k))}</button>`).join("")}</div><section class="card"><div class="row"><span class="dim">Planned for ${mName(k, true)}</span><span class="dim">of ${fmt(avail(k, e))}</span></div><div class="big">${fmt(p)} <span>${CUR}</span></div><p class="note">${g ? _t`This list is ${delta(g, "under its budget", "over its budget")}.` : "This list matches its budget."} Spent so far: ${fmt(used(k, e))}.</p></section>
     ${chips("filter", [["all", _t`All ${all.length}`], ["need", _t`To buy ${cnt("need")}`], ["done", _t`Bought ${cnt("done")}`], ["off", _t`Not this month ${cnt("off")}`]], f)}${secs.map(([a, c]) => {
     const its = all.filter((i) => i.list === a && i.cat === c), sh = its.filter((i) => f === "all" || stOf(i) === f);
     if (f !== "all" && !sh.length) return "";
@@ -2854,7 +2963,7 @@ const P = { over() {
   return _t`<h2>Master Catalog</h2><p class="sub">Every product stays here, month after month. The price shown is your current price for planning.</p><button class="btn main wide" data-act="newprod" style="margin-bottom:14px">New product</button><input id="cq" type="search" dir="auto" placeholder="Search the catalog" aria-label="Search the catalog" value="${esc(ui.cq)}" style="margin-bottom:12px">${chips("cf", [...Object.entries(AREAS).map(([a, x]) => [a, _t`${x[0]} ${n(a)}`]), ["arch", _t`Archived ${n("arch")}`]], ui.cf)}<div id="crows">${catRows()}</div>`;
 }, arch() {
   const ks = keys(), sel = (ui.cmp || ks.slice(-3)).filter((k) => S.months[k]).sort(), mx = Math.max(1, ...ks.map((k) => sum(PROV, (e) => Math.max(0, used(k, e))))), rows = [["Planned", (k) => sum(PROV, (e) => plan(k, e))], ["Spent", (k) => sum(PROV, (e) => used(k, e)), 1], ...PROV.map((e) => [envName(e), (k) => used(k, e)]), ...S.cats.kitchen.map((c) => [c, (k) => lsum(tl(k, (l) => l.list === "kitchen" && l.cat === c))])];
-  return _t`<h2>Monthly Archive</h2><p class="sub">Each month keeps its own budget, plan, prices and trips.</p><section class="card"><div class="legend"><span><i style="background:var(--k)"></i>Kitchen</span><span><i style="background:var(--p)"></i>Personal</span><span><i style="background:var(--h)"></i>Home</span></div>${ks.slice().reverse().map((k) => _t`<div class="pair"><div class="row"><b>${mName(k)}${k === S.cur ? _t` <span class="tag">· open now</span>` : ""}</b>${sar(sum(PROV, (e) => used(k, e)))}</div><div class="bars" style="display:flex;gap:2px">${PROV.map((e) => used(k, e) > 0 ? _t`<div class="bar ${{ kitchen: "k", personal: "p", home: "h" }[e]}" style="width:${used(k, e) / mx * 100}%"></div>` : "").join("")}</div><div class="row"><span class="dim" style="font-size:14px">${M(k).closed ? "Archived" : "In progress"}</span>${k === S.cur ? "" : _t`<button class="st" data-act="gom" data-k="${k}">Open</button>`}</div></div>`).join("")}</section>
+  return _t`<h2>Monthly Archive</h2><p class="sub">Each month keeps its own budget, plan, prices and trips.</p><section class="card"><div class="legend">${PROV.filter((e) => ks.some((k) => used(k, e))).map((e) => _t`<span><i style="background:${potC(e)}"></i>${nm(envName(e))}</span>`).join("")}</div>${ks.slice().reverse().map((k) => _t`<div class="pair"><div class="row"><b>${mName(k)}${k === S.cur ? _t` <span class="tag">· open now</span>` : ""}</b>${sar(sum(PROV, (e) => used(k, e)))}</div><div class="bars" style="display:flex;gap:2px">${PROV.map((e) => used(k, e) > 0 ? _t`<div class="bar" style="background:${potC(e)};width:${used(k, e) / mx * 100}%"></div>` : "").join("")}</div><div class="row"><span class="dim" style="font-size:14px">${M(k).closed ? "Archived" : "In progress"}</span>${k === S.cur ? "" : _t`<button class="st" data-act="gom" data-k="${k}">Open</button>`}</div></div>`).join("")}</section>
     ${ks.length > 1 ? _t`<section class="card"><h3>Compare months</h3><p class="note" style="margin:0 0 10px">Choose two or three.</p>${chips("cmp", ks.slice(-12).map((k) => [k, m3(mName(k, true)) + " " + k.slice(2, 4)]), null).replace(/data-f="(\d{4}-\d\d)" aria-pressed="false"/g, (_, k) => _t`data-f="${k}" aria-pressed="${sel.includes(k)}"`)}<table><tr><th>${CUR}</th>${sel.map((k) => _t`<th>${m3(mName(k, true))}</th>`).join("")}${sel.length === 2 ? _t`<th>Change</th>` : ""}</tr>${rows.map(([t, f, b]) => {
     const v = sel.map(f), d = v[1] - v[0];
     return v.some(Boolean) ? _t`<tr class="${b ? "sum" : ""}"><td>${nm(t)}</td>${v.map((x) => _t`<td>${fmt(x)}</td>`).join("")}${sel.length === 2 ? _t`<td>${!d ? "–" : (d > 0 ? "▲ " : "▼ ") + fmt(Math.abs(d))}</td>` : ""}</tr>` : "";
@@ -2898,6 +3007,8 @@ const chart = (v, l, a, w) => {
   return _t`<svg class="ch" viewBox="0 0 320 112" role="img" aria-label="${a}"><path d="M8 90H312" stroke="#1c3a5e"/>${w ? _t`<path d="M${w.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="#a9bdd4" stroke-width="2" stroke-dasharray="4 4"/>` : ""}<path d="M${v.map((n, i) => _t`${X(i)} ${Y(n)}`).join("L")}" fill="none" stroke="#4f97d8" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(e)}" cy="${Y(v[e])}" r="4.500" fill="#4f97d8" stroke="#10243e" stroke-width="2"/>${l.map((t, i) => t ? _t`<text x="${X(i)}" y="107" text-anchor="${i === 0 ? "start" : i === e ? "end" : "middle"}">${t}</text>` : "").join("")}</svg>`;
 };
 function render(keep) {
+  affl();
+  provs();
   const y = scrollY, x = $("nav")?.scrollLeft || 0, mod = MODS[ui.mod];
   if (!mod) {
     app.innerHTML = bars() + wealthHome();
@@ -3534,13 +3645,6 @@ const FV = { week() {
     <section class="card"><div class="row"><h3 style="margin:0">One after another</h3><button class="st" data-act="dorm">Dormancy dates</button></div>${cut("ws", all.slice().reverse(), 12).map((x) => _t`<div class="line"><div>${rng(x.a, x.b)}<small>${x.days} ${x.days === 1 ? "day" : "days"} · ${fmt(x.out)} outside${x.done ? "" : " · not finished"}</small></div><span class="rt"><span class="num">${fmt(x.tot)}</span><small class="${x.kind === "rest" ? "rose" : "dim"}" style="display:block">${x.kind === "rest" ? "Strawberry" : "Cooking"}</small></span></div>`).join("")}${more("ws", all.length, 12)}</section>`;
 } };
 P.food = () => `${chips("fv", [["week", "Week"], ["month", "Month"], ["log", "Meals log"], ["review", "Monthly review"], ["weeks", "Cooking & rest"]], ui.fv)}${FV[ui.fv]()}`;
-{
-  const base = P.over;
-  P.over = () => {
-    const w = fweek(), f = foodW(w), l = weekAmt(w) - f.total;
-    return base() + _t`<section class="card"><h3>Food, ${wkName(w)}</h3>${row(l < 0 ? "Over the weekly food budget" : "Left of the weekly food budget", _t`${fmt(f.total)} of ${fmt(weekAmt(w))} · ${mealsN(f.cards.prepared.n)} outside`, _t`<span class="${l < 0 ? "warn" : ""}">${fmt(Math.abs(l))}</span>`, 'data-act="tab" data-t="food"')}</section>`;
-  };
-}
 const uniq = (a) => a.slice().reverse().filter((t, i, z) => z.findIndex((x) => sameName(x.desc, t.desc) && sameName(x.payee, t.payee)) === i);
 function places(a) {
   const g = [];
@@ -4307,13 +4411,14 @@ function setBudget(only) {
   };
   const calc = () => {
     const r = rd();
+    if ($("#bT")) $("#bT").innerHTML = fmt(r.pv);
     if ($("#bS")) $("#bS").innerHTML = fmt(r.all);
     $("#bZ").innerHTML = r.z < 0 ? _t`<span class="warn">${fmt(-r.z)} over</span>` : fmt(r.z);
     if ($("#bF")) $("#bF").innerHTML = r.nr < 0 ? _t`<span class="warn">${fmt(-r.nr)} over</span>` : fmt(r.nr);
   };
-  open(only ? "Provisions budget" : _t`${mName(k, true)} budget`, `${only ? "" : _t`<p class="dim" style="margin-top:0">Income for the month: ${sar(pool(k))}</p>`}${fN("bP", "Provisions, in all", raw(m.prov))}${es.filter((e) => e.group === "prov").map((e) => fN("b_" + e.id, _t`– ${esc(e.name)}`, raw(al(k, e.id)))).join("")}${only ? "" : es.filter((e) => e.group !== "prov").map((e) => fN("b_" + e.id, esc(e.name), raw(al(k, e.id)))).join("")}${was() ? fT("bW", "Reason for the change", "", "Guests this month, for example") : ""}`, _t`${only ? "" : _t`<div class="row"><span>The whole budget</span><b class="num" id="bS"></b></div>`}<div class="row"><span>Reserve</span><b class="num" id="bZ"></b></div>${pool(k) ? _t`<div class="row"><span>Income with no role yet</span><b class="num" id="bF"></b></div>` : ""}<div class="btns">${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, ok() {
-    const r = rd(), why2 = val("bW").trim(), ch = es.filter((e) => r.v[e.id] !== al(k, e.id));
-    if (r.z < 0) return toast(_t`Kitchen, Personal and Home need ${fmt(-r.z)} more than the Provisions budget`);
+  open(only ? "Divide the budget" : _t`${mName(k, true)} budget`, `${only ? "" : _t`<p class="dim" style="margin-top:0">Income for the month: ${sar(pool(k))}</p>`}${fN("bP", only ? _t`The budget of ${mName(k, true)} (${CUR})` : "Provisions, in all", raw(m.prov))}${es.filter((e) => e.group === "prov").map((e) => fN("b_" + e.id, only ? esc(e.name) : _t`– ${esc(e.name)}`, raw(al(k, e.id)))).join("")}${only ? "" : es.filter((e) => e.group !== "prov").map((e) => fN("b_" + e.id, esc(e.name), raw(al(k, e.id)))).join("")}${was() && !only ? fT("bW", "Reason for the change", "", "Guests this month, for example") : ""}`, _t`${only ? "" : _t`<div class="row"><span>The whole budget</span><b class="num" id="bS"></b></div>`}${only ? _t`<div class="row"><span>The month’s budget</span><b class="num" id="bT"></b></div>` : ""}<div class="row"><span>${only ? "Not divided yet" : "Reserve"}</span><b class="num" id="bZ"></b></div>${pool(k) ? _t`<div class="row"><span>Income with no role yet</span><b class="num" id="bF"></b></div>` : ""}<div class="btns">${btn("ok", "Save", "main")}</div>`, { ready: calc, input: calc, ok() {
+    const r = rd(), why2 = only ? plainly(() => "Set by hand") : val("bW").trim(), ch = es.filter((e) => r.v[e.id] !== al(k, e.id));
+    if (r.z < 0) return toast(_t`Your boards need ${fmt(-r.z)} more than the month’s budget`);
     if (!ch.length && r.pv === m.prov) return shut();
     if (was() && !why2) return ask("bW", "Write a short reason");
     const w = was(), oz = reserve(k);
@@ -5281,20 +5386,36 @@ const flip = (f, v) => {
   ui[f] = v;
   render(true);
 }, goTab = (m, t) => {
+  ui.pot = "";
   ui.mod = m;
   ui.tab[m] = t;
   render();
   scrollTo(0, 0);
 };
-const A = { home() {
+const A = { pot(b) {
+  goTab("prov", "over");
+  ui.pot = b.dataset.f;
+  render();
+  scrollTo(0, 0);
+}, potset: (b) => potSheet(b.dataset.f), newpot: () => newPot(), potrec(b) {
+  begun() ? recordSheet() : form("expense", { env: b.dataset.f });
+}, potout(b) {
+  try {
+    parent.trovesGo(b.dataset.f);
+  } catch (e) {
+  }
+}, home() {
+  ui.pot = "";
   ui.mod = null;
   render();
   scrollTo(0, 0);
 }, mod(b) {
+  ui.pot = "";
   ui.mod = b.dataset.m;
   render();
   scrollTo(0, 0);
 }, tab(b) {
+  ui.pot = "";
   ui.tab[ui.mod] = b.dataset.t;
   render();
 }, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: () => aheadSheet(), daily: dailyTap, back: backSheet, gset: dailySheet, gday(b) {
@@ -5560,14 +5681,15 @@ window.trovesFood = { take(j) {
     const f2 = foodM(k2);
     return { k: k2, bud: monthBud(k2), tot: f2.total, c: C(f2) };
   }, w = wkOf(d), k = d.slice(0, 7), f = foodM(k);
-  return { sample: !!S.sample, kit: S.months[k] ? { k, bud: avail(k, "kitchen"), tot: used(k, "kitchen"), shut: !!M(k).closed } : null, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
+  return { sample: !!S.sample, kit: S.months[k] ? { k, bud: avail(k, "kitchen"), tot: used(k, "kitchen"), shut: !!M(k).closed } : null, aff: S.months[k] ? { bud: avail(k, "personal"), tot: used(k, "personal"), n: envName("personal", k) } : null, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
 }, open(t = "food", o = {}) {
   if (sheet) return;
   if (o.k && S.months[o.k]) S.cur = o.k;
   if (o.fv && FV[o.fv]) ui.fv = o.fv;
   if (o.kit) Object.assign(ui, { list: "kitchen", cf: "kitchen", filter: "all" });
   goTab("prov", P[t] ? t : "food");
-  if (o.edit && !locked()) setBudget(true);
+  if (o.pot && t === "over") A.pot({ dataset: { f: o.pot } });
+  if (o.edit && !locked()) potSheet(o.pot || "kitchen");
 }, buy(o) {
   if (sheet) return "busy";
   if (S.sample) return "sample";
