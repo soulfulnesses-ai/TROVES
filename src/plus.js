@@ -1314,7 +1314,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
   const b = document.createElement("button"); b.type = "button"; b.dataset.tab = "weekly"; b.setAttribute("aria-label", "HARBOR"); b.innerHTML = `${T.icon}<span>HARBOR</span>`; document.querySelector('.app-nav [data-tab="insights"]').before(b);
   b.addEventListener("click", () => { if (app.tab === "weekly") { wk.ws = null; wk.page = ""; wk.open = {}; scrollTo({ top: 0 }); } showTab("weekly"); }); }
 const wkShow0 = showTab; showTab = function(key){ wkShow0(key); if (key === "weekly") wkRender(); else { const v = document.getElementById("view-weekly"); if (v.firstChild) v.innerHTML = ""; } };
-let wkDay = ""; const wkBoxes0 = renderBoxes; renderBoxes = function(){ wkBoxes0(); if (!loaded) return; const T = todayDateKey(); if (wkDay !== T) { wkDay = T; wk.ix = null; wkSettle(); } }; // عند أول فتح في أسبوع جديد يُحفظ ما انتهى
+let wkDay = ""; const wkBoxes0 = renderBoxes; renderBoxes = function(){ wkBoxes0(); if (!loaded) return; const T = todayDateKey(); if (wkDay !== T) { const first = !wkDay; wkDay = T; wk.ix = null; if (first) setTimeout(() => wkTry(wkSettle), 1500); else wkSettle(); } }; // عند أول فتح في أسبوع جديد يُحفظ ما انتهى
 document.addEventListener("visibilitychange", () => { if (!document.hidden && app.tab === "weekly" && !document.getElementById("tdSheet")) wkRender(); });
 // MY YEAR: إنجازات الأسابيع تظهر في شهرها، من مكانها الواحد
 const wkMonth0 = renderYearMonth; renderYearMonth = function(ov){ wkMonth0(ov); wkTry(() => { const ym = `${yr.year}-${String(yr.month).padStart(2, "0")}`, wins = new Set(wkA(monthData(yr.year, yr.month).wins).map(w => "yw:" + wkNorm(w.t))), l = wkAch().filter(a => a.d.startsWith(ym) && !wins.has(a.ms) && !wins.has("yw:" + wkNorm(a.t))).reverse(); if (!l.length) return; const at = ov.querySelector("[data-addwin]")?.closest(".ym-sec"); at?.insertAdjacentHTML("afterend", `<div class="ym-sec wk-ym"><div class="ym-lbl">From your weeks</div><div class="ym-list">${l.map(a => `<div class="ym-row" data-wkym="${wkStart(a.d)}" role="button" tabindex="0"><span class="date">${wkShort(a.d)}</span><span class="txt" dir="auto">${escapeHTML(a.t)}</span><span class="wk-chev">›</span></div>`).join("")}</div></div>`); }); };
@@ -2103,11 +2103,13 @@ function vlRender(){ const v = document.getElementById("velvetBoard"); if (!v ||
 function vlStill(){ document.getElementById("vlStill")?.remove(); const m = document.createElement("div"); m.id = "vlStill"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Stillness"); m.innerHTML = `<i aria-hidden="true"></i><p>Nothing is asked of you.</p><button type="button" ${vlB("wake")}>Return, when you like</button>`; document.body.append(m); m.tabIndex = -1; m.focus({ preventScroll: true }); }
 // TODAY يوم السبت: لافتة Velvet أولًا، وما يبقى وحده، والباقي مطويّ لا محذوف
 const vlWv = `<svg viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M-40 16 Q-25 8 -10 16 T20 16 T50 16 T80 16 T110 16 T140 16 T170 16 T200 16 T230 16 T260 16 T290 16 V54 H-40Z"/><path class="b" d="M-40 26 Q-20 17 0 26 T40 26 T80 26 T120 26 T160 26 T200 26 T240 26 T280 26 V54 H-40Z"/><path class="c" d="M-40 37 Q-25 30 -10 37 T20 37 T50 37 T80 37 T110 37 T140 37 T170 37 T200 37 T230 37 T260 37 T290 37 V54 H-40Z"/></svg>`;
-const vlBoxes0 = renderBoxes; renderBoxes = function(){ vlBoxes0(); const k = getViewingDateKey(), w = el.boxesWrap; if (!w || !vlOnToday(k)) return; const ic = (a, t, g) => `<button type="button" class="ic-${a}" ${vlB(a)} aria-label="${t}">${g}</button>`;
+const vlIc = (a, t, g) => `<button type="button" class="ic-${a}" ${vlB(a)} aria-label="${t}">${g}</button>`;
+const vlSea = k => { const R = wkVd(k) ? wqReady(k) : ["", ""]; return `<div class="vl-sea">${R[0]}${vlIc("still", "Enter the stillness", vlWv)}</div>${R[1]}`; };
+const vlBoxes0 = renderBoxes; renderBoxes = function(){ vlBoxes0(); const k = getViewingDateKey(), w = el.boxesWrap; if (!w || !vlOnToday(k)) return;
   if (vl.open === k) return;
   const ban = w.querySelector(".focus-banner"), stay = allTaskEntries().filter(e => !taskMeta(e.id).archived && vlStays(e, k) && isEntryVisible(e)); w.replaceChildren(); if (ban) { ban.classList.add("vl-ban"); ban.setAttribute("role", "button"); ban.addEventListener("click", e => { if (!e.target.closest(".fb-switch")) openChamber("velvet"); }); if (wkVd(k)) ban.querySelector(".fb-kicker").textContent = `${wkFmt(k, { weekday: "long" }).toUpperCase()} · REVIEW`; w.append(ban); }
   if (stay.length) { const g = document.createElement("div"); g.className = "coll-group vl-g"; g.style.setProperty("--bx", "#c79ab0"); stay.forEach(e => g.append(buildTaskRow(e, { layer: taskMeta(e.id).layer, status: essCount(e, k) }))); w.append(g); }
-  const R = wkVd(k) ? wqReady(k) : ["", ""]; w.insertAdjacentHTML("beforeend", `<div class="vl-sea">${R[0]}${ic("still", "Enter the stillness", vlWv)}</div>${R[1]}`); };
+  w.insertAdjacentHTML("beforeend", vlSea(k)); };
 document.addEventListener("click", e => { const x = e.target.closest?.("[data-vl]"); if (!x) return; const a = x.dataset.vl, n = x.dataset.n, T = todayDateKey(); if (a !== "rdel") vl.sure = "";
   if (a === "still") vlStill(); if (a === "wake") document.getElementById("vlStill")?.remove(); if (a === "unfold" || a === "fold") { vl.open = a === "fold" ? "" : getViewingDateKey(); app.chamber = null; showTab("today"); renderBoxes(); scrollTo({ top: 0 }); }
   if (a === "live") { const t = vlRest().find(y => y.id === n)?.t; if (t) { vlSetDay(T, d => { d.l = d.l.includes(t) ? d.l.filter(y => y !== t) : [...d.l, t]; }); vlRender(); } }
@@ -2808,7 +2810,9 @@ const anMake = (shut, f) => { const c = document.getElementById("anchorPlaque").
 const anUI = () => { const U = plannerData.ui; if (!U.collOpen || typeof U.collOpen !== "object") U.collOpen = {}; if (U.collOpen.essential === undefined) U.collOpen.essential = true; return U.collOpen; };
 const anBoxes0 = renderBoxes; renderBoxes = function(){ anBoxes0(); const w = el.boxesWrap; if (!loaded || !w || !document.getElementById("anchorPlaque")) return; document.documentElement.toggleAttribute("data-vlone", vlOnToday(getViewingDateKey())); const vv = vvActive(), V = document.getElementById("vvWrap"); V.parentNode.querySelectorAll(":scope > .ap-ess").forEach(x => x.remove()); V.style.display = "";
   let a = w.querySelector(".ap-ess"); if (!a) { const U = anUI(), k = getViewingDateKey(), vd = vlOnToday(k), open = vd ? vl.an === k : !!U.essential; a = anMake(!open && !vd, () => { if (vd) { vl.an = open ? "" : k; renderBoxes(); return; } U.essential = !open; scheduleSave(); updateTasksUI(); }); if (!open) { if (vv) V.style.display = "none"; else [...w.children].forEach(x => { if (x.matches(".vl-g, .box")) x.style.display = "none"; }); } }
-  if (vv) { a.classList.add("an-vv"); V.before(a); return; } if (w.firstElementChild !== a) w.prepend(a);
+  const kd = getViewingDateKey(); V.parentNode.querySelectorAll(":scope > .vl-lt").forEach(x => x.remove());
+  if (wkVd(kd) && (vv || isDormant() && w.querySelector(".ap-ess")) && !w.querySelector(".vl-sea")) { const s = document.createElement("div"); s.className = "vl-lt"; s.innerHTML = vlSea(kd); vv ? V.before(s) : a.after(s); } // المنارة حاضرة ولو كانت صفحة Velvet أو Berry Winter مفتوحة
+  if (vv) { a.classList.add("an-vv"); (V.parentNode.querySelector(":scope > .vl-lt") || V).before(a); return; } if (w.firstElementChild !== a) w.prepend(a);
   // ما بداخلها يليها مباشرة، ثم لافتة اليوم، مثل بقية الأيام
   const g = w.querySelector(":scope > .vl-g"); if (g && a.nextElementSibling !== g) a.after(g); };
 if (loaded) wkTry(renderBoxes);
@@ -3739,7 +3743,7 @@ const syS = new Map(); let syP = null, syIn = false;
 const syTask = (id, k, v, by, no) => { const e = allTaskEntries().find(x => x.id === id); if (!e || TRACKERS.has(id) || taskMeta(id).archived) return 0; const t = wkO(wkO(plannerData.dailyTasks)[k])[id]; if (t?.deleted) return 0; if (v) { if (t?.completed) return 0; const x = getDayTask(id, k); x.completed = true; x.by = by; return 1; } if (!t?.completed || !t.by && !no) return 0; t.completed = false; delete t.by; return 1; };
 // مرور واحد: ما الذي تغيّر منذ آخر مرة؟ ثم يصل إلى كل ما يماثله
 function syRun(k){
-  if (!loaded || syIn || !ocOK(k) || k > todayDateKey()) return 0; if (syP !== plannerData) { syP = plannerData; syS.clear(); }
+  syNm = null; if (!loaded || syIn || !ocOK(k) || k > todayDateKey()) return 0; if (syP !== plannerData) { syP = plannerData; syS.clear(); }
   const was = syS.get(k); if (!was) { syS.set(k, syState(k)); if (syS.size > 12) syS.delete(syS.keys().next().value); return 0; }
   syIn = true; let n = 0;
   try {
@@ -3770,13 +3774,14 @@ window.pxLed = (k, id, v) => {
   if (n) { const m = syS.get(k), s = m && syState(k); s?.forEach((x, y) => { if (y === "sl" || y.startsWith("i:")) m.set(y, x); }); syRun(k); scheduleSave(); } // الرقم نفسه في المكانين، فلا يُمحى أصله
 };
 // ومن TODAY إلى صفحة الشهر: السجل يقرأ. ما ليس له رقم يظهر ✓
+let syNm = null; const syNames = k => { if (!syNm) { syNm = new Map(); queueMicrotask(() => { syNm = null; }); } let s = syNm.get(k); if (!s) syNm.set(k, s = new Set(syItems(k).filter(x => x.on && x.kind !== "o").map(x => x.n))); return s; }; // أسماء ما أُنجز في اليوم: مرة واحدة لكل رسم
 const syLed0 = window.pxLedger; window.pxLedger = (k, id) => {
   const a = syLed0(k, id); if (a) return a; if (!loaded) return null;
   if (id === "home") { const l = wkA(wkO(wkO(plannerData.tide).cook).log).some(x => x.d === k); if (l) { const g = wkO(wkO(wkO(plannerData.home).log)[k]), h = wkA(wkO(plannerData.home).tasks).filter(t => g[t.id]).map(t => t.name); return { list: [...new Set([...h, "Cooking"])] }; } return null; }
   if (SY_ITEM[id] && id !== "quran" && id !== "read") return null; const f = syFields().find(x => x.id === id); if (!f) return null;
   const tick = t => !!wkO(wkO(wkO(plannerData.dailyTasks)[k])[t]).completed && !plannerData.dailyTasks[k][t].deleted;
   if (id === "other") { const r = sySub("VITAL-Fitness", k); return tick("VITAL-Fitness") && !SUBLISTS["VITAL-Fitness"].items.some(i => r[i.key]) && !["walk", "resist", "cycle", "pilates"].some(x => syOwn(k, x)) ? { mark: "✓" } : null; }
-  const n = syN(f.n), hit = (SY_TASK[id] && id !== "pilates" && id !== "read" ? SY_TASK[id] : []).some(tick) || syTasks(id).some(t => !(SY_TASK[id] || []).includes(t) && tick(t)) || n.length > 2 && syItems(k).some(x => x.on && x.n === n && x.kind !== "o"); return hit ? f.own && f.t === "flag" ? { v: 1 } : { mark: "✓" } : null; };
+  const n = syN(f.n), hit = (SY_TASK[id] && id !== "pilates" && id !== "read" ? SY_TASK[id] : []).some(tick) || syTasks(id).some(t => !(SY_TASK[id] || []).includes(t) && tick(t)) || n.length > 2 && syNames(k).has(n); return hit ? f.own && f.t === "flag" ? { v: 1 } : { mark: "✓" } : null; };
 // النوم المكتوب مدةً في صفحة الشهر يُقرأ في كل مكان. وحين تُكتب أوقاته في TODAY تصير هي المدة
 const sySl0 = sleepMinutes; sleepMinutes = function(r){ const n = +wkO(r).min; return n > 0 && n <= 1440 ? n : sySl0(r); };
 const sySf0 = setSleepField; setSleepField = function(k, f, v){ if ((f === "bed" || f === "wake") && v && wkO(plannerData.sleepLog[k]).min) delete plannerData.sleepLog[k].min; return sySf0(k, f, v); };

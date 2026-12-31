@@ -16,6 +16,7 @@
 <title>𐙚TROVES𐙚</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<script>(function(){ var l = ""; try { l = localStorage.getItem("troves_look") || ""; } catch (e) {} document.documentElement.className = /^season-[a-z_ -]+$/.test(l) ? l : "season-burgundy_winter navy-id"; })();</script>
 <style>
   :root{
     --bg:#181818; --card:#1f1f1f; --card-line:#2c2c2c;
@@ -5126,6 +5127,7 @@ function renderSeason(){
     (state.velvetOn ? " velvet-on" : "") +
     (berryPage() ? " berry-page" : plannerData.settings.identity !== "seasonal" ? " navy-id" : "") +
     (vvActive() ? " violet-violet-on vv-mode" : "");
+  try { const l = document.documentElement.className; if (localStorage.getItem("troves_look") !== l) localStorage.setItem("troves_look", l); } catch (e) {} // لون البداية في الفتح القادم
 
   el.seasonEmoji.textContent = state.season.emoji;
   el.seasonName.textContent = state.season.name;
@@ -8558,12 +8560,15 @@ async function checkForUpdate(){
   updateChecking = true; lastUpdateCheck = Date.now();
   try {
     const url = location.href.split("#")[0];
+    // سؤال صغير أولًا: هل تغيّرت النسخة المنشورة؟ إن كانت هي نفسها فلا تنزيل
+    const tag = (await fetch(url, { method: "HEAD", cache: "no-store" })).headers.get("etag"); let known = null; try { known = localStorage.getItem("troves_tag"); } catch (e) {}
+    if (tag && tag === known) return;
     const res = await fetch(url, { cache: "reload" }); // يجلب من الإنترنت ويحدّث نسخة الهاتف المحفوظة
     if (!res.ok) return;
     const remote = await res.text();
     if (!remote.includes("</html>")) return; // صفحة ناقصة: تجاهل
     const mine = [...document.querySelectorAll("style, script:not([src])")].map(e => e.textContent);
-    if (mine.every(t => remote.includes(t))) return; // نفس النسخة
+    if (mine.every(t => remote.includes(t))) { try { if (tag) localStorage.setItem("troves_tag", tag); } catch (e) {} return; } // نفس النسخة
     // حماية من التكرار: لا نعيد التحميل مرتين لنفس النسخة الجديدة
     const sig = remote.length + ":" + remote.slice(-200);
     let tried = null; try { tried = sessionStorage.getItem("troves_update_tried"); } catch (e) {}
@@ -8571,11 +8576,13 @@ async function checkForUpdate(){
     try { sessionStorage.setItem("troves_update_tried", sig); } catch (e) {}
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
     await savePlanner();
+    await new Promise(r => setTimeout(r, 400)); // حتى تُحفظ النسخة الجديدة في الجهاز
+    if (document.activeElement?.matches?.("input, textarea, [contenteditable]")) return; // تكتبين الآن: يظهر الجديد في الفتح التالي
     location.reload();
   } catch (e) { /* بلا إنترنت أو خطأ: نكمل بالنسخة الحالية */ }
   finally { updateChecking = false; }
 }
-window.addEventListener("load", () => setTimeout(checkForUpdate, 1500));
+// عند الفتح يجلب sw.js الجديد بهدوء للفتح التالي. وهنا عند الرجوع إلى التطبيق
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 
 // ============================================================

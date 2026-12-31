@@ -37,7 +37,7 @@ sub('state.velvetOn ? "🌑" : "🪩"','"🌑"')
 sub('title="اكتمل">🪩</span>','title="اكتمل">🌑</span>')
 sub('data-act="velvet"><span class="ic">🪩</span>','data-act="velvet"><span class="ic vm-m">🌑</span>')
 # Velvet mode في الضبط يحمل وظيفة الفيونكة كلها: صفحة اليوم المخملية وتشغيلها التلقائي، مع لونه. الفيونكة أزيلت من الصف
-sub('const vvActive = () => !!plannerData.settings.velvetVioletOn && !isDormant();','const vmOn = () => state.velvetOn || !!plannerData.settings.velvetVioletOn && !isDormant();\nconst vvActive = () => vmOn() && !isDormant();')
+sub('const vvActive = () => !!plannerData.settings.velvetVioletOn && !isDormant();','const vmOn = () => state.velvetOn || !!plannerData.settings.velvetVioletOn && !isDormant() && !(weeklyFocusOn() && new Date().getDate() > 28); // آخر الشهر للمنارة، وصفحة Velvet حين تُشغَّل باليد\nconst vvActive = () => vmOn() && !isDormant();')
 sub('  else if (dow === 0) plannerData.settings.velvetVioletOn = false;','  // التلقائي يبقى في أيامه فقط (٢٩ إلى آخر الشهر، والجمعة والسبت)، واليدوي يبقى حتى الأحد ولو لم يُفتح التطبيق يومها\n  else if (gap > dow) { plannerData.settings.velvetVioletOn = false; state.velvetOn = false; plannerData.settings.velvetMode = false; }\n  else if (!state.velvetOn && !(dow === 6 && !weeklyFocusOn())) plannerData.settings.velvetVioletOn = false;')
 sub('  plannerData.settings.velvetVioletLastCheckedDate = todayKey;','  const gap = Math.round((parseKey(todayKey) - parseKey(plannerData.settings.velvetVioletLastCheckedDate || shiftKey(todayKey, -7))) / 864e5);\n  plannerData.settings.velvetVioletLastCheckedDate = todayKey;')
 sub('return state.velvetOn || state.phase.key === "DORMANCY";','return state.phase.key === "DORMANCY";')
@@ -76,7 +76,6 @@ sub('const cbEntryEmpty = e => ','const cbEntryEmpty = e => !e.path && ')
 cover='''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#16294a"/><stop offset=".62" stop-color="#6d5c86"/><stop offset="1" stop-color="#e3a9bd"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#7d6a92"/><stop offset=".5" stop-color="#2c4168"/><stop offset="1" stop-color="#11223d"/></linearGradient><radialGradient id="g"><stop stop-color="#fdeef0" stop-opacity=".55"/><stop offset="1" stop-color="#fdeef0" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="380" fill="url(#s)"/><g fill="#fff">STARS</g><circle cx="820" cy="190" r="190" fill="url(#g)"/><circle cx="820" cy="190" r="50" fill="#fff3ee"/><path d="M0 380q150-60 290-46t230 46z" fill="#5a4f7a" opacity=".6"/><rect y="378" width="1200" height="222" fill="url(#w)"/><g fill="#fbe3e6">GLOW</g><g transform="translate(380 330)"><path d="M0 60h150l-26 34H24z" fill="#1a2b49"/><path d="M72-90V56H2q50-60 70-146z" fill="#f7dfe5"/><path d="M82-66q58 58 62 122H82z" fill="#e2b3c4"/><path d="M76-100V62" stroke="#1a2b49" stroke-width="4"/></g><path d="M0 470q150-24 300 0t300 0 300 0 300 0v130H0z" fill="#1c3256" opacity=".6"/><path d="M0 530q150-24 300 0t300 0 300 0 300 0v70H0z" fill="#0f2039" opacity=".8"/></svg>'''
 import random;random.seed(4)
 cover=cover.replace('STARS',''.join(f'<circle cx="{random.randint(10,1190)}" cy="{random.randint(8,210)}" r="{random.choice([1,1.4,2])}" opacity="{random.choice([.5,.7,.9])}"/>' for _ in range(46))).replace('GLOW',''.join(f'<rect x="{820-w/2+random.randint(-14,14)}" y="{388+i*13}" width="{w}" height="3" rx="1.5" opacity="{.75-i*.07:.2f}"/>' for i,w in enumerate([120,90,130,70,104,60,84,40])))
-sub('document.querySelectorAll("style, script:not([src])")','document.querySelectorAll("style:not(#plusCss), script:not([src]):not(#plusJs)")')
 sub("      tx.oncomplete = () => resolve(request.result);\n","      const late = mode === \"readonly\" ? setTimeout(() => reject(new Error(\"idb read timeout\")), 5000) : 0; // قراءة معلّقة: نعيد الفتح، ثم النسخة المتزامنة\n      tx.oncomplete = () => { clearTimeout(late); resolve(request.result); };\n")
 sub("      tx.onabort = tx.onerror = () => reject(tx.error || request.error);","      tx.onabort = tx.onerror = () => { clearTimeout(late); reject(tx.error || request.error); };")
 def wealth(): # صفحة مستقلة داخل إطارها، وخطوطها من الصفحة نفسها
@@ -89,18 +88,9 @@ def wealth(): # صفحة مستقلة داخل إطارها، وخطوطها م�
     z=base64.b64encode(gzip.compress(w.encode(),9,mtime=0)).decode();print('WEALTH',len(z)//1024,'KB');return z
 P='const PX_COVER = "data:image/svg+xml;base64,'+base64.b64encode(cover.encode()).decode()+'";\n'+open('plus.slim.js').read().replace('@@WEALTH@@',wealth())
 WPLAIN=open('wealth.slim.html').read()
-import zlib # التنسيق مضغوط، ويُفك قبل أي رسم
-def _df(t):
-    c=zlib.compressobj(9,zlib.DEFLATED,-15,9);return base64.b64encode(c.compress(t.encode())+c.flush()).decode()
-# الكود الإضافي مضغوط أيضًا: الملفات المضغوطة أصلًا تبقى خارجه، ثم يُفك ويعمل فورًا بالترتيب نفسه
-_big=[];_m=lambda m:(_big.append(m[0]),'PX_B[%d]'%(len(_big)-1))[1]
-P=re.sub(r'"(?:data:[a-z/+;0-9-]+,)?[A-Za-z0-9+/=]{6000,}"',_m,P)
-_inf=subprocess.run([ES,'--minify-whitespace','--minify-identifiers','--charset=utf8','--loader=js'],input=open('inflate.js').read(),capture_output=True,text=True,check=True).stdout
-PRAW=P
-P=_inf+'const PX_B=['+','.join(_big)+'];document.head.append(Object.assign(document.createElement("style"),{id:"plusCss",textContent:pxInf("'+_df(open('plus.slim.css').read())+'")}));document.body.append(Object.assign(document.createElement("script"),{id:"plusJs",textContent:pxInf("'+_df(P)+'")}));\n'
-PLUSJS=PRAW
+PCSS=open('plus.slim.css').read();assert '</style' not in PCSS # كان مضغوطًا داخل الصفحة ويُفك عند كل فتح. الشبكة تضغطه أصلًا، ففكّه كان عبئًا بلا فائدة
 assert '</script' not in P
-i=s.rindex('</head>');s=s[:i]+'<style>'+open('fonts.css').read()+open(T+'ledger.css').read().replace('tr.wk{','tr.wkend{').replace('tr.wk,','tr.wkend,')+'</style>\n'+s[i:]
+i=s.rindex('</head>');s=s[:i]+'<style>'+open('fonts.css').read()+open(T+'ledger.css').read().replace('tr.wk{','tr.wkend{').replace('tr.wk,','tr.wkend,')+'</style>\n<style id="plusCss">'+PCSS+'</style>\n'+s[i:]
 i=s.rindex('</body>');s=s[:i]+'<script>\n'+P+'</script>\n'+s[i:]
 
 import subprocess
@@ -116,6 +106,6 @@ s=re.sub(r'<style>([\s\S]*?)</style>',mc,s,count=1)
 import hashlib
 H=lambda x:"'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'"
 st=re.findall(r'<script>(.*?)</script>',s,re.S)
-hs=' '.join(map(H,st+[PLUSJS]+re.findall(r'<script>([\s\S]*?)</script>',WPLAIN)))
+hs=' '.join(map(H,st+re.findall(r'<script>([\s\S]*?)</script>',WPLAIN)))
 s,n=re.subn(r'<meta http-equiv="Content-Security-Policy"[^>]*>','<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' '+hs+'; style-src \'self\' \'unsafe-inline\'; font-src data:; img-src \'self\' data: blob:; connect-src \'self\'; manifest-src \'self\'; worker-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'">',s);assert n==1
 [open('../'+f,'w').write(s) for f in ('index.html','next.html','studio.html')];print(len(s)//1024,'KB',re.findall(r'(?:src|href)="(?!data:|#)[^"$]{3,60}"',s)[:9])

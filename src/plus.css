@@ -515,3 +515,5 @@ html[data-pen] body::after{ content:""; position:fixed; inset:3px; z-index:8999;
 .pn-s .eb-n button{ flex:none; width:auto; min-width:76px; padding:0 14px; text-align:center; }
 .wq-phs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .wq-phs button{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:6px 10px; border-radius:23px; border:1px solid color-mix(in srgb, var(--ink) 22%, transparent); background:none; color:var(--ink); font:inherit; font-size:15px; cursor:pointer; } .wq-phs button[aria-pressed=true]{ border-color:var(--ink); background:color-mix(in srgb, var(--ink) 8%, transparent); } .wq-phs .un{ grid-column:1 / -1; border-color:transparent; text-decoration:underline; text-underline-offset:5px; }
 .wb-ship .wq-d.op .wq-h .nm b{ overflow-wrap:normal; word-break:normal; } .wb-ship .wq-d.op .wq-mk{ gap:5px; }
+
+.vl-lt{ margin-bottom:30px; }

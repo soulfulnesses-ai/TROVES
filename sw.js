@@ -1,7 +1,7 @@
 // TROVES — service worker: يجعل التطبيق يعمل بلا إنترنت
-// الصفحة: من الشبكة أولًا (كي تصل التحديثات فورًا)، ومن النسخة المحفوظة عند انقطاع الإنترنت.
+// الصفحة: من النسخة المحفوظة فورًا، ويُجلب التحديث بهدوء ليظهر في الفتح التالي. بقية الملفات: من الشبكة أولًا.
 // الخطوط: من النسخة المحفوظة أولًا. البيانات نفسها لا تمر من هنا أبدًا (IndexedDB / localStorage).
-const CACHE = "troves-v2";
+const CACHE = "troves-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./voyage.js", "./ledger.js", "./ledger.css"];
 
 self.addEventListener("install", e => {
@@ -38,6 +38,22 @@ function networkFirst(req){
   });
 }
 
+// الصفحة نفسها: المحفوظة الآن، والجديدة تُحفظ للفتح القادم. لا يُعاد التنزيل إن لم يتغيّر شيء
+function pageFast(e){
+  const req = e.request;
+  const saved = caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }));
+  const fresh = saved.then(old => {
+    const tag = old && old.headers.get("etag"); // الخادم يجيب «لم يتغيّر» بدل إرسال الصفحة كاملة
+    return fetch(req.url, tag ? { cache: "no-store", credentials: "same-origin", headers: { "If-None-Match": tag } } : { cache: "no-cache", credentials: "same-origin" });
+  }).then(res => {
+    if (!res || !res.ok || res.redirected) return res;
+    const copy = res.clone();
+    return caches.open(CACHE).then(c => c.put(new URL(req.url).origin + new URL(req.url).pathname, copy)).then(() => res, () => res);
+  });
+  e.waitUntil(fresh.catch(() => {}));
+  return saved.then(old => old || fresh.catch(() => caches.match("./index.html").then(r => r || Response.error())));
+}
+
 function cacheFirst(req){
   return caches.match(req).then(hit => hit || fetch(req).then(res => {
     if (res && (res.ok || res.type === "opaque")) {
@@ -57,7 +73,12 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith(".js")) {
+  if (req.mode === "navigate") { e.respondWith(pageFast(e)); return; }
+  if (req.cache === "reload") { // سؤال الصفحة عن نسخة جديدة: من الشبكة وحدها، لا من المحفوظ
+    e.respondWith(fetch(req).then(res => { if (res && res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(url.origin + url.pathname, copy)).catch(() => {})); } return res; }));
+    return;
+  }
+  if (url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith(".js")) {
     e.respondWith(networkFirst(req));
     return;
   }
