@@ -1815,6 +1815,52 @@ Cancelled, and its amount returned. You can restore it from “Cancelled”.~أ�
 Tap again to cancel it~اضغطي مرة أخرى للإلغاء
 Reason (optional)~السبب (اختياري)
 Coming months~الأشهر القادمة
+Fresh Herbs~الورقيات والأعشاب
+Herbs~الأعشاب
+Bakery~المخبوزات
+Frozen Food~المجمدات
+Frozen~المجمدات
+Grains & Pasta~الأرز والمعكرونة
+Grains~الأرز والمعكرونة
+Canned Food~المعلبات
+Canned~المعلبات
+Nuts & Dates~المكسرات والتمور
+Nuts~المكسرات
+Sweets & Snacks~الحلويات والتسالي
+Sweets~الحلويات
+Coffee & Tea~القهوة والشاي
+Coffee~القهوة والشاي
+Oral Care~العناية بالأسنان
+Teeth~الأسنان
+Vitamins~الفيتامينات
+Books & Stationery~الكتب والقرطاسية
+Books~الكتب
+Perfume~العطور
+Nails~الأظافر
+Sleepwear~ملابس البيت والنوم
+Home wear~ملابس البيت
+Shoes~الأحذية
+Bags~الحقائب
+Jewellery~المجوهرات
+Kitchenware~الأواني
+Bedding & Towels~المفارش والمناشف
+Bedding~المفارش
+Decor~الديكور
+Lighting & Batteries~الإضاءة والبطاريات
+Lighting~الإضاءة
+Dishwashing~غسيل الأطباق
+Dishes~غسيل الأطباق
+Home Fragrance~البخور والمعطرات
+Fragrance~البخور والمعطرات
+Plants~النباتات
+Repairs~الصيانة
+Waiting for a section: {}. Choose it here, and each product goes back to its place.~عدد ما ينتظر فئته: {}. اختاريها هنا ليعود كل منتج إلى مكانه.
+Where does each one belong?~أين مكان كل منتج؟
+Leave it for now~اتركيه الآن
+They belong to Other~مكانها «أخرى»
+Choose a section first~اختاري فئة أولًا
+Back in their sections~عادت إلى فئاتها
+Section corrected~صُحح قسمها
 Needs buying~يحتاج شراء
 Care~العناية
 Clothes~الملابس
@@ -2074,7 +2120,7 @@ const phase = (i) => {
   return i.times === 1 ? (h % 4 + 0.5) / 4 : (h % 2 + 0.5) / 2;
 };
 const occ = (i, k) => Array.from({ length: i.times }, (_, n) => Math.min(dim(k), Math.floor((n + phase(i)) * dim(k) / i.times) + 1));
-const FRESH = { "Vegetables": 6, "Fruits": 7, "Meat & Poultry": 3, "Fish & Seafood": 2, "Dairy & Eggs": 10 };
+const FRESH = { "Vegetables": 6, "Fruits": 7, "Meat & Poultry": 3, "Fish & Seafood": 2, "Dairy & Eggs": 10, "Fresh Herbs": 5, "Bakery": 4 };
 const invFor = (p) => {
   const d = p.list === "kitchen" && FRESH[p.cat];
   return { kind: d ? "fresh" : "store", days: d || 7, min: d ? 0 : Math.round(p.qty * 250) / 1e3, re: d ? 0 : Math.round(p.qty * 500) / 1e3 };
@@ -2196,7 +2242,7 @@ function invMonth(k) {
 }
 const stale = () => S.assets.map((a) => [a, hold(a.id)]).filter(([a, h]) => h.u && (!h.seen || gap(h.seen, today(last())) > 30));
 const CARDS = { groceries: ["Groceries", "Everyday food shopping"], fresh: ["Fresh Food", "Vegetables, fruit, meat and fish"], prepared: ["Prepared Meals", "Ready meals bought outside"], pantry: ["Pantry Stock", "Basics that keep at home"], extras: ["Food Extras", "Bought once, outside your catalog"] };
-const MEAL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" }, CDEF = { "Vegetables": "fresh", "Fruits": "fresh", "Meat & Poultry": "fresh", "Fish & Seafood": "fresh", "Dairy & Eggs": "groceries", "Drinks": "groceries", "Pantry": "pantry", "Spices & Condiments": "pantry" };
+const MEAL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" }, CDEF = { "Vegetables": "fresh", "Fruits": "fresh", "Meat & Poultry": "fresh", "Fish & Seafood": "fresh", "Dairy & Eggs": "groceries", "Drinks": "groceries", "Pantry": "pantry", "Spices & Condiments": "pantry", "Fresh Herbs": "fresh", "Bakery": "groceries", "Frozen Food": "groceries", "Grains & Pasta": "pantry", "Canned Food": "pantry", "Nuts & Dates": "pantry", "Sweets & Snacks": "groceries", "Coffee & Tea": "pantry" };
 const FOOD0 = () => ({ weekly: [{ from: "", amount: 0 }], map: {}, dorm: [], plans: {} });
 const addD = (d, n) => {
   const [y, m, x] = ym(d);
@@ -2297,7 +2343,7 @@ const net_ = (t) => t.type === "expense" ? amt(t) : t.type === "refund" ? -amt(t
 const spends = (k) => live(k).filter((t) => t.type === "expense" || t.type === "refund"), isRec = (t) => !!by(S.recur, root(t).def);
 const outside = (k) => sum(tl(k, (l) => !listed(l)), (l) => line(l.qty, l.price)), spentTo = (k, e, day) => sum(live(k).filter((t) => t.date <= iso(k, Math.min(day, dim(k)))), (t) => useX(t, e));
 const spendEnvs = (k) => S.envs.filter((e) => ["prov", "living"].includes(e.group)).map((e) => [e, used(k, e.id)]);
-const CATS = { kitchen: ["Vegetables", "Fruits", "Meat & Poultry", "Fish & Seafood", "Dairy & Eggs", "Pantry", "Spices & Condiments", "Drinks"], personal: ["Skin & Body", "Hygiene", "Health"], beauty: ["Hair", "Makeup & Fragrance"], clothing: ["Everyday", "Occasions"], household: ["Paper & Bags", "Home Basics"], cleaning: ["Laundry", "Surfaces"], other: ["Other"] };
+const CATS = {"kitchen": ["Vegetables", "Fruits", "Fresh Herbs", "Bakery", "Meat & Poultry", "Fish & Seafood", "Dairy & Eggs", "Frozen Food", "Grains & Pasta", "Canned Food", "Pantry", "Spices & Condiments", "Nuts & Dates", "Sweets & Snacks", "Coffee & Tea", "Drinks"], "personal": ["Skin & Body", "Hygiene", "Oral Care", "Health", "Vitamins", "Books & Stationery"], "beauty": ["Hair", "Makeup & Fragrance", "Perfume", "Nails"], "clothing": ["Everyday", "Occasions", "Sleepwear", "Shoes", "Bags", "Jewellery"], "household": ["Paper & Bags", "Home Basics", "Kitchenware", "Bedding & Towels", "Decor", "Lighting & Batteries", "Appliances", "Furniture"], "cleaning": ["Cleaning tools", "Laundry", "Surfaces", "Dishwashing", "Home Fragrance"], "other": ["Plants", "Repairs", "Other"]};
 const ENVS = () => [["kitchen", "Kitchen", "prov"], ["personal", "AFFLORA", "prov"], ["home", "Home & other", "prov"], ["bills", "Housing & bills", "living"], ["subs", "Subscriptions", "living"], ["transport", "Transport", "living", true], ["family", "Family & gifts", "living"], ["debt", "Debt payments", "debt"], ["save", "Savings", "save"]].map(([id, name, group, roll]) => ({ id, name, group, roll: !!roll, archived: false }));
 const newMonth = (prov, alloc) => ({ prov, alloc, items: [], due: [], moves: [], roll: {}, notes: {}, closed: false });
 const OFF0 = ["bills", "transport", "family", "debt", "invest"];
@@ -2543,6 +2589,10 @@ function sound(d, strict) {
     d.wish = (Array.isArray(d.wish) ? d.wish : []).filter((w, i, z) => w && typeof w === "object" && id(w.id) && mk(w.month) && z.findIndex((x) => x?.id === w.id) === i);
     if (d.daily && typeof d.daily === "object" && int(d.daily.amount) > 0 && by(d.envs, d.daily.env) && by(d.accounts, d.daily.acc)) d.daily = { env: d.daily.env, acc: d.daily.acc, amount: int(d.daily.amount) };
     else delete d.daily;
+    if (d.unsec !== void 0) {
+      d.unsec = (Array.isArray(d.unsec) ? d.unsec : []).filter((x) => by(d.catalog, x));
+      if (!d.unsec.length) delete d.unsec;
+    }
     d.own = Object.fromEntries(Object.entries(d.own && typeof d.own === "object" && !Array.isArray(d.own) ? d.own : {}).filter(([k, v]) => mk(k) && ["out", "acc", "seen"].includes(v)));
     // صدقات قبل أن تبدأ حسابات WEALTH: تُحفظ للذكرى ولا تمس المال
     d.gave = (Array.isArray(d.gave) ? d.gave : []).filter((x) => x && typeof x === "object" && day(x.date) && int(x.amount) > 0).map((x) => ({ id: typeof x.id === "string" && x.id ? x.id.slice(0, 40) : uid(), date: x.date, amount: int(x.amount), desc: String(x.desc || "").slice(0, 120), payee: String(x.payee || "").slice(0, 120), at: Number(x.at) || 0, ...x.hid === true ? { hid: true } : {} }));
@@ -2815,7 +2865,7 @@ function affl() {
   S.affl = true;
 }
 // لوحة البيت: اسمها الافتراضي HOME، وأقسامها تتسع للأجهزة والأثاث وأدوات التنظيف. مرة واحدة، والأشهر المؤرشفة كما هي
-const ONCE = ["Appliances", "Furniture", "Cleaning tools"];
+const ONCE = ["Appliances", "Furniture", "Cleaning tools", "Kitchenware", "Bedding & Towels", "Decor"];
 function homed() {
   if (S.homed) return;
   const e = env("home");
@@ -2825,7 +2875,57 @@ function homed() {
   for (const c of [ONCE[0], ONCE[1]]) if (!S.cats.household.includes(c)) S.cats.household.push(c);
   S.homed = true;
 }
-if (S) slim(), affl(), homed();
+// فئات أكثر لكل عالم، مرة واحدة: ما سمّته أو أضافته يبقى، والجديد يأخذ مكانه بعد جاره.
+// ومنتجات فقدت فئتها حين كانت بطاقة المنتج تحفظها فارغة: تعود إلى فئتها من آخر شراء لها، وما لا دليل له تختار له هي
+const lostP = (p) => !AREAS[p.list] || p.list === "other" && p.cat === "Other";
+function reSec(p, list, cat) {
+  Object.assign(p, { list, cat });
+  if (FRESH[cat] && list === "kitchen" && p.inv?.kind !== "fresh") p.inv = invFor(p);
+  for (const t of S.tx) if (t.lines && !M(mon(t))?.closed && !M(t.date.slice(0, 7))?.closed) {
+    const l = t.lines.filter((x) => x.itemId === p.id && (!AREAS[x.list] || x.list === "other" && x.cat === "Other"));
+    l.forEach((x) => Object.assign(x, { list, cat, env: envOf(list) }));
+    if (l.length) note(t, "Section corrected");
+  }
+}
+const OLDC = ["Vegetables", "Fruits", "Meat & Poultry", "Fish & Seafood", "Dairy & Eggs", "Pantry", "Spices & Condiments", "Drinks", "Skin & Body", "Hygiene", "Health", "Hair", "Makeup & Fragrance", "Everyday", "Occasions", "Paper & Bags", "Home Basics", "Appliances", "Furniture", "Cleaning tools", "Laundry", "Surfaces", "Other"];
+function sorted() {
+  if (S.sect) return;
+  const core = (x) => x.trim().toLowerCase().replace(/(^| و?)ال/g, "$1");
+  for (const a in CATS) CATS[a].forEach((c, i) => {
+    if (OLDC.includes(c) || S.cats[a].some((x) => core(x) === core(c) || core(x) === core(String(_v(c))))) return;
+    const at = CATS[a].slice(0, i).reverse().map((x) => S.cats[a].indexOf(x)).find((x) => x >= 0);
+    S.cats[a].splice(at === void 0 ? 0 : at + 1, 0, c);
+  });
+  const left_ = [];
+  for (const p of S.catalog) if (lostP(p)) {
+    const from = [...buys(p.id).map((x) => x.l), ...Object.values(S.months).flatMap((m) => m.items.filter((i) => i.id === p.id && i.snap).map((i) => i.snap))].filter((x) => AREAS[x.list] && !lostP(x)).pop();
+    if (from) reSec(p, from.list, from.cat);
+    else if (!p.archived) left_.push(p.id);
+  }
+  if (left_.length) S.unsec = left_;
+  S.sect = true;
+}
+const unsec = () => (S.unsec || []).map(prod).filter((p) => p && !p.archived && lostP(p));
+const unsecCard = () => unsec().length && !locked() ? _t`<button class="banner" data-act="unsec"><span>Waiting for a section: ${unsec().length}. Choose it here, and each product goes back to its place.</span><i>›</i></button>` : "";
+function unsecSheet() {
+  const ps = unsec(), o = Object.keys(AREAS).map((a) => _t`<optgroup label="${AREAS[a][0]}">${opts(S.cats[a].map((c) => [a + "|" + c, secN(a, c)]), "")}</optgroup>`).join("");
+  open("Where does each one belong?", ps.map((p, i) => _t`<label class="f"><span>${nm(p.name)}${p.price ? ` · ${fmt(p.price)}` : ""}</span><select id="u${i}"><option value="">Leave it for now</option>${o}</select></label>`).join(""), two(btn("keep", "They belong to Other"), btn("ok", "Save", "main")), { keep() {
+    delete S.unsec;
+    shut();
+    commit("Saved");
+  }, ok() {
+    let n = 0;
+    ps.forEach((p, i) => {
+      const [a, c] = val("u" + i).split("|");
+      if (c) reSec(p, a, c), n++;
+    });
+    if (!n) return toast("Choose a section first");
+    if (!unsec().length) delete S.unsec;
+    shut();
+    commit("Back in their sections");
+  } });
+}
+if (S) slim(), affl(), homed(), sorted();
 {
   const n = isoOf(/* @__PURE__ */ new Date()).slice(0, 7);
   if (!S) S = empty(n);
@@ -3042,12 +3142,12 @@ const secOpts = (a0, c0) => opts(areasOf(world()).flatMap((a) => [.../* @__PURE_
 function potPage(id) {
   const k = S.cur, a = avail(k, id), u = used(k, id), l = a - u, ex = expected(k, id), c = carry(k, id) + fund(k, id), h = seen_(inOrder(live(k).filter((t) => uses(t, id)))).reverse();
   return _t`<div style="--c:${potC(id)}"><section class="card pot1 sm"><div class="bl"><span class="ba ${l < 0 ? "warn" : ""}"><b>${fmt(Math.abs(l))}</b> <small>${l < 0 ? "over" : "left"}</small> <small>${_t`of ${fmt(a)}`}</small></span>${locked() ? "" : _t`<button class="pl" data-act="potset" data-f="${id}" aria-label="Change the amount">Edit</button><button class="pl" data-act="potrec" data-f="${id}" aria-label="Record a payment">+ Payment</button>`}</div>${potBar(u, a, potC(id))}<p class="bs"><span>Spent <b class="num">${fmt(u)}</b></span><span>Expected <b class="num ${ex > a ? "warn" : ""}">${fmt(ex)}</b></span></p>${c ? _t`<p class="bs">Includes ${fmt(c)} carried in or taken from savings.</p>` : ""}</section>
-    ${areasOf(id).length ? secList(id) : ""}
+    ${unsecCard()}${areasOf(id).length ? secList(id) : ""}
     ${areasOf(id).length ? corners(id) : ""}
     <div class="wsec"><h2>What was spent from it</h2></div><section class="card pays">${cut("pot" + id, h, 8).map((t) => _t`<button class="pay" data-act="tx" data-id="${t.id}"><time>${+t.date.slice(8)}</time><span><b>${nm(t.payee || t.desc || (t.lines ? t.lines.map((x) => x.name).join("، ").slice(0, 80) : TYPE[t.type]))}</b><small>${onDay(t.date)}${t.type === "refund" ? " · refund" : ""}</small></span><b class="num">${fmt(uses(t, id))}</b></button>`).join("") || empty_("Nothing yet this month.")}${more("pot" + id, h.length, 8)}</section>${locked() ? "" : _t`<button class="abt" data-act="env" data-id="${id}">More about this board</button>`}</div>`;
 }
 // رمز لكل قسم، واسم قصير يسع اللوحة الصغيرة. القسم الذي تكتبه بنفسها يحمل أول حرف منه
-const SEC = { "Vegetables": ["", "M25 15c3 3 2 7-2 10L8 33l7-16c2-4 7-5 10-2zM25 15l2-9M25 15l8-2M25 15l6-6M17 19l3 3M14 26l3 2"], "Fruits": ["", "M20 14c-3-3-11-3-11 6 0 7 5 14 8 14 1.500 0 2-1 3-1s1.500 1 3 1c3 0 8-7 8-14 0-9-8-9-11-6zM20 14c0-4 1-6 4-8"], "Meat & Poultry": ["Meat", "M31 9c-5-5-13-2-15 4-1 4-2 5-2 8l5 5c3 0 5-1 8-2 6-2 9-10 4-15zM16 24l-5 5M11 29c-3-2-6 1-4 3-2 2 1 5 3 3 2 2 4-2 1-6z"], "Fish & Seafood": ["Fish", "M5 20c5-8 16-9 23 0-7 9-18 8-23 0zM28 20l7-6v12zM11.500 18.500v.1M18 15c2 3 2 7 0 10"], "Dairy & Eggs": ["Dairy", "M16 6h8v6l4 5v15a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V17l4-5zM12 22c3 2 5-2 8 0s5 2 8 0M16 9.500h8"], "Pantry": ["", "M12 7h16v5H12zM13 12c-3 2-3 4-3 6v13a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V18c0-2 0-4-3-6M10 20h20M10 28h20"], "Spices & Condiments": ["Spices", "M6 18h28M8 18c0 8 4 12 8 13h8c4-1 8-5 8-13M14 34h12M22 18l8-12"], "Drinks": ["", "M11 13h18l-2.500 21h-13zM12 20h16M20 13l3-8h5"], "Skin & Body": ["", "M13 17h14v15a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2zM17 17v-4h6v4M20 13V8h-7M17 25h6"], "Hygiene": ["", "M8 21h24v7a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5zM15 11a3 3 0 1 0 .1 0M25 7a4 4 0 1 0 .1 0"], "Health": ["", "M20 33C8 25 6 19 8 14c2-5 9-5 12 0 3-5 10-5 12 0 2 5 0 11-12 19zM20 17v8M16 21h8"], "Hair": ["", "M8 11h24v6H8zM11 17v12M15.500 17v12M20 17v12M24.500 17v12M29 17v12"], "Makeup & Fragrance": ["Makeup", "M14 21h12v13H14zM16 21v-6h8v6M16.500 15V9l7-3v9"], "Everyday": ["", "M14 8l-9 5 3 7 4-2v15h16V18l4 2 3-7-9-5c-1 5-11 5-12 0z"], "Occasions": ["", "M15 6v6l2 5-7 16h20l-7-16 2-5V6M15 10c3 3 7 3 10 0M17 17h6"], "Paper & Bags": ["Paper goods", "M9 11c0-4 9-4 9 0s-9 4-9 0zM9 11v19c0 4 9 4 9 0V11M13 8h14c4 0 5 3 5 4v20H18M13.500 11v.1"], "Home Basics": ["Basics", "M14 7h12l5 12H9zM20 19v14M13 33h14"], "Appliances": ["", "M9 6h22v28H9zM9 13h22M20 17a6.500 6.500 0 1 0 .1 0M13 9.500h4M27 9.500v.1"], "Furniture": ["", "M9 18v-5a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v5M5 21a3 3 0 0 1 6 0v3h18v-3a3 3 0 0 1 6 0v8H5zM9 29v3M31 29v3"], "Cleaning tools": ["", "M30 5L20 19M14 17l10 6-3 5-11-6zM10 22c-1 5-3 7-5 9l11 4c2-2 4-4 5-7M11 32l2-5"], "Laundry": ["", "M6 16h28l-3 17H9zM9 16c2-8 7-8 9-3 3-6 9-5 12 3M14 21l1 8M20 21v8M26 21l-1 8"], "Surfaces": ["", "M13 18h11v14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM15 18l1-6h6l1 6M12 7h13v5H12zM12 9H8M30 6v.1M30 11v.1M34 8.500v.1"], "Other": ["", "M20 7c1 8 5 12 13 13-8 1-12 5-13 13-1-8-5-12-13-13 8-1 12-5 13-13z"] };
+const SEC = { "Fresh Herbs": ["Herbs", "M20 35V14M20 24c-6 0-9-3-9-8 5 0 9 2 9 8zM20 19c0-6 3-9 9-10 0 6-3 10-9 10zM20 31c5 0 8-2 9-7-5 0-9 2-9 7z"], "Bakery": ["", "M10 32V19c-6-2-5-11 3-11h14c8 0 9 9 3 11v13zM16 14v4M22 14v4"], "Frozen Food": ["Frozen", "M20 5v30M7 12.500l26 15M33 12.500l-26 15M16 7l4 4 4-4M16 33l4-4 4 4"], "Grains & Pasta": ["Grains", "M20 35V12M20 12c-3-2-3-5 0-8 3 3 3 6 0 8zM20 20c-5 0-7-2-7-6 4 0 7 2 7 6zM20 20c5 0 7-2 7-6-4 0-7 2-7 6zM20 28c-5 0-7-2-7-6 4 0 7 2 7 6zM20 28c5 0 7-2 7-6-4 0-7 2-7 6z"], "Canned Food": ["Canned", "M10 10c0-4 20-4 20 0v20c0 4-20 4-20 0zM10 10c0 4 20 4 20 0M10 17c0 3 20 3 20 0M10 26c0 3 20 3 20 0"], "Nuts & Dates": ["Nuts", "M12 17c-4 9 1 17 8 17s12-8 8-17zM10 17c1-7 5-9 10-9s9 2 10 9zM20 8V5"], "Sweets & Snacks": ["Sweets", "M20 13a7 7 0 1 0 .1 0M14 16L7 12l1 6-3 3 8 1M26 24l7 4-1-6 3-3-8-1M17 17c4 1 6 4 6 7"], "Coffee & Tea": ["Coffee", "M9 16h19v9a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7zM28 18h2a4 4 0 0 1 0 8h-2M15 12q-2-2 0-4M21 12q-2-2 0-4"], "Oral Care": ["Teeth", "M12 8c4-2 5 1 8 1s4-3 8-1c5 3 2 11 0 14-1 4-1 11-4 11s-2-8-4-8-1 8-4 8-3-7-4-11c-2-3-5-11 0-14z"], "Vitamins": ["", "M12 28a6 6 0 0 1 0-8l8-8a6 6 0 0 1 8 8l-8 8a6 6 0 0 1-8 0zM16 16l8 8"], "Books & Stationery": ["Books", "M20 12c-4-3-9-3-14-2v20c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2zM20 12v20"], "Perfume": ["", "M12 18h16v13a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3zM17 18v-5h6v5M16 8h8v5h-8zM12 26h16"], "Nails": ["", "M15 20h10v11a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zM17 20l1-14h4l1 14"], "Sleepwear": ["Home wear", "M26 7a14 14 0 1 0 8 20A12 12 0 0 1 26 7zM12 9h5l-5 6h5"], "Shoes": ["", "M6 14c3 2 7 2 9 0l5 7c4 3 14 2 14 8v2H6zM6 27h28"], "Bags": ["", "M9 16h22l2 18H7zM14 20v-7a6 6 0 0 1 12 0v7"], "Jewellery": ["", "M13 7h14l6 7-13 19L7 14zM7 14h26M15 14l5 19 5-19"], "Kitchenware": ["", "M7 17h20v9a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5zM27 20h9M12 13h10M17 13v-3"], "Bedding & Towels": ["Bedding", "M6 32V12M6 27h28v5M34 27v-5a4 4 0 0 0-4-4H16v9M6 20h5a3 3 0 0 1 0 0a3 3 0 0 1 3 3v4"], "Decor": ["", "M14 6h12v14H14zM17 16l3-4 3 4M20 24v6M12 34h16M16 34c0-3 8-3 8 0"], "Lighting & Batteries": ["Lighting", "M16 28c0-4-5-6-5-12a9 9 0 0 1 18 0c0 6-5 8-5 12zM16 32h8M18 35h4"], "Dishwashing": ["Dishes", "M20 8a12 12 0 1 0 .1 0M20 14a6 6 0 1 0 .1 0M33 7v.1M36 11v.1"], "Home Fragrance": ["Fragrance", "M12 20h16l-3 9H15zM11 33h18M20 29v4M16 15q-2-3 0-5M24 15q-2-3 0-5M20 13q-2-4 0-7"], "Plants": ["", "M12 24h16l-2 11H14zM20 24V12M20 17c-5 0-8-3-8-8 5 0 8 3 8 8zM20 14c0-5 3-8 8-8 0 5-3 8-8 8z"], "Repairs": ["", "M25 7a8 8 0 0 0-7 11L7 29l4 4 11-11a8 8 0 0 0 11-7l-5 3-4-4z"], "Vegetables": ["", "M25 15c3 3 2 7-2 10L8 33l7-16c2-4 7-5 10-2zM25 15l2-9M25 15l8-2M25 15l6-6M17 19l3 3M14 26l3 2"], "Fruits": ["", "M20 14c-3-3-11-3-11 6 0 7 5 14 8 14 1.500 0 2-1 3-1s1.500 1 3 1c3 0 8-7 8-14 0-9-8-9-11-6zM20 14c0-4 1-6 4-8"], "Meat & Poultry": ["Meat", "M31 9c-5-5-13-2-15 4-1 4-2 5-2 8l5 5c3 0 5-1 8-2 6-2 9-10 4-15zM16 24l-5 5M11 29c-3-2-6 1-4 3-2 2 1 5 3 3 2 2 4-2 1-6z"], "Fish & Seafood": ["Fish", "M5 20c5-8 16-9 23 0-7 9-18 8-23 0zM28 20l7-6v12zM11.500 18.500v.1M18 15c2 3 2 7 0 10"], "Dairy & Eggs": ["Dairy", "M16 6h8v6l4 5v15a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V17l4-5zM12 22c3 2 5-2 8 0s5 2 8 0M16 9.500h8"], "Pantry": ["", "M12 7h16v5H12zM13 12c-3 2-3 4-3 6v13a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V18c0-2 0-4-3-6M10 20h20M10 28h20"], "Spices & Condiments": ["Spices", "M6 18h28M8 18c0 8 4 12 8 13h8c4-1 8-5 8-13M14 34h12M22 18l8-12"], "Drinks": ["", "M11 13h18l-2.500 21h-13zM12 20h16M20 13l3-8h5"], "Skin & Body": ["", "M13 17h14v15a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2zM17 17v-4h6v4M20 13V8h-7M17 25h6"], "Hygiene": ["", "M8 21h24v7a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5zM15 11a3 3 0 1 0 .1 0M25 7a4 4 0 1 0 .1 0"], "Health": ["", "M20 33C8 25 6 19 8 14c2-5 9-5 12 0 3-5 10-5 12 0 2 5 0 11-12 19zM20 17v8M16 21h8"], "Hair": ["", "M8 11h24v6H8zM11 17v12M15.500 17v12M20 17v12M24.500 17v12M29 17v12"], "Makeup & Fragrance": ["Makeup", "M14 21h12v13H14zM16 21v-6h8v6M16.500 15V9l7-3v9"], "Everyday": ["", "M14 8l-9 5 3 7 4-2v15h16V18l4 2 3-7-9-5c-1 5-11 5-12 0z"], "Occasions": ["", "M15 6v6l2 5-7 16h20l-7-16 2-5V6M15 10c3 3 7 3 10 0M17 17h6"], "Paper & Bags": ["Paper goods", "M9 11c0-4 9-4 9 0s-9 4-9 0zM9 11v19c0 4 9 4 9 0V11M13 8h14c4 0 5 3 5 4v20H18M13.500 11v.1"], "Home Basics": ["Basics", "M14 7h12l5 12H9zM20 19v14M13 33h14"], "Appliances": ["", "M9 6h22v28H9zM9 13h22M20 17a6.500 6.500 0 1 0 .1 0M13 9.500h4M27 9.500v.1"], "Furniture": ["", "M9 18v-5a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v5M5 21a3 3 0 0 1 6 0v3h18v-3a3 3 0 0 1 6 0v8H5zM9 29v3M31 29v3"], "Cleaning tools": ["", "M30 5L20 19M14 17l10 6-3 5-11-6zM10 22c-1 5-3 7-5 9l11 4c2-2 4-4 5-7M11 32l2-5"], "Laundry": ["", "M6 16h28l-3 17H9zM9 16c2-8 7-8 9-3 3-6 9-5 12 3M14 21l1 8M20 21v8M26 21l-1 8"], "Surfaces": ["", "M13 18h11v14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM15 18l1-6h6l1 6M12 7h13v5H12zM12 9H8M30 6v.1M30 11v.1M34 8.500v.1"], "Other": ["", "M20 7c1 8 5 12 13 13-8 1-12 5-13 13-1-8-5-12-13-13 8-1 12-5 13-13z"] };
 const secI = (c) => SEC[c] ? icon(`<path d="${SEC[c][1]}"/>`) : _t`<span class="ltr" aria-hidden="true">${esc([...c.trim()][0] || "·")}</span>`, secT = (a, c) => SEC[c]?.[0] || secN(a, c);
 // لوحة واحدة مفتوحة في كل مرة
 const openSec = (key) => {
@@ -3186,7 +3286,7 @@ const P = { over() {
 }, cat() {
   const W = world(), n = (f) => S.catalog.filter((p) => inW(envOf(p.list)) && (f === "arch" ? p.archived : !p.archived && (f === "all" || p.list === f))).length;
   if (W ? !["all", "arch"].includes(ui.cf) : ui.cf === "all") ui.cf = W ? "all" : "kitchen";
-  return _t`${world() ? "" : _t`<h2>Master Catalog</h2>`}<p class="sub">Every product stays here, month after month. The price shown is your current price for planning.</p><button class="btn main wide" data-act="newprod" style="margin-bottom:14px">New product</button><input id="cq" type="search" dir="auto" placeholder="Search the catalog" aria-label="Search the catalog" value="${esc(ui.cq)}" style="margin-bottom:12px">${chips("cf", [...W ? [["all", _t`All ${n("all")}`]] : Object.entries(AREAS).map(([a, x]) => [a, _t`${x[0]} ${n(a)}`]), ["arch", _t`Archived ${n("arch")}`]], ui.cf)}<div id="crows">${catRows()}</div>`;
+  return _t`${world() ? "" : _t`<h2>Master Catalog</h2>`}<p class="sub">Every product stays here, month after month. The price shown is your current price for planning.</p><button class="btn main wide" data-act="newprod" style="margin-bottom:14px">New product</button>${unsecCard()}<input id="cq" type="search" dir="auto" placeholder="Search the catalog" aria-label="Search the catalog" value="${esc(ui.cq)}" style="margin-bottom:12px">${chips("cf", [...W ? [["all", _t`All ${n("all")}`]] : Object.entries(AREAS).map(([a, x]) => [a, _t`${x[0]} ${n(a)}`]), ["arch", _t`Archived ${n("arch")}`]], ui.cf)}<div id="crows">${catRows()}</div>`;
 }, arch() {
   const ks = keys(), sel = (ui.cmp || ks.slice(-3)).filter((k) => S.months[k]).sort(), mx = Math.max(1, ...ks.map((k) => sum(PROV, (e) => Math.max(0, used(k, e))))), rows = [["Planned", (k) => sum(PROV, (e) => plan(k, e))], ["Spent", (k) => sum(PROV, (e) => used(k, e)), 1], ...PROV.map((e) => [envName(e), (k) => used(k, e)]), ...S.cats.kitchen.map((c) => [c, (k) => lsum(tl(k, (l) => l.list === "kitchen" && l.cat === c))])];
   return _t`<h2>Monthly Archive</h2><p class="sub">Each month keeps its own budget, plan, prices and trips.</p><section class="card"><div class="legend">${PROV.filter((e) => ks.some((k) => used(k, e))).map((e) => _t`<span><i style="background:${potC(e)}"></i>${nm(envName(e))}</span>`).join("")}</div>${ks.slice().reverse().map((k) => _t`<div class="pair"><div class="row"><b>${mName(k)}${k === S.cur ? _t` <span class="tag">· open now</span>` : ""}</b>${sar(sum(PROV, (e) => used(k, e)))}</div><div class="bars" style="display:flex;gap:2px">${PROV.map((e) => used(k, e) > 0 ? _t`<div class="bar" style="background:${potC(e)};width:${used(k, e) / mx * 100}%"></div>` : "").join("")}</div><div class="row"><span class="dim" style="font-size:14px">${M(k).closed ? "Archived" : "In progress"}</span>${k === S.cur ? "" : _t`<button class="st" data-act="gom" data-k="${k}">Open</button>`}</div></div>`).join("")}</section>
@@ -3242,6 +3342,7 @@ const cameFrom = () => {
 function render(keep) {
   affl();
   homed();
+  sorted();
   provs();
   const y = scrollY, x = $("nav")?.scrollLeft || 0, mod = MODS[ui.mod];
   if (!mod) {
@@ -5298,9 +5399,12 @@ function itemSheet(id) {
 function prodSheet(id, list = "kitchen", cat) {
   const k = S.cur, o = prod(id), p = o ? clone(o) : { id: uid(), list, cat: cat || S.cats[list][0] || "Other", name: "", unit: "piece", price: 0, qty: 1, times: 1, rhythm: "month", prio: "i", store: "", archived: false }, mo = mName(k, true), can = !locked(), here = o && inPlan(M(), p.id), bs = buys(p.id), av = avgPaid(p.id);
   let warned = false;
-  const one = areasOf(world()).includes(p.list), sec = () => one ? val("iS").split("|") : [val("iL"), val("iG")];
+  const one = areasOf(world()).includes(p.list), sec = () => {
+    const a = one ? val("iSe").split("|") : [val("iL"), val("iG")];
+    return AREAS[a[0]] ? a : [p.list, p.cat];
+  };
   const cats = (l) => opts([.../* @__PURE__ */ new Set([...S.cats[l], ...l === p.list ? [p.cat] : []])].map((c) => [c, c]), p.cat);
-  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${one ? fS("iS", "Section", secOpts(p.list, p.cat)) : fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list)) + fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS.filter((u) => p.list === "kitchen" || !["bunch", "tray"].includes(u)), p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
+  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${one ? fS("iSe", "Section", secOpts(p.list, p.cat)) : fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list)) + fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS.filter((u) => p.list === "kitchen" || !["bunch", "tray"].includes(u)), p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
     if (e.target.id === "iL") $("#iG").innerHTML = cats(e.target.value);
   }, tx(b) {
     txSheet(b.dataset.id);
@@ -5642,7 +5746,7 @@ const flip = (f, v) => {
   render();
   scrollTo(0, 0);
 };
-const A = { tm(b) {
+const A = { unsec: unsecSheet, tm(b) {
   const k = b.dataset.f;
   ui.pick = null;
   ui.tm = M(k) ? "" : k;
