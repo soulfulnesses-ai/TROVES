@@ -5837,18 +5837,18 @@ window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) =
     if (sheet) shut(), commit("Recorded");
   });
   return quickEnd(t.id, put);
-}, give(d, n) {
+}, give(d, n, desc = "") {
   sync();
   const e = giveWhy(d) === "before" ? S.sample ? "sample" : sheet ? "busy" : "" : quickWhy(d);
   if (e) return { r: e };
   let id = "";
-  giveNow(d, n, {}, (i) => {
+  giveNow(d, n, { desc }, (i) => {
     id = i;
     if (sheet) shut(), commit("Recorded. May it be accepted");
   });
   const r = quickEnd(id, !!id);
   return { r, id: r === "ok" ? id : "" };
-}, gave: (d) => ({ sum: sum(gives(d), giveNet), n: gives(d).length, day: dailyOk() ? S.daily.amount : 0 }), has: (id) => !!by(live(), id), undo(id) {
+}, given: () => gives("").reverse().map((t) => ({ id: t.id, d: t.date, a: giveNet(t), c: t.desc && t.desc !== "Charity" && !(t.type && t.desc === envName(t.env)) ? t.desc : "" })).filter((x) => x.a > 0), gave: (d) => ({ sum: sum(gives(d), giveNet), n: gives(d).length, day: dailyOk() ? S.daily.amount : 0 }), has: (id) => !!by(live(), id), undo(id) {
   if (sheet) return "busy";
   const t = by(live(), id), g = by(S.gave || [], id);
   if (t && M(mon(t))?.closed) return "shut";
