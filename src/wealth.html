@@ -1773,6 +1773,20 @@ Trip by trip~رحلة برحلة
 What you last paid~آخر ما دفعتِه
 {} this month~{} هذا الشهر
 {} to buy again~{} حان شراؤها
+How many I have now~كم لديّ الآن
+Needs buying~يحتاج شراء
+Care~العناية
+Clothes~الملابس
+Supplies~المستلزمات
+Appliances and furniture~أجهزة وأثاث وأدوات
+Fresh~طازج
+Long-lasting~طويل الحفظ
+Needs attention~يحتاج انتباهًا
+Kitchen inventory~مخزون المطبخ
+What I have~ما لديّ
+Care and wardrobe~عنايتي وخزانتي
+What you have for your care and your wardrobe. Tap − when something is used up.~ما لديكِ للعناية وفي خزانتكِ. المسي − عندما ينتهي شيء.
+What your home has. Tap − when you use a supply.~ما في بيتكِ. المسي − عندما تستخدمين شيئًا من المستلزمات.
 Appliances~أجهزة منزلية
 Furniture~أثاث
 Cleaning tools~أدوات التنظيف
@@ -2914,10 +2928,13 @@ const openSec = (key) => {
 };
 const CORN = { food: "M20 11a9 9 0 1 0 .1 0M20 15.500a4.500 4.500 0 1 0 .1 0M4 9v6c0 3 4 3 4 0V9M6 17v15M35 32V9c-3 2-3 9 0 11", trips: "M7 16h26l-3 17H10zM13 16l5-10M27 16l-5-10M16 21v7M24 21v7", stock: "M7 6v28M33 6v28M7 14h26M7 24h26M7 33h26M12 14V9h5v5M21 14V8h7v6M12 24v-5h8v5M24 24v-6h4v6", cat: "M7 8h12l14 14-11 11L7 20zM13.500 13a1.500 1.500 0 1 0 .1 0" };
 // أماكن العالم: باب إلى صفحته في TROVES، ثم رفوفه
+// الملابس والأجهزة والأثاث تبقى ولا تنفد
+const stays = (p) => p.list === "clothing" || envOf(p.list) === "home" && ONCE.includes(p.cat);
+const INVN = { kitchen: "Kitchen inventory", personal: "What I have", home: "Home Inventory" };
 function corners(id) {
   const k = S.cur, w = fweek(), own = (l) => envOf(l.list) === id, sh = (t, n, s) => _t`<button class="shf" data-act="tab" data-t="${t}">${icon(`<path d="${CORN[t]}"/>`)}<b>${n}</b><small>${s}</small></button>`;
-  const ds = { kitchen: ["KITCHEN", "Recipes, the week and the kitchen’s care", "kitchen"], personal: ["AFFLORA", "What I own, and what I wish for", "afflora"], home: ["HOME", "Its rooms and its care", "home"] }[id], ps = S.catalog.filter((p) => !p.archived && own(p)), nt = trips(k).filter((t) => t.lines.some(own)).length, nb = ps.filter((p) => BUY.includes(stockOf(p.id).s)).length;
-  const s = [id === "kitchen" ? sh("food", "Food", _t`${fmt(foodW(w).total)} of ${fmt(weekAmt(w))}`) : "", sh("trips", "Shopping trips", nt ? _t`${nt} this month` : "Trip by trip"), sh("stock", "Inventory", nb ? _t`${nb} to buy again` : "What is at home"), sh("cat", "Products and prices", ps.length ? _t`${ps.length} products` : "What you last paid")].filter(Boolean);
+  const ds = { kitchen: ["KITCHEN", "Recipes, the week and the kitchen’s care", "kitchen"], personal: ["AFFLORA", "What I own, and what I wish for", "afflora"], home: ["HOME", "Its rooms and its care", "home"] }[id], ps = S.catalog.filter((p) => !p.archived && own(p)), nt = trips(k).filter((t) => t.lines.some(own)).length, nb = ps.filter((p) => !stays(p) && BUY.includes(stockOf(p.id).s)).length;
+  const s = [id === "kitchen" ? sh("food", "Food", _t`${fmt(foodW(w).total)} of ${fmt(weekAmt(w))}`) : "", sh("trips", "Shopping trips", nt ? _t`${nt} this month` : "Trip by trip"), sh("stock", INVN[id] || "Inventory", nb ? _t`${nb} to buy again` : id === "personal" ? "Care and wardrobe" : "What is at home"), sh("cat", "Products and prices", ps.length ? _t`${ps.length} products` : "What you last paid")].filter(Boolean);
   return _t`<div class="wsec"><h2>Its corners</h2></div>${ds && parent !== window && parent.trovesGo ? _t`<button class="gate" data-act="potout" data-f="${ds[2]}"><span class="arch">${icon(POTI[id] || POTX)}</span><span><b>${ds[0]}</b><small>${ds[1]}</small></span><i>›</i></button>` : ""}<div class="shfs n${s.length}">${s.join("")}</div>`;
 }
 function secList(e) {
@@ -3012,8 +3029,17 @@ const P = { over() {
     return _t`<tr><td>${nm(i.name)}<div class="dim" style="font-size:13px">${qf(q / 1e3)} of ${am(i.qty * i.times, i.unit)}</div></td><td>${fmt(i.price)}</td><td class="${av > i.price ? "warn" : ""}">${fmt(av)}</td><td>${fmt(s)}</td></tr>`;
   }).join("")}</table>${more("cmp", its.length, 8)}${un.length ? _t`<p class="note">Not in the plan: ${sar(lsum(un))}</p>` : ""}</section>` : ""}`;
 }, stock() {
-  const all = S.catalog.filter((p) => !p.archived && inW(envOf(p.list))).map((p) => ({ p, s: stockOf(p.id) })), f = ui.sf, F = { need: (x) => !["ok", "none"].includes(x.s.s), fresh: (x) => x.p.inv.kind === "fresh" && x.s.s !== "none", store: (x) => x.p.inv.kind === "store" && x.s.s !== "none", none: (x) => x.s.s === "none" }, ord = ["out", "low", "re", "old", "soon", "ok", "none"], a = all.filter(F[f]).sort((x, y) => ord.indexOf(x.s.s) - ord.indexOf(y.s.s));
-  return _t`${world() ? "" : _t`<h2>Home Inventory</h2>`}<p class="sub">Shopping adds to it. Tap − when you use something.</p>${chips("sf", [["need", _t`Needs attention ${all.filter(F.need).length}`], ["fresh", _t`Fresh ${all.filter(F.fresh).length}`], ["store", _t`Long-lasting ${all.filter(F.store).length}`], ["none", _t`Not counted ${all.filter(F.none).length}`]], f)}<section class="card">${cut("st" + f, a, 15).map(({ p, s }) => _t`<div class="line"><button class="lt" data-act="inv" data-id="${p.id}">${nm(p.name)}<small><span class="${BUY.includes(s.s) || s.s === "old" ? "warn" : ""}">${SK[s.s]}</span>${s.last ? _t` · bought ${onDay(s.last)}` : ""}</small></button><span class="stp"><button data-act="less" data-id="${p.id}" aria-label="Use some ${esc(p.name)}" ${s.q <= 0 ? "disabled" : ""}>−</button><b class="num">${qf(s.q)}<small>${nm(p.unit)}</small></b><button data-act="plus1" data-id="${p.id}" aria-label="Add ${esc(p.name)}">+</button></span></div>`).join("") || empty_(f === "need" ? "Nothing needs attention." : "Nothing here.")}${more("st" + f, a.length, 15)}</section><p class="note">Fresh food is followed by how long it keeps. Long-lasting supplies are followed by quantity.</p>`;
+  const W = world(), all = S.catalog.filter((p) => !p.archived && inW(envOf(p.list))).map((p) => ({ p, s: stockOf(p.id) })), F = { need: (x) => !["ok", "none"].includes(x.s.s) && !(W && stays(x.p)) };
+  // كل عالم بما يناسبه: الأيام للطعام وحده، وما لا ينفد لا يُعدّ
+  const tabs = W === "personal" ? [["need", "Needs buying"], ["care", "Care"], ["beauty", "Beauty"], ["clothing", "Clothes"]] : W === "home" ? [["need", "Needs buying"], ["use", "Supplies"], ["keep", "Appliances and furniture"]] : W && W !== "kitchen" ? [["need", "Needs buying"], ["store", "Long-lasting"]] : [["need", "Needs attention"], ["fresh", "Fresh"], ["store", "Long-lasting"]];
+  Object.assign(F, { fresh: (x) => x.p.inv.kind === "fresh" && x.s.s !== "none", store: (x) => x.p.inv.kind === "store" && x.s.s !== "none", care: (x) => x.p.list === "personal" && x.s.s !== "none", beauty: (x) => x.p.list === "beauty" && x.s.s !== "none", clothing: (x) => x.p.list === "clothing" && x.s.s !== "none", use: (x) => !stays(x.p) && x.s.s !== "none", keep: (x) => stays(x.p) && x.s.s !== "none", none: (x) => x.s.s === "none" });
+  tabs.push(["none", "Not counted"]);
+  if (!tabs.some(([t]) => t === ui.sf)) ui.sf = "need";
+  const f = ui.sf, ord = ["out", "low", "re", "old", "soon", "ok", "none"], a = all.filter(F[f]).sort((x, y) => ord.indexOf(x.s.s) - ord.indexOf(y.s.s));
+  return _t`${W ? "" : _t`<h2>Home Inventory</h2>`}<p class="sub">${W === "personal" ? "What you have for your care and your wardrobe. Tap − when something is used up." : W === "home" ? "What your home has. Tap − when you use a supply." : "Shopping adds to it. Tap − when you use something."}</p>${chips("sf", tabs.map(([t, n]) => [t, _t`${_v(n)} ${all.filter(F[t]).length}`]), f)}<section class="card">${cut("st" + f, a, 15).map(({ p, s }) => {
+    const keep = W && stays(p);
+    return _t`<div class="line"><button class="lt" data-act="inv" data-id="${p.id}">${nm(p.name)}<small>${keep ? s.last ? _t`Bought ${onDay(s.last)}` : "" : _t`<span class="${BUY.includes(s.s) || s.s === "old" ? "warn" : ""}">${SK[s.s]}</span>${s.last ? _t` · bought ${onDay(s.last)}` : ""}`}</small></button>${keep ? _t`<b class="num">${s.s === "none" ? "" : qf(s.q)}</b>` : _t`<span class="stp"><button data-act="less" data-id="${p.id}" aria-label="Use some ${esc(p.name)}" ${s.q <= 0 ? "disabled" : ""}>−</button><b class="num">${qf(s.q)}<small>${nm(p.unit)}</small></b><button data-act="plus1" data-id="${p.id}" aria-label="Add ${esc(p.name)}">+</button></span>`}</div>`;
+  }).join("") || empty_(f === "need" ? "Nothing needs attention." : "Nothing here.")}${more("st" + f, a.length, 15)}</section>${!W || W === "kitchen" ? _t`<p class="note">Fresh food is followed by how long it keeps. Long-lasting supplies are followed by quantity.</p>` : ""}`;
 }, week() {
   const k = S.cur, W = weeks(k), day = +today().slice(8);
   let n = ui.week ?? W.findIndex((w2) => day >= w2[0] && day <= w2[1]);
@@ -3092,7 +3118,7 @@ function render(keep) {
   else if (ui.tab.prov === "lists") ui.w = ui.list, ui.tab.prov = "over";
   else if (["week", "arch"].includes(ui.tab.prov)) ui.w = "";
   else if (ui.tab.prov === "food") ui.w = "kitchen";
-  const tab = ui.tab[ui.mod], W = ui.mod === "prov" ? world() : "", sub = W && tab !== "over" ? { food: "Food", trips: "Shopping Trips", stock: "Home Inventory", cat: "Products and prices" }[tab] : "";
+  const tab = ui.tab[ui.mod], W = ui.mod === "prov" ? world() : "", sub = W && tab !== "over" ? { food: "Food", trips: "Shopping Trips", stock: INVN[W] || "Inventory", cat: "Products and prices" }[tab] : "";
   ui.pot = W && !sub ? W : "";
   app.innerHTML = _t`<div class="top">${ui.mod !== "prov" || !W && tab === "over" ? _t`<button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>` : sub ? _t`<button class="month back" data-act="pot" data-f="${W}">‹ ${nm(envName(W, S.cur))}</button>` : _t`<button class="month back" data-act="pot" data-f="">‹ PROVISIONS</button>`}${DOTS}</div>${W ? _t`<header class="hero w" style="--c:${potC(W)}">${icon(POTI[W] || POTX)}<h1>${sub ? _v(sub) : nm(envName(W, S.cur))}</h1>` : _t`<header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>`}${ui.mod === "charity" ? "" : _t`<button class="month" data-act="months"><b>${mName(S.cur)}</b> ›</button>`}</header>
   ${ui.mod === "prov" ? "" : _t`<nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}${bars()}<div id="page">${{ treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH }[ui.mod][tab]()}</div>`;
@@ -5134,7 +5160,7 @@ function prodSheet(id, list = "kitchen", cat) {
   let warned = false;
   const one = areasOf(world()).includes(p.list), sec = () => one ? val("iS").split("|") : [val("iL"), val("iG")];
   const cats = (l) => opts([.../* @__PURE__ */ new Set([...S.cats[l], ...l === p.list ? [p.cat] : []])].map((c) => [c, c]), p.cat);
-  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${one ? fS("iS", "Section", secOpts(p.list, p.cat)) : fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list)) + fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS, p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
+  open(o ? p.name : "New product", _t`${p.archived ? _t`<p class="note" style="margin-top:0">Archived. It isn’t copied to new months.</p>` : ""}${fT("iN", "Name", p.name, "Product name")}<div class="g2">${one ? fS("iS", "Section", secOpts(p.list, p.cat)) : fS("iL", "Need", opts(Object.entries(AREAS).map(([a, x]) => [a, x[0]]), p.list)) + fS("iG", "Section", cats(p.list))}${fS("iU", "Unit", opts([.../* @__PURE__ */ new Set([...UNITS.filter((u) => p.list === "kitchen" || !["bunch", "tray"].includes(u)), p.unit])].map((u) => [u, u]), p.unit))}${fT("iW", "Usual store", p.store, "Optional")}</div>${prices(p, "Current price per unit", o && lastPaid(p.id))}<p class="note" style="margin-top:8px">${bs.length ? _t`Average paid ${fmt(av)}, over ${bs.length} ${bs.length === 1 ? "purchase" : "purchases"}. ` : ""}Buying at another price never changes the current price.</p><h3 class="part">The usual plan</h3><p class="dim" style="margin:-6px 0 0;font-size:14px">Copied into each new month.${here ? _t` ${mo} keeps its own amounts.` : ""}</p>${useForm(p, "Amount each time")}<span class="fl">Priority</span>${seg("prio", PR, p.prio)}${!o && can ? _t`<span class="fl">Add to ${mo} now</span>${seg("now", { yes: "Yes", no: "Not now" }, "yes")}` : ""}${o && !here && can ? _t`<button class="btn wide" style="margin-top:18px" data-act="plus">Add to ${mo}</button>` : ""}${bs.length ? _t`<h3 class="part">Purchases</h3>${bs.slice().reverse().slice(0, 8).map(({ l, t }) => row(_t`${onDay(t.date)} ${t.date.slice(0, 4)}`, `${am(l.qty, l.unit)}${t.payee ? " · " + nm(t.payee) : ""}`, fmt(l.price), `data-act="tx" data-id="${t.id}"`)).join("")}` : ""}`, two(o ? btn("arc", p.archived ? "Restore" : "Archive") : "", btn("ok", "Save", "main")), { ready: calcI, input: useInput, change(e) {
     if (e.target.id === "iL") $("#iG").innerHTML = cats(e.target.value);
   }, tx(b) {
     txSheet(b.dataset.id);
@@ -5208,14 +5234,15 @@ function catsSheet(e) {
   } });
 }
 function invSheet(id) {
-  const p = prod(id), s = stockOf(id);
-  open(p.name, _t`<div class="big">${qf(s.q)} <span>${nm(p.unit)} · ${SK[s.s]}</span></div>${s.last ? _t`<p class="dim" style="margin:4px 0 0">Last bought ${onDay(s.last)}</p>` : ""}${fN("vS", "What’s at home now", "", qf(s.q))}<span class="fl">How it’s followed</span>${seg("kind", { fresh: "Fresh, by days", store: "Long-lasting, by quantity" }, p.inv.kind)}<div id="vF"></div>${s.ev.length ? _t`<h3 class="part">Movements</h3>${s.ev.slice(-12).reverse().map((e) => row(e.buy ? "Bought" : "set" in e ? "Counted" : e.d < 0 ? "Used" : "Added", onDay(e.date), "set" in e ? qf(e.set) : (e.d > 0 ? "+" : "−") + qf(Math.abs(e.d)))).join("")}` : ""}`, mainB("ok", "Save"), { ready() {
+  const p = prod(id), s = stockOf(id), byDays = p.list === "kitchen" || p.inv.kind === "fresh", keep = stays(p) && !byDays, kindOf = () => byDays ? picked("kind") : "store";
+  open(p.name, _t`<div class="big">${qf(s.q)} <span>${nm(p.unit)} ${keep ? "" : ` · ${_v(SK[s.s])}`}</span></div>${s.last ? _t`<p class="dim" style="margin:4px 0 0">Last bought ${onDay(s.last)}</p>` : ""}${fN("vS", p.list === "kitchen" ? "What’s at home now" : "How many I have now", "", qf(s.q))}${byDays ? _t`<span class="fl">How it’s followed</span>` : ""}${byDays ? seg("kind", { fresh: "Fresh, by days", store: "Long-lasting, by quantity" }, p.inv.kind) : ""}<div id="vF"></div>${s.ev.length ? _t`<h3 class="part">Movements</h3>${s.ev.slice(-12).reverse().map((e) => row(e.buy ? "Bought" : "set" in e ? "Counted" : e.d < 0 ? "Used" : "Added", onDay(e.date), "set" in e ? qf(e.set) : (e.d > 0 ? "+" : "−") + qf(Math.abs(e.d)))).join("")}` : ""}`, mainB("ok", "Save"), { ready() {
     this.seg();
   }, seg() {
-    $("#vF").innerHTML = picked("kind") === "fresh" ? fN("vD", "Usually keeps for (days)", p.inv.days) : _t`<div class="g2">${fN("vR", "Buy again at", qf(p.inv.re))}${fN("vM", "Minimum", qf(p.inv.min))}</div>`;
+    $("#vF").innerHTML = keep ? "" : kindOf() === "fresh" ? fN("vD", "Usually keeps for (days)", p.inv.days) : _t`<div class="g2">${fN("vR", "Buy again at", qf(p.inv.re))}${fN("vM", "Minimum", qf(p.inv.min))}</div>`;
   }, ok() {
-    const kind = picked("kind"), v = { ...p.inv, kind };
-    if (kind === "fresh") v.days = Math.max(1, Math.round(num(val("vD"))));
+    const kind = kindOf(), v = { ...p.inv, kind };
+    if (keep) ;
+    else if (kind === "fresh") v.days = Math.max(1, Math.round(num(val("vD"))));
     else {
       v.re = num(val("vR"));
       v.min = num(val("vM"));
