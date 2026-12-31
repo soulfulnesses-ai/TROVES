@@ -5560,9 +5560,14 @@ window.trovesFood = { take(j) {
     const f2 = foodM(k2);
     return { k: k2, bud: monthBud(k2), tot: f2.total, c: C(f2) };
   }, w = wkOf(d), k = d.slice(0, 7), f = foodM(k);
-  return { sample: !!S.sample, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
-}, open() {
-  if (!sheet) goTab("prov", "food");
+  return { sample: !!S.sample, kit: S.months[k] ? { k, bud: avail(k, "kitchen"), tot: used(k, "kitchen"), shut: !!M(k).closed } : null, w: W(w), m: Q(k), ws: [1, 2, 3, 4, 5].reduce((a) => [wkOf(addD(a[0], -1)), ...a], [w]).map(W), ms: [3, 2, 1, 0].map((i) => Q(step(k, -i))), lw: food(addD(w, -7), addD(d, -7)).total, lm: foodM(step(k, -1), +d.slice(8)).total, rows: Object.entries(f.cards).flatMap(([c, v]) => v.rows.map(([t, n]) => ({ d: t.date, t: N(t), c: CARDS[c][0], n }))).sort((a, b) => a.d < b.d ? 1 : -1) };
+}, open(t = "food", o = {}) {
+  if (sheet) return;
+  if (o.k && S.months[o.k]) S.cur = o.k;
+  if (o.fv && FV[o.fv]) ui.fv = o.fv;
+  if (o.kit) Object.assign(ui, { list: "kitchen", cf: "kitchen", filter: "all" });
+  goTab("prov", P[t] ? t : "food");
+  if (o.edit && !locked()) setBudget(true);
 } };
 render();
 </script></body></html>
