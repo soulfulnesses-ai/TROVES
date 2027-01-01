@@ -5072,3 +5072,5 @@ const fbTd0 = tdShut; tdShut = function(...a){ const on = !!document.querySelect
 const fbTab0 = showTab; showTab = function(...a){ fbCommit(); const r = fbTab0(...a); fbNav(); return r; };
 { const v = document.createElement("div"); v.id = "fableBoard"; v.hidden = true; document.getElementById("view-year").append(v); CP_AT.fabletale = "velvet"; if (!CP_IN.includes("fabletale")) CP_IN.splice(CP_IN.indexOf("velvet") + 1, 0, "fabletale");
   POLARIS_BOARDS.splice(POLARIS_BOARDS.findIndex(b => b.key === "velvet") + 1, 0, { key: "fabletale", name: "FABLETALE", sub: "The novel, its plot and its world", view: "fableBoard", icon: FB_IC, line: () => fbWork() ? escapeHTML(fbWork().title) : "", render: fbRender, leave: () => { fbCommit(); fb.ed = null; fb.p = "home"; fbNav(); } }); }
+// سطر تذكير النسخة بلغة التطبيق كله
+{ const b0 = backupNudgeHTML; backupNudgeHTML = function(t){ const h = b0(t); return !h || !arOn() ? h : h.replace("No backup yet", "لا نسخة محفوظة بعد").replace(/(\d+) days since your last backup/, (_, n) => { const r = n % 100; return `آخر نسخة قبل ${n} ${r > 10 ? "يومًا" : r > 2 ? "أيام" : "يوم"}`; }); }; if (loaded) renderTodayHead(); }
