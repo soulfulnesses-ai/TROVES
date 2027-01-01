@@ -2111,7 +2111,7 @@ const vlScene = `<svg class="vl-sc" viewBox="0 0 390 230" preserveAspectRatio="x
   POLARIS_BOARDS.push({ key: "velvet", name: "VELVET", sub: "Rest, slowness, stillness", view: "velvetBoard", icon: CP_D.find(d => d[0] === "velvet")[4], line: k => vlSat(k) ? "Today is for slowness" : `Its day · ${wkShort(vlNext(k))}`, render: vlRender }); }
 function vlRender(){ const v = document.getElementById("velvetBoard"); if (!v || app.tab !== "year" || app.chamber !== "velvet") return; const T = todayDateKey(), sat = vlSat(T), D = vlDay(T), R = vlRest(), past = Object.keys(wkO(vlR().days)).filter(d => ocOK(d) && d < T && (vlDay(d).l.length || vlDay(d).t)).sort().reverse(), cs = allTaskEntries().filter(e => !taskMeta(e.id).archived);
   v.innerHTML = `<div class="hs-in vl"><span class="hs-back" data-keepx="hub" role="button" tabindex="0">‹ POLARIS</span><header class="vl-h">${vlScene}<div><small>${sat ? "SATURDAY" : `Its day · ${wkShort(vlNext(T))}`}</small><h2>VELVET</h2><p>${sat ? "Today asks nothing of you." : "Rest is not a reward. It has its own day."}</p></div></header>
-  <button type="button" class="vl-go" ${vlB("still")}>Enter the stillness</button>
+  <button type="button" class="vl-go" ${vlB("still")}>Enter the stillness</button>${wkVd(T) ? wqReady(T) : ""}
   <section><h3 class="rh-h">What rests me</h3>${R.length ? `<p class="wk-so">Touch what you lived today. It is never a list to finish.</p>` : `<p class="wk-em">Write the small things that truly rest you. They will wait for you here.</p>`}<div class="vl-l">${R.map(x => `<div class="${D.l.includes(x.t) ? "on" : ""}"><button type="button" ${vlB("live", x.id)} aria-pressed="${D.l.includes(x.t)}"><i></i>${wkTx(x.t)}</button><button type="button" class="x" ${vlB("rdel", x.id)} aria-label="Remove">${vl.sure === x.id ? "Remove?" : "✕"}</button></div>`).join("")}<input class="pl-add" id="vlAdd" dir="auto" maxlength="120" placeholder="+ something that rests me" enterkeyhint="done" autocomplete="off"></div></section>
   <section><h3 class="rh-h">${sat ? "How this Saturday felt" : "A quiet line for today"}</h3><textarea id="vlT" dir="auto" rows="2" maxlength="600" placeholder="Only if words come…" aria-label="A quiet line">${escapeHTML(D.t)}</textarea></section>
   <section><h3 class="rh-h">When Saturday comes</h3><label class="cp-r"><b>TODAY becomes light</b><input type="checkbox" class="cp-ck" id="vlOff" ${vlR().off ? "" : "checked"}></label>${vlR().off ? "" : `<p class="wk-so">Only these stay in sight. Everything else waits, untouched, for another day.</p><details ${vl.det ? "open" : ""} id="vlDet"><summary>${cs.some(vlStays) ? `<span data-nt>${cs.filter(vlStays).map(e => escapeHTML(e.label)).join(" · ")}</span>` : "Nothing at all"}</summary><div class="vl-c">${BOXES.map(b => cs.filter(e => entryBox(e) === b.key).map(e => `<button type="button" data-nt class="${vlStays(e) ? "on" : ""}" ${vlB("stay", e.id)} aria-pressed="${vlStays(e)}">${escapeHTML(e.label)}</button>`).join("")).join("")}</div></details>`}<p class="wk-so">The last days of a month, from the 29th, are Velvet too. Only your anchors stay.</p>${vlOnToday(getViewingDateKey()) ? `<button type="button" class="vl-un" ${vlB(vl.open === getViewingDateKey() ? "fold" : "unfold")}>${vl.open === getViewingDateKey() ? "Let it all rest again" : "Show the day’s other tasks"}</button>` : ""}</section>
@@ -2121,12 +2121,12 @@ function vlStill(){ document.getElementById("vlStill")?.remove(); const m = docu
 // TODAY يوم السبت: لافتة Velvet أولًا، وما يبقى وحده، والباقي مطويّ لا محذوف
 const vlWv = `<svg viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M-40 16 Q-25 8 -10 16 T20 16 T50 16 T80 16 T110 16 T140 16 T170 16 T200 16 T230 16 T260 16 T290 16 V54 H-40Z"/><path class="b" d="M-40 26 Q-20 17 0 26 T40 26 T80 26 T120 26 T160 26 T200 26 T240 26 T280 26 V54 H-40Z"/><path class="c" d="M-40 37 Q-25 30 -10 37 T20 37 T50 37 T80 37 T110 37 T140 37 T170 37 T200 37 T230 37 T260 37 T290 37 V54 H-40Z"/></svg>`;
 const vlIc = (a, t, g) => `<button type="button" class="ic-${a}" ${vlB(a)} aria-label="${t}">${g}</button>`;
-const vlSea = k => { const R = wkVd(k) ? wqReady(k) : ["", ""]; return `<div class="vl-sea">${R[0]}${vlIc("still", "Enter the stillness", vlWv)}</div>${R[1]}`; };
+const vlSea = () => `<div class="vl-sea">${wqLh}${vlIc("still", "Enter the stillness", vlWv)}</div>`;
 const vlBoxes0 = renderBoxes; renderBoxes = function(){ vlBoxes0(); const k = getViewingDateKey(), w = el.boxesWrap; if (!w || !vlOnToday(k)) return;
   if (vl.open === k) return;
   const ban = w.querySelector(".focus-banner"), stay = allTaskEntries().filter(e => !taskMeta(e.id).archived && vlStays(e, k) && isEntryVisible(e)); w.replaceChildren(); if (ban) { ban.classList.add("vl-ban"); ban.setAttribute("role", "button"); ban.addEventListener("click", e => { if (!e.target.closest(".fb-switch")) openChamber("velvet"); }); if (wkVd(k)) ban.querySelector(".fb-kicker").textContent = `${wkFmt(k, { weekday: "long" }).toUpperCase()} · REVIEW`; w.append(ban); }
   if (stay.length) { const g = document.createElement("div"); g.className = "coll-group vl-g"; g.style.setProperty("--bx", "#c79ab0"); stay.forEach(e => g.append(buildTaskRow(e, { layer: taskMeta(e.id).layer, status: essCount(e, k) }))); w.append(g); }
-  w.insertAdjacentHTML("beforeend", vlSea(k)); };
+  w.insertAdjacentHTML("beforeend", vlSea()); };
 document.addEventListener("click", e => { const x = e.target.closest?.("[data-vl]"); if (!x) return; const a = x.dataset.vl, n = x.dataset.n, T = todayDateKey(); if (a !== "rdel") vl.sure = "";
   if (a === "still") vlStill(); if (a === "wake") document.getElementById("vlStill")?.remove(); if (a === "unfold" || a === "fold") { vl.open = a === "fold" ? "" : getViewingDateKey(); app.chamber = null; showTab("today"); renderBoxes(); scrollTo({ top: 0 }); }
   if (a === "live") { const t = vlRest().find(y => y.id === n)?.t; if (t) { vlSetDay(T, d => { d.l = d.l.includes(t) ? d.l.filter(y => y !== t) : [...d.l, t]; }); vlRender(); } }
@@ -2206,8 +2206,184 @@ function wqVelvet(W){ const ym = W.ws.slice(0, 7), ws = []; for (let w = wkStart
   const st = (a, n, i, t, s, on) => `<button type="button" class="wq-st ${on ? "on" : ""}" ${wqB(a, n)}>${wqSv(i, on ? "w" : "")}<span><b>${t}</b><small ${on === 2 ? `data-nt dir="auto"` : ""}>${s}</small></span><em aria-hidden="true">›</em></button>`;
   return [`<section class="rh-sec"><h2 class="rh-h">${M}, looking back</h2>${rows || `<p class="wk-em">Nothing was recorded here</p>`}</section>`, W.past ? "" : `<section class="rh-sec"><h2 class="rh-h">Getting ${N} ready</h2><p class="wk-em">Three small doors. No hurry, and no order.</p>${st("month", ym, "d", `What came of ${M}`, wn ? wkS(wn, "thing") + " written" : "A line for what you are proud of", wn ? 1 : 0)}${nf ? st("month", nk, "m", `${N} has no focus`, "Travel, wander, rest, try something new.", 1) : st("month", nk, "m", `The focus of ${N}`, nt ? escapeHTML(nt) : "One thing is enough", nt ? 2 : 0)}${st("less", "", "l", "Something to hold less tightly", "For the first week, if you like", ecCur() ? 1 : 0)}</section>`]; }
 // الفنار: أيقونة باهتة في أيام Velvet، تفتح النظرة إلى الشهر وتهيئة القادم
-document.addEventListener("click", e => { const b = e.target.closest?.("[data-lh]"); if (!b) return; vl.lh = !vl.lh; b.setAttribute("aria-expanded", vl.lh); const r = document.querySelector(".wq-rd"); if (!r) return; r.hidden = !vl.lh; if (vl.lh) { const o = r.getBoundingClientRect().bottom + 12 - document.querySelector(".app-nav").getBoundingClientRect().top; if (o > 0) scrollBy({ top: o, behavior: tdQuiet() ? "auto" : "smooth" }); } });
-const wqReady = k => { const n = +k.slice(5, 7) % 12; return [`<button type="button" class="lh" data-lh aria-expanded="${!!vl.lh}" aria-label="Looking back, and getting ready"><svg viewBox="0 0 96 64" aria-hidden="true"><defs><radialGradient id="lhG"><stop stop-color="#ffe9b8" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd98f" stop-opacity=".35"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><linearGradient id="lhR"><stop stop-color="#ffe2a6" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></linearGradient></defs><g class="ray"><path d="M50 13 96 3v20z" fill="url(#lhR)"/><path d="M50 13 96 3v20z" fill="url(#lhR)" transform="matrix(-1 0 0 1 96 0)"/></g><circle class="glow" cx="48" cy="13" r="14" fill="url(#lhG)"/><path class="lamp" d="M45.500 10h5v6h-5z" fill="#fff1cc"/><g fill="currentColor" fill-opacity=".13"><path d="M43.200 22h9.600l3 34H40.200z"/></g><g fill="currentColor" fill-opacity=".34"><path d="M42.600 28.500h10.800l.6 6.500H42zM41.400 42h13.200l.5 6.500H40.900zM44 7.500q4-6 8 0z"/></g><g fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"><path d="M43.200 22h9.600l3 34H40.200z"/><path d="M44 7.500q4-6 8 0zM48 3.200V.8M44.600 7.500V18M51.400 7.500V18M46.900 7.500V18M49.100 7.500V18M44.600 12.700h6.800"/><path d="M41.500 18h13M42.500 18l1.300 4h8.400l1.300-4M41.500 18v-3M54.500 18v-3M41.500 15h3M51.400 15h3.100"/><path d="M46.300 56v-4.200a1.700 1.700 0 0 1 3.400 0V56M47.200 37.500a.8.8 0 0 1 1.600 0v2.300h-1.600zM47.200 24.500a.8.8 0 0 1 1.600 0v1.800h-1.600z"/><path d="M57 56v-7.500h11V56M55.800 48.700l3-4.200h7.400l3 4.200zM60 56v-4h2.200v4M64.200 51.500h1.800v1.800h-1.800zM65 44.500v-2.300h1.500v2.600"/><path d="M28 60.500q3-4.500 7-3.200 2-2 5.200-1.300H69q3.500-.4 5 2 3 .3 4 2.500M33 60.500q2-1.800 4-.6M66 60.500q3-2 5.500-.3"/><path d="M27 9.500q1.500-1.700 2.800 0 1.300-1.700 2.800 0M21 15q1.200-1.300 2.200 0 1-1.300 2.200 0" stroke-width=".7"/></g></svg></button>`, `<div class="wq-rd" ${vl.lh ? "" : "hidden"}><button type="button" ${wqB("week")}>${MONTH_NAMES[+k.slice(5, 7) - 1]}, looking back<em aria-hidden="true">›</em></button><button type="button" ${wqB("next", k.slice(0, 7))}>Getting ${MONTH_NAMES[n]} ready<em aria-hidden="true">›</em></button></div>`]; };
+// اقتباسات المنارة. كل سطر: مصدره ثم نصه بالإنجليزية ثم بالعربية، وقد طوبقت النصوص مع كتبها. المحفوظ يُعرف برقم السطر: تُضاف الأسطر في الآخر، ولا يُحذف سطر ولا يُنقل
+const LQ_S = [["Henry David Thoreau","هنري ديفيد ثورو","Walden","والدن",0],["Epictetus","إبكتيتوس","The Enchiridion","المختصر",0],["Ralph Waldo Emerson","رالف والدو إمرسون","Essays: First Series","مقالات، السلسلة الأولى",0],["Ralph Waldo Emerson","رالف والدو إمرسون","Nature","الطبيعة",0],["Emily Dickinson","إيميلي ديكنسون","Poems","قصائد",0],["Walt Whitman","والت ويتمان","Leaves of Grass","أوراق العشب",0],["William Shakespeare","وليم شكسبير","Sonnets","السونيتات",0],["Herman Melville","هرمان ملفيل","Moby-Dick","موبي ديك",0],["Charlotte Brontë","شارلوت برونتي","Jane Eyre","جين آير",0],["George Eliot","جورج إليوت","Middlemarch","ميدل مارش",0],["Leo Tolstoy","ليو تولستوي","War and Peace","الحرب والسلم",0],["Fyodor Dostoevsky","فيودور دوستويفسكي","The Brothers Karamazov","الإخوة كارامازوف",0],["Kahlil Gibran","جبران خليل جبران","The Prophet","النبي",0],["Blaise Pascal","بليز باسكال","Pensées","خواطر",0],["Friedrich Nietzsche","فريدريش نيتشه","Thus Spake Zarathustra","هكذا تكلم زرادشت",0],["Oscar Wilde","أوسكار وايلد","Lady Windermere’s Fan","مروحة الليدي وندرمير",0],["L. M. Montgomery","لوسي مود مونتغمري","Anne of Green Gables","آن في المرتفعات الخضراء",0],["Frances Hodgson Burnett","فرانسيس هودسون برنيت","The Secret Garden","الحديقة السرية",0],["John Muir","جون ميور","The Yosemite","يوسمتي",0],["Kenneth Grahame","كينيث غراهام","The Wind in the Willows","الريح في الصفصاف",0],["William Wordsworth","وليم وردزورث","Lyrical Ballads","مواويل غنائية",0],["John Keats","جون كيتس","Endymion","إنديميون",0],["Laozi","لاوتسه","Tao Te Ching","كتاب الطاو",0],["Michel de Montaigne","ميشيل دو مونتين","Essays","المقالات",0],["Jane Austen","جين أوستن","Persuasion","إقناع",0],["Jane Austen","جين أوستن","Emma","إيما",0],["Lewis Carroll","لويس كارول","Alice’s Adventures in Wonderland","أليس في بلاد العجائب",0],["Rabindranath Tagore","رابندرانات طاغور","Stray Birds","طيور شاردة",0],["The Qur’an","القرآن الكريم","Ar-Ra‘d 28","سورة الرعد · 28",1],["The Qur’an","القرآن الكريم","Ash-Sharh 6","سورة الشرح · 6",1],["The Qur’an","القرآن الكريم","At-Talaq 3","سورة الطلاق · 3",1],["The Qur’an","القرآن الكريم","Ad-Duha 5","سورة الضحى · 5",1],["The Qur’an","القرآن الكريم","Qaf 16","سورة ق · 16",1],["The Qur’an","القرآن الكريم","Al-Hadid 4","سورة الحديد · 4",1],["The Qur’an","القرآن الكريم","Ya-Sin 40","سورة يس · 40",1],["The Qur’an","القرآن الكريم","An-Nahl 6","سورة النحل · 6",1],["The Qur’an","القرآن الكريم","Az-Zumar 53","سورة الزمر · 53",1],["The Qur’an","القرآن الكريم","Ar-Rahman 60","سورة الرحمن · 60",1],["The Qur’an","القرآن الكريم","At-Talaq 1","سورة الطلاق · 1",1],["The Qur’an","القرآن الكريم","Al-Baqarah 286","سورة البقرة · 286",1],["The Prophet Muhammad ﷺ","النبي محمد ﷺ","Sahih Muslim","صحيح مسلم",1],["The Prophet Muhammad ﷺ","النبي محمد ﷺ","Sahih al-Bukhari","صحيح البخاري",1],["Al-Mutanabbi","المتنبي","Diwan","الديوان",1],["Al-Buhturi","البحتري","Diwan","الديوان",1],["Al-Ma‘arri","أبو العلاء المعري","Diwan","الديوان",1],["Tarafa ibn al-Abd","طرفة بن العبد","Mu‘allaqa","المعلّقة",1],["Imam al-Shafi‘i","الإمام الشافعي","Diwan attributed to him","الديوان المنسوب إليه",1],["Ibn Ata’illah","ابن عطاء الله السكندري","Al-Hikam","الحكم العطائية",1],["Ibn Hazm","ابن حزم الأندلسي","The Ring of the Dove","طوق الحمامة",1],["Ibn al-Qayyim","ابن القيم","Madarij al-Salikin","مدارج السالكين",1],["Elia Abu Madi","إيليا أبو ماضي","","",1],["Abu al-Qasim al-Shabbi","أبو القاسم الشابي","","",1],["Ahmed Shawqi","أحمد شوقي","","",1]];
+const LQ = [
+[0,"I went to the woods because I wished to live deliberately, to front only the essential facts of life.","ذهبتُ إلى الغابة لأنني أردتُ أن أعيش عن قصد، وألّا أواجه إلا حقائق الحياة الجوهرية."],
+[0,"Time is but the stream I go a-fishing in.","ليس الزمن إلا الجدول الذي أذهب إليه لأصطاد."],
+[0,"Heaven is under our feet as well as over our heads.","السماء تحت أقدامنا، كما هي فوق رؤوسنا."],
+[0,"Our life is frittered away by detail.","تتبدّد حياتنا في التفاصيل."],
+[0,"I had three chairs in my house; one for solitude, two for friendship, three for society.","كان في بيتي ثلاثة كراسٍ: واحد للعزلة، واثنان للصداقة، وثلاثة للناس."],
+[0,"If a man does not keep pace with his companions, perhaps it is because he hears a different drummer.","إن لم يساير المرءُ خطى رفاقه، فلعله يسمع إيقاعًا آخر."],
+[0,"I love a broad margin to my life.","أحب أن يكون لحياتي هامش واسع."],
+[0,"Only that day dawns to which we are awake.","لا يطلع من الأيام إلا اليوم الذي نكون فيه مستيقظين."],
+[0,"A man is rich in proportion to the number of things which he can afford to let alone.","غنى المرء بقدر ما يستطيع أن يستغني عنه من الأشياء."],
+[0,"If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.","إن كنتَ قد بنيتَ قصورًا في الهواء فلم يضع عملك؛ هناك مكانها. والآن ضع الأسس تحتها."],
+[0,"I never found the companion that was so companionable as solitude.","لم أجد رفيقًا أحسنَ رفقةً من العزلة."],
+[0,"A lake is the landscape’s most beautiful and expressive feature. It is earth’s eye.","البحيرة أجمل ملامح الأرض وأبلغها تعبيرًا. إنها عين الأرض."],
+[1,"Men are disturbed not by things, but by the views which they take of things.","لا تُقلق الناسَ الأشياءُ، بل نظرتُهم إلى الأشياء."],
+[1,"Demand not that events should happen as you wish; but wish them to happen as they do happen, and you will go on well.","لا تطلب أن تجري الأمور كما تشاء، بل ارضَ بها كما تجري، تطِبْ حياتك."],
+[2,"Nothing can bring you peace but yourself.","لا شيء يجلب لك السلام إلا أنت."],
+[2,"A foolish consistency is the hobgoblin of little minds.","الثبات الأحمق على الرأي شبحُ العقول الصغيرة."],
+[2,"Trust thyself: every heart vibrates to that iron string.","ثق بنفسك: كل قلب يهتز لهذا الوتر."],
+[2,"These roses under my window make no reference to former roses or to better ones; they are for what they are.","هذه الورود تحت نافذتي لا تلتفت إلى ورود سبقتها ولا إلى ورود أجمل منها؛ هي ما هي."],
+[2,"A friend may well be reckoned the masterpiece of nature.","حقٌّ للصديق أن يُعدّ تحفة الطبيعة."],
+[2,"The only way to have a friend is to be one.","السبيل الوحيد إلى أن يكون لك صديق أن تكون صديقًا."],
+[2,"Though we travel the world over to find the beautiful, we must carry it with us, or we find it not.","نجوب العالم كله بحثًا عن الجمال، ولا نجده ما لم نحمله معنا."],
+[3,"Nature always wears the colors of the spirit.","ترتدي الطبيعة دائمًا ألوان الروح."],
+[3,"In the woods, we return to reason and faith.","في الغابة نعود إلى العقل والإيمان."],
+[3,"The lover of nature is he whose inward and outward senses are still truly adjusted to each other.","محب الطبيعة هو من لا تزال حواسه الباطنة والظاهرة متآلفة حقًا."],
+[4,"Hope is the thing with feathers\nThat perches in the soul,\nAnd sings the tune without the words,\nAnd never stops at all.","الأمل ذو ريش،\nيحطّ في الروح،\nويغني اللحن بلا كلمات،\nولا يتوقف أبدًا."],
+[4,"If I can stop one heart from breaking,\nI shall not live in vain.","إن منعتُ قلبًا واحدًا من أن ينكسر،\nفلن تضيع حياتي سدى."],
+[4,"There is no frigate like a book\nTo take us lands away.","لا سفينة مثل الكتاب\nتحملنا إلى بلاد بعيدة."],
+[4,"We never know how high we are\nTill we are called to rise.","لا نعرف كم نحن عالون\nحتى نُدعى إلى النهوض."],
+[4,"Exultation is the going\nOf an inland soul to sea.","البهجة مضيُّ روحٍ\nمن اليابسة إلى البحر."],
+[4,"To make a prairie it takes a clover and one bee.","ليكون المرج، تكفي زهرة برسيم ونحلة واحدة."],
+[5,"I exist as I am, that is enough.","أنا موجود كما أنا، وهذا يكفي."],
+[5,"I am large, I contain multitudes.","أنا رحب، أتّسع لكثيرين."],
+[5,"I believe a leaf of grass is no less than the journey-work of the stars.","أؤمن أن ورقة العشب ليست أقل شأنًا من مسيرة النجوم."],
+[5,"To me every hour of the light and dark is a miracle.","كل ساعة من ضوء أو ظلام معجزة عندي."],
+[5,"Not I, not any one else can travel that road for you,\nYou must travel it for yourself.","لا أنا ولا غيري يستطيع أن يسلك ذلك الطريق عنك،\nعليك أن تسلكه بنفسك."],
+[5,"Afoot and light-hearted I take to the open road.","ماشيًا، خفيف القلب، أمضي في الطريق المفتوح."],
+[6,"For thy sweet love remember’d such wealth brings\nThat then I scorn to change my state with kings.","ذكرى حبك العذب تغنيني،\nحتى لا أرضى أن أبدّل حالي بحال الملوك."],
+[6,"Love is not love\nWhich alters when it alteration finds.","ليس الحب حبًا\nإن تغيّر كلما وجد تغيّرًا."],
+[7,"It is not down in any map; true places never are.","ليس على أي خريطة؛ الأماكن الحقيقية لا تكون عليها أبدًا."],
+[7,"Yes, as every one knows, meditation and water are wedded for ever.","نعم، الكل يعلم أن التأمل والماء قرينان إلى الأبد."],
+[7,"I know not all that may be coming, but be it what it will, I’ll go to it laughing.","لا أعلم كل ما قد يأتي، لكن ليكن ما يكون، سأمضي إليه ضاحكًا."],
+[8,"I am no bird; and no net ensnares me.","لستُ طائرًا، ولا شبكة تأسرني."],
+[8,"I would always rather be happy than dignified.","أفضّل دائمًا أن أكون سعيدة على أن أكون وقورة."],
+[9,"What do we live for, if it is not to make life less difficult to each other?","لِمَ نعيش، إن لم يكن لنهوّن الحياة بعضنا على بعض؟"],
+[9,"The growing good of the world is partly dependent on unhistoric acts.","نماء الخير في العالم يعتمد في بعضه على أفعال لا يذكرها التاريخ."],
+[10,"Seize the moments of happiness, love and be loved!","اغتنم لحظات السعادة، أحِبَّ وكن محبوبًا!"],
+[10,"Everything that I understand, I understand only because I love.","كل ما أفهمه، لا أفهمه إلا لأنني أحب."],
+[10,"There is no greatness where simplicity, goodness, and truth are absent.","لا عظمة حيث تغيب البساطة والطيبة والحق."],
+[11,"For the secret of man’s being is not only to live but to have something to live for.","سرّ وجود الإنسان ليس أن يعيش فحسب، بل أن يكون له ما يعيش من أجله."],
+[11,"I love the sticky little leaves as they open in spring.","أحب الأوراق الصغيرة الندية حين تتفتح في الربيع."],
+[11,"There is nothing higher and stronger and more wholesome and good for life in the future than some good memory.","لا شيء أسمى ولا أقوى ولا أنفع للحياة القادمة من ذكرى طيبة."],
+[11,"Love the animals, love the plants, love everything.","أحبّوا الحيوان، أحبّوا النبات، أحبّوا كل شيء."],
+[12,"Work is love made visible.","العمل حبٌّ صار مرئيًا."],
+[12,"Let there be spaces in your togetherness.","ليكن في اجتماعكم فسحات."],
+[12,"The deeper that sorrow carves into your being, the more joy you can contain.","كلما حفر الحزن في كيانكم أعمق، اتسعتم لفرح أكثر."],
+[12,"And forget not that the earth delights to feel your bare feet and the winds long to play with your hair.","ولا تنسوا أن الأرض تبتهج بملمس أقدامكم الحافية، وأن الرياح تتوق إلى اللعب بشعركم."],
+[12,"And let there be no purpose in friendship save the deepening of the spirit.","ولا يكن للصداقة غاية إلا تعميق الروح."],
+[12,"Yesterday is but today’s memory and tomorrow is today’s dream.","ليس الأمس إلا ذاكرة اليوم، وليس الغد إلا حلمه."],
+[12,"Beauty is eternity gazing at itself in a mirror.","الجمال هو الأبدية تتأمل نفسها في مرآة."],
+[12,"For in the dew of little things the heart finds its morning and is refreshed.","ففي ندى الأشياء الصغيرة يجد القلب صباحه وينتعش."],
+[12,"You give but little when you give of your possessions. It is when you give of yourself that you truly give.","قليلٌ ما تعطون حين تعطون مما تملكون. إنما تعطون حقًا حين تعطون من أنفسكم."],
+[12,"Say not, “I have found the truth,” but rather, “I have found a truth.”","لا تقل: «وجدتُ الحقيقة»، بل قل: «وجدتُ حقيقة»."],
+[12,"Love gives naught but itself and takes naught but from itself.","لا يعطي الحب إلا نفسه، ولا يأخذ إلا من نفسه."],
+[12,"And in the sweetness of friendship let there be laughter, and sharing of pleasures.","وليكن في حلاوة الصداقة ضحكٌ ومسرّات تتقاسمونها."],
+[13,"The heart has its reasons, which reason does not know.","للقلب أسبابه التي لا يعرفها العقل."],
+[13,"Man is but a reed, the most feeble thing in nature; but he is a thinking reed.","ما الإنسان إلا قصبة، أضعف ما في الطبيعة؛ لكنه قصبة مفكّرة."],
+[13,"All the unhappiness of men arises from one single fact, that they cannot stay quietly in their own chamber.","كل شقاء الناس يأتي من أمر واحد: أنهم لا يستطيعون أن يمكثوا بهدوء في غرفتهم."],
+[14,"One must still have chaos in one, to give birth to a dancing star.","لا بد أن يبقى في المرء شيء من الفوضى، ليلد نجمًا راقصًا."],
+[15,"We are all in the gutter, but some of us are looking at the stars.","كلنا في الحضيض، لكن بعضنا ينظر إلى النجوم."],
+[16,"I’m so glad I live in a world where there are Octobers.","كم أنا سعيدة لأنني أعيش في عالم فيه أكتوبر."],
+[16,"Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?","أليس جميلًا أن نفكر في أن الغد يوم جديد، لا أخطاء فيه بعد؟"],
+[17,"Where you tend a rose, my lad,\nA thistle cannot grow.","حيث ترعى وردة، يا بنيّ،\nلا ينبت الشوك."],
+[18,"Everybody needs beauty as well as bread, places to play in and pray in.","يحتاج كل إنسان إلى الجمال كما يحتاج إلى الخبز، وإلى أماكن يلهو فيها ويصلّي."],
+[19,"There is nothing, absolute nothing, half so much worth doing as simply messing about in boats.","لا شيء، لا شيء على الإطلاق، يستحق نصف ما يستحقه مجرد التسكع بالقوارب."],
+[20,"Nature never did betray\nThe heart that loved her.","ما خانت الطبيعة قط\nقلبًا أحبّها."],
+[20,"His little, nameless, unremembered acts\nOf kindness and of love.","أفعاله الصغيرة، بلا اسم ولا ذكر،\nمن اللطف والحب."],
+[20,"Come forth into the light of things,\nLet Nature be your teacher.","اخرج إلى نور الأشياء،\nولتكن الطبيعة معلّمك."],
+[20,"With an eye made quiet by the power\nOf harmony, and the deep power of joy,\nWe see into the life of things.","بعينٍ هدّأتها قوة الانسجام،\nوقوة الفرح العميقة،\nننفذ إلى حياة الأشياء."],
+[21,"A thing of beauty is a joy for ever.","الشيء الجميل بهجةٌ إلى الأبد."],
+[22,"He who knows other men is discerning; he who knows himself is intelligent.","من عرف الناس فهو فطن، ومن عرف نفسه فهو حكيم."],
+[22,"The journey of a thousand li commenced with a single step.","رحلة الألف ميل بدأت بخطوة واحدة."],
+[22,"There is nothing in the world more soft and weak than water.","لا شيء في العالم ألين من الماء ولا أضعف."],
+[23,"The greatest thing in the world is for a man to know that he is his own.","أعظم شيء في العالم أن يعرف المرء أنه ملك نفسه."],
+[23,"When I dance, I dance; when I sleep, I sleep.","حين أرقص أرقص، وحين أنام أنام."],
+[23,"Because it was he, because it was I.","لأنه كان هو، ولأنني كنت أنا."],
+[24,"You pierce my soul. I am half agony, half hope.","إنك تنفذين إلى روحي. نصفي عذاب ونصفي أمل."],
+[25,"If I loved you less, I might be able to talk about it more.","لو كان حبي لك أقل، لاستطعتُ أن أتحدث عنه أكثر."],
+[26,"It’s no use going back to yesterday, because I was a different person then.","لا فائدة من العودة إلى الأمس، فقد كنتُ شخصًا آخر حينها."],
+[27,"If you shed tears when you miss the sun, you also miss the stars.","إن بكيتَ لأن الشمس غابت عنك، فاتتك النجوم أيضًا."],
+[27,"It is the tears of the earth that keep her smiles in bloom.","دموع الأرض هي التي تُبقي ابتساماتها مزهرة."],
+[27,"Rest belongs to the work as the eyelids to the eyes.","الراحة من العمل، كالجفن من العين."],
+[27,"The waterfall sings, “I find my song, when I find my freedom.”","يغني الشلال: «أجد أغنيتي حين أجد حريتي.»"],
+[27,"Do not blame your food because you have no appetite.","لا تلم طعامك لأنك بلا شهية."],
+[27,"The stars are not afraid to appear like fireflies.","لا تخشى النجوم أن تبدو كاليراعات."],
+[27,"Never be afraid of the moments, thus sings the voice of the everlasting.","لا تخف من اللحظات؛ هكذا يغني صوت الأبدية."],
+[27,"Tiny grass, your steps are small, but you possess the earth under your tread.","أيها العشب الصغير، خطاك صغيرة، لكنك تملك الأرض تحتها."],
+[27,"The bird wishes it were a cloud. The cloud wishes it were a bird.","يتمنى الطائر لو كان غيمة، وتتمنى الغيمة لو كانت طائرًا."],
+[27,"We read the world wrong and say that it deceives us.","نخطئ قراءة العالم، ثم نقول إنه يخدعنا."],
+[27,"Be still, my heart, these great trees are prayers.","اهدأ يا قلبي، فهذه الأشجار العظيمة صلوات."],
+[27,"Do not linger to gather flowers to keep them, but walk on, for flowers will keep themselves blooming all your way.","لا تتوقف لتجمع الزهور وتحتفظ بها، بل امضِ، فستظل الزهور تتفتح على طول طريقك."],
+[27,"The cloud stood humbly in a corner of the sky. The morning crowned it with splendour.","وقفت الغيمة متواضعة في ركن من السماء، فتوّجها الصباح بالبهاء."],
+[27,"Not hammerstrokes, but dance of the water sings the pebbles into perfection.","ليست ضربات المطرقة، بل رقصة الماء هي التي تغني للحصى حتى يكتمل."],
+[27,"If you shut your door to all errors truth will be shut out.","إن أغلقتَ بابك في وجه كل الأخطاء، بقيت الحقيقة خارجه."],
+[27,"Silence will carry your voice like the nest that holds the sleeping birds.","سيحمل الصمت صوتك كما يحمل العش الطيور النائمة."],
+[27,"Sit still my heart, do not raise your dust. Let the world find its way to you.","اسكن يا قلبي ولا تثر غبارك، ودع العالم يجد طريقه إليك."],
+[27,"He who is too busy doing good finds no time to be good.","من شغله فعل الخير كثيرًا لم يجد وقتًا ليكون خيّرًا."],
+[27,"Let my doing nothing when I have nothing to do become untroubled in its depth of peace like the evening in the seashore when the water is silent.","ليكن سكوني، حين لا شيء أفعله، صافيًا في عمق سلامه كالمساء على شاطئ البحر حين يصمت الماء."],
+[27,"Night’s darkness is a bag that bursts with the gold of the dawn.","ظلمة الليل كيس ينفجر بذهب الفجر."],
+[27,"Life has become richer by the love that has been lost.","صارت الحياة أغنى بالحب الذي فُقد."],
+[27,"We live in this world when we love it.","نعيش في هذا العالم حين نحبه."],
+[27,"The storm of the last night has crowned this morning with golden peace.","توّجت عاصفةُ البارحة هذا الصباحَ بسلام ذهبي."],
+[27,"Clouds come floating into my life from other days no longer to shed rain or usher storm but to give colour to my sunset sky.","تأتي الغيوم إلى حياتي من أيام أخرى، لا لتمطر ولا لتنذر بعاصفة، بل لتلوّن سماء غروبي."],
+[27,"Do not say, “It is morning,” and dismiss it with a name of yesterday. See it for the first time as a new-born child that has no name.","لا تقل «إنه الصباح» وتصرفه باسمٍ من الأمس. انظر إليه أول مرة، كطفل وُلد الآن ولا اسم له."],
+[27,"There are tracts in my life that are bare and silent. They are the open spaces where my busy days had their light and air.","في حياتي مساحات خالية صامتة. هي الفسحات التي نالت منها أيامي المزدحمة ضوءها وهواءها."],
+[27,"We come nearest to the great when we are great in humility.","نقترب من العظمة أكثر حين نعظم في التواضع."],
+[27,"The world has opened its heart of light in the morning. Come out, my heart, with thy love to meet it.","فتح العالم قلبه المضيء في الصباح. فاخرج يا قلبي بحبك للقائه."],
+[28,"Surely, in the remembrance of God hearts find rest.","﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾"],
+[29,"Surely, with hardship comes ease.","﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾"],
+[30,"Whoever trusts in God, He is enough for them.","﴿وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾"],
+[31,"Your Lord will give to you, and you will be content.","﴿وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ﴾"],
+[32,"We are nearer to him than his jugular vein.","﴿وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ﴾"],
+[33,"He is with you wherever you are.","﴿وَهُوَ مَعَكُمْ أَيْنَ مَا كُنْتُمْ﴾"],
+[34,"Each glides in an orbit of its own.","﴿وَكُلٌّ فِي فَلَكٍ يَسْبَحُونَ﴾"],
+[35,"And there is beauty in them for you, when you bring them home to rest and when you take them out to pasture.","﴿وَلَكُمْ فِيهَا جَمَالٌ حِينَ تُرِيحُونَ وَحِينَ تَسْرَحُونَ﴾"],
+[36,"Do not despair of the mercy of God.","﴿لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ﴾"],
+[37,"Is the reward of goodness anything but goodness?","﴿هَلْ جَزَاءُ الْإِحْسَانِ إِلَّا الْإِحْسَانُ﴾"],
+[38,"You do not know; perhaps God will bring about something new after this.","﴿لَا تَدْرِي لَعَلَّ اللَّهَ يُحْدِثُ بَعْدَ ذَٰلِكَ أَمْرًا﴾"],
+[39,"God does not burden a soul beyond what it can bear.","﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾"],
+[40,"How wondrous is the affair of the believer: all of it is good.","عَجَبًا لأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ"],
+[41,"Richness is not in having many things; richness is the richness of the soul.","لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ"],
+[41,"Be in this world as if you were a stranger, or a traveller passing through.","كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ، أَوْ عَابِرُ سَبِيلٍ"],
+[40,"God is beautiful and loves beauty.","إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ"],
+[41,"God is gentle, and loves gentleness in all things.","إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ فِي الأَمْرِ كُلِّهِ"],
+[41,"A kind word is charity.","وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ"],
+[41,"Uhud is a mountain that loves us, and we love it.","أُحُدٌ جَبَلٌ يُحِبُّنَا وَنُحِبُّهُ"],
+[40,"O Hanzala, a time for this, and a time for that.","يَا حَنْظَلَةُ سَاعَةً وَسَاعَةً"],
+[40,"Belittle no act of kindness, even meeting your brother with a bright face.","لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ"],
+[41,"The deeds God loves most are the lasting ones, though they be small.","وَإِنَّ أَحَبَّ الأَعْمَالِ إِلَى اللَّهِ مَا دَامَ وَإِنْ قَلَّ"],
+[42,"Resolve comes to the measure of the resolute,\nand noble deeds to the measure of the noble.","على قدر أهل العزم تأتي العزائم\nوتأتي على قدر الكرام المكارم"],
+[42,"Not all that one longs for is attained;\nwinds blow as ships would not wish.","ما كلُّ ما يتمنى المرءُ يدركه\nتجري الرياحُ بما لا تشتهي السفنُ"],
+[42,"If you venture for a noble aim,\nsettle for nothing below the stars.","إذا غامرتَ في شرفٍ مرومِ\nفلا تقنع بما دون النجومِ"],
+[43,"Radiant spring has come to you, strutting and laughing\nwith beauty, until it almost spoke.","أتاك الربيعُ الطلقُ يختال ضاحكًا\nمن الحسن حتى كاد أن يتكلّما"],
+[44,"Though I am the last in time,\nI bring what the first could not.","وإني وإن كنتُ الأخيرَ زمانُه\nلآتٍ بما لم تستطعه الأوائلُ"],
+[45,"The days will show you what you did not know,\nand news will reach you from one you never sent for it.","ستبدي لك الأيامُ ما كنتَ جاهلًا\nويأتيك بالأخبار من لم تزوّدِ"],
+[46,"Let the days do as they will,\nand be at peace when destiny decrees.","دع الأيامَ تفعل ما تشاءُ\nوطب نفسًا إذا حكم القضاءُ"],
+[46,"Many a trial leaves one without a way,\nand with God is the way out of it.","ولربَّ نازلةٍ يضيق لها الفتى\nذرعًا وعند الله منها المخرجُ"],
+[46,"Travel, and you will find others in place of those you leave;\nstrive, for the sweetness of life is in striving.","سافر تجد عوضًا عمّن تفارقه\nوانصب فإنّ لذيذ العيش في النصبِ"],
+[46,"We blame our time, and the fault is in us;\nour time has no fault but ourselves.","نعيب زماننا والعيبُ فينا\nوما لزماننا عيبٌ سوانا"],
+[47,"Nothing benefits the heart like a solitude in which it enters the field of reflection.","ما نفع القلبَ شيءٌ مثلُ عزلةٍ يدخل بها ميدانَ فكرة."],
+[47,"Perhaps He gave, and so withheld from you; perhaps He withheld, and so gave you.","ربما أعطاك فمنعك، وربما منعك فأعطاك."],
+[47,"Rest yourself from planning; what Another has undertaken for you, do not undertake for yourself.","أرح نفسك من التدبير، فما قام به غيرك عنك لا تقم به لنفسك."],
+[47,"Bury your existence in the soil of obscurity; what sprouts without being buried never ripens.","ادفن وجودك في أرض الخمول، فما نبت مما لم يُدفن لا يتم نتاجه."],
+[47,"When He makes you feel lonely among people, know that He wishes to open for you the door of His company.","متى أوحشك من خلقه، فاعلم أنه يريد أن يفتح لك باب الأنس به."],
+[47,"You are free of what you no longer hope for, and a servant of what you crave.","أنت حرٌّ مما أنت عنه آيس، وعبدٌ لما أنت له طامع."],
+[48,"Love, may God honour you, begins in jest and ends in earnest.","الحب، أعزّك الله، أوله هزل وآخره جد."],
+[49,"In the heart is a scattering that nothing gathers but turning to God, and a loneliness that nothing lifts but His company in solitude.","في القلب شعثٌ لا يلمّه إلا الإقبال على الله، وفيه وحشةٌ لا يزيلها إلا الأنس به في خلوته."],
+[50,"He said: “The sky is gloomy,” and frowned.\nI said: “Smile; the frown in the sky is enough.”","قال السماءُ كئيبةٌ وتجهّما\nقلتُ ابتسم يكفي التجهّمُ في السما"],
+[51,"Whoever does not love to climb mountains\nwill live forever among the hollows.","ومن لا يحبُّ صعودَ الجبال\nيعش أبدَ الدهر بين الحفر"],
+[51,"I will live, despite illness and enemies,\nlike the eagle above the lofty peak.","سأعيش رغم الداء والأعداءِ\nكالنسر فوق القمة الشمّاءِ"],
+[51,"You were created unbound, like the breath of the breeze,\nand free, like the morning light in its sky.","خُلقتَ طليقًا كطيف النسيم\nوحرًّا كنور الضحى في سماه"],
+[52,"The beats of the heart say to us:\nlife is minutes and seconds.","دقّاتُ قلب المرء قائلةٌ له\nإنّ الحياة دقائقٌ وثواني"],
+];
+const lq = { i: 0, n: 0, l: 0 }, lqDay = k => Math.round(parseKey(k) / 864e5), lqAt = n => ((n * 61) % LQ.length + LQ.length) % LQ.length, lqFav = () => wkA(wkO(plannerData.quotes).fav).filter(x => LQ[x?.i]), lqB = (a, n = "") => `data-lq="${a}" data-n="${n}"`;
+const lqTx = i => { const [, e, r] = LQ[i]; return arOn() ? r : e; }, lqBy = i => { const [e, r, w, v] = LQ_S[LQ[i][0]]; return arOn() ? [r, v] : [e, w]; }, lqTr = i => !!LQ_S[LQ[i][0]][4] !== arOn();
+const lqSheet = () => { const m = document.getElementById("lqBox"); if (!m) return; const i = lq.i, [a, w] = lqBy(i), F = lqFav(), on = F.some(x => x.i === i);
+  m.querySelector(".lq").innerHTML = `<button type="button" class="lq-x" ${lqB("shut")} aria-label="${laL("Close", "إغلاق")}">✕</button>${lq.l ? `<h2>${laL("Kept", "المحفوظة")}</h2><div class="lq-l">${[...F].reverse().map(x => `<button type="button" ${lqB("see", x.i)}><span dir="auto">${escapeHTML(lqTx(x.i))}</span><small>${escapeHTML(lqBy(x.i)[0])}</small></button>`).join("") || `<p>${laL("Nothing kept yet.", "لا شيء محفوظ بعد.")}</p>`}</div><div class="lq-a"><button type="button" ${lqB("today")}>${laL("Today’s quote", "اقتباس اليوم")}</button></div>` : `<h2>${i === lqAt(lqDay(todayDateKey())) ? laL("Quote of the Day", "اقتباس اليوم") : laL("A quote", "اقتباس")}</h2><blockquote dir="auto" class="${lqTx(i).length > 120 ? "sm" : ""}">${escapeHTML(lqTx(i))}</blockquote><p class="lq-by"><b>${escapeHTML(a)}</b>${w ? `<span>${escapeHTML(w)}</span>` : ""}${lqTr(i) ? `<small>${laL("Translated for TROVES", "ترجمة TROVES")}</small>` : ""}</p><div class="lq-a"><button type="button" class="lq-h" ${lqB("fav")} aria-pressed="${on}"><i aria-hidden="true">${on ? "♥" : "♡"}</i> ${on ? laL("Kept", "محفوظ") : laL("Keep", "حفظ")}</button><button type="button" ${lqB("next")}>${laL("Another", "اقتباس آخر")}</button></div>${F.length ? `<button type="button" class="lq-k" ${lqB("list")}>${laL("Kept", "المحفوظة")} · ${F.length}</button>` : ""}`}`; };
+const lqLit = on => document.querySelectorAll("[data-lh]").forEach(b => b.setAttribute("aria-expanded", on)), lqShut = () => { const m = document.getElementById("lqBox"); if (!m) return; m.remove(); lqLit(false); document.querySelector("[data-lh]")?.focus({ preventScroll: true }); };
+function lqOpen(){ lqShut(); Object.assign(lq, { i: lqAt(lqDay(todayDateKey())), n: 0, l: 0 }); const m = document.createElement("div"); m.id = "lqBox"; m.setAttribute("data-nt", ""); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", laL("Quote of the Day", "اقتباس اليوم")); m.innerHTML = `<div class="lq" tabindex="-1"></div>`; document.body.append(m); lqSheet(); lqLit(true); m.firstChild.focus({ preventScroll: true }); }
+document.addEventListener("click", e => { if (e.target.closest?.("[data-lh]")) return lqOpen(); if (e.target.id === "lqBox") return lqShut(); const b = e.target.closest?.("[data-lq]"); if (!b) return; const a = b.dataset.lq; if (a === "shut") return lqShut();
+  if (a === "next") { lq.n++; lq.i = lqAt(lqDay(todayDateKey()) + (LQ.length >> 1) + lq.n); } if (a === "list") lq.l = 1; if (a === "see") Object.assign(lq, { i: +b.dataset.n, l: 0 }); if (a === "today") Object.assign(lq, { i: lqAt(lqDay(todayDateKey())), l: 0 });
+  if (a === "fav") { const P = plannerData, l = lqFav(), on = l.some(x => x.i === lq.i); P.quotes = { ...wkO(P.quotes), fav: on ? l.filter(x => x.i !== lq.i) : [...l, { i: lq.i, d: todayDateKey() }] }; scheduleSave(); navigator.vibrate?.(8); }
+  lqSheet(); document.querySelector(a === "fav" ? "#lqBox .lq-h" : "#lqBox .lq")?.focus({ preventScroll: true }); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lqShut(); });
+const wqLh = `<button type="button" class="lh" data-lh aria-expanded="false" aria-label="Quote of the Day"><svg viewBox="0 0 96 64" aria-hidden="true"><defs><radialGradient id="lhG"><stop stop-color="#ffe9b8" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd98f" stop-opacity=".35"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><linearGradient id="lhR"><stop stop-color="#ffe2a6" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></linearGradient></defs><g class="ray"><path d="M50 13 96 3v20z" fill="url(#lhR)"/><path d="M50 13 96 3v20z" fill="url(#lhR)" transform="matrix(-1 0 0 1 96 0)"/></g><circle class="glow" cx="48" cy="13" r="14" fill="url(#lhG)"/><path class="lamp" d="M45.500 10h5v6h-5z" fill="#fff1cc"/><g fill="currentColor" fill-opacity=".13"><path d="M43.200 22h9.600l3 34H40.200z"/></g><g fill="currentColor" fill-opacity=".34"><path d="M42.600 28.500h10.800l.6 6.500H42zM41.400 42h13.200l.5 6.500H40.900zM44 7.500q4-6 8 0z"/></g><g fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"><path d="M43.200 22h9.600l3 34H40.200z"/><path d="M44 7.500q4-6 8 0zM48 3.200V.8M44.600 7.500V18M51.400 7.500V18M46.900 7.500V18M49.100 7.500V18M44.600 12.700h6.800"/><path d="M41.500 18h13M42.500 18l1.300 4h8.400l1.300-4M41.500 18v-3M54.500 18v-3M41.500 15h3M51.400 15h3.100"/><path d="M46.300 56v-4.200a1.700 1.700 0 0 1 3.400 0V56M47.200 37.500a.8.8 0 0 1 1.600 0v2.300h-1.600zM47.200 24.500a.8.8 0 0 1 1.600 0v1.800h-1.600z"/><path d="M57 56v-7.500h11V56M55.800 48.700l3-4.200h7.400l3 4.200zM60 56v-4h2.200v4M64.200 51.500h1.800v1.800h-1.800zM65 44.500v-2.300h1.500v2.600"/><path d="M28 60.500q3-4.500 7-3.200 2-2 5.200-1.300H69q3.500-.4 5 2 3 .3 4 2.500M33 60.500q2-1.800 4-.6M66 60.500q3-2 5.500-.3"/><path d="M27 9.500q1.500-1.700 2.800 0 1.300-1.700 2.800 0M21 15q1.200-1.300 2.200 0 1-1.300 2.200 0" stroke-width=".7"/></g></svg></button>`;
+const wqReady = k => { const n = +k.slice(5, 7) % 12; return `<div class="wq-rd"><button type="button" ${wqB("week")}>${MONTH_NAMES[+k.slice(5, 7) - 1]}, looking back<em aria-hidden="true">›</em></button><button type="button" ${wqB("next", k.slice(0, 7))}>Getting ${MONTH_NAMES[n]} ready<em aria-hidden="true">›</em></button></div>`; };
 
 const wqPage = W => { const q = rhP(W).dq, ds = wkDates(W.ws); return `<section class="wq" aria-label="${wkIsV(W.ws) ? "The Velvet days" : "The Seven Days"}"><div class="wq-l se-${lySeason(ds.at(-1)).c}">${ds.map((d, i) => wqDay(W, d, q[i])).join("")}</div></section>`; };
 // المال: من WEALTH نفسه إن كان مفتوحًا، وللشهر الجاري وحده
@@ -2827,8 +3003,8 @@ const anMake = (shut, f) => { const c = document.getElementById("anchorPlaque").
 const anUI = () => { const U = plannerData.ui; if (!U.collOpen || typeof U.collOpen !== "object") U.collOpen = {}; if (U.collOpen.essential === undefined) U.collOpen.essential = true; return U.collOpen; };
 const anBoxes0 = renderBoxes; renderBoxes = function(){ anBoxes0(); const w = el.boxesWrap; if (!loaded || !w || !document.getElementById("anchorPlaque")) return; document.documentElement.toggleAttribute("data-vlone", vlOnToday(getViewingDateKey())); const vv = vvActive(), V = document.getElementById("vvWrap"); V.parentNode.querySelectorAll(":scope > .ap-ess").forEach(x => x.remove()); V.style.display = "";
   let a = w.querySelector(".ap-ess"); if (!a) { const U = anUI(), k = getViewingDateKey(), vd = vlOnToday(k), open = vd ? vl.an === k : !!U.essential; a = anMake(!open && !vd, () => { if (vd) { vl.an = open ? "" : k; renderBoxes(); return; } U.essential = !open; scheduleSave(); updateTasksUI(); }); if (!open) { if (vv) V.style.display = "none"; else [...w.children].forEach(x => { if (x.matches(".vl-g, .box")) x.style.display = "none"; }); } }
-  const kd = getViewingDateKey(); V.parentNode.querySelectorAll(":scope > .vl-lt").forEach(x => x.remove());
-  if (wkVd(kd) && (vv || isDormant() && w.querySelector(".ap-ess")) && !w.querySelector(".vl-sea")) { const s = document.createElement("div"); s.className = "vl-lt"; s.innerHTML = vlSea(kd); vv ? V.before(s) : a.after(s); } // المنارة حاضرة ولو كانت صفحة Velvet أو Berry Winter مفتوحة
+  V.parentNode.querySelectorAll(":scope > .vl-lt").forEach(x => x.remove());
+  const up = vv || isDormant() && w.querySelector(".ap-ess"); if (vv || !w.querySelector(".vl-sea")) { if (!up) w.insertAdjacentHTML("beforeend", vlSea()); else { const s = document.createElement("div"); s.className = "vl-lt"; s.innerHTML = vlSea(); vv ? V.before(s) : a.after(s); } } // المنارة والموج كل يوم، في كل صفحات TODAY
   if (vv) { a.classList.add("an-vv"); (V.parentNode.querySelector(":scope > .vl-lt") || V).before(a); return; } if (w.firstElementChild !== a) w.prepend(a);
   // ما بداخلها يليها مباشرة، ثم لافتة اليوم، مثل بقية الأيام
   const g = w.querySelector(":scope > .vl-g"); if (g && a.nextElementSibling !== g) a.after(g); };
