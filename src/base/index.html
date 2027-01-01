@@ -7303,7 +7303,7 @@ const POLARIS_BOARDS = [
     icon: `<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/>`,
     line(k){ ensureHome();
       const act = homeActive(), done = t => homeState(t, k).done;
-      const daily = act.filter(t => t.freq === "daily"), weekly = act.filter(t => t.freq === "weekly" && t.cat === "reset");
+      const daily = act.filter(t => t.freq === "daily" && (done(t) || !homeOff(t.id, k))), weekly = act.filter(t => t.freq === "weekly" && t.cat === "reset" && (done(t) || !homeOff(t.id, hWeekStart(k))));
       const due = act.filter(t => !["daily", "weekly", "asneeded"].includes(t.freq) && homeState(t, k).due).length + plannerData.home.maint.filter(r => r.status !== "done" && r.next && r.next <= k).length;
       const proj = plannerData.home.projects.filter(p => p.status !== "done").length;
       return [`Daily ${daily.filter(done).length}/${daily.length}`, `Reset ${weekly.filter(done).length}/${weekly.length}`, due ? `${due} due` : "", proj ? `${proj} project${proj > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "); },
@@ -8823,6 +8823,8 @@ function homeStatus(t, st, k){
 const homeRoomName = id => plannerData.home.rooms.find(r => r.id === id && !r.hidden)?.name;
 const homeRoomsLine = t => { const n = (t.rooms || []).map(homeRoomName).filter(Boolean); return n.length > 3 ? n.slice(0, 3).join(" · ") + ` +${n.length - 3}` : n.join(" · "); };
 // المهام الظاهرة: بلا المخفية، وبلا مهام غرف غير موجودة في بيتك
+// home.off = { يوم: [مهام تُركت لذلك اليوم فقط] }. مهام الأحد تُحفظ على أول أسبوعها. لا يمسّ المهمة ولا سجلها
+const homeOff = (id, k) => { const l = plannerData.home?.off?.[k]; return Array.isArray(l) && l.includes(id); };
 const homeActive = () => { const h = plannerData.home, gone = new Set(h.rooms.filter(r => r.hidden).map(r => r.id));
   return h.tasks.filter(t => !t.hidden && !(t.cat === "rooms" && t.rooms?.length && t.rooms.every(r => gone.has(r)))); };
 
