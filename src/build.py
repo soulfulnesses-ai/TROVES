@@ -91,7 +91,7 @@ P='const PX_COVER = "data:image/svg+xml;base64,'+base64.b64encode(cover.encode()
 WPLAIN=open('wealth.slim.html').read()
 PCSS=open('plus.slim.css').read();assert '</style' not in PCSS # كان مضغوطًا داخل الصفحة ويُفك عند كل فتح. الشبكة تضغطه أصلًا، ففكّه كان عبئًا بلا فائدة
 assert '</script' not in P
-i=s.rindex('</head>');s=s[:i]+'<style>'+open('fonts.css').read()+open(T+'ledger.css').read().replace('tr.wk{','tr.wkend{').replace('tr.wk,','tr.wkend,')+'</style>\n<style id="plusCss">'+PCSS.replace('@@FABLE@@','data:image/webp;base64,'+base64.b64encode(open('fable.webp','rb').read()).decode())+'</style>\n'+s[i:]
+i=s.rindex('</head>');s=s[:i]+'<style>'+open('fonts.css').read()+open(T+'ledger.css').read().replace('tr.wk{','tr.wkend{').replace('tr.wk,','tr.wkend,')+'</style>\n<style id="plusCss">'+PCSS.replace('@@FABLE@@','data:image/webp;base64,'+base64.b64encode(open('fable.webp','rb').read()).decode()).replace('@@WSCENE@@','data:image/webp;base64,'+base64.b64encode(open('wealth.webp','rb').read()).decode())+'</style>\n'+s[i:]
 i=s.rindex('</body>');s=s[:i]+'<script>\n'+P+'</script>\n'+s[i:]
 
 import subprocess
