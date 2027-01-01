@@ -6618,6 +6618,7 @@ window.trovesTone = (v, lite) => {
   e.classList.toggle("lite", !!lite);
 };
 const one_ = (t) => t.type === "expense" && !t.meal && !t.goal && !t.liab && !refunded(t.id) && (!t.lines || t.lines.length === 1 && t.lines[0].qty === 1);
+let gaveCut = null;
 window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) => [a, c])), add(o) {
   sync();
   const w = quickWhy(o.d);
@@ -6660,12 +6661,18 @@ window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) =
   if (t && (M(mon(t))?.closed || M(t.date.slice(0, 7))?.closed)) return "shut";
   if (t && voidWhy(t)) return "held";
   if (t) voidIt(t);
-  else if (g) S.gave = S.gave.filter((x) => x !== g);
+  else if (g) S.gave = S.gave.filter((x) => x !== g), gaveCut = g;
   save();
   render(true);
   return "ok";
 }, back(id) {
   const t = by(S.tx, id);
+  if (gaveCut?.id === id && !sheet) {
+    if (!by(S.gave, id)) S.gave.push(gaveCut);
+    gaveCut = null;
+    save();
+    return render(true);
+  }
   if (!t?.void || sheet) return;
   t.void = false;
   note(t, "Restored");
@@ -6673,7 +6680,13 @@ window.trovesFood = { secs: (e) => areasOf(e).flatMap((a) => S.cats[a].map((c) =
   render(true);
 }, spent: (e) => inOrder(live().filter((t) => uses(t, e) && !M(mon(t))?.closed && !M(t.date.slice(0, 7))?.closed)).reverse().map((t) => ({ id: t.id, d: t.date, a: uses(t, e), n: t.payee || t.desc || (t.lines ? t.lines.map((l) => l.name).join("، ").slice(0, 80) : ""), c: t.lines?.length === 1 ? t.lines[0].cat : "", hid: !!t.hid, one: one_(t) })), edit(id, a, n) {
   if (sheet) return "busy";
-  const t = by(live(), id);
+  const t = by(live(), id), g = by(S.gave || [], id);
+  if (!t && g) {
+    Object.assign(g, { amount: a, desc: n || g.desc });
+    const r2 = save();
+    render(true);
+    return r2 === true ? "ok" : "full";
+  }
   if (!t || !one_(t) || M(mon(t))?.closed || M(t.date.slice(0, 7))?.closed) return "held";
   const was = amt(t), l = t.lines?.[0];
   if (l) l.price = a, n && (l.name = n);
