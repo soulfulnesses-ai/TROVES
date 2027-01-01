@@ -280,6 +280,11 @@ after refunds~بعد المبالغ المستردة
 Debt paid~الدين المسدد
 Taken from savings~المأخوذ من المدخرات
 Moved to savings~المنقول إلى المدخرات
+Kept quietly~محفوظ بهدوء
+Show my savings~إظهار مدخراتي
+Your savings are kept, and out of sight.~مدخراتكِ محفوظة، وبعيدة عن الأعين.
+What you have, less what you owe. Your savings are kept apart and aren’t counted.~ما لديكِ ناقص ما عليكِ. ومدخراتكِ محفوظة جانبًا ولا تُحسب هنا.
+Investing and paying a debt move money from one place to another, so they don’t change this by themselves.~الاستثمار وسداد الدين ينقلان المال من مكان إلى آخر، فلا يغيّران هذا الرقم وحدهما.
 more than you put in~أكثر مما أودعتِ
 not an expense~لا يُعد مصروفًا
 Taken out of investments~المأخوذ من الاستثمارات
@@ -2471,11 +2476,12 @@ function worth(u) {
   const p = port(u), o = { cash: sum(S.accounts.filter(everyday), (a) => balance(a.id, u)), sav: saveTotal(u), icash: p.cash, val: p.val, debt: debtAt(u) };
   o.inv = o.icash + o.val;
   o.net = o.cash + o.sav + o.inv - o.debt;
+  o.seen = o.net - o.sav;
   return o;
 }
 function worthMonth(k) {
   const b = worth(before(k)), e = worth(iso(k, dim(k))), i = invMonth(k), IN2 = (x) => x.since?.startsWith(k);
-  return { b, e, d: e.net - b.net, inc: income(k), sp: spentAll(k), gain: i.gain, early: sum(live().filter((t) => t.bm), (t) => (t.type === "income" ? amt(t) : -amt(t)) * ((t.date.startsWith(k) ? 1 : 0) - (t.bm === k ? 1 : 0))), own: sum(live(k).filter((t) => t.out), amt), fix: sum(live(k).filter((t) => t.type === "adjust"), amt), add: sum(S.accounts.filter(IN2), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
+  return { b, e, d: e.seen - b.seen, put: e.sav - b.sav - sum(live(k).filter((t) => t.type === "adjust" && isSave(t.acc)), amt) - sum(saveAccs().filter(IN2), (a) => a.open), inc: income(k), sp: spentAll(k), gain: i.gain, early: sum(live().filter((t) => t.bm), (t) => (t.type === "income" ? amt(t) : -amt(t)) * ((t.date.startsWith(k) ? 1 : 0) - (t.bm === k ? 1 : 0))), own: sum(live(k).filter((t) => t.out), amt), fix: sum(live(k).filter((t) => t.type === "adjust" && !isSave(t.acc)), amt), add: sum(S.accounts.filter((a) => IN2(a) && a.type !== "savings"), (a) => a.open) + sum(S.assets.filter((a) => !a.void && a.open && ownedOn(a).startsWith(k)), addedVal), owe: sum(S.liabs.filter(IN2), (l) => l.open) };
 }
 const net_ = (t) => t.type === "expense" ? amt(t) : t.type === "refund" ? -amt(t) : 0, root = (t) => t.refOf ? by(S.tx, t.refOf) || t : t;
 const spends = (k) => live(k).filter((t) => t.type === "expense" || t.type === "refund"), isRec = (t) => !!by(S.recur, root(t).def);
@@ -3108,7 +3114,7 @@ if (S) slim(), affl(), homed(), sorted();
 }
 provs();
 save();
-const MODS = { treasury: { name: "TREASURY", sub: "Income, accounts and the month’s budget", say: "Everything in its place", tabs: [["over", "Overview"], ["tx", "Transactions"], ["budget", "Budget"], ["year", "Year plan"], ["acc", "Accounts"], ["inc", "Income"], ["rec", "Recurring"], ["liab", "Liabilities"]], ic: '<path d="M6 16 20 8l14 8M8 16h24M10 19v10M16.700 19v10M23.300 19v10M30 19v10M6 32h28"/>' }, prov: { name: "PROVISIONS", sub: "Home needs and shopping", say: "Enough, gently kept", tabs: [["over", "Overview"], ["food", "Food"], ["lists", "Lists"], ["trips", "Trips"], ["stock", "Inventory"], ["week", "Review"], ["cat", "Catalog"], ["arch", "Archive"]], ic: '<path d="M5 18h30l-3.500 15h-23zM11 18c0-6 4-10 9-10s9 4 9 10M14 22.500v6.500M26 22.500v6.500"/>' }, serv: { name: "SUBSCRIPTIONS & SERVICES", sub: "Your recurring digital and service commitments.", say: "Each one returns on its date", tabs: [["over", "Overview"], ["all", "Services"], ["paid", "Payments"], ["see", "Insights"]], ic: '<circle cx="20" cy="20" r="14" stroke-dasharray="1 3.500"/><circle cx="20" cy="20" r="8.500"/><circle cx="20" cy="20" r="2.500"/><circle cx="26" cy="14" r="2"/><circle cx="7.900" cy="27" r="2"/>' }, harbor: { name: "HARBOR", sub: "Savings and goals", say: "Safe until it’s needed", tabs: [["over", "Overview"], ["goals", "Goals"], ["sink", "Sinking funds"], ["em", "Emergency"], ["hist", "History"]], ic: '<path d="M20 9v23M14 15h12M8 23c0 6 5 9 12 9s12-3 12-9M8 23l-2.500 3M8 23l3 2.500M32 23l2.500 3M32 23l-3 2.500"/><circle cx="20" cy="7" r="2"/>' }, orchard: { name: "ORCHARD", sub: "Assets and investments", say: "Planted today, gathered later", tabs: [["over", "Overview"], ["assets", "Assets"], ["act", "Activity"], ["perf", "Performance"]], ic: '<path d="M20 34V20M20 27l-5-4M20 24l5-4"/><path d="M20 6c6 0 11 4 11 9s-4 8-11 8-11-3-11-8 5-9 11-9z"/>' }, insights: { name: "INSIGHTS", sub: "The whole picture, explained", say: "What the records say", tabs: [["snap", "Snapshot"], ["spend", "Spending"], ["inc", "Income"], ["save", "Savings"], ["net", "Net worth"], ["see", "Noticed"]], ic: '<path d="M7 32h26M10 28v-6M17 28V16M24 28v-9M31 28V10"/>' }, charity: { name: "CHARITY", sub: "What you give, day by day", say: "Given quietly, kept gently", tabs: [["days", "Days"], ["yr", "Year by year"], ["next", "Intentions"]], ic: '<path d="M6 25c3-2.500 6-2.500 9 0l4 2.500h5c2 0 2 3 0 3h-7M24 28.500l7-4c2-1.200 4 1 2.300 2.800L25 34H12l-6-2.500"/><circle cx="21" cy="13" r="5.500"/><path d="M18.500 12c.3-1.300 1.200-2 2.500-2.200"/>' } };
+const MODS = { treasury: { name: "TREASURY", sub: "Income, accounts and the month’s budget", say: "Everything in its place", tabs: [["over", "Overview"], ["tx", "Transactions"], ["budget", "Budget"], ["year", "Year plan"], ["acc", "Accounts"], ["inc", "Income"], ["rec", "Recurring"], ["liab", "Liabilities"]], ic: '<path d="M6 16 20 8l14 8M8 16h24M10 19v10M16.700 19v10M23.300 19v10M30 19v10M6 32h28"/>' }, prov: { name: "PROVISIONS", sub: "Home needs and shopping", say: "Enough, gently kept", tabs: [["over", "Overview"], ["food", "Food"], ["lists", "Lists"], ["trips", "Trips"], ["stock", "Inventory"], ["week", "Review"], ["cat", "Catalog"], ["arch", "Archive"]], ic: '<path d="M5 18h30l-3.500 15h-23zM11 18c0-6 4-10 9-10s9 4 9 10M14 22.500v6.500M26 22.500v6.500"/>' }, serv: { name: "SUBSCRIPTIONS & SERVICES", sub: "Your recurring digital and service commitments.", say: "Each one returns on its date", tabs: [["over", "Overview"], ["all", "Services"], ["paid", "Payments"], ["see", "Insights"]], ic: '<circle cx="20" cy="20" r="14" stroke-dasharray="1 3.500"/><circle cx="20" cy="20" r="8.500"/><circle cx="20" cy="20" r="2.500"/><circle cx="26" cy="14" r="2"/><circle cx="7.900" cy="27" r="2"/>' }, harbor: { name: "HARBOR", sub: "Savings and goals", say: "Safe until it’s needed", tabs: [["over", "Overview"], ["goals", "Goals"], ["sink", "Sinking funds"], ["em", "Emergency"], ["hist", "History"]], ic: '<path d="M20 9v23M14 15h12M8 23c0 6 5 9 12 9s12-3 12-9M8 23l-2.500 3M8 23l3 2.500M32 23l2.500 3M32 23l-3 2.500"/><circle cx="20" cy="7" r="2"/>' }, orchard: { name: "ORCHARD", sub: "Assets and investments", say: "Planted today, gathered later", tabs: [["over", "Overview"], ["assets", "Assets"], ["act", "Activity"], ["perf", "Performance"]], ic: '<path d="M20 34V20M20 27l-5-4M20 24l5-4"/><path d="M20 6c6 0 11 4 11 9s-4 8-11 8-11-3-11-8 5-9 11-9z"/>' }, insights: { name: "INSIGHTS", sub: "The whole picture, explained", say: "What the records say", tabs: [["snap", "Snapshot"], ["spend", "Spending"], ["inc", "Income"], ["net", "Net worth"], ["see", "Noticed"]], ic: '<path d="M7 32h26M10 28v-6M17 28V16M24 28v-9M31 28V10"/>' }, charity: { name: "CHARITY", sub: "What you give, day by day", say: "Given quietly, kept gently", tabs: [["days", "Days"], ["yr", "Year by year"], ["next", "Intentions"]], ic: '<path d="M6 25c3-2.500 6-2.500 9 0l4 2.500h5c2 0 2 3 0 3h-7M24 28.500l7-4c2-1.200 4 1 2.300 2.800L25 34H12l-6-2.500"/><circle cx="21" cy="13" r="5.500"/><path d="M18.500 12c.3-1.300 1.200-2 2.500-2.200"/>' } };
 const ui = { mod: null, tab: { treasury: "over", prov: "over", harbor: "over", orchard: "over", insights: "snap", charity: "days", serv: "over" }, sc: "", sp: "all", open: {}, list: "kitchen", filter: "all", week: null, cf: "kitchen", cq: "", fv: "week", fw: null, sf: "need", tf: "all", tq: "", tn: 30, cmp: null, all: {} };
 const icon = (p) => _t`<svg viewBox="0 0 40 40" aria-hidden="true">${p}</svg>`, DOTS = _t`<button class="dots" data-act="menu" aria-label="Options">⋯</button>`;
 const chips = (act, a, on) => _t`<div class="chips">${a.map(([k, t]) => _t`<button class="chip" data-act="${act}" data-f="${esc(k)}" aria-pressed="${on === k}">${t}</button>`).join("")}</div>`;
@@ -3130,9 +3136,9 @@ const WBS = {
 const board_ = (m, x, live) => _t`<button class="wb ${m === "treasury" ? "w1" : ""}" data-act="mod" data-m="${m}" style="--c:${WBS[m][0]}"><svg viewBox="0 0 ${WBS[m][2] || 160} ${WBS[m][3] || 98}" ${m === "treasury" ? 'preserveAspectRatio="xMidYMid slice"' : ""} aria-hidden="true">${WBS[m][1]}</svg><b>${x.name}</b><em>${x.sub}</em><small>${live}</small></button>`;
 function wealthHome() {
   const k = S.cur, cash = sum(S.accounts.filter((a) => !a.archived && everyday(a)), (a) => balance(a.id)), pl = M(k).prov + sum(PROV, (e) => carry(k, e) + fund(k, e)) - sum(PROV, (e) => used(k, e));
-  const live_ = { treasury: _t`${sar(cash)} available`, prov: pl < 0 ? _t`<span class="warn">${fmt(-pl)} ${CUR} over in ${mName(k, true)}</span>` : _t`${sar(pl)} left in ${mName(k, true)}`, harbor: _t`${sar(saveTotal())} saved`, orchard: _t`${sar(port().all)}, by your latest values`, insights: _t`${sar(worth().net)} net worth`, serv: svLive(), charity: _t`${sar(giveSum(dayNow().slice(0, 7)))} given in ${mName(dayNow().slice(0, 7), true)}` };
+  const live_ = { treasury: _t`${sar(cash)} available`, prov: pl < 0 ? _t`<span class="warn">${fmt(-pl)} ${CUR} over in ${mName(k, true)}</span>` : _t`${sar(pl)} left in ${mName(k, true)}`, harbor: "Kept quietly", orchard: _t`${sar(port().all)}, by your latest values`, insights: _t`${sar(worth().seen)} net worth`, serv: svLive(), charity: _t`${sar(giveSum(dayNow().slice(0, 7)))} given in ${mName(dayNow().slice(0, 7), true)}` };
   return _t`<div class="top"><button class="month" data-act="months"><b>${mName(k)}</b> ›</button>${DOTS}</div><header class="hero hm">${icon('<path d="M8 17V14a12 6 0 0 1 24 0v3M6 17h28v15H6zM14 9.500V32M26 9.500V32"/><path d="M20 26.500c-2.600-1.700-3.600-2.900-3.600-4.200a1.800 1.800 0 0 1 3.600-.6 1.800 1.800 0 0 1 3.600.6c0 1.300-1 2.500-3.600 4.200z" stroke="var(--rose)"/>')}<small>WEALTH</small><h1>Every coin, gently placed</h1></header>
-  ${backCard()}<div class="wbs">${[...new Set(["treasury", "prov", "serv", "charity", "orchard", "insights", "harbor", ...Object.keys(MODS)])].map((m) => board_(m, MODS[m], live_[m])).join("")}</div>
+  ${backCard()}<div class="wbs">${[...new Set(["treasury", "prov", "serv", "charity", "harbor", "orchard", "insights", ...Object.keys(MODS)])].map((m) => board_(m, MODS[m], live_[m])).join("")}</div>
   <div class="wbn"><button class="btn main wide" data-act="record">Record something</button>${charityBtn()}</div>`;
 }
 function dueLine(e, k) {
@@ -3254,7 +3260,7 @@ const T = { over() {
 }, more() {
   const k = S.cur, on = S.accounts.filter((a) => M(k).closed ? !(a.since > iso(k, 31)) : !a.archived), end = M(k).closed ? iso(k, 31) : null, cash = sum(on.filter(everyday), (a) => balance(a.id, end)), sv = sum(on.filter((a) => a.type === "savings"), (a) => balance(a.id, end)), inc = income(k), sp = spentAll(k), dp = debtPaid(k), sa = saved(k), iv = invested(k), ic = sum(on.filter((a) => a.type === "invest"), (a) => balance(a.id, end)), net = inc - sp - dp - sa - iv, nr = noRole(k), up = upcoming(k);
   const wait = sum(up.filter((e) => e.kind === "inc"), (e) => e.amount), out = sum(up.filter((e) => e.kind !== "inc"), (e) => e.amount), food2 = sum(PROV, (e) => toCome(k, e));
-  return _t`<section class="card"><div class="dim">${end ? _t`Available at the end of ${mName(k, true)}` : "Available now"}</div><div class="big">${fmt(cash)} <span>${CUR}</span></div>${row("Savings, kept apart", "", fmt(sv), 'data-act="tab" data-t="acc"')}${on.some((a) => a.type === "invest") ? row("Investment cash, kept apart", "", fmt(ic), 'data-act="tab" data-t="acc"') : ""}
+  return _t`<section class="card"><div class="dim">${end ? _t`Available at the end of ${mName(k, true)}` : "Available now"}</div><div class="big">${fmt(cash)} <span>${CUR}</span></div>${row("Savings, kept apart", "", "›", 'data-act="tab" data-t="acc"')}${on.some((a) => a.type === "invest") ? row("Investment cash, kept apart", "", fmt(ic), 'data-act="tab" data-t="acc"') : ""}
       ${M(k).closed ? "" : _t`<p class="note">If everything due and planned happens, about ${sar(cash + wait - out - food2)} will be available at month end.</p>`}</section>
     <section class="card"><h3>${mName(k, true)} so far</h3>${row("Income received", _t`of ${fmt(incExp(k))} expected`, fmt(inc), 'data-act="recs" data-w="income"')}${row("Spent", "after refunds", fmt(sp), 'data-act="recs" data-w="spent"')}${dp ? row("Debt paid", "", fmt(dp), 'data-act="recs" data-w="debt"') : ""}${row(sa < 0 ? "Taken from savings" : "Moved to savings", sa < 0 ? "more than you put in" : "not an expense", fmt(Math.abs(sa)), 'data-act="recs" data-w="saved"')}${iv ? row(iv < 0 ? "Taken out of investments" : "Moved to investments", iv < 0 ? "not income" : "not an expense", fmt(Math.abs(iv)), 'data-act="recs" data-w="invested"') : ""}${row(_t`<b>Remaining from this month’s income</b>`, "", _t`<b class="${net < 0 ? "warn" : ""}">${fmt(net)}</b>`)}</section>
     ${nr ? _t`<button class="banner" data-act="tab" data-t="budget"><span>${nr > 0 ? _t`${sar(nr)} of this month’s income has no role yet.` : _t`Your budget is ${sar(-nr)} more than this month’s income.`}</span><i>›</i></button>` : ""}
@@ -3290,7 +3296,8 @@ const T = { over() {
   const g = [["Available", everyday], ["Savings", (a) => a.type === "savings"], ["Investment cash", (a) => a.type === "invest"]], ar = S.accounts.filter((a) => a.archived && !a.gone);
   return _t`<h2>Accounts</h2><p class="sub">Balances are worked out from what you record. Nothing connects to a bank.</p>${_t`<button class="btn main wide" data-act="newacc" style="margin-bottom:14px">New account</button>`}${g.map(([t, f]) => {
     const a = S.accounts.filter((x) => !x.archived && f(x));
-    return a.length ? _t`<section class="card"><div class="row"><h3>${t}</h3>${sar(sum(a, (x) => balance(x.id)))}</div>${a.map((x) => {
+    return a.length ? _t`<section class="card"><div class="row"><h3>${t}</h3>${a.every((x) => x.type === "savings") ? "" : sar(sum(a, (x) => balance(x.id)))}</div>${a.map((x) => {
+      if (x.type === "savings") return row(nm(x.name), ATYPE[x.type], "›", `data-act="acc" data-id="${x.id}"`);
       const b = balance(x.id);
       return row(nm(x.name), ATYPE[x.type], _t`<span class="${b < 0 ? "warn" : ""}">${fmt(b)}</span>`, `data-act="acc" data-id="${x.id}"`);
     }).join("")}</section>` : "";
@@ -3555,6 +3562,7 @@ const snSay = (on) => {
   } catch (e) {
   }
 };
+const shade = () => _t`<section class="card" style="text-align:center;padding:34px 18px"><p style="margin:0 0 18px;font:400 20px/1.7 Amiri,serif">Your savings are kept, and out of sight.</p><button class="btn wide" data-act="eye">Show my savings</button>${locked() ? "" : _t`<button class="btn main wide" style="margin-top:10px" data-act="form" data-w="save">Add to savings</button>`}</section>`;
 function render(keep) {
   affl();
   homed();
@@ -3562,12 +3570,14 @@ function render(keep) {
   provs();
   const y = scrollY, x = $("nav")?.scrollLeft || 0, mod = MODS[ui.mod];
   if (!mod) {
+    ui.eye = 0;
     app.innerHTML = bars() + wealthHome();
     snSay(1);
     if (keep) scrollTo(0, y);
     return;
   }
   snSay(0);
+  if (ui.mod !== "harbor") ui.eye = 0;
   if (ui.mod !== "prov") ui.w = "";
   else if (ui.tab.prov === "lists") ui.w = ui.list, ui.tab.prov = "over";
   else if (["week", "arch"].includes(ui.tab.prov)) ui.w = "";
@@ -3575,7 +3585,7 @@ function render(keep) {
   const tab = ui.tab[ui.mod], W = ui.mod === "prov" ? world() : "", sub = W && tab !== "over" ? { food: "Food", trips: "Shopping Trips", stock: INVN[W] || "Inventory", cat: "Products and prices" }[tab] : "";
   ui.pot = W && !sub ? W : "";
   app.innerHTML = _t`<div class="top">${ui.mod !== "prov" || !W && tab === "over" ? _t`<button class="month back" data-act="home" aria-label="Back to Wealth">‹ WEALTH</button>` : sub ? _t`<button class="month back" data-act="pot" data-f="${W}">‹ ${cameFrom() ? "Budget" : nm(envName(W, S.cur))}</button>` : cameFrom() ? "<span></span>" : _t`<button class="month back" data-act="pot" data-f="">‹ PROVISIONS</button>`}${DOTS}</div>${W ? _t`<header class="hero w" style="--c:${potC(W)}">${icon(POTI[W] || POTX)}<h1>${sub ? _v(sub) : nm(envName(W, S.cur))}</h1>` : _t`<header class="hero">${icon(mod.ic)}<small>${mod.name}</small><h1>${mod.say}</h1>`}${["charity", "serv"].includes(ui.mod) ? "" : _t`<button class="month" data-act="months"><b>${mName(ui.mod === "treasury" && ["over", "tx", "budget"].includes(tab) ? TM() : S.cur)}</b> ›</button>`}</header>
-  ${ui.mod === "prov" ? "" : _t`<nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}${bars()}<div id="page">${{ treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH, serv: SV }[ui.mod][tab]()}</div>`;
+  ${ui.mod === "prov" ? "" : _t`<nav aria-label="${mod.name} sections">${mod.tabs.map(([k, t]) => _t`<button data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}${bars()}<div id="page">${ui.mod === "harbor" && !ui.eye && saveAccs().length ? shade() : { treasury: T, prov: P, harbor: HB, orchard: OR, insights: IN, charity: CH, serv: SV }[ui.mod][tab]()}</div>`;
   const n = $("nav");
   if (n) {
     n.scrollLeft = x;
@@ -4076,9 +4086,9 @@ const openRecs = (t, f) => () => recs(t, live(S.cur).filter(f));
 const IN = { snap() {
   WHY = [];
   const k = S.cur, w = worth(asOf()), inc = income(k), sp = spentAll(k), left_ = inc - sp;
-  return _t`<section class="card"><div class="dim">${locked() ? _t`Net worth at the end of ${mName(k, true)}` : "Net worth now"}</div><div class="big">${fmt(w.net)} <span>${CUR}</span></div><p class="note" style="margin-top:4px">What you have, less what you owe.</p><button class="btn wide" style="margin-top:12px" data-act="tab" data-t="net">See how it changed</button></section>
+  return _t`<section class="card"><div class="dim">${locked() ? _t`Net worth at the end of ${mName(k, true)}` : "Net worth now"}</div><div class="big">${fmt(w.seen)} <span>${CUR}</span></div><p class="note" style="margin-top:4px">What you have, less what you owe. Your savings are kept apart and aren’t counted.</p><button class="btn wide" style="margin-top:12px" data-act="tab" data-t="net">See how it changed</button></section>
     <section class="card"><h3>${mName(k, true)}${so(k)}</h3>${row("Income received", "", fmt(inc), 'data-act="tab" data-t="inc"')}${row("Spent", "After refunds", fmt(sp), 'data-act="tab" data-t="spend"')}${row(_t`<b>Income less spending</b>`, "Before savings, debt and investments", _t`<b class="${left_ < 0 ? "warn" : ""}">${fmt(left_)}</b>`)}</section>
-    <section class="card"><h3>Within reach</h3>${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}${row("Savings", "Part of it is promised to your goals", fmt(w.sav), jump("harbor", "over"))}</section>
+    <section class="card"><h3>Within reach</h3>${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}</section>
     <section class="card"><h3>Invested</h3>${row("Assets", "At the values you entered, and only once sold", fmt(w.val), jump("orchard", "assets"))}${w.icash ? row("Investment cash", "Waiting in investment accounts", fmt(w.icash), jump("orchard", "over")) : ""}</section>
     <section class="card"><h3>Owed</h3>${row("Liabilities", S.liabs.some((l) => l.archived && remaining(l) > 0) ? "Including an archived one still owed" : "", fmt(w.debt), jump("treasury", "liab"))}</section>`;
 }, spend() {
@@ -4114,12 +4124,12 @@ const IN = { snap() {
   }).join("") || empty_("No goals yet.")}${em && a ? _t`<p class="note">The emergency fund would cover about ${(goalAmt(em.id, u) / a.avg).toFixed(1)} months, at your average of ${sar(a.avg)} over ${a.n} finished ${a.n === 1 ? "month" : "months"}.</p>` : ""}</section>`;
 }, net() {
   WHY = [];
-  const k = S.cur, ks = upTo(), m = worthMonth(k), w = worth(asOf()), pts = [worth(before(ks[0])).net, ...ks.map((x) => worth(iso(x, dim(x))).net)];
-  return _t`<h2>Net Worth</h2><p class="sub">Everything you have, less everything you owe.</p><section class="card"><div class="dim">${locked() ? _t`At the end of ${mName(k, true)}` : "Now"}</div><div class="big">${fmt(w.net)} <span>${CUR}</span></div>${chart(pts, pts.map((x, i) => i === 0 ? "Start" : i === pts.length - 1 ? m3(mName(ks[i - 1], true)) : ""), _t`Net worth from ${fmt(pts[0])} to ${fmt(pts.at(-1))}`)}${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}${row("Savings", "", fmt(w.sav), jump("harbor", "over"))}${row("Investments", "Assets and investment cash", fmt(w.inv), jump("orchard", "over"))}${row("Liabilities", "", fmt(-w.debt), jump("treasury", "liab"))}</section>
-    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.net))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.early ? row("Recorded for another month", "Paid or received before its month", sign(m.early)) : ""}${m.own ? row("Paid from money not kept in the account", "", sign(m.own)) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Saving, investing and paying a debt move money from one place to another, so they don’t change net worth by themselves.</p></section>
+  const k = S.cur, ks = upTo(), m = worthMonth(k), w = worth(asOf()), pts = [worth(before(ks[0])).seen, ...ks.map((x) => worth(iso(x, dim(x))).seen)];
+  return _t`<h2>Net Worth</h2><p class="sub">What you have, less what you owe. Your savings are kept apart and aren’t counted.</p><section class="card"><div class="dim">${locked() ? _t`At the end of ${mName(k, true)}` : "Now"}</div><div class="big">${fmt(w.seen)} <span>${CUR}</span></div>${chart(pts, pts.map((x, i) => i === 0 ? "Start" : i === pts.length - 1 ? m3(mName(ks[i - 1], true)) : ""), _t`Net worth from ${fmt(pts[0])} to ${fmt(pts.at(-1))}`)}${row("Cash and everyday accounts", "", fmt(w.cash), jump("treasury", "acc"))}${row("Investments", "Assets and investment cash", fmt(w.inv), jump("orchard", "over"))}${row("Liabilities", "", fmt(-w.debt), jump("treasury", "liab"))}</section>
+    <section class="card"><h3>Why it changed in ${mName(k, true)}</h3>${row("At the start", "", fmt(m.b.seen))}${row("Income received", "", sign(m.inc), 'data-act="recs" data-w="income"')}${row("Spent", "", sign(-m.sp), 'data-act="recs" data-w="spent"')}${m.put ? row(m.put > 0 ? "Moved to savings" : "Taken from savings", "", sign(-m.put)) : ""}${m.gain || w.val ? row("Investments", "New values, sales and fees", sign(m.gain), jump("orchard", "perf")) : ""}${m.early ? row("Recorded for another month", "Paid or received before its month", sign(m.early)) : ""}${m.own ? row("Paid from money not kept in the account", "", sign(m.own)) : ""}${m.fix ? row("Balance corrections", "", sign(m.fix), why(openRecs("Balance corrections", (t) => t.type === "adjust"))) : ""}${m.add ? row("Already owned, added this month", "Accounts and assets", sign(m.add)) : ""}${m.owe ? row("Debts added this month", "", sign(-m.owe), jump("treasury", "liab")) : ""}${row(_t`<b>Change</b>`, "", _t`<b>${sign(m.d)}</b>`)}<p class="note">Investing and paying a debt move money from one place to another, so they don’t change this by themselves.</p></section>
     <section class="card"><h3>By month</h3>${ks.slice().reverse().slice(0, 24).map((x) => {
     const q = worthMonth(x);
-    return row(mName(x), _t`Change ${sign(q.d)}`, fmt(q.e.net), `data-act="gom" data-k="${x}"`);
+    return row(mName(x), _t`Change ${sign(q.d)}`, fmt(q.e.seen), `data-act="gom" data-k="${x}"`);
   }).join("")}</section>`;
 }, see() {
   WHY = [];
@@ -4144,14 +4154,13 @@ function noticed() {
   if (o > 0) a.push([_t`${sar(o)} bought outside the list`, pv > 0 ? _t`${ofPct(o, pv)} of Provisions spending` : "", why(openRecs("Trips with unplanned products", (t) => t.lines?.some((l) => !listed(l))))]);
   const sur = spends(k).filter((t) => root(t).kind === "surprise"), sn = sum(sur, net_);
   if (sn > 0) a.push([_t`${sar(sn)} marked as unexpected`, _t`${sur.filter((t) => t.type === "expense").length} ${sur.filter((t) => t.type === "expense").length === 1 ? "record" : "records"}`, why(openRecs("Unexpected", (t) => sur.includes(t)))]);
-  if (income(k) > 0 && saved(k) > 0) a.push([_t`${ofPct(saved(k), income(k))} of income received went to savings`, _t`${fmt(saved(k))} of ${fmt(income(k))}${p && income(p) > 0 && saved(p) > 0 ? _t` · ${ofPct(saved(p), income(p))} in ${mName(p, true)}` : ""}`, 'data-act="recs" data-w="saved"']);
   if (!locked()) {
     const on = S.recur.filter((r) => !r.archived), subs = on.filter((r) => r.kind === "sub"), old = on.filter((r) => r.kind === "sub" && (!r.reviewed || gap(r.reviewed, end) > 60)), per = (r) => ({ weekly: 52, monthly: 12, quarterly: 4, yearly: 1 }[r.freq] || 0) * r.amount;
     if (subs.length) a.push([_t`${subs.length} ${subs.length === 1 ? "subscription costs" : "subscriptions cost"} ${sar(sum(subs, per))} a year`, subs.map((r) => nm(r.name)).join(", "), jump("treasury", "rec")]);
     for (const r of old.slice(0, 3)) a.push([_t`${nm(r.name)} ${r.reviewed ? _t`was last reviewed on ${onDay(r.reviewed)}` : "hasn’t been reviewed yet"}`, _t`${fmt(r.amount)} · ${FREQ[r.freq]}`, `data-act="rec" data-id="${r.id}"`]);
     for (const r of on.filter((r2) => ["yearly", "quarterly"].includes(r2.freq))) {
       const d = nextDate(r), n = d ? gap(end, d) : 999, g = S.goals.find((g2) => !g2.archived && g2.rec === r.id);
-      if (n <= 90) a.push([_t`${nm(r.name)} is due in ${n} ${n === 1 ? "day" : "days"}`, _t`${fmt(r.amount)} on ${onDay(d)}${g ? _t` · ${fmt(goalAmt(g.id))} set aside` : ""}`, g ? `data-act="goal" data-id="${g.id}"` : `data-act="rec" data-id="${r.id}"`]);
+      if (n <= 90) a.push([_t`${nm(r.name)} is due in ${n} ${n === 1 ? "day" : "days"}`, _t`${fmt(r.amount)} on ${onDay(d)}`, g ? `data-act="goal" data-id="${g.id}"` : `data-act="rec" data-id="${r.id}"`]);
     }
     const st = stale();
     if (st.length) a.push([_t`${st.length} ${st.length === 1 ? "asset has" : "assets have"} no value from the last month`, st.map((x) => nm(x[0].name)).join(", "), jump("orchard", "assets")]);
@@ -4482,7 +4491,7 @@ const val = (id) => $("#" + id)?.value ?? "", picked = (s) => $(`[data-seg=${s}]
   toast(t);
   $("#" + id)?.focus();
 }, mainB = (act, t) => _t`<button class="btn main wide" data-act="${act}">${t}</button>`, two = (a, b) => _t`<div class="btns" style="margin:0">${a}${b}</div>`, btn = (act, t, c = "") => _t`<button class="btn ${c}" data-act="${act}">${t}</button>`;
-const accs = (v, f = () => true) => opts(S.accounts.filter((a) => (!a.archived || a.id === v) && f(a)).map((a) => [a.id, _t`${a.name} (${fmt(balance(a.id))})`]), v), firstAcc = () => {
+const accs = (v, f = () => true) => opts(S.accounts.filter((a) => (!a.archived || a.id === v) && f(a)).map((a) => [a.id, a.type === "savings" ? a.name : _t`${a.name} (${fmt(balance(a.id))})`]), v), firstAcc = () => {
   const ok = (i) => {
     const a = acc(i);
     return a && !a.archived && everyday(a);
@@ -6328,6 +6337,9 @@ const A = { sv: (b) => svcSheet(b.dataset.id), svpay: (b) => svPay(b.dataset.id,
   ui.pot = "";
   ui.tab[ui.mod] = b.dataset.t;
   render();
+}, eye() {
+  ui.eye = 1;
+  render(true);
 }, menu: menuSheet, hurt: hurtSheet, room: roomSheet, again_: archiveAgain, ahead: () => aheadSheet(), daily: dailyTap, back: backSheet, gset: dailySheet, gday(b) {
   ui.gd = b.dataset.d;
   ui.gk = ui.gl = "";
