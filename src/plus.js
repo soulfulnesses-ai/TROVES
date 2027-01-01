@@ -258,7 +258,7 @@ window.pxLedger = (k, id) => {
 window.pxMiles = ym => pxCards().flatMap(c => (c.steps || []).filter(s => s.d?.startsWith(ym)).map(s => ({ d: s.d, c: c.name, t: s.t })));
 
 // ---------- النسخة الاحتياطية الواحدة ----------
-const pxPack = () => ({ ...plannerData, _ledger: window.trovesLedger.pack(), _wealth: wlPack() });
+const pxPack = () => ({ ...plannerData, _ledger: window.trovesLedger.pack(), _wealth: wlPack(), _fable: fbPack() });
 
 // ---------- KINDRED: الأحبّة ----------
 CB_KINDS.push({ key: "person", name: "Person", hint: "Someone you love · moments and what to remember", add: "A moment" });
@@ -3355,7 +3355,7 @@ function kxDo(a, n, x){ const K = plannerData, find = (k, id) => kxR(k).find(y =
   if (a === "rec") { tdShut(); kxGo("rec", n); } if (a === "new") kxEdit(""); if (a === "edit") kxEdit(n); if (a === "quit") { const o = kx.ed; kx.ed = null; if (o?.old) { kxGo("rec", o.id); kx.back = "lib"; ktRender(); } else kxGo("lib"); }
   if (a === "heart" || a === "state") { const id = kx.id, r = kxRec(id), v = a === "state" ? n : r.st === "fav" ? "saved" : "fav", o = kxOwn(id); if (o) o.st = v; else { const M = tdObj(kxD(), "mark"); if (v === "saved") delete M[id]; else M[id] = v; } kxSave(); }
   if (a === "sv") { const r = kxRec(kx.id); kx.x = Math.min(50, Math.max(1, (kx.x || r.sv) + +n)); kxKeep(); } if (a === "delr" || a === "delok") { const r = kxRec(n), l = r.was || a === "delok" ? [] : kxLinks(n); if (l.length) return kxAskDel(n, l); tdShut(); kxOops(r.was ? "Back to its first form" : "The recipe is deleted", () => kxDrop(n)); }
-  if (a === "addt") kxToday(n); if (a === "today") { const r = n1, s = n2; tdShut(); if (kxSame(T, s, { r })) { pxToast(laL("It is already there", "هي موجودة فيها من قبل")); return; } const m = kxPut(T, s, { r }); kxSave(); pxToast(laL("Added to today: ", "أُضيفت إلى قائمة اليوم: ") + kxSn(s), () => { kxCut(m.id); kxSave(); }); }
+  if (a === "addt") kxToday(n); if (a === "today") { const r = n1, s = n2; tdShut(); if (kxSame(T, s, { r })) { pxSay(laL("It is already there", "هي موجودة فيها من قبل")); return; } const m = kxPut(T, s, { r }); kxSave(); pxToast(laL("Added to today: ", "أُضيفت إلى قائمة اليوم: ") + kxSn(s), () => { kxCut(m.id); kxSave(); }); }
   if (["ig", "addt", "delr"].includes(a)) kxHush(), document.getElementById("pxToast")?.remove(); if (a === "ig") kxIng(n); if (a === "igok") { const t = kxTx(document.getElementById("kxIn").value), g = { n: t, q: kxN(tdNum(document.getElementById("kxIq").value)), u: document.getElementById("kxIu").value }; if (!t) { document.getElementById("kxIn").focus(); return; } const o = kxMine(kx.id), i = kx.m.ig; if (i === "new") o.i.push(g); else o.i[+i] = g; tdShut(); kxSave(); } if (a === "igx") { const i = +kx.m.ig; tdShut(); const id = kx.id, g = kxMine(id).i.splice(i, 1)[0]; kxSave(); pxToast(laL("Removed", "حُذف المكوّن"), () => { insertAt(kxMine(id).i, g, i); kxSave(); }); } if (a === "fl") { kx.fl = kx.fl === n ? "" : n; kxKeep(); }
   if (a === "photo") wxFile(u => { if (kx.ed) { kx.ed.ph = u; kxKeep(); } }); if (a === "unph") { kx.ed.ph = ""; kxKeep(); } if (a === "ec" || a === "es") { kx.ed[a === "ec" ? "c" : "st"] = n; kxKeep(); } if (a === "el") { kx.ed.lv = +n; kxKeep(); } if (a === "ia") { kx.ed.i.push({ n: "", q: 0, u: "g" }); kxKeep(); [...document.querySelectorAll('[data-kxe="in"]')].at(-1)?.focus(); } if (a === "ix") { kx.ed.i.splice(+n, 1); kxKeep(); }
   if (a === "save") { const e = kx.ed; if (!kxTx(e.n)) { document.querySelector('[data-kxe="n"]').focus(); wnSay("Write its name first"); return; } kxStore(e); kxHush(); kx.ed = null; scheduleSave(); kxGo("rec", e.id); kx.back = "lib"; ktRender(); }
@@ -4707,3 +4707,343 @@ function lmMonth(ym){ const T = todayDateKey(), ds = lyDays(ym).filter(d => d <=
     return `<article class="${o ? "op" : ""}"><button type="button" class="lm-r" ${lmB("mo", k)} aria-expanded="${o}"><b dir="auto">${F ? lmName(k) : escapeHTML(lmCn(k.slice(2))) || lmL("No category", "بلا فئة")}</b><span>${lmL(`${days} ${days === 1 ? "day" : "days"}`, days === 1 ? "يوم واحد" : days === 2 ? "يومان" : `${days} ${days < 11 ? "أيام" : "يومًا"}`)}${sum ? ` · ${lmTm(sum)}` : ""}</span></button><div class="lm-v" aria-hidden="true">${all.map(d => { const x = V.find(y => y.d === d); return `<i class="${x?.on ? x.m ? "b" : "o" : ""}" ${x?.m ? `style="height:${Math.round(6 + 20 * x.m / mx)}px"` : ""}></i>`; }).join("")}</div>${o ? `<div class="lm-in">${Object.keys(tg).length ? `<p class="lm-tg">${Object.entries(tg).map(([x, c]) => `<span>${x} · ${c}</span>`).join("")}</p>` : ""}${[...l].reverse().map(a => `<button type="button" class="lm-x" ${lmB("act", a.id)}><small>${dcDay(a.d)}</small><span dir="auto">${escapeHTML(a.x || a.q || "")}</span><em>${[lmDu(a), lmQt(a)].filter(Boolean).join(" · ")}</em></button>`).join("")}${sum && no ? `<p class="lm-n">${lmL(`${no} without a clear duration, not counted in the hours`, `بلا مدة محددة، ولم تُحسب في الساعات: ${no}`)}</p>` : ""}</div>` : ""}</article>`; }).join("")}</section>`; }
 const lmFill0 = nsFill; nsFill = function(view, root, c){ const r = lmFill0(view, root, c); wkTry(() => { const pg = root.querySelector(".ledger-page"), at = window.trovesLedger.at(); if (view === "month") { const h = lmMonth(at.month); if (h) { const f = pg.querySelector(".ledger-foot"); f ? f.insertAdjacentHTML("beforebegin", h) : pg.insertAdjacentHTML("beforeend", h); } } if (view === "day" && lmOn(at.day).length) { const f = pg.querySelector(".ledger-foot"), h = `<section class="lm-m" data-nt><h3 dir="ltr">LIFE IN MOTION</h3><div class="lm-cs">${lmOn(at.day).map(x => lmCard(x.a)).join("")}</div></section>`; f ? f.insertAdjacentHTML("beforebegin", h) : pg.insertAdjacentHTML("beforeend", h); } }); return r; }; window.nsLedger.fill = nsFill;
 if (loaded) wkTry(lmRe1);
+
+// ============================================================
+// FABLETALE: بيت روايتها، في POLARIS بجانب VELVET. أصله «بيت الكتابة» وبنية بياناته نفسها، فيُستورد ملفه كما هو
+// plannerData.fable = { works, chapters, ideas, scenes, world, versions, notes, events } بلا نص الفصول
+// نص كل فصل وكل نسخة سجل وحده في القاعدة نفسها والمخزن نفسه: «troves_fable:المعرّف» = { b: النص, at }. لا يدخل النسخة الفورية المحدودة المساحة
+// وما يُكتب الآن له مسودة فورية «troves_fable_d:المعرّف» لا تُمحى حتى يؤكد الجهاز حفظه
+// ============================================================
+/* نموذج النص: مصفوفة فقرات {t, r}
+   t: p فقرة | h عنوان مشهد | q اقتباس | s فاصل مشهد
+   r: مقاطع [نص, تنسيق] حيث 1 = غليظ، 2 = مائل */
+const FbP = {
+  parse(s) { try { const b = JSON.parse(s || '[]'); return Array.isArray(b) ? b : []; } catch { return []; } },
+
+  fromDOM(root) {
+    const out = [];
+    let cur = null;
+    const type = { H2: 'h', H3: 'h', H1: 'h', BLOCKQUOTE: 'q' };
+    const start = t => { cur = { t, r: [] }; out.push(cur); };
+    const walk = (n, f, t) => {
+      if (n.nodeType === 3) {
+        const v = n.data.replace(/[\n\r\t]+/g, ' ').replace(/\u00a0/g, ' ');
+        if (!v) return;
+        if (!cur) start(t);
+        const last = cur.r[cur.r.length - 1];
+        if (last && last[1] === f) last[0] += v; else cur.r.push([v, f]);
+        return;
+      }
+      if (n.nodeType !== 1) return;
+      const g = n.tagName;
+      if (g === 'HR') { out.push({ t: 's', r: [] }); cur = null; return; }
+      if (g === 'BR') { const x = cur ? cur.t : t; if (!cur) start(x); start(x); return; }
+      const w = n.style.fontWeight;
+      if (g === 'B' || g === 'STRONG' || w === 'bold' || +w >= 600) f |= 1;
+      if (g === 'I' || g === 'EM' || n.style.fontStyle === 'italic') f |= 2;
+      const block = /^(P|DIV|H[1-6]|BLOCKQUOTE|LI|UL|OL)$/.test(g);
+      if (block) {
+        const nt = type[g] || t;
+        cur = null;
+        const only = n.childNodes.length === 1 && n.firstChild.nodeName === 'BR';
+        if (only || !n.childNodes.length) start(nt);
+        else {
+          const from = out.length;
+          for (const c of n.childNodes) walk(c, f, nt);
+          // <br> الختامي داخل الفقرة لا يصنع فقرة جديدة
+          if (out.length - from > 1 && n.lastChild.nodeName === 'BR' && !out[out.length - 1].r.length) out.pop();
+        }
+        cur = null;
+      } else for (const c of n.childNodes) walk(c, f, t);
+    };
+    for (const c of root.childNodes) walk(c, 0, 'p');
+    while (out.length && out[out.length - 1].t !== 's' && !out[out.length - 1].r.length) out.pop();
+    return out;
+  },
+
+  toDOM(blocks, root) {
+    root.replaceChildren(...blocks.map(b => {
+      if (b.t === 's') return document.createElement('hr');
+      const e = document.createElement(b.t === 'h' ? 'h2' : b.t === 'q' ? 'blockquote' : 'p');
+      for (const [s, f] of b.r) {
+        let n = document.createTextNode(s);
+        if (f & 2) { const i = document.createElement('i'); i.append(n); n = i; }
+        if (f & 1) { const i = document.createElement('b'); i.append(n); n = i; }
+        e.append(n);
+      }
+      if (!b.r.length) e.append(document.createElement('br'));
+      return e;
+    }));
+    if (!root.childNodes.length) root.innerHTML = '<p><br></p>';
+  },
+
+  line: b => b.r.map(x => x[0]).join(''),
+  plain(blocks) { return blocks.map(b => b.t === 's' ? '* * *' : this.line(b)).join('\n'); },
+  words(blocks) {
+    let n = 0;
+    for (const b of blocks) for (const w of this.line(b).split(/\s+/)) if (/[\p{L}\p{N}]/u.test(w)) n++;
+    return n;
+  },
+  tail(blocks) {
+    const l = blocks.filter(b => b.t !== 's').map(b => this.line(b).trim()).filter(Boolean).slice(-3).join('\n');
+    if (l.length <= 260) return l;
+    const cut = l.slice(-260);
+    return '…' + cut.slice(cut.indexOf(' '));
+  },
+  rtl: s => { const m = s.match(/[\u0590-\u08ff\ufb1d-\ufefc]|[A-Za-z\u00c0-\u024f]/); return !m || /[\u0590-\u08ff\ufb1d-\ufefc]/.test(m[0]); },
+
+  /* مقارنة نسختين: الفقرات أولًا ثم الكلمات داخل ما تغيّر.
+     النتيجة: قائمة فقرات، كل منها مقاطع [نص, 0 ثابت | 1 مضاف | -1 محذوف] */
+  diff(a, b) {
+    const A = this.plain(a).split('\n'), B = this.plain(b).split('\n');
+    const ops = fbLcs(A, B), out = [];
+    let del = [], add = [];
+    const flush = () => {
+      for (let i = 0; i < Math.max(del.length, add.length); i++) {
+        if (i >= del.length) out.push([[add[i], 1]]);
+        else if (i >= add.length) out.push([[del[i], -1]]);
+        else {
+          const w = fbLcs(del[i].split(/(\s+)/), add[i].split(/(\s+)/)), row = [];
+          for (const [s, k] of w) {
+            const l = row[row.length - 1];
+            if (l && l[1] === k) l[0] += s; else row.push([s, k]);
+          }
+          out.push(row);
+        }
+      }
+      del = []; add = [];
+    };
+    for (const [s, k] of ops) {
+      if (k === 0) { flush(); out.push([[s, 0]]); }
+      else (k < 0 ? del : add).push(s);
+    }
+    flush();
+    return out;
+  },
+
+  /* فحص آلي لما هو خطأ طباعي ظاهر، وما قد يكون تكرارًا مقصودًا */
+  scan(blocks) {
+    const found = [];
+    const rules = [
+      [/\S+\s+(?:[،؛؟]|[!:,;?](?=\s|$)|\.(?!\.))/g, 'error', 'مسافة قبل علامة الترقيم'],
+      [/[\u0621-\u064a]+[,;?]/g, 'error', 'علامة ترقيم لاتينية بعد كلمة عربية (الصواب: ، ؛ ؟)'],
+      [/\S+ {2,}\S+/g, 'error', 'مسافات متتالية'],
+      [/[\u0621-\u064a]+[،؛؟][\u0621-\u064a]+/g, 'error', 'لا مسافة بعد علامة الترقيم'],
+      [/(?<![\p{L}\p{M}])([\p{L}\p{M}]{2,})\s+\1(?![\p{L}\p{M}])/gu, 'decide', 'كلمة متكررة: أهو توكيد مقصود أم سهو؟'],
+    ];
+    for (const b of blocks) {
+      const s = this.line(b);
+      for (const [re, kind, text] of rules) for (const m of s.matchAll(re)) found.push({ quote: m[0].trim(), kind, text });
+    }
+    return found;
+  },
+};
+
+function fbLcs(A, B) {
+  let s = 0, e = 0;
+  while (s < A.length && s < B.length && A[s] === B[s]) s++;
+  while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+  const a = A.slice(s, A.length - e), b = B.slice(s, B.length - e), n = a.length, m = b.length;
+  const mid = [];
+  if (n * m > 9e6) { a.forEach(x => mid.push([x, -1])); b.forEach(x => mid.push([x, 1])); }
+  else {
+    const W = m + 1, t = new Uint16Array((n + 1) * W);
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      t[i * W + j] = a[i] === b[j] ? t[(i + 1) * W + j + 1] + 1 : Math.max(t[(i + 1) * W + j], t[i * W + j + 1]);
+    let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { mid.push([a[i], 0]); i++; j++; }
+      else if (j >= m || (i < n && t[(i + 1) * W + j] >= t[i * W + j + 1])) mid.push([a[i++], -1]);
+      else mid.push([b[j++], 1]);
+    }
+  }
+  return [...A.slice(0, s).map(x => [x, 0]), ...mid, ...A.slice(A.length - e).map(x => [x, 0])];
+}
+
+/* التصدير: book = {title, author, chapters:[{title, blocks}]} */
+const FbX = {
+  txt(book) {
+    return '\ufeff' + [book.title, book.author, ''].filter((x, i) => x || i === 2).join('\n') + '\n' +
+      book.chapters.map(c => `\n${c.title}\n\n` + c.blocks.map(b => b.t === 's' ? '* * *' : FbP.line(b)).join('\n\n')).join('\n\n') + '\n';
+  },
+
+  docx(book) {
+    const x = s => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const run = (s, f, r) => `<w:r><w:rPr>${f & 1 ? '<w:b/><w:bCs/>' : ''}${f & 2 ? '<w:i/><w:iCs/>' : ''}${r ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${x(s)}</w:t></w:r>`;
+    const par = (style, runs) => {
+      const r = FbP.rtl(runs.map(q => q[0]).join(''));
+      return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${r ? '<w:bidi/>' : ''}</w:pPr>${runs.map(q => run(q[0], q[1], r)).join('')}</w:p>`;
+    };
+    const st = { p: 'Body', h: 'Heading2', q: 'Quote', s: 'Scene' };
+    const body = par('Title', [[book.title, 0]]) + (book.author ? par('Subtitle', [[book.author, 0]]) : '') +
+      book.chapters.map(c => par('Heading1', [[c.title, 0]]) + c.blocks.map(b => par(st[b.t] || 'Body', b.t === 's' ? [['* * *', 0]] : b.r)).join('')).join('');
+    const style = (id, name, ppr, rpr, extra = '') => `<w:style w:type="paragraph" w:styleId="${id}"${id === 'Normal' ? ' w:default="1"' : ''}><w:name w:val="${name}"/>${id === 'Normal' ? '' : '<w:basedOn w:val="Normal"/>'}${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+    const size = n => `<w:sz w:val="${n}"/><w:szCs w:val="${n}"/>`;
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const files = {
+      '[Content_Types].xml': H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
+      '_rels/.rels': H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      'word/_rels/document.xml.rels': H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>',
+      'word/styles.xml': H + `<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Traditional Arabic"/>${size(32)}<w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault></w:docDefaults>` +
+        style('Normal', 'Normal', '', '') +
+        style('Body', 'Body Text', '<w:spacing w:after="120" w:line="360" w:lineRule="auto"/><w:ind w:firstLine="425"/><w:jc w:val="both"/>', '') +
+        style('Title', 'Title', '<w:spacing w:before="4200" w:after="300"/><w:jc w:val="center"/>', '<w:b/><w:bCs/>' + size(64)) +
+        style('Subtitle', 'Subtitle', '<w:jc w:val="center"/>', size(36)) +
+        style('Heading1', 'heading 1', '<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="1200" w:after="600"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/>', '<w:b/><w:bCs/>' + size(44), '<w:next w:val="Body"/>') +
+        style('Heading2', 'heading 2', '<w:keepNext/><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="1"/>', '<w:b/><w:bCs/>' + size(36), '<w:next w:val="Body"/>') +
+        style('Quote', 'Quote', '<w:spacing w:after="160" w:line="360" w:lineRule="auto"/><w:ind w:left="720" w:right="720"/><w:jc w:val="both"/>', '<w:color w:val="444444"/>') +
+        style('Scene', 'Scene Break', '<w:spacing w:before="240" w:after="240"/><w:jc w:val="center"/>', '') + '</w:styles>',
+      'word/footer1.xml': H + `<w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr>${size(22)}</w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`,
+      'word/document.xml': H + `<w:document ${W}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/><w:titlePg/><w:bidi/></w:sectPr></w:body></w:document>`,
+    };
+    return fbZip(files);
+  },
+
+};
+
+/* أرشيف ZIP بلا ضغط: يكفي لملف DOCX صالح */
+function fbZip(files) {
+  const T = fbZip.t ||= Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+  const enc = new TextEncoder(), out = [], dir = []; let pos = 0;
+  for (const [name, str] of Object.entries(files)) {
+    const nm = enc.encode(name), d = enc.encode(str);
+    let c = -1; for (const b of d) c = T[(c ^ b) & 255] ^ (c >>> 8); c = ~c >>> 0;
+    const head = (sig, central) => {
+      const v = new DataView(new ArrayBuffer(central ? 46 : 30)); let o = 0;
+      const u16 = x => { v.setUint16(o, x, true); o += 2; }, u32 = x => { v.setUint32(o, x, true); o += 4; };
+      u32(sig); if (central) u16(20); u16(20); u16(0x800); u16(0); u16(0); u16(0x21);
+      u32(c); u32(d.length); u32(d.length); u16(nm.length); u16(0);
+      if (central) { u16(0); u16(0); u16(0); u32(0); u32(pos); }
+      return new Uint8Array(v.buffer);
+    };
+    dir.push(head(0x02014b50, true), nm);
+    const h = head(0x04034b50, false);
+    out.push(h, nm, d); pos += h.length + nm.length + d.length;
+  }
+  const size = dir.reduce((s, x) => s + x.length, 0), n = Object.keys(files).length;
+  const v = new DataView(new ArrayBuffer(22));
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, n, true); v.setUint16(10, n, true); v.setUint32(12, size, true); v.setUint32(16, pos, true);
+  return new Blob([...out, ...dir, new Uint8Array(v.buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+const FB_K = "troves_fable:", FB_DR = "troves_fable_d:", FB_S = [
+  ["rough", "Rough draft", "مسودة خشنة", "Free writing. Get it out of your head, without minding the language.", "كتابة حرّة. إخراج الفكرة إلى الورق، بلا انشغال باللغة أو الأخطاء."],
+  ["draft", "Draft", "مسودة", "Order the scenes until they follow one another.", "ترتيب المشاهد والأحداث حتى يتكوّن تسلسل متكامل."],
+  ["done", "Whole chapter", "فصل مكتمل", "It has a beginning, a middle and an end. It need not be polished.", "له بداية ووسط ونهاية. ولا يعني ذلك أنه جاهز للنشر."],
+  ["revision", "In revision", "قيد المراجعة", "The plot, the characters, the rhythm and the dialogue.", "الحبكة والشخصيات والإيقاع والحوار."],
+  ["editing", "In editing", "قيد التدقيق", "Language, spelling, punctuation and consistency.", "اللغة والإملاء والترقيم والاتساق."],
+  ["final", "Approved", "معتمد", "A finished copy, locked until you open it again.", "نسخة نهائية مقفلة، إلى أن تعيدي فتحها."]];
+const FB_L = {
+  structure: ["Structure", "البناء", [["What changes between the chapter’s first line and its last?", "ما الذي يتغيّر بين أول الفصل وآخره؟"], ["If this scene were gone, what would the book lose?", "لو حُذف هذا المشهد، ماذا تخسر الرواية؟"], ["Does each event cause the next, or only come after it?", "هل يؤدي كل حدث إلى ما بعده، أم يأتي بعده فحسب؟"]]],
+  literary: ["Style", "الأسلوب", [["Would you know who speaks with the names removed?", "هل يُعرف المتكلم من كلامه لو حُذف اسمه؟"], ["Where does the telling explain what the scene already showed?", "أين يشرح السرد ما أظهره المشهد أصلًا؟"], ["Did the point of view stay steady?", "هل بقيت زاوية الرؤية ثابتة؟"]]],
+  language: ["Language", "اللغة", [["Spelling, agreement and paragraph breaks", "الهمزات والتاء المربوطة، والمطابقة، ومواضع الفقرات"], ["Long sentences that read easier when divided", "جمل طويلة تُقرأ أسهل إذا قُسمت"]]],
+  consistency: ["Consistency", "الاتساق", [["Names, ages and features", "الأسماء والأعمار والملامح"], ["Dates, and who knows what, and since when", "التواريخ، ومن يعرف ماذا ومتى عرفه"]]] };
+const FB_A = [["b", "Beginning", "البداية"], ["m", "Middle", "الوسط"], ["e", "End", "النهاية"]], FB_W = [["p", "People", "الشخصيات", "Someone in the story…", "اسم شخصية…", "What does she want? What does she fear? What is she hiding?", "ماذا تريد؟ مما تخاف؟ ما الذي تخفيه؟"], ["l", "Places", "الأماكن", "A place…", "اسم مكان…", "What is seen, heard and smelled there?", "ماذا يُرى ويُسمع ويُشمّ فيه؟"], ["t", "Threads", "خيوط القصة", "A question the story opened…", "سؤال فتحته القصة ولم تُجب عنه…", "Where did it open, and where might it close?", "أين فُتح؟ وأين قد يُغلق؟"]];
+// صلة المشهد بما قبله: «ثم» تتابع، و«لذلك» و«لكن» حبكة
+const FB_J = [["Then", "ثم"], ["Therefore", "لذلك"], ["But", "لكن"]];
+const FB_IC = `<path d="M12 7.500C10 5.800 7 5.300 3.800 5.600V18c3.200-.3 6.200.2 8.200 1.900 2-1.700 5-2.200 8.200-1.900V5.600C17 5.300 14 5.800 12 7.500zM12 7.500v12.400"/><path d="M16.800 2.300l.5 1.400 1.400.5-1.400.5-.5 1.400-.5-1.400-1.400-.5 1.400-.5z"/>`;
+const fb = { p: "home", id: "", w: "p", lens: "structure", q: "", ed: null, ok: 0, mem: new Map(), all: 0 };
+const fbD = () => tdObj(plannerData, "fable"), fbL = k => wkA(wkO(plannerData.fable)[k]).filter(x => typeof x.id === "string"), fbG = (k, id) => fbL(k).find(x => x.id === id), fbB = (a, n = "") => `data-fb="${a}" data-n="${escapeHTML(String(n))}"`, fbE = s => escapeHTML(String(s ?? "")), fbT = (v, n = 120) => String(typeof v === "string" ? v : "").trim().slice(0, n);
+const fbPut = (k, o) => { const l = tdArr(fbD(), k), i = l.findIndex(x => x?.id === o.id); if (i < 0) l.push(o); else l[i] = o; scheduleSave(); return o; }, fbSet = (k, id, f) => { const x = fbG(k, id); return x && fbPut(k, { ...x, ...f }); }, fbRm = (k, id) => { const D = fbD(); D[k] = tdArr(D, k).filter(x => x?.id !== id); scheduleSave(); };
+const fbSi = k => Math.max(0, FB_S.findIndex(s => s[0] === k)), fbSn = k => laL(FB_S[fbSi(k)][1], FB_S[fbSi(k)][2]), fbDay = t => t > 0 ? new Date(t).toLocaleDateString(laL("en-GB", "ar-u-nu-latn"), { day: "numeric", month: "long" }) : "";
+const fbWorks = () => fbL("works").filter(w => !w.trashed), fbWork = () => fbWorks().find(w => w.id === wkO(plannerData.fable).cur) || fbWorks()[0] || null, fbChs = (w = fbWork()?.id) => fbL("chapters").filter(c => c.work === w && !c.trashed).sort((a, b) => a.order - b.order || a.created - b.created);
+const fbMine = k => { const w = fbWork()?.id; return fbL(k).filter(x => x.work === w); }, fbAi = s => Math.max(0, FB_A.findIndex(a => a[0] === s.act)), fbScs = () => fbMine("scenes").sort((a, b) => fbAi(a) - fbAi(b) || a.o - b.o), fbVs = id => fbL("versions").filter(v => v.chapter === id).sort((a, b) => b.at - a.at);
+const fbLog = (type, x) => fbPut("events", { id: hNewId("fe"), type, at: Date.now(), ...x }), fbNew = k => hNewId(k);
+// ---- نص الفصول: سجل لكل فصل، ومسودة فورية حتى يتأكد الحفظ
+const fbTxt = id => fb.mem.get(id)?.b ?? "";
+function fbDraft(id, b, at){ try { localStorage.setItem(FB_DR + id, JSON.stringify({ b, at })); } catch (e) {} }
+async function fbKeep(id, b, at = Date.now()){ fb.mem.set(id, { b, at }); let ok = false; try { ok = await StorageAdapter.set(FB_K + id, { b, at }); } catch (e) {} if (ok && fb.mem.get(id)?.at === at) { try { const d = JSON.parse(localStorage.getItem(FB_DR + id) || "null"); if (d && d.at <= at) localStorage.removeItem(FB_DR + id); } catch (e) {} } if (!ok) fbDraft(id, b, at); if (fb.bad !== !ok) { fb.bad = !ok; fbSt(); } return ok; }
+async function fbForget(id){ fb.mem.delete(id); try { localStorage.removeItem(FB_DR + id); localStorage.removeItem(FB_K + id); } catch (e) {} try { if (StorageAdapter.db) await StorageAdapter.run("readwrite", s => s.delete(FB_K + id)); } catch (e) {} }
+async function fbBoot(){ const ok = r => r && typeof r === "object" && typeof r.b === "string"; try { if (StorageAdapter.db) { const R = IDBKeyRange.bound(FB_K, FB_K + "\uffff"), ks = await StorageAdapter.run("readonly", s => s.getAllKeys(R)), vs = await StorageAdapter.run("readonly", s => s.getAll(R)); ks.forEach((k, i) => { if (ok(vs[i])) fb.mem.set(k.slice(FB_K.length), vs[i]); }); } } catch (e) { console.warn(e); }
+  const late = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), p = [FB_DR, FB_K].find(x => k.startsWith(x)); if (!p) continue; const r = JSON.parse(localStorage.getItem(k)), id = k.slice(p.length), m = fb.mem.get(id); if (ok(r) && (!m || r.at > m.at)) { fb.mem.set(id, r); late.push(id); } } } catch (e) {}
+  late.forEach(id => { const m = fb.mem.get(id), c = fbG("chapters", id); if (c) { const b = FbP.parse(m.b); fbSet("chapters", id, { words: FbP.words(b), tail: FbP.tail(b) }); } fbKeep(id, m.b, m.at); }); fb.ok = 1; fbRender(); }
+{ const t = setInterval(() => { if (!loaded) return; clearInterval(t); fbBoot(); }, 60); }
+// النسخة الاحتياطية الواحدة تحمل نص الرواية، والاستعادة تضيف ولا تمحو فصلًا أحدث
+const fbPack = () => { fbCommit(); return { v: 1, b: Object.fromEntries(fb.mem) }; };
+function fbMerge(old){ const D = wkO(old); ["works", "chapters", "ideas", "scenes", "world", "versions", "notes", "events"].forEach(k => { const have = new Set(fbL(k).map(x => x.id)); wkA(D[k]).forEach(x => { if (!have.has(x.id)) tdArr(fbD(), k).push(x); }); }); if (!fbD().cur && D.cur) fbD().cur = D.cur; }
+async function fbTake(p, old){ if (fb.ed) { fb.ed = null; fb.p = "home"; } if (old && Object.keys(old).length) fbMerge(old); const L = Object.entries(wkO(wkO(p).b)).filter(([id, r]) => /^[\w-]{3,60}$/.test(id) && r && typeof r.b === "string"); for (const [id, r] of L) { const m = fb.mem.get(id), c = fbG("chapters", id); if (m && c && m.b !== r.b) fbVer(c, m.b, laL("Before restoring a backup", "قبل استعادة نسخة احتياطية"), 1); await fbKeep(id, r.b, Date.now()); if (c) { const b = FbP.parse(r.b); fbSet("chapters", id, { words: FbP.words(b), tail: FbP.tail(b) }); } } }
+// ---- النسخ: قبل كل جلسة تعديل، ومع كل انتقال. التلقائي يُبقى منه أوله وآخر عشرة، وما عداه يبقى كله
+function fbVer(c, b, why, keep){ const B = FbP.parse(b); if (!FbP.words(B)) return false; const l = fbVs(c.id); if (l[0] && fbTxt(l[0].id) === b) return false; const id = fbNew("fv"); fbKeep(id, b); fbPut("versions", { id, chapter: c.id, work: c.work, at: Date.now(), stage: c.stage, title: c.title, words: FbP.words(B), why, ...(keep ? {} : { auto: 1 }) });
+  const a = fbVs(c.id).filter(v => v.auto); a.slice(10, -1).forEach(v => { fbRm("versions", v.id); fbForget(v.id); }); return true; }
+function fbAddCh(w, title, blocks = []){ const id = fbNew("fc"), t = Date.now(), l = fbChs(w); fbKeep(id, JSON.stringify(blocks)); fbPut("chapters", { id, work: w, title: title || laL(`Chapter ${l.length + 1}`, `الفصل ${l.length + 1}`), order: l.length ? l.at(-1).order + 1 : 1, stage: "rough", words: FbP.words(blocks), tail: FbP.tail(blocks), created: t, updated: t }); fbLog("chapter", { work: w, chapter: id, title: fbG("chapters", id).title }); return id; }
+const fbBl = s => String(s).split(/\n+/).filter(x => x.trim()).map(x => ({ t: "p", r: [[x.trim(), 0]] }));
+// ---- الصفحات
+const fbSky = `<svg viewBox="0 0 390 168" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fbA" x2="0" y2="1"><stop stop-color="#101a38"/><stop offset=".62" stop-color="#3a3460"/><stop offset="1" stop-color="#8f6a86"/></linearGradient><radialGradient id="fbM"><stop stop-color="#ffeecb" stop-opacity=".75"/><stop offset=".3" stop-color="#ffe3b8" stop-opacity=".2"/><stop offset="1" stop-color="#ffe3b8" stop-opacity="0"/></radialGradient><linearGradient id="fbP" x2="0" y2="1"><stop stop-color="#fff4de"/><stop offset="1" stop-color="#e3c9a4"/></linearGradient></defs><path d="M0 0h390v168H0z" fill="url(#fbA)"/><circle cx="78" cy="46" r="52" fill="url(#fbM)"/><path d="M86 34a14 14 0 1 0 6 20 11.500 11.500 0 0 1-6-20z" fill="#ffeecb"/><g fill="#fff">${Array.from({ length: 24 }, (_, i) => `<circle cx="${(i * i * 41 + i * 83 + 17) % 386}" cy="${(i * i * 29 + i * 23 + 9) % 92}" r="${[.8, 1.1, 1.500][i % 3]}" opacity="${[.35, .5, .7][i % 3]}"/>`).join("")}</g><path d="M0 138Q60 112 128 130T262 124T390 120V168H0z" fill="#2c2850"/><g fill="#1b1c3d"><path d="M236 128V94l7-11 7 11v10h7V80l9-15 9 15v24h7V92l6-10 6 10v36z"/><path d="M265 65v-9l9 3-9 3" /></g><g fill="#ffd98f"><path d="M241 101h4v6h-4zM264 86h4v7h-4zM287 98h3.500v5.500H287z"/></g><path d="M195 150Q150 126 84 134V160Q150 152 195 168Q240 152 306 160V134Q240 126 195 150z" fill="url(#fbP)"/><path d="M195 150V168M104 141Q150 138 182 153M104 148Q150 145 182 160M286 141Q240 138 208 153M286 148Q240 145 208 160" fill="none" stroke="#9a7650" stroke-width="1" opacity=".55"/></svg>`;
+const fbBk = (t, a = "home") => `<button type="button" class="hs-back" ${fbB("go", a)}>‹ ${t}</button>`, fbTop = (t, s) => `${fbBk("FABLETALE")}<header class="fb-t"><h2>${t}</h2>${s ? `<p>${s}</p>` : ""}</header>`, fbSg = k => `<i class="fb-sg" data-s="${k}">${FB_S.map((_, i) => `<u class="${i <= fbSi(k) ? "on" : ""}"></u>`).join("")}</i>`;
+const fbAdd = (k, ph) => `<form class="fb-add" data-fbf="${k}"><input dir="auto" maxlength="600" autocomplete="off" enterkeyhint="done" placeholder="${ph}" aria-label="${ph}"><button>${laL("Add", "إضافة")}</button></form>`;
+const FB_P = {
+  home(){ const w = fbWork(), back = `<span class="hs-back" data-keepx="hub" role="button" tabindex="0">‹ POLARIS</span>`, hd = `<header class="fb-h">${fbSky}</header>`; if (!w) return `${back}${hd}<h2 class="fb-n">FABLETALE</h2><p class="fb-s">${laL("A home for your novel, from its first scattered sentence to its last page.", "بيت لروايتكِ، من أول جملة مبعثرة إلى آخر صفحة.")}</p>${fbAdd("work", laL("Its name for now…", "اسمها الآن، ويمكن تغييره…"))}<button type="button" class="fb-lk" ${fbB("import")}>${laL("Bring my writing from “Bayt Alkitaba”", "إحضار كتاباتي من «بيت الكتابة»")}</button>`;
+    const cs = fbChs(), last = cs.slice().sort((a, b) => b.updated - a.updated)[0], sc = fbScs().length, op = fbMine("world").filter(x => x.k === "t" && !x.done).length, tl = (p, i, t, s) => `<button type="button" ${fbB("go", p)}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><b>${t}</b><small>${s}</small></button>`;
+    return `${back}${hd}<input class="fb-n" data-fbi="title" dir="auto" maxlength="80" value="${fbE(w.title)}" aria-label="${laL("The novel’s name", "اسم الرواية")}" autocomplete="off">
+    ${last ? `<button type="button" class="fb-c" ${fbB("open", last.id)}><small>${fbE(last.title)} · ${fbSn(last.stage)}</small><p dir="auto">${last.tail ? fbE(last.tail) : laL("The page is white, waiting for its first sentence.", "الصفحة بيضاء، بانتظار أول جملة.")}</p><b>${laL("Keep writing", "متابعة الكتابة")}</b></button>` : `<button type="button" class="fb-c" ${fbB("newch")}><p>${laL("The page is white, waiting for its first sentence.", "الصفحة بيضاء، بانتظار أول جملة.")}</p><b>${laL("Begin the first chapter", "بدء الفصل الأول")}</b></button>`}
+    <div class="fb-tl">${tl("chs", `<path d="M6 3.500h9l4 4V20.500H6zM14.500 3.500V8H19M9 12h7M9 15.500h7"/>`, laL("CHAPTERS", "الفصول"), laL("Writing", "الكتابة"))}${tl("plot", `<circle cx="5" cy="17" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="14" r="2"/><path d="M6.200 15.300L10.800 8.700M13.600 8.300L17.400 12.600"/>`, laL("PLOT", "الحبكة"), sc ? laL("The scenes, in order", "المشاهد بترتيبها") : laL("The first scene", "أول مشهد"))}${tl("world", `<circle cx="9" cy="8.500" r="3"/><path d="M3.500 19.500c0-3.500 2.400-5.500 5.500-5.500s5.500 2 5.500 5.500M16 5.500l4.500 3v6l-3-1.800"/>`, laL("WORLD", "العالم"), op ? laL("Threads still open", "خيوط لم تُغلق") : laL("People and places", "الشخصيات والأماكن"))}</div>
+    ${fbAdd("idea", laL("A scene, a line, a passing thought…", "مشهد، حوار، جملة عابرة…"))}<div class="fb-ls"><button type="button" ${fbB("go", "ideas")}>${laL("The idea box", "صندوق الأفكار")}</button><button type="button" ${fbB("go", "way")}>${laL("The novel’s journey", "رحلة الرواية")}</button><button type="button" ${fbB("export")}>${laL("Save as a file", "حفظ الرواية كملف")}</button><button type="button" ${fbB("works")}>${laL("My novels", "رواياتي")}</button></div>`; },
+  chs(){ const l = fbChs(), bin = fbL("chapters").filter(c => c.trashed && c.work === fbWork()?.id); return `${fbTop(laL("CHAPTERS", "الفصول"))}${l.map((c, i) => `<div class="fb-r"><button type="button" class="t" ${fbB("open", c.id)}><b dir="auto">${fbE(c.title)}</b><small>${fbSg(c.stage)} ${fbSn(c.stage)}</small></button>${fbMv("cmv", c.id, i, l.length)}<button type="button" class="x" ${fbB("trash", c.id)} aria-label="${laL("Delete", "حذف")}">✕</button></div>`).join("") || `<p class="fb-s">${laL("Every chapter begins rough: free writing that no one sees.", "يبدأ كل فصل مسودةً خشنة: كتابة حرّة لا يراها أحد.")}</p>`}<button type="button" class="fb-go" ${fbB("newch")}>${laL("A new chapter", "فصل جديد")}</button>${bin.length ? `<details class="fb-bin"><summary>${laL("Deleted chapters", "الفصول المحذوفة")}</summary>${bin.map(c => `<div class="fb-r"><span class="t"><b dir="auto">${fbE(c.title)}</b></span><button type="button" class="o" ${fbB("untrash", c.id)}>${laL("Restore", "استعادة")}</button><button type="button" class="o" ${fbB("kill", c.id)}>${laL("For good", "حذف نهائي")}</button></div>`).join("")}</details>` : ""}`; },
+  plot(){ const l = fbScs(); return `${fbTop(laL("PLOT", "الحبكة"), laL("Touch the word between two scenes: then, therefore, but.", "اضغطي الكلمة بين مشهدين لتغييرها: ثم، لذلك، لكن."))}${FB_A.map(a => { const g = l.filter(s => s.act === a[0]); return `<section class="fb-act"><h3>${laL(a[1], a[2])}</h3>${g.map(s => { const i = l.indexOf(s), c = s.chapter && fbG("chapters", s.chapter); return `${i ? `<button type="button" class="fb-j" data-j="${s.j || 0}" ${fbB("join", s.id)}>${laL(...FB_J[s.j || 0])}</button>` : ""}<div class="fb-r sc"><button type="button" class="t" ${fbB("scene", s.id)}><b dir="auto">${fbE(s.t)}</b>${s.why ? `<small dir="auto">${fbE(s.why)}</small>` : ""}${c && !c.trashed ? `<small>✎ ${fbE(c.title)}</small>` : ""}</button>${fbMv("smv", s.id, i, l.length, a[0])}</div>`; }).join("")}${fbAdd("scene:" + a[0], laL("What happens?", "ماذا يحدث؟"))}</section>`; }).join("")}`; },
+  world(){ const W = FB_W.find(x => x[0] === fb.w) || FB_W[0], l = fbMine("world").filter(x => x.k === W[0]).sort((a, b) => !!a.done - !!b.done || a.at - b.at); return `${fbTop(laL("WORLD", "العالم"))}<div class="fb-ch">${FB_W.map(x => `<button type="button" class="${x === W ? "on" : ""}" aria-pressed="${x === W}" ${fbB("wtab", x[0])}>${laL(x[1], x[2])}</button>`).join("")}</div>${l.map(x => `<div class="fb-r ${x.done ? "dn" : ""}">${W[0] === "t" ? `<button type="button" class="c" role="checkbox" aria-checked="${!!x.done}" ${fbB("wdone", x.id)} aria-label="${laL("It closed", "أُغلق")}"></button>` : ""}<button type="button" class="t" ${fbB("witem", x.id)}><b dir="auto">${fbE(x.t)}</b>${x.d ? `<small dir="auto">${fbE(x.d.slice(0, 110))}</small>` : ""}</button></div>`).join("")}${fbAdd("world:" + W[0], laL(W[3], W[4]))}`; },
+  ideas(){ const w = fbWork()?.id, l = fbL("ideas").filter(i => !i.trashed && (!i.work || i.work === w)).sort((a, b) => !!a.used - !!b.used || b.created - a.created); return `${fbTop(laL("THE IDEA BOX", "صندوق الأفكار"))}${fbAdd("idea", laL("A scene, a line, a passing thought…", "مشهد، حوار، جملة عابرة…"))}${l.map(i => `<article class="fb-i ${i.used ? "dn" : ""}"><textarea rows="1" dir="auto" maxlength="4000" data-fbi="idea" data-n="${fbE(i.id)}" aria-label="${laL("Idea", "فكرة")}">${fbE(i.text)}</textarea><div><button type="button" ${fbB("i2s", i.id)}>${laL("To the plot", "إلى الحبكة")}</button><button type="button" ${fbB("i2c", i.id)}>${laL("To a chapter", "إلى فصل جديد")}</button><button type="button" ${fbB("idel", i.id)} aria-label="${laL("Delete", "حذف")}">✕</button></div></article>`).join("") || `<p class="fb-s">${laL("The first idea need not be good. It is enough that it is written.", "أول فكرة لا يلزم أن تكون جيدة، يكفي أن تُكتب.")}</p>`}`; },
+  way(){ const w = fbWork(), cs = fbChs(), ev = fbL("events").filter(e => e.work === w.id).sort((a, b) => a.at - b.at), born = Math.min(w.created || Date.now(), ...fbL("ideas").filter(i => i.work === w.id && i.created).map(i => i.created)), f = t => ev.find(t)?.at, back = ev.some(e => e.type === "stage" && fbSi(e.to) < fbSi(e.from)), row = (t, at, no) => `<li class="${at ? "on" : ""}"><b>${t}</b><small>${at ? fbDay(at) : no}</small></li>`, name = e => ({ chapter: laL(`“${fbE(e.title)}” began`, `بدأ «${fbE(e.title)}»`), stage: laL(`“${fbE(e.title)}”: ${fbSn(e.to)}`, `«${fbE(e.title)}»: ${fbSn(e.to)}`), restore: laL(`An earlier copy of “${fbE(e.title)}” returned`, `عادت نسخة سابقة من «${fbE(e.title)}»`) })[e.type];
+    return `${fbTop(laL("THE NOVEL’S JOURNEY", "رحلة الرواية"))}<ul class="fb-w">${row(laL("The idea was born", "وُلدت الفكرة"), born)}${row(laL("The first draft", "كُتبت أول مسودة"), f(e => e.type === "first"), laL("Waiting for its first sentence", "بانتظار أول جملة"))}${row(laL("The first whole chapter", "اكتمل أول فصل"), f(e => e.type === "stage" && fbSi(e.to) >= 2), laL("When it comes", "حين يأتي وقته"))}${back ? row(laL("You returned to rewrite", "عدتِ إلى إعادة الكتابة"), ev.filter(e => e.type === "stage" && fbSi(e.to) < fbSi(e.from)).at(-1).at) : ""}${row(laL("The manuscript is whole", "اكتملت المخطوطة"), cs.length && cs.every(c => c.stage === "final") ? ev.filter(e => e.type === "stage").at(-1)?.at : 0, laL("When every chapter is approved", "حين تُعتمد كل الفصول"))}</ul>${ev.some(name) ? `<h3 class="fb-h3">${laL("What happened", "ما حدث")}</h3><ul class="fb-w s">${ev.filter(name).reverse().slice(0, 60).map(e => `<li class="on"><span>${name(e)}</span><small>${fbDay(e.at)}</small></li>`).join("")}</ul>` : ""}`; },
+  ed(){ return ""; }
+};
+const fbMv = (a, id, i, n) => `<span class="m"><button type="button" ${fbB(a, id + "|-1")} aria-label="${laL("Up", "إلى أعلى")}" ${i ? "" : "disabled"}>↑</button><button type="button" ${fbB(a, id + "|1")} aria-label="${laL("Down", "إلى أسفل")}" ${i < n - 1 || a === "smv" && i >= 0 && fbScs()[i]?.act !== "e" ? "" : "disabled"}>↓</button></span>`;
+const fbNav = () => document.documentElement.toggleAttribute("data-fbed", app.tab === "year" && app.chamber === "fabletale" && fb.p === "ed" && !!fb.ed);
+function fbRender(){ const v = document.getElementById("fableBoard"); if (!v || app.tab !== "year" || app.chamber !== "fabletale") return fbNav(); if (fb.p === "ed") { if (fb.ed?.id === fb.id && v.contains(fb.ed.el)) return fbNav(); return fbOpen(); } if (fb.p !== "home" && !fbWork()) fb.p = "home"; fbClose(); v.innerHTML = `<div class="hs-in fb" data-nt data-p="${fb.p}">${(FB_P[fb.p] || FB_P.home)()}</div>`; v.querySelectorAll("textarea").forEach(autoGrow); fbNav(); }
+const fbGo = (p, id) => { fbCommit(); fb.ed = null; fb.p = p; if (id !== undefined) fb.id = id; fbRender(); scrollTo(0, 0); }, fbRe = () => { const y = scrollY; fbRender(); scrollTo(0, y); };
+// ---- المحرر: صفحة وحدها
+function fbOpen(){ const v = document.getElementById("fableBoard"), c = fbG("chapters", fb.id), wrap = h => v.innerHTML = `<div class="hs-in fb" data-nt>${h}</div>`; fb.ed = null; if (!c || c.trashed) { fb.p = "chs"; return fbRender(); } if (!fb.ok) { wrap(`${fbBk(laL("CHAPTERS", "الفصول"), "chs")}<p class="fb-s">${laL("Opening the chapter…", "يُفتح الفصل…")}</p>`); return fbNav(); }
+  if (!fb.mem.has(c.id) && c.words) { wrap(`${fbBk(laL("CHAPTERS", "الفصول"), "chs")}<p class="fb-s">${laL("The chapter’s text could not be read from this device just now. Nothing was changed. Close TROVES and open it again.", "تعذّرت قراءة نص الفصل من الجهاز الآن، ولم يتغير شيء. أغلقي TROVES ثم افتحيه.")}</p>`); return fbNav(); }
+  wrap(`<div class="fb-ed"><div class="fb-bar"><div><button type="button" ${fbB("go", "chs")} aria-label="${laL("Chapters", "الفصول")}">‹</button><button type="button" class="sg" id="fbStg" ${fbB("stage", c.id)}></button><small id="fbSt"></small><button type="button" ${fbB("rev")}>${laL("Review", "المراجعة")}</button><button type="button" ${fbB("vers")}>${laL("Copies", "النسخ")}</button></div><div class="f">${[["bold", "<b>B</b>", "Bold", "غليظ"], ["italic", "<i>I</i>", "Italic", "مائل"], ["h2", "¶", "Scene title", "عنوان مشهد"], ["hr", "✦", "Scene break", "فاصل مشهد"], ["undo", "↶", "Undo", "تراجع"], ["redo", "↷", "Redo", "إعادة"]].map(([k, g, e, a]) => `<button type="button" data-fbm ${fbB("fmt", k)} aria-label="${laL(e, a)}">${g}</button>`).join("")}</div></div><p class="fb-gl" id="fbGl"></p><input class="fb-ct" id="fbCt" dir="auto" maxlength="120" value="${fbE(c.title)}" aria-label="${laL("The chapter’s title", "عنوان الفصل")}" autocomplete="off"><div id="fbTx" role="textbox" aria-multiline="true" aria-label="${laL("The chapter", "نص الفصل")}" data-ph="${laL("The first sentence…", "أول جملة…")}" dir="auto" spellcheck="true"></div></div>`);
+  const el = document.getElementById("fbTx"); fb.ed = { id: c.id, el, body: fbTxt(c.id) || "[]", snap: 0, dirty: 0 }; fb.q = ""; FbP.toDOM(FbP.parse(fb.ed.body), el); try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {} fbMeta(); fbNav(); }
+function fbMeta(){ const c = fb.ed && fbG("chapters", fb.ed.id); if (!c) return; const lock = c.stage === "final"; document.getElementById("fbStg").innerHTML = `<span>${fbSn(c.stage)}</span>`; document.getElementById("fbGl").textContent = laL(FB_S[fbSi(c.stage)][3], FB_S[fbSi(c.stage)][4]); fb.ed.el.contentEditable = !lock; document.getElementById("fbCt").readOnly = lock; document.querySelectorAll("#fableBoard [data-fbm]").forEach(b => b.disabled = lock); fbBlank(); fbSt(); }
+const fbBlank = () => fb.ed?.el.classList.toggle("blank", !fb.ed.el.textContent.trim() && !fb.ed.el.querySelector("hr")), fbSt = () => { const s = document.getElementById("fbSt"); if (s) { s.textContent = fb.bad ? laL("Not saved yet", "لم يُحفظ بعد") : fb.ed?.dirty ? "…" : laL("Saved", "محفوظ"); s.classList.toggle("bad", !!fb.bad); } };
+let fbT1, fbT2; const fbDom = () => JSON.stringify(FbP.fromDOM(fb.ed.el));
+function fbTyped(){ const E = fb.ed; if (!E) return; if (!E.dirty) { E.dirty = Date.now(); fbSt(); } fbBlank(); clearTimeout(fbT1); fbT1 = setTimeout(() => { if (fb.ed?.dirty) fbDraft(fb.ed.id, fbDom(), Date.now()); }, 300); clearTimeout(fbT2); fbT2 = setTimeout(fbCommit, Date.now() - E.dirty > 8000 ? 0 : 1300); }
+function fbCommit(){ clearTimeout(fbT1); clearTimeout(fbT2); const E = fb.ed; if (!E || !E.dirty) return; E.dirty = 0; const B = FbP.fromDOM(E.el), s = JSON.stringify(B), c = fbG("chapters", E.id); if (!c) return; if (s === E.body) { try { localStorage.removeItem(FB_DR + E.id); } catch (e) {} return fbSt(); } const now = Date.now(); if (now - E.snap > 12e5) { E.snap = now; fbVer(c, E.body, laL("Before a writing session", "قبل جلسة كتابة")); } fbDraft(E.id, s, now); E.body = s; fbKeep(E.id, s, now); const n = FbP.words(B); fbSet("chapters", E.id, { words: n, tail: FbP.tail(B), updated: now }); if (n && !fbL("events").some(e => e.work === c.work && e.type === "first")) fbLog("first", { work: c.work, chapter: c.id }); fbSt(); }
+const fbClose = () => { if (fb.ed) { fbCommit(); fb.ed = null; } };
+function fbFind(q){ const el = fb.ed.el, tw = document.createTreeWalker(el, 4), map = []; let s = "", n; while (n = tw.nextNode()) { map.push([s.length, n]); s += n.data.replace(/\u00a0/g, " "); } const at = s.indexOf(q); tdShut(); if (at < 0) return pxSay(laL("That sentence has changed since.", "تغيّرت هذه الجملة أو حُذفت من النص.")); const pos = i => { const m = map.filter(x => x[0] <= i).at(-1); return [m[1], Math.min(i - m[0], m[1].length)]; }, r = document.createRange(), e = pos(at + q.length - 1); r.setStart(...pos(at)); r.setEnd(e[0], e[1] + 1); const S = getSelection(); S.removeAllRanges(); S.addRange(r); scrollBy(0, r.getBoundingClientRect().top - innerHeight * .4); }
+// ---- أوراق صغيرة
+const fbSh = (t, h) => { tdSheet(t, `<div class="fb fb-ss" data-nt>${h}</div>`); document.querySelectorAll("#tdSheet textarea").forEach(autoGrow); };
+const fbStage = id => { const c = fbG("chapters", id); fbSh(laL("THE STAGE", "مرحلة الفصل"), `${FB_S.map(s => `<button type="button" class="fb-st ${s[0] === c.stage ? "on" : ""}" ${fbB("to", id + "|" + s[0])}><b>${laL(s[1], s[2])}</b><small>${laL(s[3], s[4])}</small></button>`).join("")}<p class="fb-s">${laL("Any direction is fine. A copy is kept each time.", "الانتقال ممكن في أي اتجاه، وتُحفظ نسخة في كل مرة.")}</p>`); };
+function fbRev(){ const L = FB_L[fb.lens], l = fbL("notes").filter(n => n.chapter === fb.ed.id && n.lens === fb.lens).sort((a, b) => !!a.done - !!b.done || b.created - a.created); fbSh(laL("REVIEW", "المراجعة"), `<div class="fb-ch">${Object.entries(FB_L).map(([k, x]) => `<button type="button" class="${k === fb.lens ? "on" : ""}" aria-pressed="${k === fb.lens}" ${fbB("lens", k)}>${laL(x[0], x[1])}</button>`).join("")}</div><ul class="fb-qs">${L[2].map(q => `<li>${laL(...q)}</li>`).join("")}</ul>${fb.lens === "language" ? `<button type="button" class="fb-lk" ${fbB("scan")}>${laL("Look for spacing, punctuation and repeats", "فحص المسافات والترقيم والتكرار")}</button>` : ""}${fb.q ? `<q class="fb-q">${fbE(fb.q)}</q>` : ""}${fbAdd("note", laL("A note to yourself…", "ملاحظة لنفسكِ…"))}${l.map(n => `<div class="fb-r ${n.done ? "dn" : ""}"><button type="button" class="c" role="checkbox" aria-checked="${!!n.done}" ${fbB("ndone", n.id)} aria-label="${laL("Settled", "عولجت")}"></button><button type="button" class="t" ${fbB("nfind", n.id)}><span dir="auto">${fbE(n.text)}</span>${n.quote ? `<small dir="auto">«${fbE(n.quote)}»</small>` : ""}</button><button type="button" class="x" ${fbB("ndel", n.id)} aria-label="${laL("Delete", "حذف")}">✕</button></div>`).join("")}`); }
+function fbVers(){ const l = fbVs(fb.ed.id); fbSh(laL("EARLIER COPIES", "النسخ السابقة"), `<button type="button" class="fb-go" ${fbB("snap")}>${laL("Keep a copy now", "حفظ نسخة الآن")}</button>${l.map(v => `<div class="fb-r"><button type="button" class="t" ${fbB("cmp", v.id)}><b>${fbDay(v.at)} · ${new Date(v.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</b><small>${fbE(v.why)} · ${fbSn(v.stage)}</small></button></div>`).join("") || `<p class="fb-s">${laL("A copy is kept by itself before every writing session.", "تُحفظ نسخة تلقائيًا قبل كل جلسة كتابة.")}</p>`}`); }
+function fbCmp(id){ const v = fbG("versions", id), c = fbG("chapters", v.chapter); if (!fb.mem.has(id)) return pxSay(laL("This copy could not be read now.", "تعذّرت قراءة هذه النسخة الآن.")); const R = FbP.diff(FbP.parse(fbTxt(id)), FbP.parse(fb.ed.body)), same = R.every(r => r.every(x => !x[1])); fbSh(fbDay(v.at), `<p class="fb-s">${same ? laL("The same as the text now.", "مطابقة للنص الحالي.") : `<del>${laL("was there", "كان فيها وحُذف")}</del> · <ins>${laL("came after", "أُضيف بعدها")}</ins>`}</p>${same || c.stage === "final" ? "" : `<button type="button" class="fb-go" ${fbB("restore", id)}>${laL("Return to this copy", "العودة إلى هذه النسخة")}</button>`}<div class="fb-df">${R.map(l => `<p dir="auto">${l.map(([s, k]) => k ? `<${k > 0 ? "ins" : "del"}>${fbE(s)}</${k > 0 ? "ins" : "del"}>` : fbE(s)).join("") || "&nbsp;"}</p>`).join("")}</div>`); }
+function fbScene(id){ const s = fbG("scenes", id); if (!s) return; const c = s.chapter && fbG("chapters", s.chapter), on = c && !c.trashed; fbSh(laL("THE SCENE", "المشهد"), `<label>${laL("What happens?", "ماذا يحدث؟")}<textarea rows="2" dir="auto" maxlength="2000" data-fbi="sc" data-f="t" data-n="${fbE(id)}">${fbE(s.t)}</textarea></label><label>${laL("What does it change, and what does it lead to?", "ماذا يغيّر؟ وإلى ماذا يؤدي؟")}<textarea rows="2" dir="auto" maxlength="2000" data-fbi="sc" data-f="why" data-n="${fbE(id)}">${fbE(s.why || "")}</textarea></label><label>${laL("Its chapter", "فصله")}<select data-fbi="sc" data-f="chapter" data-n="${fbE(id)}"><option value="">—</option>${fbChs().map(x => `<option value="${fbE(x.id)}" ${x.id === s.chapter ? "selected" : ""}>${fbE(x.title)}</option>`).join("")}</select></label><button type="button" class="fb-go" ${fbB("write", id)}>${on ? laL("Open its chapter", "فتح فصله") : laL("Write it in a new chapter", "كتابته في فصل جديد")}</button><button type="button" class="fb-lk" ${fbB("sdel", id)}>${laL("Delete the scene", "حذف المشهد")}</button>`); }
+function fbItem(id){ const x = fbG("world", id), W = FB_W.find(w => w[0] === x?.k); if (!W) return; fbSh(laL(W[1].toUpperCase(), W[2]), `<label>${laL("Name", "الاسم")}<input dir="auto" maxlength="200" autocomplete="off" data-fbi="wo" data-f="t" data-n="${fbE(id)}" value="${fbE(x.t)}"></label><label>${laL("About it", "عنه")}<textarea rows="5" dir="auto" maxlength="8000" data-fbi="wo" data-f="d" data-n="${fbE(id)}" placeholder="${laL(W[5], W[6])}">${fbE(x.d || "")}</textarea></label><button type="button" class="fb-lk" ${fbB("wdel", id)}>${laL("Delete", "حذف")}</button>`); }
+function fbWorksSh(){ const l = fbWorks(), cur = fbWork()?.id, bin = fbL("works").filter(w => w.trashed); fbSh(laL("MY NOVELS", "رواياتي"), `${l.map(w => `<div class="fb-r"><button type="button" class="t" ${fbB("cur", w.id)}><b dir="auto">${w.id === cur ? "✦ " : ""}${fbE(w.title)}</b></button><button type="button" class="x" ${fbB("wkdel", w.id)} aria-label="${laL("Delete", "حذف")}">✕</button></div>`).join("")}${fbAdd("work", laL("A new novel…", "رواية جديدة…"))}${bin.length ? `<details class="fb-bin"><summary>${laL("Deleted novels", "روايات محذوفة")}</summary>${bin.map(w => `<div class="fb-r"><span class="t"><b dir="auto">${fbE(w.title)}</b></span><button type="button" class="o" ${fbB("wkback", w.id)}>${laL("Restore", "استعادة")}</button></div>`).join("")}</details>` : ""}<button type="button" class="fb-lk" ${fbB("import")}>${laL("Bring my writing from “Bayt Alkitaba”", "إحضار كتاباتي من «بيت الكتابة»")}</button>`); }
+function fbExp(){ const w = fbWork(), l = fbChs(), fin = l.some(c => c.stage === "final"); fbSh(laL("SAVE AS A FILE", "حفظ الرواية كملف"), `<label>${laL("The author’s name, if you like", "اسم المؤلفة، إن أحببتِ")}<input dir="auto" maxlength="80" autocomplete="off" data-fbi="author" value="${fbE(w.author || "")}"></label>${l.length ? `<button type="button" class="fb-go" ${fbB("file", "docx")}>Word</button><button type="button" class="fb-g2" ${fbB("file", "txt")}>${laL("Plain text", "نص فقط")}</button>${fin ? `<button type="button" class="fb-lk" ${fbB("file", "docx|final")}>${laL("Word, approved chapters only", "Word، الفصول المعتمدة وحدها")}</button>` : ""}` : `<p class="fb-s">${laL("No chapter yet.", "لا فصول بعد.")}</p>`}<p class="fb-s">${laL("Your novel is kept on this device and inside TROVES’ one backup. A file now and then is a second safety.", "روايتكِ محفوظة على هذا الجهاز وداخل نسخة TROVES الاحتياطية. وحفظها كملف بين وقت وآخر أمان إضافي.")}</p>`); }
+async function fbFile(k, only){ const w = fbWork(), l = fbChs().filter(c => !only || c.stage === "final"); if (l.some(c => c.words && !fb.mem.has(c.id))) return pxSay(laL("A chapter could not be read, so no incomplete file was made.", "تعذّرت قراءة أحد الفصول، فلم يُنشأ ملف ناقص.")); const d = FbX[k]({ title: w.title, author: w.author || "", chapters: l.map(c => ({ title: c.title, blocks: FbP.parse(fbTxt(c.id)) })) }), name = `${w.title.replace(/[\\/:*?"<>|\n]/g, " ").trim() || "FABLETALE"}.${k}`, type = k === "txt" ? "text/plain" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", f = new File([d], name, { type }); try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e?.name === "AbortError") return; } const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+// ملف «بيت الكتابة»: يُضاف الناقص، ولا يُستبدل شيء
+async function fbBayt(d){ if (d?.app !== "bayt-alkitaba") throw 0; d = cleanImport(d); const ok = x => /^[\w-]{3,60}$/.test(x.id || ""); let n = 0; for (const [b, k] of [["bodies", "chapters"], ["vbodies", "versions"]]) for (const x of wkA(d[b])) if (ok(x) && typeof x.body === "string" && !fbG(k, x.id)) await fbKeep(x.id, x.body, +x.at || Date.now()); for (const k of ["works", "chapters", "ideas", "versions", "notes", "events"]) for (const x of wkA(d[k])) if (ok(x) && !fbG(k, x.id)) { fbPut(k, x); n++; } return n; }
+function fbImport(){ const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.hidden = true; document.body.append(i); i.onchange = async () => { const f = i.files[0]; i.remove(); if (!f) return; let n; try { n = await fbBayt(JSON.parse(await f.text())); } catch (e) { return pxSay(laL("This is not a Bayt Alkitaba backup.", "هذا الملف ليس نسخة احتياطية من «بيت الكتابة».")); } tdShut(); fbGo("home"); pxSay(n ? laL("Your writing is here now.", "وصلت كتاباتكِ.") : laL("Everything in it is already here.", "كل ما فيه موجود من قبل.")); }; i.click(); }
+// ---- الأفعال
+function fbForm(f, t){ const [k, a] = f.split(":"), w = fbWork()?.id, now = Date.now(); if (k === "work") { const id = fbNew("fw"); fbPut("works", { id, title: t.slice(0, 80), created: now }); fbD().cur = id; tdShut(); return fbGo("home"); } if (k === "idea") { fbPut("ideas", { id: fbNew("fi"), text: t, work: w, created: now }); pxSay(laL("Kept in the idea box", "حُفظت في صندوق الأفكار")); } if (k === "scene") fbPut("scenes", { id: fbNew("fs"), work: w, act: a, t, o: Math.max(0, ...fbMine("scenes").map(s => s.o || 0)) + 1, at: now }); if (k === "world") fbPut("world", { id: fbNew("fx"), work: w, k: a, t: t.slice(0, 200), at: now }); if (k === "note") { fbPut("notes", { id: fbNew("fn"), chapter: fb.ed.id, work: w, lens: fb.lens, kind: "decide", text: t, quote: fb.q, created: now }); fb.q = ""; return fbRev(); } fbRe(); document.querySelector(`#fableBoard [data-fbf="${f}"] input`)?.focus({ preventScroll: true }); }
+function fbDo(a, n){ const [id, x] = n.split("|"), E = fb.ed, undo = (k, o, t) => { const i = tdArr(fbD(), k).findIndex(y => y?.id === o.id); fbRm(k, o.id); fbRe(); pxToast(t, () => { insertAt(tdArr(fbD(), k), o, i); scheduleSave(); fbRe(); }); };
+  if (a === "go") fbGo(n); if (a === "open") { tdShut(); fbGo("ed", n); } if (a === "newch") { const c = fbAddCh(fbWork().id); fbGo("ed", c); } if (a === "works") fbWorksSh(); if (a === "export") fbExp(); if (a === "import") fbImport(); if (a === "file") fbFile(id, x); if (a === "cur") { fbD().cur = n; scheduleSave(); tdShut(); fbGo("home"); }
+  if (a === "wkdel") { fbSet("works", n, { trashed: Date.now() }); tdShut(); fbGo("home"); pxToast(laL("The novel moved to the deleted ones", "نُقلت الرواية إلى المحذوفات"), () => { fbSet("works", n, { trashed: 0 }); fbRe(); }); } if (a === "wkback") { fbSet("works", n, { trashed: 0 }); fbD().cur = n; tdShut(); fbGo("home"); }
+  if (a === "cmv") { const l = fbChs(), i = l.findIndex(c => c.id === id), j = i + +x; if (l[j]) { [l[i], l[j]] = [l[j], l[i]]; l.forEach((c, o) => fbSet("chapters", c.id, { order: o + 1 })); fbRe(); } }
+  if (a === "trash") { fbSet("chapters", n, { trashed: Date.now() }); fbRe(); pxToast(laL("The chapter moved to the deleted ones", "نُقل الفصل إلى المحذوفات"), () => { fbSet("chapters", n, { trashed: 0 }); fbRe(); }); } if (a === "untrash") { fbSet("chapters", n, { trashed: 0 }); fbRe(); }
+  if (a === "kill") { const c = fbG("chapters", n); fbSh(laL("DELETE FOR GOOD", "حذف نهائي"), `<p>${laL(`“${fbE(c.title)}” and every earlier copy of it will be gone. This cannot be undone.`, `سيُحذف «${fbE(c.title)}» وكل نسخه السابقة، ولا يمكن التراجع.`)}</p><button type="button" class="fb-go" data-td="shut">${laL("Keep it", "إبقاؤه")}</button><button type="button" class="fb-lk" ${fbB("killok", n)}>${laL("Delete it for good", "حذفه نهائيًا")}</button>`); } if (a === "killok") { fbVs(n).forEach(v => { fbRm("versions", v.id); fbForget(v.id); }); fbL("notes").filter(y => y.chapter === n).forEach(y => fbRm("notes", y.id)); fbRm("chapters", n); fbForget(n); tdShut(); fbRe(); }
+  if (a === "join") { const s = fbG("scenes", n); fbSet("scenes", n, { j: ((s.j || 0) + 1) % 3 }); fbRe(); } if (a === "scene") fbScene(n); if (a === "smv") { const l = fbScs(), i = l.findIndex(s => s.id === id), s = l[i], d = +x, o = l[i + d], ai = fbAi(s); if (o && o.act === s.act) { const q = s.o; fbSet("scenes", s.id, { o: o.o }); fbSet("scenes", o.id, { o: q }); } else if (FB_A[ai + d]) { const act = FB_A[ai + d][0], g = l.filter(y => y.act === act).map(y => y.o); fbSet("scenes", s.id, { act, o: g.length ? d > 0 ? Math.min(...g) - 1 : Math.max(...g) + 1 : s.o }); } fbRe(); }
+  if (a === "sdel") { tdShut(); undo("scenes", fbG("scenes", n), laL("The scene is deleted", "حُذف المشهد")); } if (a === "write") { const s = fbG("scenes", n), c = s.chapter && fbG("chapters", s.chapter); tdShut(); if (c && !c.trashed) return fbGo("ed", c.id); const k = fbAddCh(fbWork().id, fbT(s.t, 60)); fbSet("scenes", n, { chapter: k }); fbGo("ed", k); }
+  if (a === "wtab") { fb.w = n; fbRe(); } if (a === "witem") fbItem(n); if (a === "wdone") { const o = fbG("world", n); fbSet("world", n, { done: !o.done }); fbRe(); } if (a === "wdel") { tdShut(); undo("world", fbG("world", n), laL("Deleted", "حُذف")); }
+  if (a === "idel") undo("ideas", fbG("ideas", n), laL("The idea is deleted", "حُذفت الفكرة")); if (a === "i2s") { const i = fbG("ideas", n); fbForm("scene:b", i.text); fbSet("ideas", n, { used: Date.now(), work: fbWork().id }); fbGo("plot"); } if (a === "i2c") { const i = fbG("ideas", n), c = fbAddCh(fbWork().id, "", fbBl(i.text)); fbSet("ideas", n, { used: Date.now(), work: fbWork().id }); fbGo("ed", c); }
+  if (a === "stage") { fbCommit(); fbStage(n); } if (a === "to") { const c = fbG("chapters", id); tdShut(); if (c.stage !== x) { fbVer(c, fbTxt(id), laL("When it moved stage", "عند الانتقال بين المراحل"), 1); fbSet("chapters", id, { stage: x }); fbLog("stage", { work: c.work, chapter: id, title: c.title, from: c.stage, to: x }); E ? fbMeta() : fbRe(); } }
+  if (!E) return; if (a === "fmt") { E.el.focus(); if (n === "h2") document.execCommand("formatBlock", false, getSelection().anchorNode?.parentElement?.closest("h2") ? "p" : "h2"); else if (n === "hr") document.execCommand("insertHTML", false, "<hr><p><br></p>"); else document.execCommand(n); fbTyped(); }
+  if (a === "rev") { fbCommit(); fbRev(); } if (a === "lens") { fb.lens = n; fbRev(); } if (a === "ndone") { fbSet("notes", n, { done: fbG("notes", n).done ? 0 : Date.now() }); fbRev(); } if (a === "ndel") { fbRm("notes", n); fbRev(); } if (a === "nfind") { const q = fbG("notes", n).quote; if (q) fbFind(q); }
+  if (a === "scan") { const seen = new Set(fbL("notes").filter(y => y.chapter === E.id).map(y => y.text + y.quote)); let k = 0; for (const f of FbP.scan(FbP.parse(E.body))) { if (seen.has(f.text + f.quote) || k >= 40) continue; seen.add(f.text + f.quote); k++; fbPut("notes", { id: fbNew("fn"), chapter: E.id, work: fbWork().id, lens: "language", created: Date.now(), ...f }); } fbRev(); if (!k) pxSay(laL("Nothing new was found", "لم يجد الفحص جديدًا")); }
+  if (a === "vers") { fbCommit(); fbVers(); } if (a === "snap") { const ok = fbVer(fbG("chapters", E.id), E.body, laL("Kept by hand", "حُفظت يدويًا"), 1); fbVers(); if (!ok) pxSay(laL("Nothing changed since the last copy", "لا تغيير منذ آخر نسخة")); } if (a === "cmp") fbCmp(n); if (a === "restore") { const c = fbG("chapters", E.id); fbVer(c, E.body, laL("Before returning to an earlier copy", "قبل العودة إلى نسخة سابقة"), 1); FbP.toDOM(FbP.parse(fbTxt(n)), E.el); E.dirty = 1; E.snap = Date.now(); fbCommit(); fbLog("restore", { work: c.work, chapter: c.id, title: c.title }); tdShut(); fbMeta(); pxSay(laL("It is back, and the text before it is kept among the copies", "عادت النسخة، وما كان قبلها محفوظ بين النسخ")); } }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-fb]"); if (b && !b.disabled) fbDo(b.dataset.fb, b.dataset.n || ""); });
+document.addEventListener("mousedown", e => { if (e.target.closest?.("[data-fbm]")) e.preventDefault(); });
+document.addEventListener("submit", e => { const f = e.target.dataset?.fbf; if (!f) return; e.preventDefault(); const i = e.target.querySelector("input"), t = i.value.trim(); if (!t) return i.focus(); fbForm(f, t); });
+document.addEventListener("input", e => { const t = e.target, D = t.dataset || {}, v = t.value; if (t.id === "fbTx") return fbTyped(); if (t.id === "fbCt" && fb.ed) return void (v.trim() && fbSet("chapters", fb.ed.id, { title: v.trim() })); if (!D.fbi) return; if (t.tagName === "TEXTAREA") autoGrow(t); if (D.fbi === "title") { if (v.trim()) fbSet("works", fbWork().id, { title: v.trim() }); } if (D.fbi === "author") fbSet("works", fbWork().id, { author: v.trim() }); if (D.fbi === "idea" && v.trim()) fbSet("ideas", D.n, { text: v }); if (D.fbi === "sc" && (v.trim() || D.f !== "t")) fbSet("scenes", D.n, { [D.f]: v }); if (D.fbi === "wo" && (v.trim() || D.f !== "t")) fbSet("world", D.n, { [D.f]: v }); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { if (e.target.id === "fbCt") { e.preventDefault(); fb.ed?.el.focus(); } else if (e.target.dataset?.fbi === "title") e.target.blur(); } });
+document.addEventListener("selectionchange", () => { const s = getSelection(); if (!fb.ed || !s.rangeCount || !fb.ed.el.contains(s.anchorNode)) return; fb.q = s.toString().split("\n")[0].trim().slice(0, 200); });
+document.addEventListener("paste", e => { if (!fb.ed?.el.contains(e.target)) return; e.preventDefault(); const h = e.clipboardData.getData("text/html"), p = e.clipboardData.getData("text/plain"); let B = []; if (h) { const d = new DOMParser().parseFromString(h, "text/html"); d.querySelectorAll("style,script,title,meta").forEach(x => x.remove()); B = FbP.fromDOM(d.body).map(b => ({ ...b, r: b.r.map(([s, f]) => [s.replace(/ {2,}/g, " "), f]) })).filter(b => b.t === "s" || FbP.line(b).trim()); } if (!B.length) B = fbBl(p); if (B.length < 2) document.execCommand("insertText", false, B.length ? FbP.line(B[0]) : p); else { const x = document.createElement("div"); FbP.toDOM(B, x); document.execCommand("insertHTML", false, x.innerHTML); } fbTyped(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) fbCommit(); }); addEventListener("pagehide", fbCommit);
+// ما عُدّل في ورقة صغيرة يظهر في الصفحة عند إغلاقها
+const fbTd0 = tdShut; tdShut = function(...a){ const on = !!document.querySelector("#tdSheet .fb-ss"), r = fbTd0(...a); if (on && fb.p !== "ed" && app.chamber === "fabletale") fbRe(); return r; };
+const fbTab0 = showTab; showTab = function(...a){ fbCommit(); const r = fbTab0(...a); fbNav(); return r; };
+{ const v = document.createElement("div"); v.id = "fableBoard"; v.hidden = true; document.getElementById("view-year").append(v); CP_AT.fabletale = "velvet"; if (!CP_IN.includes("fabletale")) CP_IN.splice(CP_IN.indexOf("velvet") + 1, 0, "fabletale");
+  POLARIS_BOARDS.splice(POLARIS_BOARDS.findIndex(b => b.key === "velvet") + 1, 0, { key: "fabletale", name: "FABLETALE", sub: "The novel, its plot and its world", view: "fableBoard", icon: FB_IC, line: () => fbWork() ? escapeHTML(fbWork().title) : "", render: fbRender, leave: () => { fbCommit(); fb.ed = null; fb.p = "home"; fbNav(); } }); }

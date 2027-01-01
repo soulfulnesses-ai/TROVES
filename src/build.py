@@ -45,7 +45,8 @@ sub('${sw(!!state.velvetOn)}','${sw(vmOn())}')
 sub("""() => { state.velvetOn = !state.velvetOn; state.veilOpen = false; updateUI(); renderSettings(); }""","""() => { const v = !vmOn(); state.velvetOn = v; plannerData.settings.velvetVioletOn = v; state.veilOpen = false; updateUI(); renderSettings(); }""")
 sub('<div class="velvet-violet-badge" id="velvetVioletBadge">','<div class="velvet-violet-badge" id="velvetVioletBadge" hidden>')
 sub('id.startsWith("todo:FLUFFY-Velvet:") ||','id.startsWith("todo:FLUFFY-Velvet:") || id.startsWith("todo:VITAL-Purgation:") ||') # عناصر Purgation الجاهزة
-sub("  data = cleanImport(data);","  data = cleanImport(data); const pxL = data._ledger, pxW = data._wealth; delete data._ledger; delete data._wealth;")
+sub('  blindStart = false;\n  // نسخة أمان','  await fbTake(pxB, before.fable);\n  blindStart = false;\n  // نسخة أمان') # نص الرواية مع النسخة نفسها
+sub("  data = cleanImport(data);","  data = cleanImport(data); const pxL = data._ledger, pxW = data._wealth, pxB = data._fable; delete data._ledger; delete data._wealth; delete data._fable;")
 sub('  setImportStatus("تم الاستيراد ✓");','  const pxS = window.trovesLedger.take(pxL) === null ? "تم الاستيراد ✓ هذه النسخة لا تحوي سجل INSIGHTS، وسجلك الحالي باقٍ كما هو" : "تم الاستيراد ✓ ومعه سجل INSIGHTS";\n  setImportStatus(pxS); render();\n  setImportStatus(pxS + await wlTake(pxW));')
 sub("سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. متابعة؟","سيُستبدل كل ما في الصفحة الآن بمحتوى النسخة الاحتياطية. أما سجل INSIGHTS فيُكمَّل الناقص منه ولا يُمسح. ويُستبدل دفتر WEALTH إن كان في الملف. متابعة؟")
 for t in ('voyage-ship','voyage-chart','voyage-arrival'): sub('<'+t+' lang="en"','<'+t+' lang="${window.plLang?.() || "en"}"')
