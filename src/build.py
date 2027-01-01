@@ -45,6 +45,11 @@ sub('${sw(!!state.velvetOn)}','${sw(vmOn())}')
 sub("""() => { state.velvetOn = !state.velvetOn; state.veilOpen = false; updateUI(); renderSettings(); }""","""() => { const v = !vmOn(); state.velvetOn = v; plannerData.settings.velvetVioletOn = v; state.veilOpen = false; updateUI(); renderSettings(); }""")
 sub('<div class="velvet-violet-badge" id="velvetVioletBadge">','<div class="velvet-violet-badge" id="velvetVioletBadge" hidden>')
 sub('id.startsWith("todo:FLUFFY-Velvet:") ||','id.startsWith("todo:FLUFFY-Velvet:") || id.startsWith("todo:VITAL-Purgation:") ||') # عناصر Purgation الجاهزة
+# النسخة الفورية لا تزاحم دفتر WEALTH على مساحة الجهاز: إن كبر السجل جدًا بقي في القاعدة الأساسية وحدها، بعد التأكد من حفظه فيها
+sub('localStorage.setItem(BACKUP_KEY, JSON.stringify(blindStart ? { ...rest, _blind: 1 } : rest));\n      kept = true;','const J = JSON.stringify(blindStart ? { ...rest, _blind: 1 } : rest); if (J.length > 19e5) throw new Error("large"); localStorage.setItem(BACKUP_KEY, J);\n      kept = true;')
+sub('if (await StorageAdapter.set(STORAGE_KEY, plannerData)) kept = true; }','if (await StorageAdapter.set(STORAGE_KEY, plannerData)) { if (!kept && StorageAdapter.db) localStorage.removeItem(BACKUP_KEY); kept = true; } }')
+# طلب بقاء البيانات: يُخبر الجهاز ألا يمسحها عند ضيق المساحة
+sub('  applyAppIcon();\n  if (document.fonts','  try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch (e) {}\n  applyAppIcon();\n  if (document.fonts')
 sub('  blindStart = false;\n  // نسخة أمان','  await fbTake(pxB, before.fable);\n  blindStart = false;\n  // نسخة أمان') # نص الرواية مع النسخة نفسها
 sub("  data = cleanImport(data);","  data = cleanImport(data); const pxL = data._ledger, pxW = data._wealth, pxB = data._fable; delete data._ledger; delete data._wealth; delete data._fable;")
 sub('  setImportStatus("تم الاستيراد ✓");','  const pxS = window.trovesLedger.take(pxL) === null ? "تم الاستيراد ✓ هذه النسخة لا تحوي سجل INSIGHTS، وسجلك الحالي باقٍ كما هو" : "تم الاستيراد ✓ ومعه سجل INSIGHTS";\n  setImportStatus(pxS); render();\n  setImportStatus(pxS + await wlTake(pxW));')
